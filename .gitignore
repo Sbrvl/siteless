@@ -1,0 +1,36 @@
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*credentials*.json
+*service-account*.json
+
+# Local state and data dumps
+.serper_usage.json
+output/
+*.csv
+*.sql
+*.dump
+*.sqlite3
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Node
+node_modules/
+.next/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+.claude/settings.local.json
