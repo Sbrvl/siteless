@@ -130,8 +130,10 @@ zero credits; requests respect the rate limit (time-controlled).
 - `normalise_category(types: list[str]) -> str` via a mapping table.
 - `score_lead(place: Place, presence: PresenceVerdict, phone: PhoneInfo) -> LeadScore(score:
   int, reasons: list[str])`, 0 to 100, deterministic, each reason a plain sentence.
-- `enrich(place: Place) -> Lead` where `Lead` extends `Place` with `presence`, `phone_info`,
-  `category`, `score`.
+- `enrich(place: Place) -> Lead` where `Lead` holds the `Place` (composition, so the raw search
+  result stays intact) plus `website` (normalised), `presence`, `phone`, `category` and `score`.
+  All shared types live in `siteless/models.py`, added at the start of PR 3 so PRs 4 to 6 can
+  be built in parallel against them.
 
 **Tests:** table-driven over every host family above; redirect unwrapping; invalid phone;
 score monotonic in review count; reasons non-empty.
@@ -201,13 +203,19 @@ Tools `find_leads(niche, region, max_usd)` (returns the estimate and refuses abo
 API token. Docs in `docs/mcp.md` with Claude Code, Claude Desktop and Cursor config.
 Tests with the SDK's in-memory client.
 
-## PR 9. feat(web): foundation, search and the live run page
+## PR 9a. feat(web): design system, app shell and smart search bar
 
-Next.js app with design tokens from the brief (warm neutrals, one terracotta accent, Geist and
+No data fetching, so it is built in parallel with the backend. Next.js app with design tokens from the brief (warm neutrals, one terracotta accent, Geist and
 Instrument Serif, 150 to 250 ms ease-out), dark mode, typed API client, the three-part search
 bar (Niche, Where, Filters) with plan preview and cost estimate, and the run page: staged
 progress header, list and map side by side with hover sync, pins arriving live.
-Tests: vitest for hooks and formatting, Playwright smoke test in demo mode.
+Tests: vitest for the search parser and components, Playwright smoke test.
+
+## PR 9b. feat(web): plan preview and the live run page
+
+The typed API client generated from the OpenAPI schema, the plan preview with the cost
+estimate, and the run page: staged progress over SSE, list and map side by side with hover
+sync, pins arriving live.
 
 ## PR 10. feat(web): leads table, onboarding and command palette
 
@@ -224,4 +232,4 @@ quickstart, configuration, keys, costs, ethics and legal, limitations, roadmap),
 ## Order and parallelism
 
 PR 1 → PR 2 → PR 3, then PR 4, PR 5 and PR 6 in parallel worktrees, then PR 7, then PR 8 and
-PR 9 in parallel, then PR 10 and PR 11.
+PR 9b in parallel, then PR 10 and PR 11. PR 9a runs in parallel with the backend from the start.
