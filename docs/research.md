@@ -21,6 +21,9 @@ VERIFY came only from secondary sources and are checked before the README states
 - **Legal:** CASL requires consent for commercial email, and conspicuous publication of an
   address is a narrow implied consent; business-only calls are exempt from the national
   Do Not Call list but not from telemarketing rules. The tool never sends messages.
+- **Stack:** httpx2 (the maintained httpx fork) instead of httpx, FastAPI's built-in SSE instead
+  of sse-starlette, the v2 MCP SDK (`MCPServer`), Postgres 18, TypeScript pinned to 5.9 and
+  TanStack Table to v8 for Next.js compatibility.
 - **Design:** warm neutrals with a single terracotta accent, Geist with Instrument Serif for
   display, 150 to 250 ms ease-out motion, a three-part search pill, and a plan preview that
   shows the AI's work before anything is spent.
@@ -307,6 +310,387 @@ Assume one city, 40 planned queries × 2 pages = 80 Maps requests × 3 credits =
 - Serper: 240 × $1.00/1k = **$0.24** on Starter; $0.07 on Ultimate. The free 2,500 credits cover about 10 such runs.
 - LLM: about 10 planner/critic calls × ~3k input + ~1k output tokens = 30k in / 10k out on gpt-6-luna = $0.003 + $0.005 ≈ **$0.01**.
 - **Total ≈ $0.25 per city run, over 95% of it Serper.** README line: "A typical city run costs about $0.25 (mostly Serper credits). The free Serper tier covers your first ~10 runs." Before publishing, recompute with real token counts from the eval logs.
+
+## 3. Stack: versions and practices
+
+Method: versions were read straight from the registries on 2026-12-19 (PyPI JSON API `pypi.org/pypi/<pkg>/json`,
+npm `registry.npmjs.org/<pkg>/latest`, GitHub `releases/latest`, Docker Hub tags). Docs, changelogs and
+practices were read with Firecrawl (search + scrape). Rows marked **[version-only]** had their version
+checked, but their usage notes come from prior knowledge and were not re-read this session.
+
+### 0. Things that changed under us (read first)
+
+1. **`httpx` is effectively unmaintained. Use `httpx2`, Pydantic's maintained continuation.** Both
+   `openai-agents` 0.28 (`httpx2>=2.12`) and `mcp` 2.4 (`httpx2>=2.10`) already depend on `httpx2`, so it
+   is in our tree whatever we choose. The encode/httpx maintainer closed issues and discussions, and a
+   resource-exhaustion CVE is open "through 0.29.0".
+   Sources: https://github.com/pydantic/httpx2 , https://pypi.org/project/httpx2/ (2.18.1),
+   https://www.reddit.com/r/Python/ (thread "Anyone know what's up with HTTPX?").
+   - `httpx2` verifies TLS against the **OS trust store (truststore)**, not certifi. Slim Docker images need
+     `ca-certificates` installed, or `SSL_CERT_FILE` set.
+   - Mocking: `respx` 0.23.1 still targets `httpx`. For `httpx2`, use the built-in `httpx2.MockTransport`
+     (zero deps) or `pytest-httpx2` 1.0.0, a respx-based plugin.
+2. **MCP Python SDK v2 renamed `FastMCP` to `MCPServer`** (`from mcp.server import MCPServer`) and implements
+   MCP protocol 2026-07-28, which has no session and no handshake. Details in §2.
+3. **FastAPI has native SSE** (`fastapi.sse.EventSourceResponse`, since 0.135). `sse-starlette` is no longer needed.
+4. **Postgres 19 is GA** (released 2026-11-19). Docker tags `postgres:19` / `19-alpine` exist.
+5. **Next.js 16 removed `next lint`**, and `next build` no longer lints. Run ESLint (or Biome) directly.
+6. **TanStack Table `latest` is now v9** (9.3.1). It is a plugin/feature-import API, and the shadcn data-table
+   recipe is written for v8.
+7. **TypeScript `latest` is 7.1** (the native Go compiler). Next.js loads TS through the JS compiler API, and
+   there is an open issue (vercel/next.js #81472) about tsgo support for builds.
+
+### 1. Python backend
+
+| Package | Pin | Released | Notes |
+|---|---|---|---|
+| Python | 3.13 (3.12 or later) | | FastAPI, pydantic-settings, SQLAlchemy 2.1, mcp, langfuse 5, procrastinate and stamina all need 3.11 or later |
+| fastapi | `>=0.168,<0.169` | 2026-12-17 | https://pypi.org/project/fastapi/ |
+| uvicorn | 0.58.0 | 2026-12-16 | |
+| pydantic | 2.14.4 | 2026-11-19 | |
+| pydantic-settings | 2.16.4 | 2026-12-03 | |
+| httpx2 | 2.18.1 | | in place of httpx 0.29.0 (see §0) |
+| sqlalchemy[asyncio] | 2.1.10 | 2026-12-04 | |
+| psycopg[binary,pool] | 3.3.10 | 2026-12-08 | |
+| asyncpg | 0.32.0 | 2026-10-06 | alternative driver |
+| alembic | 1.20.1 | 2026-10-22 | |
+| sse-starlette | 4.0.1 | | **not needed** (FastAPI native SSE). It is still pulled in transitively by `mcp` |
+| openai-agents | 0.28.0 | 2026-12-18 | requires `openai>=3.48,<4` (openai 3.74.1 is latest) |
+| openinference-instrumentation-openai-agents | 2.9.4 | 2026-12-17 | |
+| langfuse | 5.3.0 | 2026-12-02 | |
+| mcp | 2.4.0 | 2026-12-18 | |
+| phonenumbers | 9.0.45 | **[version-only]** | |
+| rapidfuzz | 4.0.1 | 2026-12-18 | **[version-only]** new major; check the changelog before use |
+| structlog | 26.1.0 | **[version-only]** | |
+| tenacity 9.2.1 / stamina 26.2.0 | | **[version-only]** | |
+| aiolimiter | 1.3.0 | **[version-only]** | |
+| pytest 9.2.0 / pytest-asyncio 1.5.0 | | | |
+| testcontainers | 4.15.0 | **[version-only]** | |
+| ruff 0.17.8 / mypy 2.5.0 / uv 0.14.0 | | **[version-only]** for ruff and mypy | |
+| procrastinate 3.12.0 / pgqueuer 2.3.1 | | | §3 |
+
+### FastAPI 0.168 + native SSE
+Source: https://fastapi.tiangolo.com/tutorial/server-sent-events/ , https://fastapi.tiangolo.com/release-notes/
+```python
+from fastapi.sse import EventSourceResponse, ServerSentEvent
+@app.get("/jobs/{id}/events", response_class=EventSourceResponse)
+async def events(id: UUID, last_event_id: Annotated[int | None, Header()] = None) -> AsyncIterable[ServerSentEvent]:
+    async for ev in progress_stream(id, after=last_event_id):
+        yield ServerSentEvent(data=ev, event=ev.kind, id=str(ev.seq))   # data is JSON-encoded (pydantic OK)
+```
+- Built in: a 15 s keep-alive ping comment, `Cache-Control: no-cache` and `X-Accel-Buffering: no`. SSE also
+  works on POST.
+- Resuming: the browser sends `Last-Event-ID`. Use a monotonic `seq` per job so the stream can be replayed
+  from the DB, which makes reconnects lossless.
+- `data` and `raw_data` are mutually exclusive. 0.136.2 started validating SSE fields.
+- Release notes from 0.137 to 0.168 (third-party summary, https://www.skakarh.com/blog/fastapi-release-notes):
+  router internals refactor (0.137), **native OpenTelemetry (0.142)**, stricter form/body parsing
+  (0.147–0.162), dependency concurrency limits (0.163), request body/form size limits (0.164–0.165).
+  Pin the minor version; FastAPI is still 0.x and breaks in minors.
+
+### Pydantic 2.14 / pydantic-settings 2.16
+- Settings: `class Settings(BaseSettings): model_config = SettingsConfigDict(env_prefix="SITELESS_", env_file=".env")`.
+  Use `SecretStr` for `SERPER_API_KEY`, `OPENAI_API_KEY` and `LANGFUSE_SECRET_KEY` so they never reach logs.
+- Both require Python 3.10 or later; pydantic-settings needs 3.11 or later.
+
+### HTTP client (Serper) with httpx2
+```python
+client = httpx2.AsyncClient(base_url="https://google.serper.dev",
+    headers={"X-API-KEY": key.get_secret_value()},
+    timeout=httpx2.Timeout(15, connect=5),
+    limits=httpx2.Limits(max_connections=20, max_keepalive_connections=10))
+```
+- Create one client per process (FastAPI lifespan or worker startup) and close it at shutdown.
+- Retries: wrap with `stamina.retry(on=_is_retryable, attempts=4, timeout=60)` (simplest, with jitter by
+  default) or `tenacity` (`retry_if_exception`, `wait_random_exponential`). Retry only on 429, 5xx and
+  transport errors, never on 4xx. **[version-only]**
+- Rate limiting: `aiolimiter.AsyncLimiter(max_rate, 1)` sized per account, together with an
+  `asyncio.Semaphore` that caps concurrency. **[version-only]**
+
+### SQLAlchemy 2.1 (async) + psycopg 3
+Sources: https://www.sqlalchemy.org/blog/2026/01/21/sqlalchemy-2.1.0b1-released/ ,
+https://docs.sqlalchemy.org/en/21/changelog/migration_21.html (search excerpt)
+- **Python 3.11 or later**, and **greenlet is no longer installed by default**. Install `sqlalchemy[asyncio]`
+  or every async engine call fails.
+- 2.1 removes legacy `Query` APIs and changes typing. Mapped dataclasses no longer put implicit defaults in
+  `__dict__`.
+- 2.1.0 and 2.1.1 had a `selectinload()` many-to-many regression
+  (https://www.scoutapm.com/blog/sqlalchemy-2-1-selectinload-many-to-many-regression). Pin `>=2.1.10`.
+- Driver choice: `postgresql+psycopg://` (psycopg 3 async) versus `postgresql+asyncpg://`. **Recommend
+  psycopg 3.** One driver covers SQLAlchemy, Alembic and LISTEN (`AsyncConnection.notifies()`) and
+  procrastinate's `PsycopgConnector`. asyncpg benchmarks faster and is what pgqueuer is native to. psycopg 3
+  also has cleaner server-side prepare semantics behind PgBouncer.
+- Pattern: `create_async_engine(url, pool_pre_ping=True)` with `async_sessionmaker(expire_on_commit=False)`.
+  Use one session per request or per job, and never share a session across tasks.
+- Alembic 1.20: `alembic init -t async`. Run `alembic upgrade head` as a one-shot compose service (or at
+  worker start) before api/worker start.
+
+### OpenAI Agents SDK 0.28 (planner/critic)
+Source: https://openai.github.io/openai-agents-python/models/ , https://openai.github.io/openai-agents-python/tracing/
+- Structured output: `Agent(name=..., instructions=..., output_type=PlanModel)` then
+  `result = await Runner.run(agent, input)` and `result.final_output_as(PlanModel)`.
+  If a provider cannot accept a strict JSON schema, wrap it as `AgentOutputSchema(PlanModel, strict_json_schema=False)`.
+- **Any OpenAI-compatible provider (our default is OpenAI):**
+  ```python
+  client = AsyncOpenAI(base_url=s.llm_base_url, api_key=s.llm_api_key.get_secret_value(), max_retries=0)
+  model = OpenAIChatCompletionsModel(model=s.llm_model, openai_client=client)   # per-agent
+  # or globally: set_default_openai_client(client); set_default_openai_api("chat_completions")
+  ```
+  The SDK defaults to the **Responses API**, and many third-party endpoints 404 on it. Use the Chat
+  Completions model for non-OpenAI base URLs and Responses for real OpenAI. Docs advise one model shape per
+  workflow.
+- Providers without `json_schema` response_format fail with 400 `'response_format.type' ... ['text','json_object']`.
+  Document "provider must support JSON-schema structured outputs" in the README.
+- **Tracing:** by default traces upload to OpenAI using `OPENAI_API_KEY`, which gives 401s with non-OpenAI keys.
+  Options: `set_tracing_disabled(True)`, `set_tracing_export_api_key(...)`, or replace the processors with
+  `set_trace_processors([...])` (`add_trace_processor` adds to the defaults instead). Choose
+  `set_trace_processors` with Langfuse/OpenInference when the provider is not OpenAI.
+- Retries: `ModelSettings(retry=ModelRetrySettings(...))` with `retry_policies.retry_after()`. Set
+  `max_retries=0` on the AsyncOpenAI client so the runner alone owns retries.
+- Chat Completions edge cases: `finish_reason="length"` with no output raises `ModelBehaviorError`. Catch it
+  and fall back to a deterministic expansion.
+- LiteLLM/Any-LLM adapters exist (`openai-agents[litellm]`) but are "best-effort beta". Not needed when we
+  require an OpenAI-compatible endpoint.
+
+### Langfuse 5 + OpenInference
+Sources: https://langfuse.com/integrations/frameworks/openai-agents ,
+https://langfuse.com/docs/observability/sdk/upgrade-path/python-v4-to-v5
+```python
+from langfuse import get_client
+from openinference.instrumentation.openai_agents import OpenAIAgentsInstrumentor
+OpenAIAgentsInstrumentor().instrument()    # OTel spans -> Langfuse exporter
+langfuse = get_client()                    # reads LANGFUSE_PUBLIC_KEY/SECRET_KEY/HOST
+```
+- v5 needs Python 3.11 or later and **Langfuse Cloud or self-hosted 4.59 or later**. Self-hosted v3 servers
+  do not work.
+- Removed in v5: `set_current_trace_io()`; use `span.update(input=, output=)` on the root observation.
+  `api.scores.create` now takes `request=[CreateScoreRequest(...)]`.
+- Span batches are gzip-compressed (`LANGFUSE_OTEL_COMPRESSION=none` if a proxy objects).
+- Make it optional: instrument only when the `LANGFUSE_*` env vars are set, and `langfuse.flush()` at the end
+  of each job in the worker, which is a short-lived context.
+- Evals: `run_experiment()` records through OTel. Keep `sample_rate=1.0` for experiments.
+
+### MCP Python SDK 2.4
+Sources: https://py.sdk.modelcontextprotocol.io/whats-new/ , https://py.sdk.modelcontextprotocol.io/run/asgi/
+```python
+from mcp.server import MCPServer
+mcp = MCPServer("siteless")
+@mcp.tool()
+async def search_businesses(query: str, location: str, only_without_website: bool = True) -> list[Lead]: ...
+## stdio (Claude Desktop/Code):  mcp.run("stdio")
+## HTTP:  mcp.run("streamable-http", host=..., port=...)   # transport options live on run(), not the constructor
+```
+- Mounting inside FastAPI: build the app with `mcp.streamable_http_app()` at module level and mount it with
+  `Mount("/", ...)` after our own routes (or `/mcp` with `streamable_http_path="/"`). **The host app's
+  lifespan must `async with mcp.session_manager.run():`**, otherwise you get
+  `RuntimeError: Task group is not initialized`.
+- Out of the box only localhost Host headers are accepted. Behind a real hostname you get `421` until
+  `transport_security=TransportSecuritySettings(allowed_hosts=[...], allowed_origins=[...])` is set. Browser
+  clients need CORS `expose_headers=["Mcp-Session-Id"]` and the `Mcp-*` allow_headers.
+- v2 behaviour changes: sync `def` tools run on a worker thread. Only `ToolError` messages reach the model;
+  other exceptions read "Error executing tool". Streamable-HTTP lifespan runs **once** at startup, so pools
+  belong there. Testing: `async with Client(mcp) as c:` in memory, with no transport.
+- **Recommend shipping both**: stdio, to run as a local tool through `uvx`, and Streamable HTTP mounted in
+  the API. The stdio tools should call the REST API (or shared service layer) rather than duplicate logic.
+
+### Data hygiene libs
+- phonenumbers: `parse(raw, region=gl.upper())`, `is_valid_number`, and `format_number(..., E164)` as the
+  dedupe key. **[version-only]**
+- rapidfuzz: `fuzz.token_set_ratio(normalize(name_a), normalize(name_b))` within the same phone/cid/geo
+  cell. Version 4.0 is a new major. **[version-only]**
+- structlog: `structlog.configure(processors=[contextvars.merge_contextvars, add_log_level, TimeStamper(fmt="iso"), JSONRenderer()])`.
+  Bind `job_id` with `bind_contextvars`. **[version-only]**
+
+### Tests and tooling
+- pytest-asyncio 1.x: the `event_loop` fixture has been gone since 1.0. Configure
+  `asyncio_mode = "auto"` and `asyncio_default_fixture_loop_scope = "session"`, and mark DB tests with
+  `@pytest.mark.asyncio(loop_scope="session")` so a session-scoped engine/container shares one loop.
+  Source: https://pytest-asyncio.readthedocs.io/en/v1.4.0/reference/configuration.html
+- testcontainers: `PostgresContainer("postgres:19-alpine", driver="psycopg")`, session-scoped, run
+  `alembic upgrade` once, and roll back a transaction per test. **[version-only]**
+- ruff (lint + format) and mypy 2.x `--strict` on `src/`. Or replace mypy with pyright, since Langfuse
+  deprecations are flagged by `reportDeprecated` and mypy `--enable-error-code deprecated`.
+- uv 0.14: commit `uv.lock`, run `uv sync --locked` in CI and Docker, and use
+  `uv run --frozen pytest`. Workspaces (`[tool.uv.workspace] members=["backend", ...]`) only pay off with
+  several Python packages; a single `backend/pyproject.toml` is enough here.
+
+### 2. Postgres
+
+- **Latest major: 19** (GA 2026-11-19; https://yusmpgroup.com/news/postgresql-19-release-upgrade-plan,
+  https://www.osseva.io/blog/postgresql-end-of-life-support-providers). PG 18 is supported until
+  2030-11-14. Docker tags on Hub: `19`, `19-alpine`, `19.0-trixie`, and `18.7`.
+  - Choice: `postgres:18-alpine` if conservative, `postgres:19-alpine` if we want "latest". 19.0 is one month
+    old and shipped late with features pulled. **I'd pin `postgres:18`** for a demo repo unless a 19 feature
+    is needed; either works with everything below.
+  - **Docker pitfall since the 18 image:** the image's `VOLUME` moved to `/var/lib/postgresql`, with the data
+    dir in a versioned subdirectory. Mount the named volume at `/var/lib/postgresql`, not the old
+    `/var/lib/postgresql/data`, or set `PGDATA` explicitly
+    (https://pinepods.online/docs/next/Troubleshooting/PostgresMajorUpgrade/).
+- **pg_trgm for fuzzy dedupe:** `CREATE EXTENSION IF NOT EXISTS pg_trgm;` with
+  `CREATE INDEX ON places USING gin (norm_name gin_trgm_ops);`. Query with
+  `WHERE norm_name % :n AND similarity(norm_name, :n) > 0.6` (or `SET pg_trgm.similarity_threshold`).
+  Put the hard keys first (`cid`/`placeId` unique, E.164 phone), and use trigram + distance (lat/lng
+  bounding box, or `earthdistance`/PostGIS if needed) only for leftovers. Put `CREATE EXTENSION` in an Alembic
+  migration.
+- **Job queue, hand-rolled (recommended for this size):**
+  ```sql
+  UPDATE jobs SET status='running', locked_at=now(), attempts=attempts+1
+  WHERE id = (SELECT id FROM jobs WHERE status='queued' AND run_after<=now()
+              ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1)
+  RETURNING *;
+  ```
+  - Reclaim stale `running` rows whose `locked_at` is older than a timeout (worker crash). Make job steps
+    idempotent with per-query checkpoints, so a resumed job does not re-spend Serper credits.
+  - **LISTEN/NOTIFY is a wake-up signal only, never the source of truth.** Insert, then `pg_notify('jobs', id)`
+    in the same transaction (delivered on commit). Workers `LISTEN` and also poll every N seconds, because
+    notifications are lost while disconnected. Payload limit is 8000 bytes; send ids, not data.
+  - Progress: write `job_events(job_id, seq, kind, payload)` rows plus `pg_notify('job:'||id, seq)`. The SSE
+    endpoint replays from `seq > Last-Event-ID` and then waits on NOTIFY. This survives API restarts and
+    multiple API replicas.
+  - Pattern discussion: https://armordb.org/blog/postgresql-queue-options-comparison
+- **Libraries:**
+  - **procrastinate 3.12** (MIT, Python 3.11+, PG 13+; https://procrastinate.readthedocs.io/en/stable/):
+    mature, with async workers, retries, locks, periodic tasks and Django integration, and uses psycopg 3.
+    It owns its own schema and migrations, and is **looking for maintainers**.
+  - **pgqueuer 2.3.1** (https://janbjorge.github.io/pgqueuer/): minimal, asyncpg-native, SKIP LOCKED plus
+    trigger-driven NOTIFY, and good throughput. It is less mature, and its asyncpg-first design pushes a
+    second driver.
+  - Trade-off: a library saves maybe 150 lines but hides the very thing a reviewer or recruiter would want to
+    read, and couples us to its schema. **Recommend hand-rolled, about 150 LOC, with tests.** Mention
+    procrastinate as the upgrade path.
+
+### 3. Frontend (Next.js)
+
+| Package | Pin | Notes |
+|---|---|---|
+| next / eslint-config-next | 16.5.3 | Node >= 20.9; peer `react ^19` |
+| react / react-dom | 19.3.1 | |
+| typescript | **5.9.x recommended** (latest tag is 7.1.2) | TS 7 is the Go compiler. Next's integration uses the JS API (vercel/next.js #81472); use `tsgo --noEmit` in CI only if we want speed |
+| tailwindcss | 4.3.5 | CSS-first config |
+| shadcn (CLI) | 4.24.1 | |
+| @tanstack/react-query | 5.108.9 | |
+| @tanstack/react-table | 9.3.1 latest (8.x still available) | see below |
+| react-map-gl | 8.1.3 (`react-map-gl/maplibre`) or `@vis.gl/react-maplibre` 8.1.3 | |
+| maplibre-gl | 6.23.0 | |
+| motion | 15.0.3 (`framer-motion` is the same version, legacy name) | **[version-only]** |
+| zod | 4.6.7 | **[version-only]** |
+| cmdk | 1.1.1 | **[version-only]** |
+| eslint 10.17.0 / @biomejs/biome 2.6.11 | | |
+| vitest 5.1.2 / @playwright/test 1.66.1 | | **[version-only]** |
+| openapi-typescript 7.13.0 / openapi-fetch 0.17.0 | | **[version-only]** |
+| pnpm | 12.30.1 | |
+
+- **Next 16** (https://nextjs.org/blog/next-16, https://makerkit.dev/blog/tutorials/nextjs-16): Turbopack is
+  the default bundler. Cache Components (`"use cache"`) are opt-in, and dynamic is the default. `proxy.ts`
+  replaces `middleware.ts`. Async `params`/`searchParams` are required. `next lint` and the `eslint` config
+  key are removed (https://nextjs.org/docs/app/api-reference/config/eslint). Turbopack FS cache is stable in
+  16.1.
+  - Our app is a client-heavy dashboard. Server components handle the shell and the initial job fetch;
+    the map, table and live stream are client components under `"use client"`.
+- **Linting:** use flat `eslint.config.mjs` with `eslint-config-next` (core-web-vitals + typescript), run as
+  `eslint .`. Or use Biome 2 for lint and format, which is faster with fewer deps but lacks the Next rules.
+  **Recommend ESLint**, so `@next/next` and react-hooks rules apply, with Prettier or Biome as formatter only.
+- **Tailwind v4 + shadcn** (https://ui.shadcn.com/docs/tailwind-v4, https://ui.shadcn.com/docs/installation/manual):
+  no `tailwind.config.js`. `globals.css` uses `@import "tailwindcss"; @import "tw-animate-css";
+  @custom-variant dark (&:is(.dark *)); @theme inline {...}`. Colours are OKLCH CSS variables, and
+  `tailwindcss-animate` has been replaced by `tw-animate-css`. Init with `pnpm dlx shadcn@latest init`.
+  shadcn can now build on Radix or Base UI primitives.
+- **TanStack Table v9** (https://daily.dev/posts/6uxnt55pw, shadcn-svelte #2837): features are imported as
+  plugins, the state model is new, and memory use is much lower. The shadcn data-table docs and most examples
+  are v8, and the v9 alpha had a React `setState`-during-render issue (#6224). **Decision: pin `@tanstack/react-table@^8`**
+  to match shadcn's recipe, unless we build the table from scratch. Use `@tanstack/react-virtual` for
+  thousands of rows.
+- **Map:** `import Map, { Source, Layer } from "react-map-gl/maplibre"` and `import "maplibre-gl/dist/maplibre-gl.css"`.
+  react-map-gl 8.x supports MapLibre 6 ESM, and `@vis.gl/react-maplibre` is the same code without Mapbox
+  (https://makewithmaplibre.com/sdks/react-map-gl/). Render pins as a GeoJSON `Source` with a `circle`
+  layer and `cluster: true`, not as thousands of `<Marker>` DOM nodes. The component must be client-only
+  (`dynamic(() => import(...), { ssr: false })`).
+- **Keyless tiles:** OpenFreeMap public instance, with **no key and no request limits**
+  (https://openfreemap.org/). Styles: `https://tiles.openfreemap.org/styles/liberty`, `/positron` (light,
+  good for data overlays) and `/bright`; there is also a dark style. Attribution to OpenMapTiles and OSM is
+  required. Protomaps (`@protomaps/basemaps` 5.7.2, `pmtiles` 4.5.0) is the self-host option: one `.pmtiles`
+  file on any static host or S3. **Recommend OpenFreeMap positron/dark by default, with `NEXT_PUBLIC_MAP_STYLE_URL` to override.**
+- **SSE in the browser:** native `EventSource` against the FastAPI endpoint. In dev, proxy it through a Next
+  `rewrites()` to avoid CORS (EventSource cannot send custom headers, so auth uses a cookie or query
+  token). In a `useEffect`, add `addEventListener("place", ...)` per event type and close on unmount, then
+  `queryClient.setQueryData` to merge rows into the React Query cache. Do not route SSE through a Next Route
+  Handler unless needed, because it holds a server function open.
+- **Typed API client:** FastAPI produces `/openapi.json`. Generate types with
+  `openapi-typescript http://localhost:8000/openapi.json -o src/lib/api/schema.d.ts`, then call
+  `createClient<paths>({ baseUrl })` from openapi-fetch. In CI, regenerate and fail on `git diff --exit-code`
+  so drift is caught. **[version-only]**
+- zod 4: validate env (`NEXT_PUBLIC_*`) and form inputs. API responses are already typed by openapi-typescript,
+  so do not duplicate them as zod schemas. **[version-only]**
+- motion: `import { motion, AnimatePresence } from "motion/react"`. Respect `useReducedMotion`. **[version-only]**
+- cmdk powers the shadcn `<Command>` (⌘K palette over jobs and saved searches). **[version-only]**
+- Tests: vitest with jsdom/happy-dom for units, and Playwright e2e against the compose stack with Serper
+  stubbed (`SERPER_BASE_URL` pointing at a fake). Playwright 1.66 is a peer-optional dep of next.
+
+### 4. Serper Maps API
+
+Sources: https://serper.dev/ (landing page samples), the unofficial reference compiled from Playground
+observation on 2026-08-08 (https://gist.github.com/eric6356/abe459018387c5419d103244c9daf5d7),
+https://www.orthogonal.com/api/serper/google-maps-search , https://docs.keyapi.ai/en/google/maps .
+Serper publishes no public API reference page (`serper.dev/pricing` returned 404 to Firecrawl), so treat the
+field list as observed, not contractual.
+
+- `POST https://google.serper.dev/maps`, header `X-API-KEY`, JSON body. (GET with `?apiKey=` also works;
+  don't use it, because the key ends up in logs.)
+- **Request:** `q` (required for search), `ll` = `"@lat,lng,zoomz"` (e.g. `@40.7455,-74.0083,14z`, zoom
+  3–21), `placeId` or `cid` (exact lookup instead of `q`), `hl` (language), `gl` (country), `page`
+  (1-based), `num`, `location`, `autocorrect`. **`ll` is effectively required for `page > 1`**; keep every
+  non-page param identical across pages.
+- **Response:** `{searchParameters, ll, places:[...], credits}`. Each place can include `position, title,
+  address, latitude, longitude, rating, ratingCount, type, types[], website, phoneNumber, description,
+  openingHours{day:str}, thumbnailUrl, cid, fid, placeId` (+ `category` on some verticals). Any field may be
+  missing. Model every field except `title` as optional and treat a missing `website` as the core signal.
+- **Batch:** the POST body can be an array of up to 100 queries, and the response is an array. **Failed items
+  return HTTP 200 with `{"error":{"message","statusCode"}}`**, so always inspect the body.
+- **Credits:** the response carries `credits`. Observations conflict: the gist saw **3 credits per Maps call**,
+  while orthogonal's sample shows 1. **Read `credits` from every response and persist it per job** rather
+  than hard-coding a cost.
+- **Pricing:** 2,500 free queries on signup (one-time, no card). Prepaid packs from about **$50 / 50k credits
+  ($1.00/1k)** down to **$0.30/1k** at volume ($1,250 / 2.5M at about $0.50/1k is listed). Credits expire
+  after **6 months** (https://apiserpent.com/blog/serper-pricing-credits-explained,
+  https://composio.dev/content/best-serp-apis).
+- **Rate limits:** the landing page quotes up to **200 queries/second** on the top tier, with lower tiers
+  lower and "contact us for higher concurrency". Default to about 5 concurrent requests with an `aiolimiter`
+  cap configurable by env, and back off on 429.
+- Related endpoint: `/reviews` (`cid`/`fid`/`placeId`, cursor `nextPageToken`) for a future "enrich" feature.
+
+### 5. CI / Docker
+
+| Action | Latest | Notes |
+|---|---|---|
+| actions/checkout | **v7.0.1** | gitleaks docs still show v6. Use v7 (Node 24) |
+| astral-sh/setup-uv | v10.4.2 | `with: enable-cache: true, python-version: "3.13"` then `uv sync --locked` |
+| actions/setup-node | v7.2.0 | `node-version: 22` (or 24), `cache: pnpm` (needs pnpm installed first) |
+| pnpm/action-setup | v6.1.1 | reads `packageManager` from package.json; put it **before** setup-node |
+| gitleaks/gitleaks-action | v3.0.0 | Node 24 runtime. v2 stops working because GitHub removed Node 20 from runners on 2026-09-16 |
+| docker/setup-buildx-action v4.4.1, docker/build-push-action v7.4.0, actions/cache v6.1.0 | | |
+
+- **gitleaks-action licence** (https://github.com/gitleaks/gitleaks-action): `GITLEAKS_LICENSE` is **required
+  only for repos owned by an Organization. Personal-account repos need none.** v2+ is under a proprietary
+  licence (pre-v2 was MIT). Needs `fetch-depth: 0` and `GITHUB_TOKEN`. Alternative with no licence question:
+  run the gitleaks CLI binary or `pre-commit` gitleaks hook directly (`gitleaks git --redact`), since the
+  CLI is MIT.
+- Docker compose in Actions: `docker compose` v2 is preinstalled on ubuntu-latest. Use
+  `docker compose up -d --wait` (waits for healthchecks), run e2e, then `docker compose logs` on failure
+  and `down -v`. Define `healthcheck:` for `db` (`pg_isready`) and `api` (`/healthz`), and use
+  `depends_on: condition: service_healthy`.
+- Images: Python uses `ghcr.io/astral-sh/uv` as the builder stage, runs `uv sync --locked --no-dev` into
+  `/app/.venv`, and runs on `python:3.13-slim` **with `ca-certificates` installed (httpx2/truststore)** as a
+  non-root user. Next uses `output: "standalone"` with a `node:22-alpine` runner.
+- Suggested jobs: `backend` (ruff check, ruff format --check, mypy, pytest with testcontainers),
+  `frontend` (eslint, tsc --noEmit, vitest, build, openapi drift check), `e2e` (compose + Playwright,
+  path-filtered or nightly), `secrets` (gitleaks). Pin actions to major tags, or SHAs plus Dependabot for
+  supply-chain hardening.
+
+### 6. Open items / not verified this session
+- Exact Serper Maps credit cost (1 vs 3) and tier rate limits: confirm with a real call (`credits` field).
+- rapidfuzz 4.0, mypy 2.x, vitest 5, zod 4.6, motion 15 and TanStack v9 changelogs were not read in full.
+- Whether shadcn has published a v9-based data-table recipe was not checked.
+- Next.js and TS 7 compatibility status beyond the open issue was not checked.
 
 ## 4. Design brief
 

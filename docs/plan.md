@@ -13,8 +13,8 @@ an MCP server. A Next.js app (`apps/web`) talks to the API with a client generat
 OpenAPI schema and follows runs live over SSE. With no keys configured, everything runs on
 recorded synthetic fixtures (demo mode).
 
-**Tech stack:** Python 3.13, FastAPI, Pydantic v2 + pydantic-settings, httpx, psycopg 3,
-PostgreSQL 17 with `pg_trgm`, OpenAI Agents SDK, `mcp` (FastMCP), phonenumbers, structlog;
+**Tech stack:** Python 3.13, FastAPI (built-in SSE), Pydantic v2 + pydantic-settings, httpx2,
+psycopg 3, PostgreSQL 18 with `pg_trgm`, OpenAI Agents SDK, `mcp` v2 (`MCPServer`), phonenumbers, structlog;
 Next.js (App Router), TypeScript strict, Tailwind v4, TanStack Query and Table, MapLibre with
 OpenFreeMap tiles, motion, cmdk; Docker Compose; GitHub Actions.
 
