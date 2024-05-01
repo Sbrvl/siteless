@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -6,6 +7,14 @@ from pydantic import ValidationError
 from siteless.settings import Settings
 
 TOKEN = "t" * 32
+ENV_EXAMPLE = Path(__file__).parents[3] / ".env.example"
+
+
+@pytest.fixture(autouse=True)
+def clean_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep the developer's shell variables out of these tests."""
+    for name in Settings.model_fields:
+        monkeypatch.delenv(name.upper(), raising=False)
 
 
 def make(**overrides: Any) -> Settings:
@@ -52,3 +61,24 @@ def test_reads_environment(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_caps_must_be_positive() -> None:
     with pytest.raises(ValidationError):
         make(run_max_queries=0)
+
+
+def test_env_example_starts_in_demo_mode() -> None:
+    settings = Settings(_env_file=ENV_EXAMPLE)
+    assert settings.demo_mode is True
+    assert settings.api_token is None
+
+
+def test_blank_secrets_count_as_absent() -> None:
+    settings = make(serper_api_key="  ", api_token="")
+    assert settings.demo_mode is True
+    assert settings.api_token is None
+
+
+@pytest.mark.parametrize("host", ["LOCALHOST", "[::1]", " 127.0.0.1 "])
+def test_local_host_spellings_need_no_token(host: str) -> None:
+    assert make(api_host=host).api_host in {"localhost", "::1", "127.0.0.1"}
+
+
+def test_private_network_allows_tokenless_bind() -> None:
+    assert make(api_host="0.0.0.0", api_private_network=True).api_token is None

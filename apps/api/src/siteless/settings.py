@@ -7,18 +7,23 @@ from pydantic import PositiveFloat, PositiveInt, SecretStr, field_validator, mod
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+SECRET_FIELDS = ("serper_api_key", "llm_api_key", "api_token")
 MIN_TOKEN_LENGTH = 32
 
 
 class Settings(BaseSettings):
     """Every setting maps to an upper-case environment variable of the same name."""
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # Later files win: the repository root .env, then one next to the working directory.
+    model_config = SettingsConfigDict(
+        env_file=("../../.env", ".env"), env_ignore_empty=True, extra="ignore"
+    )
 
     serper_api_key: SecretStr | None = None
     llm_api_key: SecretStr | None = None
     llm_base_url: str = "https://api.openai.com/v1"
     llm_model: str = "gpt-5-mini"
+    search_country: str = "ca"
 
     database_url: str = "postgresql://siteless:siteless@localhost:5432/siteless"
 
@@ -26,6 +31,8 @@ class Settings(BaseSettings):
     api_port: PositiveInt = 8000
     api_token: SecretStr | None = None
     web_origin: str = "http://localhost:3000"
+    # Set only inside Docker Compose, which publishes ports on the host's loopback address.
+    api_private_network: bool = False
 
     run_max_queries: PositiveInt = 150
     run_max_usd: PositiveFloat = 1.00
@@ -35,6 +42,18 @@ class Settings(BaseSettings):
     def demo_mode(self) -> bool:
         """Without a Serper key, runs replay recorded fixtures and spend nothing."""
         return self.serper_api_key is None
+
+    @field_validator(*SECRET_FIELDS, mode="before")
+    @classmethod
+    def _blank_secret_is_absent(cls, value: object) -> object:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @field_validator("api_host")
+    @classmethod
+    def _normalise_host(cls, host: str) -> str:
+        return host.strip().strip("[]").lower()
 
     @field_validator("api_token")
     @classmethod
@@ -46,7 +65,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _exposed_api_needs_token(self) -> Self:
-        if self.api_host not in LOCAL_HOSTS and self.api_token is None:
+        exposed = self.api_host not in LOCAL_HOSTS and not self.api_private_network
+        if exposed and self.api_token is None:
             msg = (
                 f"API_HOST={self.api_host} exposes the API beyond this machine; "
                 "set API_TOKEN to a random string of at least 32 characters"
