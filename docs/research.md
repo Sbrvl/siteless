@@ -3,10 +3,16 @@
 Gathered with Firecrawl in December 2026. Every claim links to its source. Claims marked
 VERIFY came only from secondary sources and are checked before the README states them.
 
+Sections 1 to 4 are the raw findings. Where they disagree with [decisions.md](decisions.md) or
+[plan.md](plan.md) (for example on dedupe thresholds, the ORM, the basemap, keys in the browser,
+"search this area", export formats, Serper "searches" versus credits, or a shortcut key), the
+decision log and the plan win; the findings are kept as gathered.
+
 ## What changed the plan
 
 - **Off-category junk is the top complaint** about existing tools (75 to 80% irrelevant results
-  in one report). This is why the critic agent exists and why it is evaluated (decisions D4).
+  in one report). The critic agent removes off-target search terms before any spend, and results
+  whose category does not match the niche are scored down with a visible reason (D4, plan PR 7).
 - **About 120 results per query is the ceiling**, so big cities come back thin. The planner
   splits a region into cities and a niche into sub-niches (D4).
 - **Duplicates are common** (one user kept 30 of 287 rows). Place ID first, then trigram

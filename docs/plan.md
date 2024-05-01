@@ -1,8 +1,5 @@
 # siteless implementation plan
 
-> For agentic workers: implement one PR at a time with superpowers:subagent-driven-development
-> or superpowers:executing-plans. Each PR is one branch in its own git worktree, test-first.
-
 **Goal:** turn a ~900-line Streamlit script into siteless, a self-hostable engine that finds
 local businesses with no real web presence, explains each lead, and can be driven from a web UI
 or from any MCP client.
@@ -41,11 +38,13 @@ and the design brief in research.md section 4.
 The inputs no single PR's happy path exercises, most likely to hurt a user first:
 
 1. A listed "website" that is a Google redirect (`/url?q=`), a Facebook page or a
-   `business.site` page: must not count as a real website (PR 4 tests each).
+   `business.site` page: a redirect is unwrapped and judged by its target, and social or free
+   builder pages never count as a real website (PR 4 tests each).
 2. The same business returned by two queries with different place IDs or slightly different
    names ("Plomberie Roy" vs "Plomberie Roy Inc."): stored once (PR 6 test).
 3. Serper returning 429 or 5xx mid-run, or the worker being killed mid-run: the run resumes or
-   fails cleanly without double-charging or losing leads (PR 3 and PR 7 tests).
+   fails cleanly without losing leads, and queries already paid for are served from the Postgres
+   cache on retry (PR 3, PR 6 and PR 7 tests).
 4. An LLM plan with hundreds of queries or off-target terms: capped and filtered before any paid
    call (PR 5 test and eval).
 5. A business name starting with `=` or containing accents, exported to CSV and opened in Excel:
@@ -67,12 +66,14 @@ This document, [decisions.md](decisions.md), [research.md](research.md),
 **Interfaces produced:**
 - `class Settings(BaseSettings)` with `serper_api_key: SecretStr | None`,
   `llm_api_key: SecretStr | None`, `llm_base_url: str = "https://api.openai.com/v1"`,
-  `llm_model: str`, `database_url: str`, `api_host: str = "127.0.0.1"`, `api_port: int = 8000`,
+  `llm_model: str = "gpt-5-mini"`, `search_country: str = "ca"`, `database_url: str`, `api_host: str = "127.0.0.1"`, `api_port: int = 8000`,
   `api_token: SecretStr | None`, `web_origin: str = "http://localhost:3000"`,
   `run_max_queries: int = 150`, `run_max_usd: float = 1.00`, `serper_rps: float = 5.0`,
-  `langfuse_public_key`, `langfuse_secret_key`, `langfuse_host` (all optional).
-  Property `demo_mode: bool` is true when `serper_api_key` is unset. A validator refuses a
-  non-local `api_host` without an `api_token` of at least 32 characters.
+  `api_private_network: bool = False`. Langfuse settings arrive with the tracing work in PR 5.
+  Property `demo_mode: bool` is true when `serper_api_key` is unset or blank. A validator refuses
+  a non-local `api_host` without an `api_token` of at least 32 characters unless
+  `api_private_network` is set (compose only, D8). Logging and the CLI arrive with their first
+  caller in PR 7, and the Postgres CI service with the schema in PR 6.
 - `get_settings() -> Settings` (cached).
 - `configure_logging(json: bool) -> None`.
 - CLI `siteless {api,worker,mcp,migrate}` (subcommands filled in by later PRs).
@@ -164,17 +165,21 @@ a `workflow_dispatch` job re-records with a live key.
 **Files:** `siteless/db/{pool,migrate,repo,queue}.py`, `siteless/db/migrations/0001_init.sql`,
 `tests/db/*`.
 
-**Schema:** `runs` (id, niche, region, status, plan jsonb, estimate jsonb, cost jsonb, attempts,
-lease_until, error, created_at, started_at, finished_at), `run_events` (id bigserial, run_id,
-kind, payload jsonb, created_at), `places` (id, place_id unique, name, address, lat, lng, phone
-e164, website, presence, signals, category, rating, review_count, score, reasons, first_seen_at,
-last_seen_at), `run_places` (run_id, place_id, is_new), `serper_cache` (key, body, created_at).
-`pg_trgm` index on `name || ' ' || address`.
+**Schema:** `runs` (id uuid, niche, region, status, plan jsonb, estimate jsonb, cost jsonb,
+attempts, worker_id, lease_until, cancel_requested, error, created_at, started_at, finished_at),
+`run_events` (id bigserial, run_id → runs, kind, payload jsonb, created_at), `places` (id bigserial
+primary key, place_id with a unique index where not null, cid, name, address, city, region, lat,
+lng, phone_e164, website, presence, signals, category, rating, review_count, score, reasons,
+status (new, contacted, skipped, won), note, first_seen_at, last_seen_at), `run_places`
+(run_id → runs, place_pk → places.id, is_new, primary key on both), `serper_cache` (key, body,
+created_at). `pg_trgm` GIN index on `lower(name || ' ' || address)`.
 
 **Interfaces produced:** `upsert_leads(conn, run_id, leads) -> UpsertResult(new: int,
-merged: int)` (exact match on place_id, else trigram similarity >= 0.75 on name+address within
-the same city); `claim_next_run(conn, worker_id, lease_seconds) -> Run | None`
-(`FOR UPDATE SKIP LOCKED`, reclaims expired leases, gives up after 3 attempts);
+merged: int)` (exact match on place_id or cid, then on E.164 phone, else trigram similarity
+>= 0.75 on name and address within the same city); `claim_next_run(conn, worker_id,
+lease_seconds) -> Run | None` (`FOR UPDATE SKIP LOCKED`, reclaims expired leases, gives up after
+3 attempts); `renew_lease(conn, run_id, worker_id, lease_seconds) -> bool` (false when another
+worker owns the run, which makes the caller stop);
 `append_event(conn, run_id, kind, payload)`; `events_since(conn, run_id, after_id)`;
 `PostgresCache`.
 
@@ -187,10 +192,15 @@ claimers never get the same run; an expired lease is reclaimed.
 **Files:** `siteless/runner.py`, `siteless/worker.py`, `siteless/api/{app,routes,sse,auth}.py`,
 `siteless/exporters.py`, tests.
 
-**Endpoints:** `POST /plans` (plan + estimate, no spend), `POST /runs` (from a plan),
+**Endpoints:** `POST /plans` (plan + estimate; no Serper spend, and the LLM cost of planning,
+a fraction of a cent, is recorded on the plan), `POST /runs` (from a plan),
 `GET /runs`, `GET /runs/{id}`, `GET /runs/{id}/leads?presence=&min_score=&sort=`,
 `GET /runs/{id}/events` (SSE, honours `Last-Event-ID`), `POST /runs/{id}/cancel`,
-`GET /runs/{id}/export?format=csv|json|hubspot`, `GET /health`. Sort fields are allowlisted.
+`GET /runs/{id}/export?format=csv|json|hubspot`, `PATCH /places/{id}` (status and note, D14),
+`GET /health` (reports demo or live mode and which keys are set, never their values). Sort
+fields are allowlisted. Results whose normalised category does not match the niche are kept but
+scored down with the reason shown, so off-category junk sinks instead of disappearing. Demo-mode
+runs record zero credits and zero dollars.
 
 **Tests:** end-to-end run in demo mode produces leads and events; cancel stops a run; a run
 exceeding `run_max_usd` stops with status `capped`; SSE replay after reconnect; CSV has a BOM
@@ -198,17 +208,18 @@ and escapes formulas; a second identical run marks zero places new.
 
 ## PR 8. feat(mcp): MCP server
 
-Tools `find_leads(niche, region, max_usd)` (returns the estimate and refuses above the cap),
-`get_run(run_id)`, `export_run(run_id, format)`; stdio by default, streamable HTTP behind the
+Tools `plan_leads(niche, region)` (returns the plan and the cost estimate, spends no Serper
+credits), `find_leads(plan_id, max_usd)` (starts the run; refuses when the estimate exceeds
+`max_usd` or the server cap), `get_run(run_id)`, `export_run(run_id, format)`; stdio by default, streamable HTTP behind the
 API token. Docs in `docs/mcp.md` with Claude Code, Claude Desktop and Cursor config.
 Tests with the SDK's in-memory client.
 
 ## PR 9a. feat(web): design system, app shell and smart search bar
 
-No data fetching, so it is built in parallel with the backend. Next.js app with design tokens from the brief (warm neutrals, one terracotta accent, Geist and
-Instrument Serif, 150 to 250 ms ease-out), dark mode, typed API client, the three-part search
-bar (Niche, Where, Filters) with plan preview and cost estimate, and the run page: staged
-progress header, list and map side by side with hover sync, pins arriving live.
+No data fetching, so it is built in parallel with the backend. Next.js app with design tokens
+from the brief (warm neutrals, one terracotta accent, Geist and Instrument Serif, 150 to 250 ms
+ease-out), dark mode, the app shell, the three-part search bar (Niche, Where, Filters), the
+command palette, and designed empty, loading and error states.
 Tests: vitest for the search parser and components, Playwright smoke test.
 
 ## PR 9b. feat(web): plan preview and the live run page
@@ -217,10 +228,12 @@ The typed API client generated from the OpenAPI schema, the plan preview with th
 estimate, and the run page: staged progress over SSE, list and map side by side with hover
 sync, pins arriving live.
 
-## PR 10. feat(web): leads table, onboarding and command palette
+## PR 10. feat(web): leads table, lead status and onboarding
 
 Notion-style leads table (typed columns, filter chips, saved views, side panel with reasons),
-first-run onboarding in three steps, settings, command palette and shortcut sheet.
+lead status and notes, first-run onboarding in three steps, and a settings page. Keys are
+never entered or stored in the browser: onboarding and settings show which keys the server has
+(from `/health`), how to set each one in `.env`, and a live check.
 
 ## PR 11. chore: compose, demo mode by default, docs
 

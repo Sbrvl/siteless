@@ -1,9 +1,10 @@
 # Decision log
 
-Each decision below was answered independently by five reviewers with different priorities
-(staff engineer, product designer, security reviewer, a hiring manager skimming the repo,
-and a skeptical freelancer who would actually use the tool). Where they disagreed, the
-disagreement and the tie-break are recorded. Research behind these calls is in
+Each decision below was argued through five separate review passes, each written from one
+defined perspective (staff engineer, product designer, security reviewer, a hiring manager
+skimming the repo, and a freelancer who would use the tool). They are perspectives, not
+interviews with real people. Where they disagreed, the disagreement and the tie-break are
+recorded. Research behind these calls is in
 [research.md](research.md).
 
 ## D1. No hosted demo; a keyless demo mode instead
@@ -22,9 +23,12 @@ never real businesses.
 ## D2. Job queue: Postgres, hand-rolled, no Redis
 
 **Decision:** each run row is its own job. Workers claim with `SELECT ... FOR UPDATE SKIP
-LOCKED`, hold a lease that expires, and retry up to a maximum attempt count before marking
-the run failed. Progress is written to a `run_events` table; the API streams it over SSE and
-replays from `Last-Event-ID` after a reconnect.
+LOCKED`, hold a lease that they renew while working (a renewal only succeeds for the worker
+that owns the lease), and retry up to a maximum attempt count before marking the run failed.
+Workers poll once a second; `LISTEN/NOTIFY` is only added if polling proves too slow. Progress
+is written to a `run_events` table; the API streams it over SSE and replays from
+`Last-Event-ID` after a reconnect. A retried run does not pay twice for queries it already
+made, because every Serper response is cached in Postgres before it is used.
 
 **Why:** unanimous on Postgres. One fewer service to run and secure, runs survive restarts,
 and paid work is never lost in memory. The staff engineer's caveat is adopted: if the queue
@@ -91,7 +95,7 @@ staff engineer argued for psycopg 3 with SQL; the freelancer had no preference.
 row models, and numbered plain-SQL migrations applied by a small runner.
 
 **Why:** the work this app does in the database is Postgres-specific: `ON CONFLICT` upserts,
-`pg_trgm` similarity for fuzzy dedupe, `FOR UPDATE SKIP LOCKED`, `LISTEN/NOTIFY`. Written in SQL
+`pg_trgm` similarity for fuzzy dedupe, `FOR UPDATE SKIP LOCKED`. Written in SQL
 these are readable and reviewable; through an ORM they are escape hatches. The hiring-manager
 view's real concern was "pick one and justify it", which this entry does. The security view's
 concern (parameterised SQL, allowlisted sort columns) is a review rule in either case.
@@ -101,9 +105,12 @@ fuzzy dedupe is a trigram problem. Unanimous that adding embeddings here would b
 
 ## D8. Auth: localhost by default, one optional token
 
-**Decision:** the API binds to 127.0.0.1. If `SITELESS_API_TOKEN` is set (at least 32
-characters, compared in constant time), the API requires it as a bearer token and may bind to
-other addresses; without a token it refuses to bind to a non-local address. MCP over stdio needs
+**Decision:** the API binds to 127.0.0.1. If `API_TOKEN` is set (at least 32 characters,
+compared in constant time), the API requires it as a bearer token and may bind to other
+addresses; without a token it refuses to bind to a non-local address. The one exception is
+inside Docker Compose: the container must listen on 0.0.0.0, so compose sets
+`API_PRIVATE_NETWORK=true`, which allows a tokenless bind and is only safe because compose
+publishes the ports on 127.0.0.1 of the host. MCP over stdio needs
 no token; MCP over HTTP uses the same token. CORS allows only the configured web origin.
 Postgres is never published outside the compose network. No user accounts.
 
@@ -112,8 +119,8 @@ Postgres is never published outside the compose network. No user accounts.
 ## D9. Three features beyond the brief
 
 1. **Cost estimate before every run, and a hard spend cap** enforced in the worker.
-2. **"New since last run"**: re-running a search marks places not seen before, which no
-   open-source competitor offers (paid tools charge for it).
+2. **"New since last run"**: re-running a search marks places not seen before. None of the
+   open-source tools found in research offer it; paid tools charge for it.
 3. **Lead score from 0 to 100 with plain-language reasons** (presence label, review volume and
    rating, phone validity, category fit).
 
@@ -126,28 +133,50 @@ checklist (noise; the README and export header state the user's obligations inst
 
 ## D10. Frontend data: React Query against the API, typed from OpenAPI
 
-**Decision:** the browser talks to the FastAPI service directly using a client generated from
-its OpenAPI schema (`openapi-typescript`), with a CI check that the generated types are current.
-Live progress uses `EventSource`. Server components render only the page shell.
+**Decision:** the browser calls the API through the web app's own origin: a Next.js rewrite
+forwards `/api/*` to the FastAPI service, and when `API_TOKEN` is set, Next.js middleware adds
+the bearer header on the server side. The client is generated from the API's OpenAPI schema
+(`openapi-typescript`), with a CI check that the generated types are current. Live progress uses
+`EventSource` against the same origin. Server components render only the page shell.
 
-**Why:** unanimous. Proxying through Next.js route handlers duplicates the API, makes SSE
-fragile, and would create a server that holds the token.
+**Why:** `EventSource` cannot send an `Authorization` header, and a token kept in the browser
+would be readable by any script on the page. A rewrite is not a second API: it forwards
+requests unchanged and keeps SSE streaming. Hand-written route handlers that re-implement
+endpoints were rejected. Protecting the web app itself when it is exposed is a deployment
+concern (a reverse proxy with authentication), documented in the deploy guide.
 
 ## D11. Exports
 
-CSV is UTF-8 with a BOM so Excel keeps accents (freelancer view), and every cell starting with
-`= + - @`, tab or carriage return is escaped against formula injection (security view). JSON is
-the API's own schema. The CRM format matches HubSpot's company import columns. Every export
-carries a header comment pointing to the anti-spam obligations.
+CSV is UTF-8 with a BOM so Excel keeps accents (freelancer view). Cells are escaped against
+formula injection (security view) when they start with `=`, `@`, tab or carriage return, or with
+`+` or `-` followed by anything other than a phone number, so E.164 numbers like `+15145550123`
+export unchanged. JSON is the API's own schema. The CRM format matches HubSpot's company import
+columns. Files contain data only; the anti-spam obligations are stated in the README and next to
+the export button, because a comment line would break Excel and CRM imports and invalidate
+JSON.
 
-## D12. Process substitutions
+## D12. Scope: Canada first
 
-The brief asked for Poteto's adversarial-review and unslop, gstack and compound-engineering
-skills. They are not installed in this environment. Each PR is instead reviewed by a fresh
-reviewer agent that has not seen the work (architecture, correctness, simplicity) and by the
-Codex CLI, with findings posted as line comments on the PR.
+**Decision:** v1 searches Canada (`gl=ca`), validates phone numbers as Canadian, and plans in
+English and Canadian French. The country is one setting (`SEARCH_COUNTRY`), so other countries
+are a later change to the planner prompt and phone region, not a rewrite.
 
-## D13. Name
+**Why:** the original tool, its fixtures and its evals are Canadian, and Quebec French is where
+the planner adds the most value. Supporting every country at once would make the evals
+meaningless.
+
+## D13. Live mode needs both keys
+
+**Decision:** without a Serper key, siteless runs in demo mode. With a Serper key but no LLM key,
+it refuses to start live runs and says which variable to set, rather than guessing a plan.
+
+## D14. Lead status lives in siteless
+
+Users triage leads (new, contacted, skipped, won) and add a note. These two columns live on
+the place, are editable from the table and over the API, and are carried into exports. This is
+the minimum that makes the tool usable without a CRM, and it is not a CRM.
+
+## D15. Name
 
 The project is renamed from "Google-Maps-Scraper" to **siteless**: it does not scrape Google,
 and the old name put a trademark in the repo name. Research found an unrelated repository
