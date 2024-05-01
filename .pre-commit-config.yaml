@@ -1,0 +1,19 @@
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+  - repo: local
+    hooks:
+      - id: api-ruff
+        name: ruff (api)
+        entry: bash -c 'cd apps/api && uv run ruff check --fix . && uv run ruff format .'
+        language: system
+        files: ^apps/api/
+        pass_filenames: false
+      - id: api-mypy
+        name: mypy (api)
+        entry: bash -c 'cd apps/api && uv run mypy'
+        language: system
+        files: ^apps/api/.*\.py$
+        pass_filenames: false
