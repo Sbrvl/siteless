@@ -1,0 +1,154 @@
+{
+  "request": {
+    "q": "plumber Laval, QC",
+    "gl": "ca",
+    "hl": "en",
+    "page": 1
+  },
+  "response": {
+    "searchParameters": {
+      "q": "plumber Laval, QC",
+      "gl": "ca",
+      "hl": "en",
+      "page": 1,
+      "type": "maps",
+      "engine": "google"
+    },
+    "places": [
+      {
+        "position": 1,
+        "title": "Plomberie Dubois Inc.",
+        "address": "2150 Boulevard des Laurentides, Laval, QC H7M 2R1",
+        "latitude": 45.5902,
+        "longitude": -73.7151,
+        "rating": 4.8,
+        "ratingCount": 132,
+        "type": "Plumber",
+        "types": [
+          "Plumber"
+        ],
+        "phoneNumber": "(450) 555-0101",
+        "cid": "10000000000000000001",
+        "placeId": "ChIJsynthetic0000000001"
+      },
+      {
+        "position": 2,
+        "title": "Laval Drain Pros",
+        "address": "455 Boulevard Curé-Labelle, Laval, QC H7V 2T9",
+        "latitude": 45.5741,
+        "longitude": -73.7489,
+        "rating": 4.6,
+        "ratingCount": 58,
+        "type": "Plumber",
+        "types": [
+          "Plumber"
+        ],
+        "phoneNumber": "(450) 555-0102",
+        "cid": "10000000000000000002",
+        "placeId": "ChIJsynthetic0000000002",
+        "website": "https://www.facebook.com/lavaldrainpros"
+      },
+      {
+        "position": 3,
+        "title": "Aqua-Flux Plumbing",
+        "address": "1890 Rue Bergeron, Laval, QC H7T 1Z4",
+        "latitude": 45.562,
+        "longitude": -73.7385,
+        "rating": 4.2,
+        "ratingCount": 21,
+        "type": "Plumber",
+        "types": [
+          "Plumber"
+        ],
+        "phoneNumber": "(450) 555-0103",
+        "cid": "10000000000000000003",
+        "placeId": "ChIJsynthetic0000000003",
+        "website": "https://aquafluxplumbing.ca/"
+      },
+      {
+        "position": 4,
+        "title": "Chauffe-Eau Rivière Express",
+        "address": "77 Rue Principale, Laval, QC H7X 1A1",
+        "latitude": 45.5215,
+        "longitude": -73.8402,
+        "rating": 3.9,
+        "ratingCount": 9,
+        "type": "Plumber",
+        "types": [
+          "Plumber"
+        ],
+        "phoneNumber": "(450) 555-0104",
+        "cid": "10000000000000000004",
+        "placeId": "ChIJsynthetic0000000004",
+        "website": ""
+      },
+      {
+        "position": 5,
+        "title": "Pipeline Pierre & Fils",
+        "address": "3020 Avenue Pierre-Péladeau, Laval, QC H7T 3B5",
+        "latitude": 45.5551,
+        "longitude": -73.721,
+        "rating": 5.0,
+        "ratingCount": 4,
+        "type": "Plumber",
+        "types": [
+          "Plumber"
+        ],
+        "phoneNumber": "(450) 555-0105",
+        "cid": "10000000000000000005",
+        "placeId": "ChIJsynthetic0000000005",
+        "website": "https://www.google.com/url?q=https://pipelinepierre.ca/&opi=79508299&sa=U"
+      },
+      {
+        "position": 6,
+        "title": "Vortex Débouchage",
+        "address": "620 Boulevard Saint-Martin O, Laval, QC H7M 1Y9",
+        "latitude": 45.5678,
+        "longitude": -73.7044,
+        "rating": 4.4,
+        "ratingCount": 37,
+        "type": "Drainage service",
+        "types": [
+          "Drainage service"
+        ],
+        "phoneNumber": "(450) 555-0106",
+        "cid": "10000000000000000006",
+        "placeId": "ChIJsynthetic0000000006"
+      },
+      {
+        "position": 7,
+        "title": "Northshore Pipe Works",
+        "address": "1200 Autoroute Chomedey, Laval, QC H7W 4Z3",
+        "latitude": 45.548,
+        "longitude": -73.765,
+        "rating": 4.1,
+        "ratingCount": 15,
+        "type": "Plumber",
+        "types": [
+          "Plumber"
+        ],
+        "phoneNumber": "(450) 555-0107",
+        "cid": "10000000000000000007",
+        "placeId": "ChIJsynthetic0000000007",
+        "website": "https://northshorepipeworks.ca/contact"
+      },
+      {
+        "position": 8,
+        "title": "Robinet Royal",
+        "address": "999 Boulevard Le Corbusier, Laval, QC H7N 0A3",
+        "latitude": 45.57,
+        "longitude": -73.695,
+        "rating": null,
+        "ratingCount": null,
+        "type": "Plumber",
+        "types": [
+          "Plumber"
+        ],
+        "phoneNumber": null,
+        "cid": "10000000000000000008",
+        "placeId": "ChIJsynthetic0000000008"
+      }
+    ],
+    "credits": 3
+  }
+}

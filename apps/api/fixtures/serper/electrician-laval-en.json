@@ -1,0 +1,155 @@
+{
+  "request": {
+    "q": "electrician Laval, QC",
+    "gl": "ca",
+    "hl": "en",
+    "page": 1
+  },
+  "response": {
+    "searchParameters": {
+      "q": "electrician Laval, QC",
+      "gl": "ca",
+      "hl": "en",
+      "page": 1,
+      "type": "maps",
+      "engine": "google"
+    },
+    "places": [
+      {
+        "position": 1,
+        "title": "Électro Chomedey",
+        "address": "3600 Boulevard Notre-Dame, Laval, QC H7V 4C1",
+        "latitude": 45.545,
+        "longitude": -73.76,
+        "rating": 4.6,
+        "ratingCount": 41,
+        "type": "Electrician",
+        "types": [
+          "Electrician"
+        ],
+        "phoneNumber": "(450) 555-0121",
+        "cid": "10000000000000000021",
+        "placeId": "ChIJsynthetic0000000021"
+      },
+      {
+        "position": 2,
+        "title": "Volt Laval Services",
+        "address": "2800 Boulevard Saint-Martin E, Laval, QC H7E 4X6",
+        "latitude": 45.595,
+        "longitude": -73.68,
+        "rating": 4.3,
+        "ratingCount": 26,
+        "type": "Electrician",
+        "types": [
+          "Electrician"
+        ],
+        "phoneNumber": "(450) 555-0122",
+        "cid": "10000000000000000022",
+        "placeId": "ChIJsynthetic0000000022",
+        "website": "https://www.facebook.com/voltlaval"
+      },
+      {
+        "position": 3,
+        "title": "Circuit Clair Électrique",
+        "address": "1555 Boulevard Chomedey, Laval, QC H7V 3Y5",
+        "latitude": 45.553,
+        "longitude": -73.752,
+        "rating": 4.8,
+        "ratingCount": 73,
+        "type": "Electrician",
+        "types": [
+          "Electrician"
+        ],
+        "phoneNumber": "(450) 555-0123",
+        "cid": "10000000000000000023",
+        "placeId": "ChIJsynthetic0000000023",
+        "website": "https://circuitclair.ca/"
+      },
+      {
+        "position": 4,
+        "title": "Ampère Plus",
+        "address": "600 Rue Lucien-Paiement, Laval, QC H7N 6E3",
+        "latitude": 45.565,
+        "longitude": -73.7,
+        "rating": 3.8,
+        "ratingCount": 5,
+        "type": "Electrician",
+        "types": [
+          "Electrician"
+        ],
+        "phoneNumber": "(450) 555-0124",
+        "cid": "10000000000000000024",
+        "placeId": "ChIJsynthetic0000000024",
+        "website": ""
+      },
+      {
+        "position": 5,
+        "title": "Les Électriciens Vimont",
+        "address": "2020 Boulevard des Laurentides, Laval, QC H7K 2J5",
+        "latitude": 45.61,
+        "longitude": -73.735,
+        "rating": 5.0,
+        "ratingCount": 2,
+        "type": "Electrician",
+        "types": [
+          "Electrician"
+        ],
+        "phoneNumber": "(450) 555-0125",
+        "cid": "10000000000000000025",
+        "placeId": "ChIJsynthetic0000000025",
+        "website": "https://www.google.com/url?q=https://electriciensvimont.ca/&sa=U"
+      },
+      {
+        "position": 6,
+        "title": "Watt-Bon Électrique",
+        "address": "4400 Autoroute 440 O, Laval, QC H7P 4W6",
+        "latitude": 45.58,
+        "longitude": -73.8,
+        "rating": 4.1,
+        "ratingCount": 18,
+        "type": "Electrical installation service",
+        "types": [
+          "Electrical installation service"
+        ],
+        "phoneNumber": "(450) 555-0126",
+        "cid": "10000000000000000026",
+        "placeId": "ChIJsynthetic0000000026",
+        "website": "https://www.instagram.com/wattbon.elec/"
+      },
+      {
+        "position": 7,
+        "title": "Laval Panel Upgrade Co",
+        "address": "180 Boulevard Cartier O, Laval, QC H7N 2H9",
+        "latitude": 45.57,
+        "longitude": -73.71,
+        "rating": 4.0,
+        "ratingCount": 11,
+        "type": "Electrician",
+        "types": [
+          "Electrician"
+        ],
+        "phoneNumber": "(450) 555-0127",
+        "cid": "10000000000000000027",
+        "placeId": "ChIJsynthetic0000000027",
+        "website": "https://lavalpanelupgrade.ca/"
+      },
+      {
+        "position": 8,
+        "title": "Électricité Dubois-Martel",
+        "address": "2150 Boulevard des Laurentides, Laval, QC H7M 2R1",
+        "latitude": 45.5902,
+        "longitude": -73.7151,
+        "rating": 4.5,
+        "ratingCount": 33,
+        "type": "Electrician",
+        "types": [
+          "Electrician"
+        ],
+        "phoneNumber": "(450) 555-0128",
+        "cid": "10000000000000000028",
+        "placeId": "ChIJsynthetic0000000028"
+      }
+    ],
+    "credits": 3
+  }
+}

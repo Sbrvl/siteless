@@ -1,0 +1,153 @@
+{
+  "request": {
+    "q": "plombier Laval, QC",
+    "gl": "ca",
+    "hl": "fr",
+    "page": 1
+  },
+  "response": {
+    "searchParameters": {
+      "q": "plombier Laval, QC",
+      "gl": "ca",
+      "hl": "fr",
+      "page": 1,
+      "type": "maps",
+      "engine": "google"
+    },
+    "places": [
+      {
+        "position": 1,
+        "title": "Plomberie Dubois",
+        "address": "2150 Boulevard des Laurentides, Laval, QC H7M 2R1",
+        "latitude": 45.5902,
+        "longitude": -73.7151,
+        "rating": 4.8,
+        "ratingCount": 132,
+        "type": "Plombier",
+        "types": [
+          "Plombier"
+        ],
+        "phoneNumber": "(450) 555-0101",
+        "cid": "10000000000000000001",
+        "placeId": "ChIJsynthetic0000000001"
+      },
+      {
+        "position": 2,
+        "title": "Vortex Débouchage inc",
+        "address": "620 Boul. Saint-Martin O, Laval, QC H7M 1Y9",
+        "latitude": 45.5678,
+        "longitude": -73.7044,
+        "rating": 4.4,
+        "ratingCount": 37,
+        "type": "Service de drainage",
+        "types": [
+          "Service de drainage"
+        ],
+        "phoneNumber": "(450) 555-0106",
+        "cid": "10000000000000000006",
+        "placeId": "ChIJsynthetic0000000006"
+      },
+      {
+        "position": 3,
+        "title": "Plomberie Ste-Rose",
+        "address": "245 Boulevard Sainte-Rose, Laval, QC H7L 1L8",
+        "latitude": 45.6105,
+        "longitude": -73.79,
+        "rating": 4.7,
+        "ratingCount": 64,
+        "type": "Plombier",
+        "types": [
+          "Plombier"
+        ],
+        "phoneNumber": "(450) 555-0111",
+        "cid": "10000000000000000011",
+        "placeId": "ChIJsynthetic0000000011",
+        "website": "https://www.facebook.com/plomberiesterose"
+      },
+      {
+        "position": 4,
+        "title": "Les Tuyaux Gagnon",
+        "address": "4100 Boulevard Dagenais O, Laval, QC H7R 1L3",
+        "latitude": 45.59,
+        "longitude": -73.81,
+        "rating": 4.0,
+        "ratingCount": 12,
+        "type": "Plombier",
+        "types": [
+          "Plombier"
+        ],
+        "phoneNumber": "(450) 555-0112",
+        "cid": "10000000000000000012",
+        "placeId": "ChIJsynthetic0000000012"
+      },
+      {
+        "position": 5,
+        "title": "Plomberie Fabreville Pro",
+        "address": "3500 Boulevard Sainte-Rose, Laval, QC H7P 4K4",
+        "latitude": 45.585,
+        "longitude": -73.825,
+        "rating": 4.5,
+        "ratingCount": 29,
+        "type": "Plombier",
+        "types": [
+          "Plombier"
+        ],
+        "phoneNumber": "(450) 555-0113",
+        "cid": "10000000000000000013",
+        "placeId": "ChIJsynthetic0000000013",
+        "website": "https://plomberiefabrevillepro.ca/"
+      },
+      {
+        "position": 6,
+        "title": "Drain Vert Laval",
+        "address": "1700 Rue Cunard, Laval, QC H7S 2B2",
+        "latitude": 45.56,
+        "longitude": -73.72,
+        "rating": 3.6,
+        "ratingCount": 7,
+        "type": "Plombier",
+        "types": [
+          "Plombier"
+        ],
+        "phoneNumber": "(450) 555-0114",
+        "cid": "10000000000000000014",
+        "placeId": "ChIJsynthetic0000000014",
+        "website": "  "
+      },
+      {
+        "position": 7,
+        "title": "Thermo-Plomb Duvernay",
+        "address": "3010 Boulevard Lévesque E, Laval, QC H7E 2R3",
+        "latitude": 45.6,
+        "longitude": -73.67,
+        "rating": 4.9,
+        "ratingCount": 88,
+        "type": "Plombier",
+        "types": [
+          "Plombier"
+        ],
+        "phoneNumber": "(450) 555-0115",
+        "cid": "10000000000000000015",
+        "placeId": "ChIJsynthetic0000000015",
+        "website": "https://www.google.com/url?q=http://thermoplomb.ca/&sa=U"
+      },
+      {
+        "position": 8,
+        "title": "Plomberie Auteuil",
+        "address": "5555 Boulevard des Laurentides, Laval, QC H7K 2J9",
+        "latitude": 45.63,
+        "longitude": -73.73,
+        "rating": null,
+        "ratingCount": null,
+        "type": "Plombier",
+        "types": [
+          "Plombier"
+        ],
+        "phoneNumber": "(450) 555-0116",
+        "cid": null,
+        "placeId": null
+      }
+    ],
+    "credits": 3
+  }
+}
