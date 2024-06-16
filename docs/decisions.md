@@ -183,3 +183,18 @@ and the old name put a trademark in the repo name. Research found an unrelated r
 created in December 2026 with the same name and a similar pitch (0 stars, README only). This is
 not a blocker for a GitHub repository name, but it is flagged in [blockers.md](blockers.md) for
 the maintainer to decide before publishing.
+
+## D16. A top bar, not a sidebar, while there are three destinations
+
+**Decision:** v1 ships a 48px top bar (wordmark, Search, Runs, Settings, then the palette, `?`
+and theme toggle on the right) instead of the inverted-L sidebar in the design brief (research
+section 6). The sidebar returns when the destinations outgrow one row, for example once saved
+views land.
+
+**Why:** a 232px sidebar holding three links is chrome without content, which is the opposite
+of the Muji rule of removing everything that does not earn its place. Linear's density point
+cuts the same way: its sidebar exists because it holds dozens of teams, projects and views,
+and copying the frame without that content would only push the results table narrower. With
+three destinations, a top bar keeps the full width for the table and map, and the command
+palette (`⌘K`) already gives keyboard users one place for every destination. The `[` shortcut
+for collapsing the sidebar is dropped with it.
