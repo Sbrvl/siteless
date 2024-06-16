@@ -1,0 +1,106 @@
+{
+  "draft": {
+    "sub_niches": [
+      {
+        "text": "paysagiste",
+        "language": "fr"
+      },
+      {
+        "text": "aménagement paysager",
+        "language": "fr"
+      },
+      {
+        "text": "entretien de pelouse",
+        "language": "fr"
+      },
+      {
+        "text": "pavé uni",
+        "language": "fr"
+      },
+      {
+        "text": "landscaper",
+        "language": "en"
+      },
+      {
+        "text": "landscaping",
+        "language": "en"
+      },
+      {
+        "text": "paysagistes",
+        "language": "fr"
+      },
+      {
+        "text": "Rona",
+        "language": "en"
+      },
+      {
+        "text": "déneigement",
+        "language": "fr"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Québec",
+        "region": "QC"
+      },
+      {
+        "name": "Lévis",
+        "region": "QC"
+      },
+      {
+        "name": "L'Ancienne-Lorette",
+        "region": "QC"
+      },
+      {
+        "name": "Saint-Augustin-de-Desmaures",
+        "region": "QC"
+      },
+      {
+        "name": "Stoneham-et-Tewkesbury",
+        "region": "QC"
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "paysagiste",
+        "language": "fr"
+      },
+      {
+        "text": "aménagement paysager",
+        "language": "fr"
+      },
+      {
+        "text": "entretien de pelouse",
+        "language": "fr"
+      },
+      {
+        "text": "pavé uni",
+        "language": "fr"
+      },
+      {
+        "text": "landscaper",
+        "language": "en"
+      },
+      {
+        "text": "landscaping",
+        "language": "en"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "paysagistes",
+        "reason": "Plural of \"paysagiste\", already kept."
+      },
+      {
+        "text": "Rona",
+        "reason": "A hardware store chain, not a landscaper."
+      },
+      {
+        "text": "déneigement",
+        "reason": "Snow removal is a different service, though some landscapers offer it."
+      }
+    ]
+  }
+}

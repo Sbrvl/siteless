@@ -1,0 +1,86 @@
+{
+  "draft": {
+    "sub_niches": [
+      {
+        "text": "house cleaning",
+        "language": "en"
+      },
+      {
+        "text": "cleaning service",
+        "language": "en"
+      },
+      {
+        "text": "maid service",
+        "language": "en"
+      },
+      {
+        "text": "entretien ménager",
+        "language": "fr"
+      },
+      {
+        "text": "ménage résidentiel",
+        "language": "fr"
+      },
+      {
+        "text": "dry cleaner",
+        "language": "en"
+      },
+      {
+        "text": "house cleaners",
+        "language": "en"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Moncton",
+        "region": "NB"
+      },
+      {
+        "name": "Dieppe",
+        "region": "NB"
+      },
+      {
+        "name": "Riverview",
+        "region": "NB"
+      },
+      {
+        "name": "Shediac",
+        "region": "NB"
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "house cleaning",
+        "language": "en"
+      },
+      {
+        "text": "cleaning service",
+        "language": "en"
+      },
+      {
+        "text": "maid service",
+        "language": "en"
+      },
+      {
+        "text": "entretien ménager",
+        "language": "fr"
+      },
+      {
+        "text": "ménage résidentiel",
+        "language": "fr"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "dry cleaner",
+        "reason": "Dry cleaners clean clothes, not homes."
+      },
+      {
+        "text": "house cleaners",
+        "reason": "Plural of \"house cleaning\" phrasing, already covered."
+      }
+    ]
+  }
+}

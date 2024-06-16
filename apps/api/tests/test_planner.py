@@ -1,0 +1,249 @@
+import json
+from collections.abc import AsyncIterator
+from typing import Any
+
+import pytest
+from agents import Model, ModelResponse, ModelSettings, Usage
+from agents.items import TResponseStreamEvent
+from openai.types.responses import ResponseOutputMessage, ResponseOutputText
+from pydantic import BaseModel
+
+from siteless.planner import (
+    City,
+    Dropped,
+    PlanningError,
+    SearchPlan,
+    Term,
+    TokenUsage,
+    cap_plan,
+    plan_search,
+    plan_with_model,
+)
+from siteless.settings import Settings
+
+
+class ScriptedModel(Model):
+    """Answers each agent turn with the next scripted JSON payload, and records the prompts."""
+
+    def __init__(self, *payloads: BaseModel) -> None:
+        self.payloads = list(payloads)
+        self.instructions: list[str | None] = []
+
+    async def get_response(
+        self, system_instructions: str | None, *args: Any, **kwargs: Any
+    ) -> ModelResponse:
+        self.instructions.append(system_instructions)
+        text = ResponseOutputText(
+            text=self.payloads.pop(0).model_dump_json(), type="output_text", annotations=[]
+        )
+        message = ResponseOutputMessage(
+            id="msg", content=[text], role="assistant", status="completed", type="message"
+        )
+        usage = Usage(requests=1, input_tokens=100, output_tokens=20, total_tokens=120)
+        return ModelResponse(output=[message], usage=usage, response_id=None)
+
+    def stream_response(self, *args: Any, **kwargs: Any) -> AsyncIterator[TResponseStreamEvent]:
+        raise NotImplementedError
+
+    def get_default_model_settings(self) -> ModelSettings | None:
+        return None
+
+
+class Draft(BaseModel):
+    sub_niches: list[Term]
+    cities: list[City]
+
+
+class Verdict(BaseModel):
+    kept: list[Term]
+    dropped: list[Dropped]
+
+
+EN_PLUMBER = Term(text="plumber", language="en")
+FR_PLUMBER = Term(text="plombier", language="fr")
+WALMART = Term(text="Walmart", language="en")
+MONTREAL = City(name="Montréal", region="QC")
+LAVAL = City(name="Laval", region="QC")
+
+
+def make_plan(terms: int, cities: int) -> SearchPlan:
+    return SearchPlan(
+        niche="plumber",
+        region="Montreal",
+        sub_niches=[Term(text=f"term {i}", language="en") for i in range(terms)],
+        cities=[City(name=f"City {i}", region="QC") for i in range(cities)],
+        dropped=[],
+    )
+
+
+def test_queries_cross_every_term_with_every_city() -> None:
+    plan = SearchPlan(
+        niche="plumber",
+        region="Montreal",
+        sub_niches=[EN_PLUMBER, FR_PLUMBER],
+        cities=[MONTREAL, LAVAL],
+        dropped=[],
+    )
+
+    queries = plan.queries()
+
+    assert [(q.term, q.city, q.language) for q in queries] == [
+        ("plumber", "Montréal", "en"),
+        ("plumber", "Laval", "en"),
+        ("plombier", "Montréal", "fr"),
+        ("plombier", "Laval", "fr"),
+    ]
+    assert {q.region for q in queries} == {"QC"}
+
+
+def test_cap_leaves_a_small_plan_alone() -> None:
+    plan = make_plan(terms=4, cities=5)
+
+    assert cap_plan(plan, max_queries=20) == plan
+
+
+def test_cap_trims_the_longer_list_from_the_tail_and_says_why() -> None:
+    capped = cap_plan(make_plan(terms=4, cities=50), max_queries=20)
+
+    assert len(capped.queries()) <= 20
+    assert [t.text for t in capped.sub_niches] == ["term 0", "term 1", "term 2", "term 3"]
+    assert [c.name for c in capped.cities] == [f"City {i}" for i in range(5)]
+    assert len(capped.dropped) == 45
+    assert all("cap of 20" in d.reason for d in capped.dropped)
+
+
+def test_cap_trims_terms_too_when_needed() -> None:
+    capped = cap_plan(make_plan(terms=8, cities=8), max_queries=10)
+
+    assert len(capped.sub_niches) == 3
+    assert len(capped.cities) == 3
+
+
+async def test_plan_with_model_applies_the_critic_and_the_cap() -> None:
+    model = ScriptedModel(
+        Draft(sub_niches=[EN_PLUMBER, FR_PLUMBER, WALMART], cities=[MONTREAL, LAVAL]),
+        Verdict(
+            kept=[EN_PLUMBER, FR_PLUMBER],
+            dropped=[Dropped(text="Walmart", reason="a retail chain, not a plumber")],
+        ),
+    )
+
+    plan = await plan_with_model("plumber", "Montreal", model=model, max_queries=2)
+
+    assert [t.text for t in plan.sub_niches] == ["plumber", "plombier"]
+    assert [c.name for c in plan.cities] == ["Montréal"]
+    assert [d.text for d in plan.dropped] == ["Walmart", "Laval"]
+    assert len(model.instructions) == 2
+    assert model.instructions[0] != model.instructions[1]
+
+
+async def test_plan_with_model_ignores_terms_the_critic_invented_and_exact_repeats() -> None:
+    model = ScriptedModel(
+        Draft(sub_niches=[EN_PLUMBER, FR_PLUMBER], cities=[MONTREAL]),
+        Verdict(
+            kept=[
+                EN_PLUMBER,
+                Term(text="  PLUMBER ", language="en"),
+                Term(text="casino", language="en"),
+                FR_PLUMBER,
+            ],
+            dropped=[],
+        ),
+    )
+
+    plan = await plan_with_model("plumber", "Montreal", model=model, max_queries=150)
+
+    assert [t.text for t in plan.sub_niches] == ["plumber", "plombier"]
+
+
+async def test_the_critic_decides_membership_but_not_order_or_language() -> None:
+    model = ScriptedModel(
+        Draft(sub_niches=[EN_PLUMBER, FR_PLUMBER], cities=[MONTREAL]),
+        Verdict(kept=[Term(text="Plombier", language="en"), EN_PLUMBER], dropped=[]),
+    )
+
+    plan = await plan_with_model("plumber", "Montreal", model=model, max_queries=1)
+
+    assert plan.sub_niches == [EN_PLUMBER]
+    assert [d.text for d in plan.dropped] == ["plombier"]
+
+
+async def test_plan_with_model_drops_blank_terms_and_cities() -> None:
+    blank = Term(text="  ", language="en")
+    model = ScriptedModel(
+        Draft(
+            sub_niches=[EN_PLUMBER, blank],
+            cities=[City(name=" ", region="QC"), City(name="Laval", region=" qc ")],
+        ),
+        Verdict(kept=[EN_PLUMBER, blank], dropped=[]),
+    )
+
+    plan = await plan_with_model("plumber", "Montreal", model=model, max_queries=150)
+
+    assert plan.sub_niches == [EN_PLUMBER]
+    assert plan.cities == [City(name="Laval", region="QC")]
+
+
+async def test_plan_with_model_reports_the_tokens_of_both_agents() -> None:
+    model = ScriptedModel(
+        Draft(sub_niches=[EN_PLUMBER], cities=[MONTREAL]),
+        Verdict(kept=[EN_PLUMBER], dropped=[]),
+    )
+
+    plan = await plan_with_model("plumber", "Montreal", model=model, max_queries=150)
+
+    assert plan.usage == TokenUsage(input_tokens=200, output_tokens=40)
+
+
+async def test_plan_with_model_fails_clearly_when_nothing_is_left() -> None:
+    model = ScriptedModel(
+        Draft(sub_niches=[WALMART], cities=[MONTREAL]),
+        Verdict(kept=[], dropped=[Dropped(text="Walmart", reason="a chain")]),
+    )
+
+    with pytest.raises(PlanningError, match="no usable search terms"):
+        await plan_with_model("plumber", "Montreal", model=model, max_queries=150)
+
+
+async def test_plan_with_model_wraps_malformed_model_output() -> None:
+    model = ScriptedModel(Verdict(kept=[], dropped=[]))
+
+    with pytest.raises(PlanningError, match="LLM_MODEL"):
+        await plan_with_model("plumber", "Montreal", model=model, max_queries=150)
+
+
+async def test_demo_mode_returns_the_recorded_plan_capped() -> None:
+    settings = Settings(serper_api_key=None, llm_api_key=None, run_max_queries=3)
+
+    plan = await plan_search("Plumber", "Montréal", settings=settings)
+
+    assert plan.niche == "plumber"
+    assert any(t.language == "fr" for t in plan.sub_niches)
+    assert 0 < len(plan.queries()) <= 3
+
+
+async def test_demo_mode_refuses_unknown_niches_with_a_way_out() -> None:
+    with pytest.raises(PlanningError, match="LLM_API_KEY") as error:
+        await plan_search(
+            "astronaut", "Montreal", settings=Settings(serper_api_key=None, llm_api_key=None)
+        )
+
+    assert "plumber" in str(error.value)
+
+
+async def test_a_serper_key_without_an_llm_key_refuses_instead_of_replaying() -> None:
+    settings = Settings(serper_api_key="serper-test-key", llm_api_key=None)
+
+    with pytest.raises(PlanningError, match="set LLM_API_KEY") as error:
+        await plan_search("plumber", "Montreal", settings=settings)
+
+    assert "Demo mode" not in str(error.value)
+
+
+def test_recorded_plans_are_valid() -> None:
+    from siteless.planner import PLANS_DIR
+
+    paths = sorted(PLANS_DIR.glob("*.json"))
+    assert paths
+    for path in paths:
+        SearchPlan.model_validate(json.loads(path.read_text()))

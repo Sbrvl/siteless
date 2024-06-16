@@ -1,0 +1,98 @@
+{
+  "draft": {
+    "sub_niches": [
+      {
+        "text": "roofer",
+        "language": "en"
+      },
+      {
+        "text": "roofing company",
+        "language": "en"
+      },
+      {
+        "text": "roof repair",
+        "language": "en"
+      },
+      {
+        "text": "roof replacement",
+        "language": "en"
+      },
+      {
+        "text": "hail damage roof repair",
+        "language": "en"
+      },
+      {
+        "text": "roofers",
+        "language": "en"
+      },
+      {
+        "text": "siding contractor",
+        "language": "en"
+      },
+      {
+        "text": "eavestrough",
+        "language": "en"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Calgary",
+        "region": "AB"
+      },
+      {
+        "name": "Airdrie",
+        "region": "AB"
+      },
+      {
+        "name": "Chestermere",
+        "region": "AB"
+      },
+      {
+        "name": "Cochrane",
+        "region": "AB"
+      },
+      {
+        "name": "Okotoks",
+        "region": "AB"
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "roofer",
+        "language": "en"
+      },
+      {
+        "text": "roofing company",
+        "language": "en"
+      },
+      {
+        "text": "roof repair",
+        "language": "en"
+      },
+      {
+        "text": "roof replacement",
+        "language": "en"
+      },
+      {
+        "text": "hail damage roof repair",
+        "language": "en"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "roofers",
+        "reason": "Plural of \"roofer\", already kept."
+      },
+      {
+        "text": "siding contractor",
+        "reason": "Another trade."
+      },
+      {
+        "text": "eavestrough",
+        "reason": "Gutter installers are a different trade."
+      }
+    ]
+  }
+}

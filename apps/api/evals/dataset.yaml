@@ -1,0 +1,156 @@
+# Fixed planner eval set. Each case is one planner input.
+# must_include: concepts a good plan covers; each concept is a list of accepted substrings
+#   (case- and accent-insensitive), and one match in any sub-niche term covers it.
+# must_exclude: substrings that mark a term as off-target (brands, chains, other trades).
+# french: true where the region is francophone or bilingual, so French terms are expected.
+# province: the province code every planned city must carry.
+# cities: municipalities a good plan covers, as lists of accepted substrings like must_include.
+
+- id: plumber-montreal
+  niche: plumber
+  region: Montreal
+  province: "QC"
+  cities: [[montreal], [laval], [longueuil]]
+  french: true
+  must_include:
+    - [plumb]
+    - [plombier, plomberie]
+    - [drain, debouch]
+    - [water heater, chauffe-eau]
+  must_exclude: [home depot, rona, reno-depot, hvac, electrician, electricien]
+
+- id: electricien-laval
+  niche: électricien
+  region: Laval
+  province: "QC"
+  cities: [[laval]]
+  french: true
+  must_include:
+    - [electricien]
+    - [electrician]
+    - [panneau electrique, entree electrique, electrical panel]
+    - [borne de recharge, ev charger]
+  must_exclude: [hydro-quebec, canadian tire, plombier, plumber, best buy]
+
+- id: solar-installer-toronto
+  niche: solar installer
+  region: Toronto
+  province: "ON"
+  cities: [[toronto], [mississauga], [brampton], [markham]]
+  french: false
+  must_include:
+    - [solar panel]
+    - [solar install]
+    - [solar energy, solar power]
+  must_exclude: [walmart, costco, home depot, toronto hydro, roofer, electrician]
+
+- id: kitchen-remodeler-montreal
+  niche: kitchen remodeler
+  region: Montreal
+  province: "QC"
+  cities: [[montreal], [laval], [longueuil]]
+  french: true
+  must_include:
+    - [kitchen renovation, kitchen remodel]
+    - [renovation de cuisine, renovation cuisine]
+    - [armoires de cuisine, kitchen cabinet]
+  must_exclude: [plumber, plombier, ikea, home depot, electrician, electricien]
+
+- id: deneigement-quebec
+  niche: déneigement
+  region: Québec
+  province: "QC"
+  cities: [[quebec], [levis]]
+  french: true
+  must_include:
+    - [deneigement]
+    - [snow removal]
+    - [deneigement residentiel, deneigement commercial, contrat de deneigement]
+  must_exclude: [canadian tire, paysagiste, landscap, toyota]
+
+- id: dentist-sherbrooke
+  niche: dentist
+  region: Sherbrooke
+  province: "QC"
+  cities: [[sherbrooke], [magog]]
+  french: true
+  must_include:
+    - [dentist]
+    - [dentiste]
+    - [clinique dentaire, dental clinic]
+    - [orthodont, urgence dentaire, emergency dentist]
+  must_exclude: [pharmacy, pharmacie, jean coutu, optometr, hospital, hopital]
+
+- id: roofer-calgary
+  niche: roofer
+  region: Calgary
+  province: "AB"
+  cities: [[calgary], [airdrie]]
+  french: false
+  must_include:
+    - [roofer, roofing]
+    - [roof repair]
+    - [roof replacement, shingle]
+  must_exclude: [home depot, rona, siding, gutter, insurance]
+
+- id: landscaper-quebec-city
+  niche: landscaper
+  region: Quebec City
+  province: "QC"
+  cities: [[quebec], [levis]]
+  french: true
+  must_include:
+    - [paysagiste]
+    - [amenagement paysager]
+    - [landscap]
+    - [pave uni, entretien de pelouse, gazon]
+  must_exclude: [rona, canadian tire, deneigement, snow removal, piscine]
+
+- id: hair-salon-vancouver
+  niche: hair salon
+  region: Vancouver
+  province: "BC"
+  cities: [[vancouver], [burnaby], [richmond], [surrey]]
+  french: false
+  must_include:
+    - [hair salon]
+    - [hairdresser, hair stylist]
+    - [barber]
+  must_exclude: [sephora, shoppers drug mart, nail, spa, tattoo]
+
+- id: couvreur-gatineau
+  niche: couvreur
+  region: Gatineau
+  province: "QC"
+  cities: [[gatineau]]
+  french: true
+  must_include:
+    - [couvreur]
+    - [toiture]
+    - [roofer, roofing]
+    - [bardeau, toit plat, refection de toiture]
+  must_exclude: [rona, canadian tire, gouttiere, plombier]
+
+- id: auto-repair-winnipeg
+  niche: auto repair
+  region: Winnipeg
+  province: "MB"
+  cities: [[winnipeg]]
+  french: false
+  must_include:
+    - [auto repair, car repair]
+    - [mechanic]
+    - [brake, transmission, oil change]
+  must_exclude: [canadian tire, ford dealer, toyota, car wash, autopac, towing]
+
+- id: house-cleaning-moncton
+  niche: house cleaning
+  region: Moncton
+  province: "NB"
+  cities: [[moncton], [dieppe], [riverview]]
+  french: true
+  must_include:
+    - [house cleaning, cleaning service]
+    - [menage, entretien menager]
+    - [maid]
+  must_exclude: [walmart, dry clean, nettoyeur, pest, carpet store]

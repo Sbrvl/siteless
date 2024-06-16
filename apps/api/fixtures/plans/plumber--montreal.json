@@ -1,0 +1,28 @@
+{
+  "niche": "plumber",
+  "region": "Montreal",
+  "sub_niches": [
+    {"text": "plumber", "language": "en"},
+    {"text": "plombier", "language": "fr"},
+    {"text": "emergency plumber", "language": "en"},
+    {"text": "plombier urgence", "language": "fr"},
+    {"text": "débouchage de drain", "language": "fr"},
+    {"text": "water heater installation", "language": "en"},
+    {"text": "chauffe-eau", "language": "fr"}
+  ],
+  "cities": [
+    {"name": "Montréal", "region": "QC"},
+    {"name": "Laval", "region": "QC"},
+    {"name": "Longueuil", "region": "QC"},
+    {"name": "Brossard", "region": "QC"},
+    {"name": "Terrebonne", "region": "QC"},
+    {"name": "Repentigny", "region": "QC"},
+    {"name": "Dollard-des-Ormeaux", "region": "QC"},
+    {"name": "Pointe-Claire", "region": "QC"}
+  ],
+  "dropped": [
+    {"text": "plombiers", "reason": "Plural of \"plombier\", already kept."},
+    {"text": "Home Depot", "reason": "A retail chain, not a plumbing business."},
+    {"text": "HVAC contractor", "reason": "Another trade; mostly returns heating companies."}
+  ]
+}

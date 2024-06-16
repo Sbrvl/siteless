@@ -1,0 +1,94 @@
+{
+  "draft": {
+    "sub_niches": [
+      {
+        "text": "auto repair shop",
+        "language": "en"
+      },
+      {
+        "text": "car mechanic",
+        "language": "en"
+      },
+      {
+        "text": "brake repair",
+        "language": "en"
+      },
+      {
+        "text": "transmission repair",
+        "language": "en"
+      },
+      {
+        "text": "garage mécanique",
+        "language": "fr"
+      },
+      {
+        "text": "Canadian Tire",
+        "language": "en"
+      },
+      {
+        "text": "car wash",
+        "language": "en"
+      },
+      {
+        "text": "auto repairs",
+        "language": "en"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Winnipeg",
+        "region": "MB"
+      },
+      {
+        "name": "Steinbach",
+        "region": "MB"
+      },
+      {
+        "name": "Selkirk",
+        "region": "MB"
+      },
+      {
+        "name": "Headingley",
+        "region": "MB"
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "auto repair shop",
+        "language": "en"
+      },
+      {
+        "text": "car mechanic",
+        "language": "en"
+      },
+      {
+        "text": "brake repair",
+        "language": "en"
+      },
+      {
+        "text": "transmission repair",
+        "language": "en"
+      },
+      {
+        "text": "garage mécanique",
+        "language": "fr"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "Canadian Tire",
+        "reason": "A retail chain with service bays; not an independent shop."
+      },
+      {
+        "text": "car wash",
+        "reason": "A different kind of business."
+      },
+      {
+        "text": "auto repairs",
+        "reason": "Plural of \"auto repair\", already covered."
+      }
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "draft": {
+    "sub_niches": [
+      {
+        "text": "électricien",
+        "language": "fr"
+      },
+      {
+        "text": "electrician",
+        "language": "en"
+      },
+      {
+        "text": "maître électricien",
+        "language": "fr"
+      },
+      {
+        "text": "entrepreneur électricien",
+        "language": "fr"
+      },
+      {
+        "text": "changement de panneau électrique",
+        "language": "fr"
+      },
+      {
+        "text": "installation borne de recharge",
+        "language": "fr"
+      },
+      {
+        "text": "électriciens",
+        "language": "fr"
+      },
+      {
+        "text": "Hydro-Québec",
+        "language": "fr"
+      },
+      {
+        "text": "magasin d'éclairage",
+        "language": "fr"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Laval",
+        "region": "QC"
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "électricien",
+        "language": "fr"
+      },
+      {
+        "text": "electrician",
+        "language": "en"
+      },
+      {
+        "text": "maître électricien",
+        "language": "fr"
+      },
+      {
+        "text": "entrepreneur électricien",
+        "language": "fr"
+      },
+      {
+        "text": "changement de panneau électrique",
+        "language": "fr"
+      },
+      {
+        "text": "installation borne de recharge",
+        "language": "fr"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "électriciens",
+        "reason": "Plural of \"électricien\", already kept."
+      },
+      {
+        "text": "Hydro-Québec",
+        "reason": "The power utility, not an electrical contractor."
+      },
+      {
+        "text": "magasin d'éclairage",
+        "reason": "Lighting stores sell fixtures; they are not electricians."
+      }
+    ]
+  }
+}

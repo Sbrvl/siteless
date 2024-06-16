@@ -1,0 +1,102 @@
+{
+  "draft": {
+    "sub_niches": [
+      {
+        "text": "dentiste",
+        "language": "fr"
+      },
+      {
+        "text": "dentist",
+        "language": "en"
+      },
+      {
+        "text": "clinique dentaire",
+        "language": "fr"
+      },
+      {
+        "text": "urgence dentaire",
+        "language": "fr"
+      },
+      {
+        "text": "orthodontiste",
+        "language": "fr"
+      },
+      {
+        "text": "denturologiste",
+        "language": "fr"
+      },
+      {
+        "text": "dentistes",
+        "language": "fr"
+      },
+      {
+        "text": "pharmacie",
+        "language": "fr"
+      },
+      {
+        "text": "hygiéniste dentaire",
+        "language": "fr"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Sherbrooke",
+        "region": "QC"
+      },
+      {
+        "name": "Magog",
+        "region": "QC"
+      },
+      {
+        "name": "Coaticook",
+        "region": "QC"
+      },
+      {
+        "name": "North Hatley",
+        "region": "QC"
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "dentiste",
+        "language": "fr"
+      },
+      {
+        "text": "dentist",
+        "language": "en"
+      },
+      {
+        "text": "clinique dentaire",
+        "language": "fr"
+      },
+      {
+        "text": "urgence dentaire",
+        "language": "fr"
+      },
+      {
+        "text": "orthodontiste",
+        "language": "fr"
+      },
+      {
+        "text": "denturologiste",
+        "language": "fr"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "dentistes",
+        "reason": "Plural of \"dentiste\", already kept."
+      },
+      {
+        "text": "pharmacie",
+        "reason": "Pharmacies are not dental clinics."
+      },
+      {
+        "text": "hygiéniste dentaire",
+        "reason": "Hygienists work inside dental clinics; mostly duplicates \"clinique dentaire\"."
+      }
+    ]
+  }
+}

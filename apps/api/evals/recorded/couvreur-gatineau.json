@@ -1,0 +1,98 @@
+{
+  "draft": {
+    "sub_niches": [
+      {
+        "text": "couvreur",
+        "language": "fr"
+      },
+      {
+        "text": "toiture",
+        "language": "fr"
+      },
+      {
+        "text": "réfection de toiture",
+        "language": "fr"
+      },
+      {
+        "text": "toit plat",
+        "language": "fr"
+      },
+      {
+        "text": "roofer",
+        "language": "en"
+      },
+      {
+        "text": "roofing contractor",
+        "language": "en"
+      },
+      {
+        "text": "couvreurs",
+        "language": "fr"
+      },
+      {
+        "text": "gouttières",
+        "language": "fr"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Gatineau",
+        "region": "QC"
+      },
+      {
+        "name": "Chelsea",
+        "region": "QC"
+      },
+      {
+        "name": "Cantley",
+        "region": "QC"
+      },
+      {
+        "name": "Val-des-Monts",
+        "region": "QC"
+      },
+      {
+        "name": "L'Ange-Gardien",
+        "region": "QC"
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "couvreur",
+        "language": "fr"
+      },
+      {
+        "text": "toiture",
+        "language": "fr"
+      },
+      {
+        "text": "réfection de toiture",
+        "language": "fr"
+      },
+      {
+        "text": "toit plat",
+        "language": "fr"
+      },
+      {
+        "text": "roofer",
+        "language": "en"
+      },
+      {
+        "text": "roofing contractor",
+        "language": "en"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "couvreurs",
+        "reason": "Plural of \"couvreur\", already kept."
+      },
+      {
+        "text": "gouttières",
+        "reason": "Gutter installers are a different trade."
+      }
+    ]
+  }
+}

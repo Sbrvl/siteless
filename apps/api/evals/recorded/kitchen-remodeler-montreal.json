@@ -1,0 +1,110 @@
+{
+  "draft": {
+    "sub_niches": [
+      {
+        "text": "kitchen renovation",
+        "language": "en"
+      },
+      {
+        "text": "kitchen remodeling contractor",
+        "language": "en"
+      },
+      {
+        "text": "rénovation de cuisine",
+        "language": "fr"
+      },
+      {
+        "text": "armoires de cuisine",
+        "language": "fr"
+      },
+      {
+        "text": "custom kitchen cabinets",
+        "language": "en"
+      },
+      {
+        "text": "comptoir de quartz",
+        "language": "fr"
+      },
+      {
+        "text": "plumber",
+        "language": "en"
+      },
+      {
+        "text": "IKEA",
+        "language": "en"
+      },
+      {
+        "text": "cuisine rénovation",
+        "language": "fr"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Montréal",
+        "region": "QC"
+      },
+      {
+        "name": "Laval",
+        "region": "QC"
+      },
+      {
+        "name": "Longueuil",
+        "region": "QC"
+      },
+      {
+        "name": "Brossard",
+        "region": "QC"
+      },
+      {
+        "name": "Boucherville",
+        "region": "QC"
+      },
+      {
+        "name": "Kirkland",
+        "region": "QC"
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "kitchen renovation",
+        "language": "en"
+      },
+      {
+        "text": "kitchen remodeling contractor",
+        "language": "en"
+      },
+      {
+        "text": "rénovation de cuisine",
+        "language": "fr"
+      },
+      {
+        "text": "armoires de cuisine",
+        "language": "fr"
+      },
+      {
+        "text": "custom kitchen cabinets",
+        "language": "en"
+      },
+      {
+        "text": "comptoir de quartz",
+        "language": "fr"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "plumber",
+        "reason": "Another trade; plumbers are not kitchen remodelers."
+      },
+      {
+        "text": "IKEA",
+        "reason": "A furniture retailer, not a contractor."
+      },
+      {
+        "text": "cuisine rénovation",
+        "reason": "Word-order variant of \"rénovation de cuisine\"."
+      }
+    ]
+  }
+}

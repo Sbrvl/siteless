@@ -1,0 +1,102 @@
+{
+  "draft": {
+    "sub_niches": [
+      {
+        "text": "déneigement",
+        "language": "fr"
+      },
+      {
+        "text": "déneigement résidentiel",
+        "language": "fr"
+      },
+      {
+        "text": "déneigement commercial",
+        "language": "fr"
+      },
+      {
+        "text": "contrat de déneigement",
+        "language": "fr"
+      },
+      {
+        "text": "snow removal",
+        "language": "en"
+      },
+      {
+        "text": "déneigement de toiture",
+        "language": "fr"
+      },
+      {
+        "text": "souffleuse à neige",
+        "language": "fr"
+      },
+      {
+        "text": "Canadian Tire",
+        "language": "en"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Québec",
+        "region": "QC"
+      },
+      {
+        "name": "Lévis",
+        "region": "QC"
+      },
+      {
+        "name": "L'Ancienne-Lorette",
+        "region": "QC"
+      },
+      {
+        "name": "Saint-Augustin-de-Desmaures",
+        "region": "QC"
+      },
+      {
+        "name": "Boischatel",
+        "region": "QC"
+      },
+      {
+        "name": "Sainte-Brigitte-de-Laval",
+        "region": "QC"
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "déneigement",
+        "language": "fr"
+      },
+      {
+        "text": "déneigement résidentiel",
+        "language": "fr"
+      },
+      {
+        "text": "déneigement commercial",
+        "language": "fr"
+      },
+      {
+        "text": "contrat de déneigement",
+        "language": "fr"
+      },
+      {
+        "text": "snow removal",
+        "language": "en"
+      },
+      {
+        "text": "déneigement de toiture",
+        "language": "fr"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "souffleuse à neige",
+        "reason": "Equipment for sale, mostly returns dealers."
+      },
+      {
+        "text": "Canadian Tire",
+        "reason": "A retail chain."
+      }
+    ]
+  }
+}

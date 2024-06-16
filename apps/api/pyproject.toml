@@ -7,11 +7,14 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "openai-agents>=0.28.0",
+    "phonenumbers>=9.0.45",
     "httpx2>=2.18.1",
     "psycopg[binary,pool]>=3.3",
     "phonenumbers>=9.0.45",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "pyyaml>=6.0.5",
 ]
 
 [build-system]
@@ -24,6 +27,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "ruff>=0.17.8",
+    "types-pyyaml>=6.0.12.20261217",
 ]
 
 [tool.ruff]
@@ -40,10 +44,11 @@ ignore = ["S101"]
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
-files = ["src", "tests"]
+files = ["src", "tests", "evals"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+pythonpath = ["evals"]
 addopts = "-q --strict-markers"

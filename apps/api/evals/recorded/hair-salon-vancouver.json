@@ -1,0 +1,106 @@
+{
+  "draft": {
+    "sub_niches": [
+      {
+        "text": "hair salon",
+        "language": "en"
+      },
+      {
+        "text": "hairdresser",
+        "language": "en"
+      },
+      {
+        "text": "hair stylist",
+        "language": "en"
+      },
+      {
+        "text": "hair colour salon",
+        "language": "en"
+      },
+      {
+        "text": "men's haircut",
+        "language": "en"
+      },
+      {
+        "text": "nail salon",
+        "language": "en"
+      },
+      {
+        "text": "Sephora",
+        "language": "en"
+      },
+      {
+        "text": "salon de coiffure",
+        "language": "fr"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Vancouver",
+        "region": "BC"
+      },
+      {
+        "name": "Burnaby",
+        "region": "BC"
+      },
+      {
+        "name": "Richmond",
+        "region": "BC"
+      },
+      {
+        "name": "Surrey",
+        "region": "BC"
+      },
+      {
+        "name": "North Vancouver",
+        "region": "BC"
+      },
+      {
+        "name": "Coquitlam",
+        "region": "BC"
+      },
+      {
+        "name": "New Westminster",
+        "region": "BC"
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "hair salon",
+        "language": "en"
+      },
+      {
+        "text": "hairdresser",
+        "language": "en"
+      },
+      {
+        "text": "hair stylist",
+        "language": "en"
+      },
+      {
+        "text": "hair colour salon",
+        "language": "en"
+      },
+      {
+        "text": "men's haircut",
+        "language": "en"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "nail salon",
+        "reason": "A different kind of salon."
+      },
+      {
+        "text": "Sephora",
+        "reason": "A cosmetics retail chain."
+      },
+      {
+        "text": "salon de coiffure",
+        "reason": "French is rarely searched in Vancouver; adds queries without new results."
+      }
+    ]
+  }
+}

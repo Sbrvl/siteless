@@ -1,0 +1,110 @@
+{
+  "draft": {
+    "sub_niches": [
+      {
+        "text": "solar installer",
+        "language": "en"
+      },
+      {
+        "text": "solar panel installation",
+        "language": "en"
+      },
+      {
+        "text": "solar energy company",
+        "language": "en"
+      },
+      {
+        "text": "solar contractor",
+        "language": "en"
+      },
+      {
+        "text": "solar battery storage",
+        "language": "en"
+      },
+      {
+        "text": "Walmart",
+        "language": "en"
+      },
+      {
+        "text": "solar installers",
+        "language": "en"
+      },
+      {
+        "text": "electrician",
+        "language": "en"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Toronto",
+        "region": "ON"
+      },
+      {
+        "name": "Mississauga",
+        "region": "ON"
+      },
+      {
+        "name": "Brampton",
+        "region": "ON"
+      },
+      {
+        "name": "Markham",
+        "region": "ON"
+      },
+      {
+        "name": "Vaughan",
+        "region": "ON"
+      },
+      {
+        "name": "Richmond Hill",
+        "region": "ON"
+      },
+      {
+        "name": "Oakville",
+        "region": "ON"
+      },
+      {
+        "name": "Pickering",
+        "region": "ON"
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "solar installer",
+        "language": "en"
+      },
+      {
+        "text": "solar panel installation",
+        "language": "en"
+      },
+      {
+        "text": "solar energy company",
+        "language": "en"
+      },
+      {
+        "text": "solar contractor",
+        "language": "en"
+      },
+      {
+        "text": "solar battery storage",
+        "language": "en"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "Walmart",
+        "reason": "A retail chain, off-target for solar installers."
+      },
+      {
+        "text": "solar installers",
+        "reason": "Plural of \"solar installer\", already kept."
+      },
+      {
+        "text": "electrician",
+        "reason": "Another trade; most electricians do not install solar."
+      }
+    ]
+  }
+}
