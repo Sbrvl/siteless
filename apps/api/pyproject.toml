@@ -7,8 +7,9 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
-    "phonenumbers>=9.0.45",
     "httpx2>=2.18.1",
+    "psycopg[binary,pool]>=3.3",
+    "phonenumbers>=9.0.45",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
 ]

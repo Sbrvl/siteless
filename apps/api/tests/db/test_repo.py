@@ -1,0 +1,162 @@
+from uuid import UUID
+
+from siteless.db.pool import Conn
+from siteless.db.queue import enqueue_run
+from siteless.db.repo import UpsertResult, upsert_leads
+from siteless.models import (
+    Lead,
+    LeadScore,
+    PhoneInfo,
+    Place,
+    Presence,
+    PresenceVerdict,
+    SearchQuery,
+)
+
+
+def lead(
+    name: str,
+    address: str = "123 rue Principale, Sherbrooke, QC",
+    *,
+    place_id: str | None = None,
+    cid: str | None = None,
+    city: str = "Sherbrooke",
+    region: str = "QC",
+    phone: str | None = None,
+) -> Lead:
+    query = SearchQuery(term="plombier", city=city, region=region, language="fr")
+    place = Place(
+        place_id=place_id, cid=cid, name=name, address=address, phone=phone, source_query=query
+    )
+    return Lead(
+        place=place,
+        website=None,
+        presence=PresenceVerdict(label=Presence.NONE, signals=("No website listed",)),
+        phone=PhoneInfo(e164=phone, valid=phone is not None),
+        category="plumber",
+        score=LeadScore(score=70, reasons=("No website",)),
+    )
+
+
+async def new_run(conn: Conn) -> UUID:
+    return await enqueue_run(conn, "plombier", "QC", {}, {})
+
+
+async def place_count(conn: Conn) -> int:
+    cursor = await conn.execute("SELECT count(*) FROM places")
+    row = await cursor.fetchone()
+    assert row is not None
+    return int(row[0])
+
+
+async def test_similar_names_at_same_address_merge(conn: Conn) -> None:
+    run = await new_run(conn)
+    leads = [lead("Plomberie Roy"), lead("Plomberie Roy Inc.")]
+    assert await upsert_leads(conn, run, leads) == UpsertResult(new=1, merged=1)
+    assert await place_count(conn) == 1
+
+
+async def test_distinct_businesses_stay_distinct(conn: Conn) -> None:
+    run = await new_run(conn)
+    leads = [lead("Plomberie Roy"), lead("Toiture Gagnon", "88 rue King Ouest, Sherbrooke, QC")]
+    assert await upsert_leads(conn, run, leads) == UpsertResult(new=2, merged=0)
+
+
+async def test_same_name_in_another_city_stays_distinct(conn: Conn) -> None:
+    run = await new_run(conn)
+    leads = [lead("Plomberie Roy"), lead("Plomberie Roy", city="Magog")]
+    assert await upsert_leads(conn, run, leads) == UpsertResult(new=2, merged=0)
+
+
+async def test_exact_place_id_merges_despite_different_text(conn: Conn) -> None:
+    run = await new_run(conn)
+    leads = [
+        lead("Plomberie Roy", place_id="p1"),
+        lead("PR Services", "9 rue Ailleurs", place_id="p1"),
+    ]
+    assert await upsert_leads(conn, run, leads) == UpsertResult(new=1, merged=1)
+
+
+async def test_same_phone_in_same_city_merges(conn: Conn) -> None:
+    run = await new_run(conn)
+    leads = [
+        lead("Plomberie Roy", phone="+18195550101"),
+        lead("Roy Plombier", "1 chemin Autre", phone="+18195550101"),
+    ]
+    assert await upsert_leads(conn, run, leads) == UpsertResult(new=1, merged=1)
+
+
+async def test_second_run_marks_zero_new(conn: Conn) -> None:
+    leads = [lead("Plomberie Roy", place_id="p1"), lead("Toiture Gagnon", "88 rue King")]
+    first, second = await new_run(conn), await new_run(conn)
+    assert await upsert_leads(conn, first, leads) == UpsertResult(new=2, merged=0)
+    assert await upsert_leads(conn, second, leads) == UpsertResult(new=0, merged=2)
+    cursor = await conn.execute(
+        "SELECT count(*) FILTER (WHERE is_new), count(*) FROM run_places WHERE run_id = %s",
+        (second,),
+    )
+    assert await cursor.fetchone() == (0, 2)
+
+
+async def test_merge_updates_last_seen(conn: Conn) -> None:
+    run = await new_run(conn)
+    await upsert_leads(conn, run, [lead("Plomberie Roy", place_id="p1")])
+    await upsert_leads(conn, run, [lead("Plomberie Roy", place_id="p1")])
+    cursor = await conn.execute("SELECT last_seen_at > first_seen_at FROM places")
+    assert await cursor.fetchone() == (True,)
+
+
+SHARED_ADDRESS = "1200 rue King Ouest, Sherbrooke, QC J1H 1R6"
+
+
+async def test_different_names_at_shared_address_stay_distinct(conn: Conn) -> None:
+    run = await new_run(conn)
+    leads = [lead("Salon Marie", SHARED_ADDRESS), lead("Salon Julie", SHARED_ADDRESS)]
+    assert await upsert_leads(conn, run, leads) == UpsertResult(new=2, merged=0)
+
+
+async def test_different_place_ids_never_merge_on_phone(conn: Conn) -> None:
+    run = await new_run(conn)
+    leads = [
+        lead("Plomberie A", "1 rue X", place_id="p1", phone="+18195550101"),
+        lead("Plomberie B", "2 rue Y", place_id="p2", phone="+18195550101"),
+    ]
+    assert await upsert_leads(conn, run, leads) == UpsertResult(new=2, merged=0)
+
+
+async def test_different_place_ids_never_merge_on_name(conn: Conn) -> None:
+    run = await new_run(conn)
+    leads = [lead("Plomberie Roy", place_id="p1"), lead("Plomberie Roy Inc.", place_id="p2")]
+    assert await upsert_leads(conn, run, leads) == UpsertResult(new=2, merged=0)
+
+
+async def test_different_cids_never_merge(conn: Conn) -> None:
+    run = await new_run(conn)
+    leads = [lead("Plomberie Roy", cid="c1"), lead("Plomberie Roy Inc.", cid="c2")]
+    assert await upsert_leads(conn, run, leads) == UpsertResult(new=2, merged=0)
+
+
+async def test_place_id_match_wins_over_cid_match(conn: Conn) -> None:
+    run = await new_run(conn)
+    await upsert_leads(conn, run, [lead("Toiture Gagnon", "88 rue King", cid="c1")])
+    await upsert_leads(conn, run, [lead("Plomberie Roy", place_id="p1")])
+    both = lead("Plomberie Roy", place_id="p1", cid="c1")
+    assert await upsert_leads(conn, run, [both]) == UpsertResult(new=0, merged=1)
+    assert await place_count(conn) == 2
+
+
+async def test_same_city_name_in_another_region_stays_distinct(conn: Conn) -> None:
+    run = await new_run(conn)
+    leads = [
+        lead("Plomberie Roy", "5 Main St", city="Richmond", region="QC", phone="+18195550101"),
+        lead("Plomberie Roy", "5 Main St", city="Richmond", region="BC", phone="+18195550101"),
+    ]
+    assert await upsert_leads(conn, run, leads) == UpsertResult(new=2, merged=0)
+
+
+async def test_merge_keeps_known_values_missing_from_latest_sighting(conn: Conn) -> None:
+    run = await new_run(conn)
+    await upsert_leads(conn, run, [lead("Plomberie Roy", place_id="p1", phone="+18195550101")])
+    await upsert_leads(conn, run, [lead("Plomberie Roy", place_id="p1")])
+    cursor = await conn.execute("SELECT phone, phone_e164 FROM places")
+    assert await cursor.fetchone() == ("+18195550101", "+18195550101")
