@@ -206,3 +206,19 @@ def test_enrich_reads_an_internationalised_domain() -> None:
     lead = enrich(make_place(website="https://boulangerie-généreuse.ca/"))
     assert lead.website == "https://xn--boulangerie-gnreuse-nzbb.ca"
     assert lead.presence.label is Presence.HAS_SITE
+
+
+def test_off_niche_category_is_scored_down_with_a_reason() -> None:
+    electrician = make_place(
+        review_count=50, rating=4.6, phone="514-555-0123", types=("Electrician",)
+    )
+    on_niche = enrich(electrician, niche_category="electrician")
+    off_niche = enrich(electrician, niche_category="plumber")
+    assert off_niche.score.score < on_niche.score.score
+    assert any("not plumber" in reason for reason in off_niche.score.reasons)
+    assert not any("not " in reason for reason in on_niche.score.reasons)
+
+
+def test_unknown_niche_category_does_not_penalise() -> None:
+    place = make_place(review_count=10, types=("Electrician",))
+    assert enrich(place, niche_category=OTHER).score == enrich(place).score

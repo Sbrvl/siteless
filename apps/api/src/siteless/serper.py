@@ -30,6 +30,10 @@ class SerperError(Exception):
     """A Serper call failed in a way the caller should report, not retry."""
 
 
+class SerperAuthError(SerperError):
+    """Serper rejected the key: every further call would fail the same way."""
+
+
 class SerperCache(Protocol):
     async def get(self, key: str) -> list[RawPlace] | None: ...
 
@@ -247,7 +251,7 @@ def _check(response: httpx2.Response) -> dict[str, Any]:
     status = response.status_code
     if status in (401, 403):
         msg = f"Serper rejected the API key (HTTP {status}); check SERPER_API_KEY"
-        raise SerperError(msg)
+        raise SerperAuthError(msg)
     if status == 429:
         raise _RetryableError("HTTP 429", _retry_after(response))
     if status >= 500:

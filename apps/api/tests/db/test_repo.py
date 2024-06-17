@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from siteless.db.leads import run_leads
 from siteless.db.pool import Conn
 from siteless.db.queue import enqueue_run
 from siteless.db.repo import UpsertResult, upsert_leads
@@ -160,3 +161,20 @@ async def test_merge_keeps_known_values_missing_from_latest_sighting(conn: Conn)
     await upsert_leads(conn, run, [lead("Plomberie Roy", place_id="p1")])
     cursor = await conn.execute("SELECT phone, phone_e164 FROM places")
     assert await cursor.fetchone() == ("+18195550101", "+18195550101")
+
+
+async def test_each_run_keeps_its_own_score_for_a_shared_place(conn: Conn) -> None:
+    on_niche = lead("Plomberie Roy", place_id="ChIJroy")
+    off_niche = on_niche.model_copy(
+        update={"score": LeadScore(score=40, reasons=("Category is not electrician",))}
+    )
+    plumbers, electricians = await new_run(conn), await new_run(conn)
+    await upsert_leads(conn, plumbers, [on_niche])
+    await upsert_leads(conn, electricians, [off_niche])
+    assert await place_count(conn) == 1
+    [first] = await run_leads(conn, plumbers)
+    [second] = await run_leads(conn, electricians)
+    assert (first.score, first.reasons) == (70, ["No website"])
+    assert (second.score, second.reasons) == (40, ["Category is not electrician"])
+    assert await run_leads(conn, plumbers, min_score=50) == [first]
+    assert await run_leads(conn, electricians, min_score=50) == []

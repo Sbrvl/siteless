@@ -19,6 +19,7 @@ from siteless.db.queue import (
     is_cancel_requested,
     renew_lease,
     request_cancel,
+    save_cost,
 )
 
 
@@ -85,6 +86,20 @@ async def test_exhausted_attempts_fail_the_run(conn: Conn) -> None:
     assert run.status is RunStatus.FAILED
     assert run.error is not None
     assert "3 attempts" in run.error
+    events = await events_since(conn, run_id, 0)
+    assert [(e.kind, e.payload) for e in events] == [
+        ("status", {"status": "failed", "error": run.error})
+    ]
+
+
+async def test_sweeping_a_cancelled_run_writes_its_final_event(conn: Conn) -> None:
+    run_id = await enqueue_run(conn, "a", "QC", {}, {})
+    await claim_next_run(conn, "w1", 60)
+    await request_cancel(conn, run_id)
+    await expire_lease(conn, run_id)
+    assert await claim_next_run(conn, "w2", 60) is None
+    events = await events_since(conn, run_id, 0)
+    assert [e.payload for e in events] == [{"status": "cancelled", "error": None}]
 
 
 async def test_renew_lease_only_for_owner(conn: Conn) -> None:
@@ -118,14 +133,19 @@ async def test_cancel_queued_run_is_immediate(conn: Conn) -> None:
     assert run is not None
     assert run.status is RunStatus.CANCELLED
     assert await claim_next_run(conn, "w1", 60) is None
+    events = await events_since(conn, run_id, 0)
+    assert [(e.kind, e.payload) for e in events] == [
+        ("status", {"status": "cancelled", "error": None})
+    ]
 
 
 async def test_cancel_running_run_sets_flag(conn: Conn) -> None:
     run_id = await enqueue_run(conn, "a", "QC", {}, {})
     await claim_next_run(conn, "w1", 60)
     assert await is_cancel_requested(conn, run_id) is False
-    await request_cancel(conn, run_id)
+    assert await request_cancel(conn, run_id)
     assert await is_cancel_requested(conn, run_id) is True
+    assert await events_since(conn, run_id, 0) == [], "its worker writes the final event"
 
 
 async def test_events_are_ordered_and_resumable(conn: Conn) -> None:
@@ -197,3 +217,15 @@ async def test_claim_skips_expired_run_flagged_for_cancel(conn: Conn) -> None:
         CLAIM, {"max": MAX_ATTEMPTS, "worker": "w2", "lease": timedelta(seconds=60)}
     )
     assert await cursor.fetchone() is None
+
+
+async def test_save_cost_needs_the_run_and_a_live_lease(conn: Conn) -> None:
+    run_id = await enqueue_run(conn, "a", "QC", {}, {})
+    await claim_next_run(conn, "w1", 60)
+    assert await save_cost(conn, run_id, "w1", {"credits": 3}) is True
+    assert await save_cost(conn, run_id, "w2", {"credits": 9}) is False
+    await expire_lease(conn, run_id)
+    assert await save_cost(conn, run_id, "w1", {"credits": 9}) is False
+    run = await get_run(conn, run_id)
+    assert run is not None
+    assert run.cost == {"credits": 3}

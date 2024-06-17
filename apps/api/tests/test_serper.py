@@ -14,6 +14,7 @@ from siteless.serper import (
     MAX_ATTEMPTS,
     RETRY_AFTER_MAX_SECONDS,
     MemoryCache,
+    SerperAuthError,
     SerperClient,
     SerperError,
     cache_key,
@@ -269,7 +270,7 @@ async def test_auth_failure_fails_fast(status: int) -> None:
         calls += 1
         return httpx2.Response(status)
 
-    with pytest.raises(SerperError, match="SERPER_API_KEY"):
+    with pytest.raises(SerperAuthError, match="SERPER_API_KEY"):
         await make_client(handler).search_maps(PLUMBER)
     assert calls == 1
 

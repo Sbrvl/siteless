@@ -6,9 +6,10 @@ from collections.abc import AsyncIterator
 
 import pytest
 from psycopg import AsyncConnection, sql
+from psycopg_pool import AsyncConnectionPool
 
 from siteless.db.migrate import apply_migrations
-from siteless.db.pool import Conn
+from siteless.db.pool import Conn, create_pool
 
 DEFAULT_URL = "postgresql://localhost/siteless_test"
 
@@ -30,3 +31,10 @@ async def conn(conninfo: str) -> AsyncIterator[Conn]:
     async with await AsyncConnection.connect(conninfo, autocommit=True) as connection:
         await apply_migrations(connection)
         yield connection
+
+
+@pytest.fixture
+async def pool(conn: Conn, conninfo: str) -> AsyncIterator[AsyncConnectionPool[Conn]]:
+    """A pool on the test schema; depends on `conn` so migrations are applied first."""
+    async with create_pool(conninfo, max_size=4) as opened:
+        yield opened

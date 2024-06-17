@@ -135,9 +135,11 @@ async def upsert_leads(conn: Conn, run_id: UUID, leads: Sequence[Lead]) -> Upser
             new += inserted
             await conn.execute(
                 """
-                INSERT INTO run_places (run_id, place_id, is_new) VALUES (%s, %s, %s)
-                ON CONFLICT (run_id, place_id) DO NOTHING
+                INSERT INTO run_places (run_id, place_id, is_new, score, reasons)
+                VALUES (%s, %s, %s, %s, %s)
+                ON CONFLICT (run_id, place_id) DO UPDATE
+                    SET score = excluded.score, reasons = excluded.reasons
                 """,
-                (run_id, place_id, inserted),
+                (run_id, place_id, inserted, lead.score.score, list(lead.score.reasons)),
             )
     return UpsertResult(new=new, merged=len(leads) - new)

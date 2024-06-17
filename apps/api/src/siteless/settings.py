@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     run_max_usd: PositiveFloat = 1.00
     serper_rps: PositiveFloat = 5.0
 
+    log_json: bool = False
+
     @property
     def demo_mode(self) -> bool:
         """Without a Serper key, runs replay recorded fixtures and spend nothing."""
