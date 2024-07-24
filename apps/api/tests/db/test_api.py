@@ -81,7 +81,9 @@ async def test_unknown_sort_field_is_rejected(client: httpx2.AsyncClient, worker
 
 async def test_unknown_plan_and_run_are_404(client: httpx2.AsyncClient) -> None:
     missing = "00000000-0000-0000-0000-000000000000"
-    assert (await client.post("/runs", json={"plan_id": missing})).status_code == 404
+    unknown_plan = await client.post("/runs", json={"plan_id": missing})
+    assert unknown_plan.status_code == 404
+    assert unknown_plan.json()["detail"] == f"No plan {missing}; make a plan first with POST /plans"
     assert (await client.get(f"/runs/{missing}/leads")).status_code == 404
     assert (await client.get(f"/runs/{missing}/events")).status_code == 404
 

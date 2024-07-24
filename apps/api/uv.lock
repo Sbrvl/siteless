@@ -1346,6 +1346,7 @@ source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
     { name = "httpx2" },
+    { name = "mcp" },
     { name = "openai-agents" },
     { name = "phonenumbers" },
     { name = "psycopg", extra = ["binary", "pool"] },
@@ -1369,6 +1370,7 @@ dev = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.168,<0.169" },
     { name = "httpx2", specifier = ">=2.18.1" },
+    { name = "mcp", specifier = ">=2.4.0" },
     { name = "openai-agents", specifier = ">=0.28.0" },
     { name = "phonenumbers", specifier = ">=9.0.45" },
     { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.3" },

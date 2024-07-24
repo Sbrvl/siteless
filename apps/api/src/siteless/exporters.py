@@ -5,6 +5,7 @@ import io
 import json
 import re
 from collections.abc import Callable, Sequence
+from typing import Literal
 
 from siteless.db.leads import LeadRow
 
@@ -80,3 +81,14 @@ def to_hubspot_csv(leads: Sequence[LeadRow]) -> bytes:
 
 def to_json(leads: Sequence[LeadRow]) -> bytes:
     return json.dumps([lead.model_dump(mode="json") for lead in leads], ensure_ascii=False).encode()
+
+
+ExportFormat = Literal["csv", "json", "hubspot"]
+type Render = Callable[[Sequence[LeadRow]], bytes]
+
+# Each format's renderer, media type and file extension.
+EXPORTS: dict[ExportFormat, tuple[Render, str, str]] = {
+    "csv": (to_csv, "text/csv; charset=utf-8", "csv"),
+    "hubspot": (to_hubspot_csv, "text/csv; charset=utf-8", "hubspot.csv"),
+    "json": (to_json, "application/json", "json"),
+}

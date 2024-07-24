@@ -1,32 +1,25 @@
 """Plans, runs, leads, exports, lead triage and health."""
 
 from importlib.metadata import version
-from typing import Annotated, Literal
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
 
+from siteless import service
 from siteless.api.deps import ConnDep, SettingsDep
 from siteless.api.schemas import Health, Keys, PlaceUpdate, PlanRequest, RunOut, RunRequest
-from siteless.cost import SERPER_USD_PER_CREDIT, estimate_cost
 from siteless.db import leads as lead_store
 from siteless.db import queue
 from siteless.db.leads import LeadRow, LeadSort, PlaceRow
-from siteless.db.plans import StoredPlan, get_plan, save_plan
+from siteless.db.plans import StoredPlan
 from siteless.db.pool import Conn
-from siteless.exporters import to_csv, to_hubspot_csv, to_json
+from siteless.exporters import EXPORTS, ExportFormat
 from siteless.models import Presence
-from siteless.planner import PlanningError, plan_search
-from siteless.serper import MAPS_CREDITS_PER_REQUEST
+from siteless.planner import PlanningError
 
 public = APIRouter(tags=["health"])
 router = APIRouter()
-
-EXPORTS = {
-    "csv": (to_csv, "text/csv; charset=utf-8", "csv"),
-    "hubspot": (to_hubspot_csv, "text/csv; charset=utf-8", "hubspot.csv"),
-    "json": (to_json, "application/json", "json"),
-}
 
 
 @public.get("/health")
@@ -42,32 +35,20 @@ async def health(settings: SettingsDep) -> Health:
 async def create_plan(body: PlanRequest, settings: SettingsDep, conn: ConnDep) -> StoredPlan:
     """Plan and price a search. Spends no Serper credits."""
     try:
-        plan = await plan_search(body.niche, body.region, settings=settings)
+        return await service.make_plan(conn, settings, body.niche, body.region)
     except PlanningError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
-    estimate = estimate_cost(
-        plan, credits_per_query=MAPS_CREDITS_PER_REQUEST, usd_per_credit=SERPER_USD_PER_CREDIT
-    )
-    return await save_plan(conn, plan, estimate)
 
 
 @router.post("/runs", status_code=status.HTTP_201_CREATED, tags=["runs"])
 async def create_run(body: RunRequest, settings: SettingsDep, conn: ConnDep) -> RunOut:
-    stored = await get_plan(conn, body.plan_id)
-    if stored is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"No plan {body.plan_id}; POST /plans first")
-    if not settings.demo_mode and stored.estimate.usd > settings.run_max_usd:
-        msg = f"The plan is estimated at ${stored.estimate.usd:.2f}, over RUN_MAX_USD"
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, msg)
-    run_id = await queue.enqueue_run(
-        conn,
-        stored.niche,
-        stored.region,
-        stored.plan.model_dump(),
-        stored.estimate.model_dump(),
-        plan_id=stored.id,
-    )
-    return await _run_out(conn, run_id)
+    try:
+        run = await service.start_run(conn, settings, body.plan_id)
+    except service.NotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"{exc} with POST /plans") from exc
+    except service.OverBudgetError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    return RunOut.model_validate(run.model_dump())
 
 
 @router.get("/runs", tags=["runs"])
@@ -111,9 +92,7 @@ async def run_leads(
     response_class=Response,
     responses={200: {"content": {"text/csv": {}, "application/json": {}}}},
 )
-async def export_run(
-    run_id: UUID, conn: ConnDep, format: Literal["csv", "json", "hubspot"] = "csv"
-) -> Response:
+async def export_run(run_id: UUID, conn: ConnDep, format: ExportFormat = "csv") -> Response:
     await _run_out(conn, run_id)
     render, media_type, extension = EXPORTS[format]
     body = render(await lead_store.run_leads(conn, run_id))
@@ -130,7 +109,8 @@ async def update_place(place_id: int, body: PlaceUpdate, conn: ConnDep) -> Place
 
 
 async def _run_out(conn: Conn, run_id: UUID) -> RunOut:
-    run = await queue.get_run(conn, run_id)
-    if run is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, f"No run {run_id}")
+    try:
+        run = await service.require_run(conn, run_id)
+    except service.NotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
     return RunOut.model_validate(run.model_dump())

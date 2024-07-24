@@ -14,3 +14,12 @@ def test_dispatches_to_the_command(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(cli.COMMANDS, "migrate", (lambda _: called.append("migrate"), ""))
     cli.main(["migrate"])
     assert called == ["migrate"]
+
+
+def test_mcp_runs_stdio_by_default_and_http_on_request(monkeypatch: pytest.MonkeyPatch) -> None:
+    called: list[object] = []
+    monkeypatch.setattr(cli, "run_stdio", lambda _: called.append("stdio"))
+    monkeypatch.setattr(cli, "run_http", lambda _, port: called.append(("http", port)))
+    cli.main(["mcp"])
+    cli.main(["mcp", "--http", "--port", "9100"])
+    assert called == ["stdio", ("http", 9100)]
