@@ -144,3 +144,63 @@
     background: var(--overlay);
   }
 }
+
+/* The only looping animation in the app: the live-run dot. Static under reduced motion. */
+@keyframes live-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@layer components {
+  .live-dot {
+    animation: live-pulse 2s ease-in-out infinite;
+  }
+
+  /* A new lead fades in; reduced motion keeps only the fade. */
+  .arrive {
+    animation: arrive var(--dur-base) var(--ease-out-strong) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .live-dot {
+      animation: none;
+    }
+    .arrive {
+      animation-name: fade-in;
+      animation-duration: var(--dur-fast);
+    }
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Side peek: slides in 16px and fades; reduced motion keeps only the fade. */
+.peek {
+  animation: peek var(--dur-base) var(--ease-out-strong) both;
+}
+
+@keyframes peek {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peek {
+    animation-name: fade-in;
+    animation-duration: var(--dur-fast);
+  }
+}

@@ -116,3 +116,15 @@ async def update_place(
     async with conn.cursor(row_factory=class_row(PlaceRow)) as cursor:
         await cursor.execute(query, (status, note, place_pk))
         return await cursor.fetchone()
+
+
+async def lead_counts(conn: Conn, run_ids: list[UUID]) -> dict[UUID, tuple[int, int]]:
+    """Leads and new leads per run, for the run history; runs without leads are absent."""
+    cursor = await conn.execute(
+        """
+        SELECT run_id, count(*), count(*) FILTER (WHERE is_new) FROM run_places
+        WHERE run_id = ANY(%s) GROUP BY run_id
+        """,
+        (run_ids,),
+    )
+    return {run_id: (leads, new) for run_id, leads, new in await cursor.fetchall()}

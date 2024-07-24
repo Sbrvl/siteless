@@ -14,6 +14,7 @@ from siteless.db import queue
 from siteless.db.leads import LeadRow, LeadSort, PlaceRow
 from siteless.db.plans import StoredPlan
 from siteless.db.pool import Conn
+from siteless.db.queue import Run
 from siteless.exporters import EXPORTS, ExportFormat
 from siteless.models import Presence
 from siteless.planner import PlanningError
@@ -53,9 +54,9 @@ async def create_run(body: RunRequest, settings: SettingsDep, conn: ConnDep) -> 
 
 @router.get("/runs", tags=["runs"])
 async def list_runs(conn: ConnDep, limit: Annotated[int, Query(ge=1, le=200)] = 50) -> list[RunOut]:
-    return [
-        RunOut.model_validate(run.model_dump()) for run in await queue.list_runs(conn, limit=limit)
-    ]
+    runs = await queue.list_runs(conn, limit=limit)
+    counts = await lead_store.lead_counts(conn, [run.id for run in runs])
+    return [_with_counts(run, counts) for run in runs]
 
 
 @router.get("/runs/{run_id}", tags=["runs"])
@@ -113,4 +114,9 @@ async def _run_out(conn: Conn, run_id: UUID) -> RunOut:
         run = await service.require_run(conn, run_id)
     except service.NotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
-    return RunOut.model_validate(run.model_dump())
+    return _with_counts(run, await lead_store.lead_counts(conn, [run_id]))
+
+
+def _with_counts(run: Run, counts: dict[UUID, tuple[int, int]]) -> RunOut:
+    leads, new = counts.get(run.id, (0, 0))
+    return RunOut.model_validate({**run.model_dump(), "leads": leads, "new_leads": new})

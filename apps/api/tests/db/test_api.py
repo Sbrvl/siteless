@@ -155,3 +155,14 @@ def parse_sse(text: str) -> list[dict[str, str]]:
         if fields:
             events.append(fields)
     return events
+
+
+async def test_runs_report_lead_counts(client: httpx2.AsyncClient, worker: RunDeps) -> None:
+    first = await finished_run(client, worker)
+    assert first["leads"] > 0
+    assert first["new_leads"] == first["leads"]
+    second = await finished_run(client, worker)
+    listed = {run["id"]: run for run in (await client.get("/runs")).json()}
+    assert listed[second["id"]]["leads"] == first["leads"]
+    assert listed[second["id"]]["new_leads"] == 0
+    assert listed[first["id"]]["new_leads"] == first["leads"]

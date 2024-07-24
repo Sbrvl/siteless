@@ -36,6 +36,8 @@ class RunOut(BaseModel):
     created_at: datetime
     started_at: datetime | None
     finished_at: datetime | None
+    leads: int = Field(default=0, description="Leads stored for this run so far")
+    new_leads: int = Field(default=0, description="Of those, places no earlier run had found")
 
 
 class PlaceUpdate(BaseModel):

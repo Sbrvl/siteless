@@ -12,8 +12,11 @@ test("a typed phrase becomes a plan URL", async ({ page }) => {
 
 test("the command palette opens from the keyboard", async ({ page }) => {
   await page.goto("/");
-  await page.keyboard.press("ControlOrMeta+k");
-  await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
+  // The shortcut listener attaches on hydration, so retry until the page answers it.
+  await expect(async () => {
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible({ timeout: 500 });
+  }).toPass();
   await page.keyboard.type("style");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/styleguide$/);

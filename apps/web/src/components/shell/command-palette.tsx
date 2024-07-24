@@ -108,6 +108,7 @@ export function CommandPalette({
           </Command.Group>
           <Command.Group heading="Go to" className={GROUP_CLASS}>
             <PaletteItem onSelect={() => run(() => router.push("/"))}>Search</PaletteItem>
+            <PaletteItem onSelect={() => run(() => router.push("/runs"))}>Runs</PaletteItem>
             <PaletteItem onSelect={() => run(() => router.push("/styleguide"))}>Style guide</PaletteItem>
           </Command.Group>
         </Command.List>
