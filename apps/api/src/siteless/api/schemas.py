@@ -15,7 +15,12 @@ from siteless.runner import RunCost
 
 class PlanRequest(BaseModel):
     niche: str = Field(min_length=1, max_length=100, examples=["plumber"])
-    region: str = Field(min_length=1, max_length=100, examples=["Montreal"])
+    region: str = Field(
+        min_length=1,
+        max_length=100,
+        description="Where to search, in any language: a city, area or country",
+        examples=["Montreal", "Osaka", "São Paulo, Brazil"],
+    )
 
 
 class RunRequest(BaseModel):
@@ -27,6 +32,7 @@ class RunOut(BaseModel):
     plan_id: UUID | None
     niche: str
     region: str
+    country: str = Field(description="ISO 3166-1 alpha-2 code the planner resolved the region to")
     status: RunStatus
     plan: SearchPlan
     estimate: CostEstimate

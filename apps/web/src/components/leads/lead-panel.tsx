@@ -186,7 +186,7 @@ export function LeadPanel({ lead, runId, onClose }: { lead: Lead; runId: string;
             className="inline-flex items-center gap-2 self-start font-mono text-small text-accent hover:underline"
           >
             <PhoneIcon width={14} height={14} />
-            {lead.phone ?? tel}
+            {lead.phone_display ?? lead.phone ?? tel}
           </a>
         ) : (
           <p className="text-small text-subtle">No phone listed.</p>

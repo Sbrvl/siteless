@@ -50,6 +50,8 @@ class ScriptedModel(Model):
 
 
 class Draft(BaseModel):
+    country: str = "CA"
+    niche_en: str = "plumber"
     sub_niches: list[Term]
     cities: list[City]
 
@@ -70,6 +72,7 @@ def make_plan(terms: int, cities: int) -> SearchPlan:
     return SearchPlan(
         niche="plumber",
         region="Montreal",
+        country="CA",
         sub_niches=[Term(text=f"term {i}", language="en") for i in range(terms)],
         cities=[City(name=f"City {i}", region="QC") for i in range(cities)],
         dropped=[],
@@ -80,6 +83,7 @@ def test_queries_cross_every_term_with_every_city() -> None:
     plan = SearchPlan(
         niche="plumber",
         region="Montreal",
+        country="CA",
         sub_niches=[EN_PLUMBER, FR_PLUMBER],
         cities=[MONTREAL, LAVAL],
         dropped=[],
@@ -94,6 +98,7 @@ def test_queries_cross_every_term_with_every_city() -> None:
         ("plombier", "Laval", "fr"),
     ]
     assert {q.region for q in queries} == {"QC"}
+    assert {q.country for q in queries} == {"CA"}
 
 
 def test_cap_leaves_a_small_plan_alone() -> None:
@@ -184,6 +189,109 @@ async def test_plan_with_model_drops_blank_terms_and_cities() -> None:
     assert plan.cities == [City(name="Laval", region="QC")]
 
 
+async def test_plan_with_model_resolves_the_country_and_keeps_local_languages() -> None:
+    klempner = Term(text="Klempner", language="de")
+    model = ScriptedModel(
+        Draft(
+            country=" de ",
+            niche_en=" plumber ",
+            sub_niches=[klempner],
+            cities=[City(name="Berlin", region=""), City(name="Potsdam", region="Brandenburg")],
+        ),
+        Verdict(kept=[klempner], dropped=[]),
+    )
+
+    plan = await plan_with_model("Klempner", "Berlin", model=model, max_queries=150)
+
+    assert plan.country == "DE"
+    assert plan.niche_en == "plumber", "categories are matched on the English niche"
+    assert "niche_en" in (model.instructions[0] or "")
+    assert [(c.name, c.region) for c in plan.cities] == [
+        ("Berlin", ""),
+        ("Potsdam", "Brandenburg"),
+    ]
+    assert [(q.q, q.country, q.language) for q in plan.queries()] == [
+        ("Klempner Berlin", "DE", "de"),
+        ("Klempner Potsdam, Brandenburg", "DE", "de"),
+    ]
+
+
+@pytest.mark.parametrize("country", ["", "XX", "Germany", "DEU", "XK", "AC"])
+async def test_plan_with_model_refuses_a_place_it_cannot_put_in_a_country(country: str) -> None:
+    model = ScriptedModel(
+        Draft(country=country, sub_niches=[EN_PLUMBER], cities=[MONTREAL]),
+        Verdict(kept=[EN_PLUMBER], dropped=[]),
+    )
+
+    with pytest.raises(PlanningError, match="add the country"):
+        await plan_with_model("plumber", "Springfield", model=model, max_queries=150)
+
+
+async def test_plan_with_model_asks_for_the_country_of_an_ambiguous_place() -> None:
+    model = ScriptedModel(
+        Draft(country="", sub_niches=[EN_PLUMBER], cities=[City(name="Springfield", region="")]),
+        Verdict(kept=[EN_PLUMBER], dropped=[]),
+    )
+
+    with pytest.raises(PlanningError, match="more than one country; add the country"):
+        await plan_with_model("plumber", "Springfield", model=model, max_queries=150)
+    assert model.instructions[0] is not None
+    assert "return an empty country" in model.instructions[0]
+
+
+async def test_plan_with_model_reads_uk_as_great_britain() -> None:
+    model = ScriptedModel(
+        Draft(country="UK", sub_niches=[EN_PLUMBER], cities=[City(name="Manchester", region="")]),
+        Verdict(kept=[EN_PLUMBER], dropped=[]),
+    )
+
+    plan = await plan_with_model("plumber", "Manchester", model=model, max_queries=150)
+
+    assert plan.country == "GB"
+
+
+async def test_plan_with_model_normalises_language_codes_and_drops_unreadable_ones() -> None:
+    terms = [
+        Term(text="cabeleireiro", language="pt-BR"),
+        Term(text="salão de beleza", language=" PT "),
+        Term(text="hair salon", language="English"),
+    ]
+    model = ScriptedModel(
+        Draft(country="BR", sub_niches=terms, cities=[City(name="São Paulo", region="SP")]),
+        Verdict(kept=terms, dropped=[]),
+    )
+
+    plan = await plan_with_model("cabeleireiro", "São Paulo", model=model, max_queries=150)
+
+    assert [(t.text, t.language) for t in plan.sub_niches] == [
+        ("cabeleireiro", "pt"),
+        ("salão de beleza", "pt"),
+    ]
+    assert [d.text for d in plan.dropped] == ["hair salon"]
+    assert "language code" in plan.dropped[0].reason
+
+
+async def test_plan_with_model_keeps_at_most_three_languages() -> None:
+    terms = [
+        Term(text="electricista", language="es"),
+        Term(text="electricista urgent", language="ca"),
+        Term(text="electrician", language="en"),
+        Term(text="électricien", language="fr"),
+        Term(text="instalador eléctrico", language="es"),
+    ]
+    model = ScriptedModel(
+        Draft(country="ES", sub_niches=terms, cities=[City(name="Barcelona", region="CT")]),
+        Verdict(kept=terms, dropped=[]),
+    )
+
+    plan = await plan_with_model("electricista", "Barcelona", model=model, max_queries=150)
+
+    assert {t.language for t in plan.sub_niches} == {"es", "ca", "en"}
+    assert [t.text for t in plan.sub_niches][-1] == "instalador eléctrico"
+    assert [d.text for d in plan.dropped] == ["électricien"]
+    assert "3 languages" in plan.dropped[0].reason
+
+
 async def test_plan_with_model_reports_the_tokens_of_both_agents() -> None:
     model = ScriptedModel(
         Draft(sub_niches=[EN_PLUMBER], cities=[MONTREAL]),
@@ -220,6 +328,14 @@ async def test_demo_mode_returns_the_recorded_plan_capped() -> None:
     assert plan.niche == "plumber"
     assert any(t.language == "fr" for t in plan.sub_niches)
     assert 0 < len(plan.queries()) <= 3
+
+
+async def test_demo_mode_has_a_plan_outside_canada_in_the_local_language() -> None:
+    plan = await plan_search("Klempner", "Berlin", settings=Settings(serper_api_key=None))
+
+    assert plan.country == "DE"
+    assert {t.language for t in plan.sub_niches} == {"de"}
+    assert plan.queries()[0].q == "Klempner Berlin"
 
 
 async def test_demo_mode_refuses_unknown_niches_with_a_way_out() -> None:

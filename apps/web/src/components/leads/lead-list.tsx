@@ -136,7 +136,7 @@ function LeadRow({ lead, selected, hovered, onSelect, onHover }: RowProps) {
           {lead.phone && (
             <>
               <span aria-hidden="true">·</span>
-              <span className="shrink-0 font-mono">{lead.phone}</span>
+              <span className="shrink-0 font-mono">{lead.phone_display ?? lead.phone}</span>
             </>
           )}
           <span className="ml-auto shrink-0">

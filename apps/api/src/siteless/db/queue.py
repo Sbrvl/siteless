@@ -33,6 +33,7 @@ class Run(BaseModel):
     plan_id: UUID | None = None
     niche: str
     region: str
+    country: str
     status: RunStatus
     plan: dict[str, Any]
     estimate: dict[str, Any]
@@ -108,6 +109,7 @@ async def enqueue_run(
     conn: Conn,
     niche: str,
     region: str,
+    country: str,
     plan: dict[str, Any],
     estimate: dict[str, Any],
     *,
@@ -116,10 +118,11 @@ async def enqueue_run(
     async with conn.transaction():
         cursor = await conn.execute(
             """
-            INSERT INTO runs (niche, region, plan, estimate, plan_id) VALUES (%s, %s, %s, %s, %s)
+            INSERT INTO runs (niche, region, country, plan, estimate, plan_id)
+            VALUES (%s, %s, %s, %s, %s, %s)
             RETURNING id
             """,
-            (niche, region, Jsonb(plan), Jsonb(estimate), plan_id),
+            (niche, region, country, Jsonb(plan), Jsonb(estimate), plan_id),
         )
         row = await cursor.fetchone()
     assert row is not None

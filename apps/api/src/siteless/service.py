@@ -50,6 +50,7 @@ async def start_run(
         conn,
         stored.niche,
         stored.region,
+        stored.country,
         stored.plan.model_dump(),
         stored.estimate.model_dump(),
         plan_id=stored.id,

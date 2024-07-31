@@ -129,10 +129,68 @@ def test_social_booking_directory_and_free_builder_hosts_are_social_only(website
 
 
 @pytest.mark.parametrize(
+    ("website", "named"),
+    [
+        ("https://line.me/R/ti/p/@salon-fictif", "LINE"),
+        ("https://lin.ee/AbCdEf", "LINE"),
+        ("https://vk.com/salon_fictif", "VK"),
+        ("https://t.me/salonfictif", "Telegram"),
+        ("https://blog.naver.com/salonfictif", "Naver or Kakao"),
+        ("https://pf.kakao.com/_abcdef", "Naver or Kakao"),
+        ("https://www.yelp.co.uk/biz/salon-fictif-manchester", "Yelp"),
+        ("https://www.yelp.de/biz/klempner-muster-berlin", "Yelp"),
+        ("https://www.yelp.com.au/biz/cafe-fictif-melbourne", "Yelp"),
+        ("https://www.yell.com/biz/salon-fictif-manchester-123/", "Yellow Pages"),
+        ("https://www.pagesjaunes.fr/pros/12345678", "Yellow Pages"),
+        ("https://www.gelbeseiten.de/gsbiz/abc-123", "Yellow Pages"),
+        ("https://www.paginasamarillas.es/f/madrid/salon-fictif_123.html", "Yellow Pages"),
+        ("https://www.yellowpages.com.au/sa/salon-fictif-123", "Yellow Pages"),
+        ("https://www.seccionamarilla.com.mx/informacion/salon-fictif", "Yellow Pages"),
+        ("https://www.justdial.com/Mumbai/Salon-Fictif/022P123", "directory"),
+        ("https://www.checkatrade.com/trades/plumbermuster", "directory"),
+        ("https://www.tripadvisor.co.uk/Restaurant_Review-fictif", "Tripadvisor"),
+        ("https://www.doctolib.de/zahnarzt/berlin/dr-muster", "booking"),
+        ("https://www.treatwell.co.uk/place/salon-fictif/", "booking"),
+        ("https://beauty.hotpepper.jp/slnH000000000/", "booking"),
+        ("https://deliveroo.co.uk/menu/manchester/cafe-fictif", "delivery"),
+        ("https://www.ifood.com.br/delivery/sao-paulo-sp/padaria-ficticia/abc", "delivery"),
+        ("https://www.rappi.com.mx/restaurantes/123-panaderia-ficticia", "delivery"),
+        ("https://www.lieferando.at/speisekarte/pizzeria-fiktiv", "delivery"),
+        ("https://www.lieferando.de/speisekarte/pizzeria-fiktiv", "delivery"),
+        ("https://www.justeat.it/restaurants-pizzeria-fittizia", "delivery"),
+        ("https://www.just-eat.co.uk/restaurants-cafe-fictif", "delivery"),
+        ("https://www.thuisbezorgd.nl/menu/pizzeria-fictief", "delivery"),
+        ("https://www.pedidosya.com.ar/restaurantes/panaderia-ficticia", "delivery"),
+        ("https://www.google.co.uk/maps/place/salon-fictif", "Google"),
+        ("https://salon-fictif.negocio.site/", "Google Business Profile"),
+        ("https://taplink.cc/salonfictif", "link-in-bio"),
+        ("https://wa.link/abc123", "WhatsApp"),
+        ("https://www.pinterest.co.uk/salonfictif/", "Pinterest"),
+    ],
+)
+def test_worldwide_social_directory_and_booking_hosts_are_social_only(
+    website: str, named: str
+) -> None:
+    verdict = classify_presence(website)
+    assert verdict.label is Presence.SOCIAL_ONLY
+    assert any(named in signal for signal in verdict.signals)
+
+
+@pytest.mark.parametrize(
     "website",
     [
         "https://plomberie-exemple.ca",
         "https://www.salon-fictif.com/rendez-vous",
+        "https://notyelp.de",
+        "https://yelpfans.co.uk",
+        "https://yelp.salon-fictif.de",
+        "https://yelp.foo.com",
+        "https://houzz.abc.de",
+        "https://www.tripadvisor.abc.de",
+        "https://google.foo.com",
+        "https://maps.google.abc.de",
+        "https://www.naver-salon-fictif.jp",
+        "https://klempner-muster.example",
         "https://evil-facebook.com",
         "https://facebook.com.plomberie-exemple.ca",
         "https://notyelp.ca",

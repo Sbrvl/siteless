@@ -30,7 +30,7 @@ async def expire_lease(conn: Conn, run_id: UUID) -> None:
 
 
 async def test_enqueue_then_claim(conn: Conn) -> None:
-    run_id = await enqueue_run(conn, "plombier", "QC", {"terms": ["plombier"]}, {"usd": 0.1})
+    run_id = await enqueue_run(conn, "plombier", "QC", "CA", {"terms": ["plombier"]}, {"usd": 0.1})
     run = await claim_next_run(conn, "w1", 60)
     assert run is not None
     assert run.id == run_id
@@ -43,8 +43,8 @@ async def test_enqueue_then_claim(conn: Conn) -> None:
 
 
 async def test_claims_oldest_first(conn: Conn) -> None:
-    first = await enqueue_run(conn, "a", "QC", {}, {})
-    await enqueue_run(conn, "b", "QC", {}, {})
+    first = await enqueue_run(conn, "a", "QC", "CA", {}, {})
+    await enqueue_run(conn, "b", "QC", "CA", {}, {})
     run = await claim_next_run(conn, "w1", 60)
     assert run is not None
     assert run.id == first
@@ -52,7 +52,7 @@ async def test_claims_oldest_first(conn: Conn) -> None:
 
 async def test_concurrent_claimers_never_share_a_run(conn: Conn, conninfo: str) -> None:
     for niche in ("a", "b", "c"):
-        await enqueue_run(conn, niche, "QC", {}, {})
+        await enqueue_run(conn, niche, "QC", "CA", {}, {})
     async with (
         await AsyncConnection.connect(conninfo, autocommit=True) as one,
         await AsyncConnection.connect(conninfo, autocommit=True) as two,
@@ -66,7 +66,7 @@ async def test_concurrent_claimers_never_share_a_run(conn: Conn, conninfo: str) 
 
 
 async def test_expired_lease_is_reclaimed(conn: Conn) -> None:
-    run_id = await enqueue_run(conn, "a", "QC", {}, {})
+    run_id = await enqueue_run(conn, "a", "QC", "CA", {}, {})
     await claim_next_run(conn, "w1", 60)
     assert await claim_next_run(conn, "w2", 60) is None
     await expire_lease(conn, run_id)
@@ -76,7 +76,7 @@ async def test_expired_lease_is_reclaimed(conn: Conn) -> None:
 
 
 async def test_exhausted_attempts_fail_the_run(conn: Conn) -> None:
-    run_id = await enqueue_run(conn, "a", "QC", {}, {})
+    run_id = await enqueue_run(conn, "a", "QC", "CA", {}, {})
     for _ in range(MAX_ATTEMPTS):
         assert await claim_next_run(conn, "w1", 60) is not None
         await expire_lease(conn, run_id)
@@ -93,7 +93,7 @@ async def test_exhausted_attempts_fail_the_run(conn: Conn) -> None:
 
 
 async def test_sweeping_a_cancelled_run_writes_its_final_event(conn: Conn) -> None:
-    run_id = await enqueue_run(conn, "a", "QC", {}, {})
+    run_id = await enqueue_run(conn, "a", "QC", "CA", {}, {})
     await claim_next_run(conn, "w1", 60)
     await request_cancel(conn, run_id)
     await expire_lease(conn, run_id)
@@ -103,14 +103,14 @@ async def test_sweeping_a_cancelled_run_writes_its_final_event(conn: Conn) -> No
 
 
 async def test_renew_lease_only_for_owner(conn: Conn) -> None:
-    run_id = await enqueue_run(conn, "a", "QC", {}, {})
+    run_id = await enqueue_run(conn, "a", "QC", "CA", {}, {})
     await claim_next_run(conn, "w1", 60)
     assert await renew_lease(conn, run_id, "w1", 60) is True
     assert await renew_lease(conn, run_id, "w2", 60) is False
 
 
 async def test_finish_run_records_outcome(conn: Conn) -> None:
-    run_id = await enqueue_run(conn, "a", "QC", {}, {})
+    run_id = await enqueue_run(conn, "a", "QC", "CA", {}, {})
     await claim_next_run(conn, "w1", 60)
     assert await finish_run(conn, run_id, "w1", RunStatus.DONE, cost={"credits": 12}) is True
     run = await get_run(conn, run_id)
@@ -121,13 +121,13 @@ async def test_finish_run_records_outcome(conn: Conn) -> None:
 
 
 async def test_finish_run_rejects_non_terminal_status(conn: Conn) -> None:
-    run_id = await enqueue_run(conn, "a", "QC", {}, {})
+    run_id = await enqueue_run(conn, "a", "QC", "CA", {}, {})
     with pytest.raises(ValueError, match="terminal"):
         await finish_run(conn, run_id, "w1", RunStatus.SEARCHING)
 
 
 async def test_cancel_queued_run_is_immediate(conn: Conn) -> None:
-    run_id = await enqueue_run(conn, "a", "QC", {}, {})
+    run_id = await enqueue_run(conn, "a", "QC", "CA", {}, {})
     await request_cancel(conn, run_id)
     run = await get_run(conn, run_id)
     assert run is not None
@@ -140,7 +140,7 @@ async def test_cancel_queued_run_is_immediate(conn: Conn) -> None:
 
 
 async def test_cancel_running_run_sets_flag(conn: Conn) -> None:
-    run_id = await enqueue_run(conn, "a", "QC", {}, {})
+    run_id = await enqueue_run(conn, "a", "QC", "CA", {}, {})
     await claim_next_run(conn, "w1", 60)
     assert await is_cancel_requested(conn, run_id) is False
     assert await request_cancel(conn, run_id)
@@ -149,7 +149,7 @@ async def test_cancel_running_run_sets_flag(conn: Conn) -> None:
 
 
 async def test_events_are_ordered_and_resumable(conn: Conn) -> None:
-    run_id = await enqueue_run(conn, "a", "QC", {}, {})
+    run_id = await enqueue_run(conn, "a", "QC", "CA", {}, {})
     await claim_next_run(conn, "w1", 60)
     ids = []
     for n in range(3):
@@ -165,7 +165,7 @@ async def test_events_are_ordered_and_resumable(conn: Conn) -> None:
 
 
 async def reclaimed_by_w2(conn: Conn) -> UUID:
-    run_id = await enqueue_run(conn, "a", "QC", {}, {})
+    run_id = await enqueue_run(conn, "a", "QC", "CA", {}, {})
     await claim_next_run(conn, "w1", 60)
     await expire_lease(conn, run_id)
     assert await claim_next_run(conn, "w2", 60) is not None
@@ -182,7 +182,7 @@ async def test_stale_worker_cannot_finish_a_reclaimed_run(conn: Conn) -> None:
 
 
 async def test_finish_run_never_overwrites_a_terminal_status(conn: Conn) -> None:
-    run_id = await enqueue_run(conn, "a", "QC", {}, {})
+    run_id = await enqueue_run(conn, "a", "QC", "CA", {}, {})
     await request_cancel(conn, run_id)
     assert await finish_run(conn, run_id, "w1", RunStatus.DONE) is False
     run = await get_run(conn, run_id)
@@ -191,7 +191,7 @@ async def test_finish_run_never_overwrites_a_terminal_status(conn: Conn) -> None
 
 
 async def test_finish_run_twice_is_a_no_op(conn: Conn) -> None:
-    run_id = await enqueue_run(conn, "a", "QC", {}, {})
+    run_id = await enqueue_run(conn, "a", "QC", "CA", {}, {})
     await claim_next_run(conn, "w1", 60)
     assert await finish_run(conn, run_id, "w1", RunStatus.CANCELLED) is True
     assert await finish_run(conn, run_id, "w1", RunStatus.DONE) is False
@@ -208,7 +208,7 @@ async def test_only_the_lease_owner_appends_events(conn: Conn) -> None:
 
 
 async def test_claim_skips_expired_run_flagged_for_cancel(conn: Conn) -> None:
-    run_id = await enqueue_run(conn, "a", "QC", {}, {})
+    run_id = await enqueue_run(conn, "a", "QC", "CA", {}, {})
     await claim_next_run(conn, "w1", 60)
     await request_cancel(conn, run_id)
     await expire_lease(conn, run_id)
@@ -220,7 +220,7 @@ async def test_claim_skips_expired_run_flagged_for_cancel(conn: Conn) -> None:
 
 
 async def test_save_cost_needs_the_run_and_a_live_lease(conn: Conn) -> None:
-    run_id = await enqueue_run(conn, "a", "QC", {}, {})
+    run_id = await enqueue_run(conn, "a", "QC", "CA", {}, {})
     await claim_next_run(conn, "w1", 60)
     assert await save_cost(conn, run_id, "w1", {"credits": 3}) is True
     assert await save_cost(conn, run_id, "w2", {"credits": 9}) is False

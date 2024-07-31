@@ -1,0 +1,72 @@
+{
+  "request": {
+    "q": "Rohrreinigung Berlin",
+    "gl": "de",
+    "hl": "en",
+    "page": 1
+  },
+  "response": {
+    "searchParameters": {
+      "q": "Rohrreinigung Berlin",
+      "gl": "de",
+      "hl": "en",
+      "page": 1,
+      "type": "maps",
+      "engine": "google"
+    },
+    "places": [
+      {
+        "position": 1,
+        "title": "Rohrfix Muster",
+        "address": "Probeallee 7, 12043 Berlin, Germany",
+        "latitude": 52.4795,
+        "longitude": 13.4372,
+        "rating": 4.1,
+        "ratingCount": 17,
+        "type": "Drainage service",
+        "types": [
+          "Drainage service"
+        ],
+        "phoneNumber": "030 23125 103",
+        "cid": "49000000000000000003",
+        "placeId": "ChIJsyntheticDE00000003",
+        "website": "https://www.facebook.com/rohrfixmuster"
+      },
+      {
+        "position": 2,
+        "title": "Rohrreinigung Schablone",
+        "address": "Schablonenweg 15, 10551 Berlin, Germany",
+        "latitude": 52.5302,
+        "longitude": 13.3418,
+        "rating": 4.4,
+        "ratingCount": 35,
+        "type": "Drainage service",
+        "types": [
+          "Drainage service",
+          "Plumber"
+        ],
+        "phoneNumber": "030 23125 108",
+        "cid": "49000000000000000008",
+        "placeId": "ChIJsyntheticDE00000008",
+        "website": "https://wa.me/493023125108"
+      },
+      {
+        "position": 3,
+        "title": "Klempnerei Muster",
+        "address": "Musterstraße 12, 10115 Berlin, Germany",
+        "latitude": 52.5321,
+        "longitude": 13.3849,
+        "rating": 4.8,
+        "ratingCount": 96,
+        "type": "Plumber",
+        "types": [
+          "Plumber"
+        ],
+        "phoneNumber": "030 23125 101",
+        "cid": "49000000000000000001",
+        "placeId": "ChIJsyntheticDE00000001"
+      }
+    ],
+    "credits": 3
+  }
+}

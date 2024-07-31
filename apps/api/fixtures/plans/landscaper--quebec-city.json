@@ -1,6 +1,8 @@
 {
   "niche": "landscaper",
+  "niche_en": "landscaper",
   "region": "Quebec City",
+  "country": "CA",
   "sub_niches": [
     {"text": "paysagiste", "language": "fr"},
     {"text": "aménagement paysager", "language": "fr"},

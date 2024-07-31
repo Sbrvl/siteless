@@ -1,0 +1,92 @@
+{
+  "draft": {
+    "country": "US",
+    "niche_en": "roofer",
+    "sub_niches": [
+      {
+        "text": "roofer",
+        "language": "en"
+      },
+      {
+        "text": "roofing contractor",
+        "language": "en"
+      },
+      {
+        "text": "roof repair",
+        "language": "en"
+      },
+      {
+        "text": "roof replacement",
+        "language": "en"
+      },
+      {
+        "text": "metal roofing",
+        "language": "en"
+      },
+      {
+        "text": "shingle roofing",
+        "language": "en"
+      },
+      {
+        "text": "storm damage roof repair",
+        "language": "en"
+      },
+      {
+        "text": "Home Depot roofing",
+        "language": "en"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Paris",
+        "region": "TX"
+      },
+      {
+        "name": "Reno",
+        "region": "TX"
+      },
+      {
+        "name": "Blossom",
+        "region": "TX"
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "roofer",
+        "language": "en"
+      },
+      {
+        "text": "roofing contractor",
+        "language": "en"
+      },
+      {
+        "text": "roof repair",
+        "language": "en"
+      },
+      {
+        "text": "roof replacement",
+        "language": "en"
+      },
+      {
+        "text": "metal roofing",
+        "language": "en"
+      },
+      {
+        "text": "shingle roofing",
+        "language": "en"
+      },
+      {
+        "text": "storm damage roof repair",
+        "language": "en"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "Home Depot roofing",
+        "reason": "A store brand, not a roofing business."
+      }
+    ]
+  }
+}

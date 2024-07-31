@@ -1,0 +1,96 @@
+{
+  "draft": {
+    "country": "DE",
+    "niche_en": "plumber",
+    "sub_niches": [
+      {
+        "text": "Klempner",
+        "language": "de"
+      },
+      {
+        "text": "Klempnerei",
+        "language": "de"
+      },
+      {
+        "text": "Sanitärinstallateur",
+        "language": "de"
+      },
+      {
+        "text": "Rohrreinigung",
+        "language": "de"
+      },
+      {
+        "text": "Baumarkt",
+        "language": "de"
+      },
+      {
+        "text": "Klempner Notdienst",
+        "language": "de"
+      },
+      {
+        "text": "Heizungsbauer",
+        "language": "de"
+      },
+      {
+        "text": "Badsanierung",
+        "language": "de"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Berlin",
+        "region": ""
+      },
+      {
+        "name": "Potsdam",
+        "region": "Brandenburg"
+      },
+      {
+        "name": "Falkensee",
+        "region": "Brandenburg"
+      },
+      {
+        "name": "Bernau bei Berlin",
+        "region": "Brandenburg"
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "Klempner",
+        "language": "de"
+      },
+      {
+        "text": "Sanitärinstallateur",
+        "language": "de"
+      },
+      {
+        "text": "Rohrreinigung",
+        "language": "de"
+      },
+      {
+        "text": "Klempner Notdienst",
+        "language": "de"
+      },
+      {
+        "text": "Badsanierung",
+        "language": "de"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "Klempnerei",
+        "reason": "Names the workshop rather than the trade; returns the same places as \"Klempner\"."
+      },
+      {
+        "text": "Baumarkt",
+        "reason": "A DIY store, not a plumbing business."
+      },
+      {
+        "text": "Heizungsbauer",
+        "reason": "Another trade; mostly returns heating companies."
+      }
+    ]
+  }
+}

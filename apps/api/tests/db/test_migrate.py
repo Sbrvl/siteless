@@ -1,4 +1,6 @@
-from siteless.db.migrate import apply_migrations
+from psycopg import AsyncConnection
+
+from siteless.db.migrate import apply_migrations, migration_files
 from siteless.db.pool import Conn
 
 
@@ -9,6 +11,7 @@ async def test_migrations_are_recorded_and_idempotent(conn: Conn) -> None:
         "0001_init.sql",
         "0002_plans_and_lead_status.sql",
         "0003_run_scores.sql",
+        "0004_country.sql",
     ]
 
 
@@ -18,3 +21,25 @@ async def test_schema_has_core_tables(conn: Conn) -> None:
     )
     tables = {row[0] for row in await cursor.fetchall()}
     assert {"runs", "run_events", "places", "run_places", "serper_cache", "plans"} <= tables
+
+
+async def test_rows_stored_before_worldwide_search_are_marked_canadian(conninfo: str) -> None:
+    async with await AsyncConnection.connect(conninfo, autocommit=True) as connection:
+        before, country = migration_files()[:3], migration_files()[3]
+        for migration in before:
+            await connection.execute(migration.read_bytes())
+        await connection.execute(
+            "CREATE TABLE schema_migrations (name text PRIMARY KEY, applied_at timestamptz)"
+        )
+        for migration in before:
+            await connection.execute(
+                "INSERT INTO schema_migrations (name) VALUES (%s)", (migration.name,)
+            )
+        await connection.execute(
+            "INSERT INTO plans (niche, region, plan, estimate) VALUES ('plombier', 'Laval', "
+            """'{"niche": "plombier"}', '{}')"""
+        )
+
+        assert await apply_migrations(connection) == [country.name]
+        cursor = await connection.execute("SELECT country, plan->>'country' FROM plans")
+        assert await cursor.fetchall() == [("CA", "CA")]

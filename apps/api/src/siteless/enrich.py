@@ -32,10 +32,10 @@ _HAS_SITE_DIVISOR = 10
 _OFF_NICHE_DIVISOR = 2
 
 
-def normalise_phone(raw: str | None, region: str = "CA") -> PhoneInfo:
-    """Parse a listed phone number into E.164; national numbers are read in `region`."""
+def normalise_phone(raw: str | None, country: str) -> PhoneInfo:
+    """Parse a listed phone number into E.164; national numbers are read in `country` (ISO)."""
     try:
-        number = phonenumbers.parse(raw or "", region)
+        number = phonenumbers.parse(raw or "", country)
     except NumberParseException:
         return PhoneInfo(e164=None, valid=False)
     if not phonenumbers.is_valid_number(number):
@@ -80,7 +80,7 @@ def score_lead(
 
 def enrich(place: Place, *, niche_category: str = OTHER) -> Lead:
     presence = classify_presence(place.website)
-    phone = normalise_phone(place.phone)
+    phone = normalise_phone(place.phone, place.source_query.country)
     category = normalise_category(place.types)
     return Lead(
         place=place,

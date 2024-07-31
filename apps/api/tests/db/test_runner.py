@@ -23,6 +23,7 @@ from siteless.db.queue import (
     get_run,
     request_cancel,
 )
+from siteless.models import Presence
 from siteless.planner import City, SearchPlan, Term, recorded_plan
 from siteless.runner import RunDeps, execute_run, serper_client
 from siteless.serper import MemoryCache, SerperClient
@@ -36,7 +37,9 @@ MakeDeps = Callable[..., "RunDeps"]
 
 async def enqueue(conn: Conn, plan: SearchPlan) -> None:
     estimate = estimate_cost(plan, credits_per_query=3, usd_per_credit=SERPER_USD_PER_CREDIT)
-    await enqueue_run(conn, plan.niche, plan.region, plan.model_dump(), estimate.model_dump())
+    await enqueue_run(
+        conn, plan.niche, plan.region, plan.country, plan.model_dump(), estimate.model_dump()
+    )
 
 
 @pytest.fixture
@@ -66,6 +69,7 @@ def laval_plan(*cities: str) -> SearchPlan:
     return SearchPlan(
         niche="plumber",
         region="QC",
+        country="CA",
         sub_niches=[Term(text="plumber", language="en")],
         cities=[City(name=city, region="QC") for city in cities],
         dropped=[],
@@ -104,6 +108,26 @@ async def test_demo_run_end_to_end_then_nothing_is_new(conn: Conn, demo_deps: Ru
     assert not await work_once(demo_deps)
 
 
+async def test_demo_run_outside_canada_reads_phones_and_presence_locally(
+    conn: Conn, demo_deps: RunDeps
+) -> None:
+    plan = recorded_plan("Klempner", "Berlin")
+    await enqueue(conn, plan)
+    assert await work_once(demo_deps)
+    run = await get_run(conn, (await _runs(conn))[0])
+    assert run is not None
+    assert (run.status, run.country) == (RunStatus.DONE, "DE")
+    leads = {lead.name: lead for lead in await run_leads(conn, run.id)}
+    assert len(leads) == 8, "three fixtures share places, so each is stored once"
+    assert {lead.country for lead in leads.values()} == {"DE"}
+    assert all(lead.phone_e164 and lead.phone_e164.startswith("+4930") for lead in leads.values())
+    assert leads["Klempnerei Muster"].phone_display == "+49 30 23125101"
+    assert leads["Sanitär Beispiel GmbH"].presence is Presence.SOCIAL_ONLY
+    assert any("Yellow Pages" in s for s in leads["Sanitär Beispiel GmbH"].signals)
+    assert leads["Bad & Rohr Fiktiv"].presence is Presence.HAS_SITE
+    assert leads["Klempnerei Muster"].category == "plumber"
+
+
 async def test_off_niche_results_sink_with_a_reason(conn: Conn, demo_deps: RunDeps) -> None:
     plan = recorded_plan("plumber", "Montreal")
     await enqueue(conn, plan)
@@ -113,6 +137,18 @@ async def test_off_niche_results_sink_with_a_reason(conn: Conn, demo_deps: RunDe
     assert off, "the demo fixtures include an off-niche place"
     for lead in off:
         assert any("not plumber" in reason for reason in lead.reasons)
+
+
+async def test_a_niche_typed_in_german_still_sinks_off_niche_results(
+    conn: Conn, demo_deps: RunDeps
+) -> None:
+    await enqueue(conn, recorded_plan("Klempner", "Berlin"))
+    await work_once(demo_deps)
+    leads = {lead.name: lead for lead in await run_leads(conn, (await _runs(conn))[0])}
+    heating = leads["Heizung Exempel"]
+    assert heating.category == "hvac"
+    assert any("not plumber" in reason for reason in heating.reasons)
+    assert not any("not plumber" in r for r in leads["Klempnerei Muster"].reasons)
 
 
 async def test_cancel_stops_the_run(conn: Conn, demo_deps: RunDeps) -> None:

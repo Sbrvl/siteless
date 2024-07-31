@@ -23,9 +23,10 @@ def lead(
     cid: str | None = None,
     city: str = "Sherbrooke",
     region: str = "QC",
+    country: str = "CA",
     phone: str | None = None,
 ) -> Lead:
-    query = SearchQuery(term="plombier", city=city, region=region, language="fr")
+    query = SearchQuery(term="plombier", city=city, region=region, country=country, language="fr")
     place = Place(
         place_id=place_id, cid=cid, name=name, address=address, phone=phone, source_query=query
     )
@@ -40,7 +41,7 @@ def lead(
 
 
 async def new_run(conn: Conn) -> UUID:
-    return await enqueue_run(conn, "plombier", "QC", {}, {})
+    return await enqueue_run(conn, "plombier", "QC", "CA", {}, {})
 
 
 async def place_count(conn: Conn) -> int:
@@ -153,6 +154,24 @@ async def test_same_city_name_in_another_region_stays_distinct(conn: Conn) -> No
         lead("Plomberie Roy", "5 Main St", city="Richmond", region="BC", phone="+18195550101"),
     ]
     assert await upsert_leads(conn, run, leads) == UpsertResult(new=2, merged=0)
+
+
+async def test_same_address_and_phone_in_another_country_stays_distinct(conn: Conn) -> None:
+    run = await new_run(conn)
+    leads = [
+        lead("Salon Muster", "1 Main St", city="Richmond", region="", phone="+441614960000"),
+        lead(
+            "Salon Muster",
+            "1 Main St",
+            city="Richmond",
+            region="",
+            country="GB",
+            phone="+441614960000",
+        ),
+    ]
+    assert await upsert_leads(conn, run, leads) == UpsertResult(new=2, merged=0)
+    cursor = await conn.execute("SELECT country FROM places ORDER BY id")
+    assert [row[0] for row in await cursor.fetchall()] == ["CA", "GB"]
 
 
 async def test_merge_keeps_known_values_missing_from_latest_sighting(conn: Conn) -> None:

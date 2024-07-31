@@ -30,7 +30,6 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr | None = None
     llm_base_url: str = "https://api.openai.com/v1"
     llm_model: str = "gpt-5-mini"
-    search_country: str = "ca"
 
     database_url: str = "postgresql://siteless:siteless@localhost:5432/siteless"
 

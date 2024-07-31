@@ -174,7 +174,7 @@ export interface components {
             name: string;
             /**
              * Region
-             * @description Province code, e.g. QC
+             * @description State, province or prefecture, e.g. QC; empty if none
              */
             region: string;
         };
@@ -232,6 +232,8 @@ export interface components {
             city: string;
             /** Region */
             region: string;
+            /** Country */
+            country: string;
             /** Lat */
             lat: number | null;
             /** Lng */
@@ -270,6 +272,11 @@ export interface components {
             last_seen_at: string;
             /** Is New */
             is_new: boolean;
+            /**
+             * Phone Display
+             * @description The stored E.164 number in international format, for people to read and dial.
+             */
+            readonly phone_display: string | null;
         };
         /** PlaceRow */
         PlaceRow: {
@@ -285,6 +292,8 @@ export interface components {
             city: string;
             /** Region */
             region: string;
+            /** Country */
+            country: string;
             /** Lat */
             lat: number | null;
             /** Lng */
@@ -321,6 +330,11 @@ export interface components {
              * Format: date-time
              */
             last_seen_at: string;
+            /**
+             * Phone Display
+             * @description The stored E.164 number in international format, for people to read and dial.
+             */
+            readonly phone_display: string | null;
         };
         /**
          * PlaceStatus
@@ -342,7 +356,10 @@ export interface components {
             niche: string;
             /**
              * Region
+             * @description Where to search, in any language: a city, area or country
              * @example Montreal
+             * @example Osaka
+             * @example São Paulo, Brazil
              */
             region: string;
         };
@@ -382,6 +399,11 @@ export interface components {
             niche: string;
             /** Region */
             region: string;
+            /**
+             * Country
+             * @description ISO 3166-1 alpha-2 code the planner resolved the region to
+             */
+            country: string;
             status: components["schemas"]["RunStatus"];
             plan: components["schemas"]["SearchPlan"];
             estimate: components["schemas"]["CostEstimate"];
@@ -429,8 +451,22 @@ export interface components {
         SearchPlan: {
             /** Niche */
             niche: string;
-            /** Region */
+            /**
+             * Niche En
+             * @description The niche in English, to match categories
+             * @default
+             */
+            niche_en: string;
+            /**
+             * Region
+             * @description The place as the user typed it
+             */
             region: string;
+            /**
+             * Country
+             * @description ISO 3166-1 alpha-2 code the planner resolved it to
+             */
+            country: string;
             /** Sub Niches */
             sub_niches: components["schemas"]["Term"][];
             /** Cities */
@@ -451,6 +487,8 @@ export interface components {
             niche: string;
             /** Region */
             region: string;
+            /** Country */
+            country: string;
             plan: components["schemas"]["SearchPlan"];
             estimate: components["schemas"]["CostEstimate"];
             /**
@@ -465,9 +503,9 @@ export interface components {
             text: string;
             /**
              * Language
-             * @enum {string}
+             * @description BCP-47 primary language code, e.g. en, fr, pt, ja
              */
-            language: "en" | "fr";
+            language: string;
         };
         /** TokenUsage */
         TokenUsage: {

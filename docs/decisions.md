@@ -157,6 +157,8 @@ JSON.
 
 ## D12. Scope: Canada first
 
+**Superseded by [D17](#d17-worldwide-search-local-terms-english-labels).** Kept for the history.
+
 **Decision:** v1 searches Canada (`gl=ca`), validates phone numbers as Canadian, and plans in
 English and Canadian French. The country is one setting (`SEARCH_COUNTRY`), so other countries
 are a later change to the planner prompt and phone region, not a rewrite.
@@ -198,3 +200,47 @@ and copying the frame without that content would only push the results table nar
 three destinations, a top bar keeps the full width for the table and map, and the command
 palette (`⌘K`) already gives keyboard users one place for every destination. The `[` shortcut
 for collapsing the sidebar is dropped with it.
+
+## D17. Worldwide search: local terms, English labels
+
+**Decision:** siteless searches any country. The planner resolves the region the user typed
+(in any language) to an ISO 3166-1 alpha-2 country, checked against the ISO codes `phonenumbers`
+supports (without its telephone-only regions AC, TA and XK; "UK" is read as GB), and refuses
+with a clear message when it cannot. A name that fits places in several countries with none
+clearly meant ("Springfield") is refused with a request to add the country; a well-known place
+keeps the country most people mean ("Paris" is FR) unless the region says otherwise ("Paris,
+Texas" is US). It proposes terms in
+the languages people there search in, each tagged with a BCP-47 primary language code, and at
+most 3 languages per plan; the code enforces the limit and drops unreadable codes, with a
+reason, before the query cap applies. Cities carry their state, province or prefecture as
+written in local addresses, or nothing. Each query sends `gl` = the plan's country and
+`hl=en`; the term itself stays in the local language. Phones are parsed in the query's country,
+stored in E.164 and shown in international format. Plans, runs and places store the country
+(migration 0004 marks earlier rows `CA`), and dedupe never merges across countries.
+`SEARCH_COUNTRY` is removed.
+
+**Why `hl=en`:** `hl` sets the language of Google's interface, not which places match the
+query. Categories are normalised from Google's category labels with a keyword table
+(`categories.py`). Requesting English labels everywhere keeps that table small and testable;
+a multilingual table would need keywords in every language Google localises into, and
+word-start matching does not work for scripts written without spaces, such as Japanese. The
+cost: Google returns English (or romanised) business names and address formatting where it
+has them, so some names differ from the local signage. The French keywords already in the
+table stay for cached rows from before this change. Because a niche can be typed in any
+language ("Klempner"), the planner also returns it in English (`niche_en`, "plumber"), and the
+run matches categories and applies the off-niche penalty on that; a plan stored before
+`niche_en` existed falls back to the niche as typed.
+
+**Why a setting was not kept as a fallback:** a default country would silently send a run
+for "Springfield" to whichever country it named. Refusing and asking for "Springfield, USA"
+costs the user one retry and no credits. The planner is told to return no country for such a
+name instead of guessing, which is what makes the refusal reachable; the `plumber-springfield`
+eval case checks it. The resolved country is also shown in the plan before a run starts.
+
+**Evals:** 9 cases outside Canada (France, the United Kingdom, Mexico, Japan, Nigeria, Brazil,
+Germany, Australia and Spain, in 6 languages besides English) join the 12 Canadian ones.
+Country accuracy must be 100%; language accuracy (every expected language present, nothing
+outside the expected or optional ones) must be at least 90%. See [evals.md](evals.md).
+
+**Demo:** a synthetic Berlin plumber run ("Klempner", German terms, numbers from the range
+the German regulator reserves for fiction, 030 23125 xxx) sits beside the Canadian demo.

@@ -20,6 +20,7 @@ def make_lead(**changes: object) -> LeadRow:
         address="1 rue Fictive, Laval, QC",
         city="Laval",
         region="QC",
+        country="CA",
         lat=45.59,
         lng=-73.71,
         phone="(450) 555-0101",
@@ -89,6 +90,33 @@ def test_hubspot_columns() -> None:
     assert row["City"] == "Laval"
     assert row["State/Region"] == "QC"
     assert row["Country/Region"] == "Canada"
+
+
+def test_hubspot_country_is_the_english_name_so_earlier_imports_still_match() -> None:
+    berlin = make_lead(city="Berlin", region="", country="DE", phone_e164="+493023125101")
+    assert read_csv(to_hubspot_csv([berlin]))[0]["Country/Region"] == "Germany"
+
+
+def test_csv_carries_the_country_of_each_lead() -> None:
+    berlin = make_lead(city="Berlin", region="", country="DE", phone_e164="+493023125101")
+    row = read_csv(to_csv([berlin]))[0]
+    assert (row["city"], row["region"], row["country"]) == ("Berlin", "", "DE")
+    assert row["phone"] == "+493023125101"
+
+
+@pytest.mark.parametrize(
+    ("e164", "shown"),
+    [
+        ("+14505550101", "+1 450-555-0101"),
+        ("+493023125101", "+49 30 23125101"),
+        ("+81660000000", "+81 6-6000-0000"),
+        (None, None),
+    ],
+)
+def test_phone_is_shown_in_international_format(e164: str | None, shown: str | None) -> None:
+    lead = make_lead(phone_e164=e164)
+    assert lead.phone_display == shown
+    assert json.loads(to_json([lead]))[0]["phone_display"] == shown
 
 
 def test_json_is_the_api_schema() -> None:

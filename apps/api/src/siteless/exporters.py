@@ -7,6 +7,7 @@ import re
 from collections.abc import Callable, Sequence
 from typing import Literal
 
+from siteless.countries import country_name
 from siteless.db.leads import LeadRow
 
 BOM = "\ufeff"
@@ -26,6 +27,7 @@ CSV_COLUMNS: tuple[Column, ...] = (
     ("address", lambda lead: lead.address),
     ("city", lambda lead: lead.city),
     ("region", lambda lead: lead.region),
+    ("country", lambda lead: lead.country),
     ("rating", lambda lead: lead.rating),
     ("review_count", lambda lead: lead.review_count),
     ("status", lambda lead: lead.status.value),
@@ -44,7 +46,8 @@ HUBSPOT_COLUMNS: tuple[Column, ...] = (
     ("Street Address", lambda lead: lead.address),
     ("City", lambda lead: lead.city),
     ("State/Region", lambda lead: lead.region),
-    ("Country/Region", lambda _: "Canada"),
+    # The English name, as HubSpot's free-text property held before leads carried a code.
+    ("Country/Region", lambda lead: country_name(lead.country)),
     ("Description", lambda lead: " ".join(lead.reasons)),
 )
 

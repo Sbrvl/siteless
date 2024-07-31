@@ -1,0 +1,112 @@
+{
+  "draft": {
+    "country": "JP",
+    "niche_en": "plumber",
+    "sub_niches": [
+      {
+        "text": "水道修理",
+        "language": "ja"
+      },
+      {
+        "text": "水道業者",
+        "language": "ja"
+      },
+      {
+        "text": "水道屋",
+        "language": "ja"
+      },
+      {
+        "text": "水道工事",
+        "language": "ja"
+      },
+      {
+        "text": "水漏れ修理",
+        "language": "ja"
+      },
+      {
+        "text": "ホームセンター",
+        "language": "ja"
+      },
+      {
+        "text": "トイレつまり",
+        "language": "ja"
+      },
+      {
+        "text": "排水管つまり",
+        "language": "ja"
+      },
+      {
+        "text": "電気工事",
+        "language": "ja"
+      }
+    ],
+    "cities": [
+      {
+        "name": "大阪市",
+        "region": "大阪府"
+      },
+      {
+        "name": "堺市",
+        "region": "大阪府"
+      },
+      {
+        "name": "東大阪市",
+        "region": "大阪府"
+      },
+      {
+        "name": "豊中市",
+        "region": "大阪府"
+      },
+      {
+        "name": "吹田市",
+        "region": "大阪府"
+      },
+      {
+        "name": "枚方市",
+        "region": "大阪府"
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "水道修理",
+        "language": "ja"
+      },
+      {
+        "text": "水道業者",
+        "language": "ja"
+      },
+      {
+        "text": "水道工事",
+        "language": "ja"
+      },
+      {
+        "text": "水漏れ修理",
+        "language": "ja"
+      },
+      {
+        "text": "トイレつまり",
+        "language": "ja"
+      },
+      {
+        "text": "排水管つまり",
+        "language": "ja"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "水道屋",
+        "reason": "Colloquial form of \"水道業者\", already kept."
+      },
+      {
+        "text": "ホームセンター",
+        "reason": "A home-improvement store, not a plumber."
+      },
+      {
+        "text": "電気工事",
+        "reason": "Electrical work, another trade."
+      }
+    ]
+  }
+}

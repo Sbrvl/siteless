@@ -1,0 +1,60 @@
+{
+  "niche": "Klempner",
+  "niche_en": "plumber",
+  "region": "Berlin",
+  "country": "DE",
+  "sub_niches": [
+    {
+      "text": "Klempner",
+      "language": "de"
+    },
+    {
+      "text": "Sanitärinstallateur",
+      "language": "de"
+    },
+    {
+      "text": "Rohrreinigung",
+      "language": "de"
+    },
+    {
+      "text": "Klempner Notdienst",
+      "language": "de"
+    },
+    {
+      "text": "Badsanierung",
+      "language": "de"
+    }
+  ],
+  "cities": [
+    {
+      "name": "Berlin",
+      "region": ""
+    },
+    {
+      "name": "Potsdam",
+      "region": "Brandenburg"
+    },
+    {
+      "name": "Falkensee",
+      "region": "Brandenburg"
+    },
+    {
+      "name": "Bernau bei Berlin",
+      "region": "Brandenburg"
+    }
+  ],
+  "dropped": [
+    {
+      "text": "Klempnerei",
+      "reason": "Names the workshop rather than the trade; returns the same places as \"Klempner\"."
+    },
+    {
+      "text": "Baumarkt",
+      "reason": "A DIY store, not a plumbing business."
+    },
+    {
+      "text": "Heizungsbauer",
+      "reason": "Another trade; mostly returns heating companies."
+    }
+  ]
+}

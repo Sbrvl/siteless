@@ -22,7 +22,7 @@ from siteless.serper import (
 )
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "serper"
-PLUMBER = SearchQuery(term="plumber", city="Laval", region="QC")
+PLUMBER = SearchQuery(term="plumber", city="Laval", region="QC", country="CA")
 Handler = Callable[[httpx2.Request], httpx2.Response]
 
 
@@ -93,7 +93,9 @@ async def test_sends_query_and_key_to_maps_endpoint() -> None:
         seen.append(request)
         return places_response()
 
-    query = SearchQuery(term="plombier", city="Laval", region="QC", language="fr", page=2)
+    query = SearchQuery(
+        term="plombier", city="Laval", region="QC", country="CA", language="fr", page=2
+    )
     await make_client(handler).search_maps(query)
 
     (request,) = seen
@@ -102,9 +104,32 @@ async def test_sends_query_and_key_to_maps_endpoint() -> None:
     assert json.loads(request.content) == {
         "q": "plombier Laval, QC",
         "gl": "ca",
-        "hl": "fr",
+        "hl": "en",
         "page": 2,
     }
+
+
+async def test_searches_the_query_country_with_the_term_in_its_own_language() -> None:
+    seen: list[dict[str, Any]] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        seen.append(json.loads(request.content))
+        return places_response()
+
+    query = SearchQuery(
+        term="水道修理", city="大阪市", region="大阪府", country="JP", language="ja"
+    )
+    await make_client(handler).search_maps(query)
+
+    # Results come back with English category labels, so categories.py reads every country.
+    assert seen == [{"q": "水道修理 大阪市, 大阪府", "gl": "jp", "hl": "en", "page": 1}]
+
+
+def test_query_text_skips_a_region_that_repeats_the_city_or_is_empty() -> None:
+    berlin = SearchQuery(term="Klempner", city="Berlin", region="berlin", country="DE")
+
+    assert berlin.q == "Klempner Berlin"
+    assert berlin.model_copy(update={"region": ""}).q == "Klempner Berlin"
 
 
 def test_parse_place_tolerates_missing_and_messy_fields() -> None:
@@ -312,7 +337,7 @@ async def test_cache_hit_costs_zero_credits() -> None:
     assert client.credits_used == 3
 
 
-async def test_cache_key_separates_language_and_page() -> None:
+async def test_cache_key_separates_country_and_page_but_not_the_term_label() -> None:
     calls = 0
 
     def handler(_: httpx2.Request) -> httpx2.Response:
@@ -322,9 +347,12 @@ async def test_cache_key_separates_language_and_page() -> None:
 
     client = make_client(handler)
     await client.search_maps(PLUMBER)
+    # Same request on the wire (hl is always en), so the language label shares the cache entry.
     await client.search_maps(PLUMBER.model_copy(update={"language": "fr"}))
+    await client.search_maps(PLUMBER.model_copy(update={"country": "US"}))
     await client.search_maps(PLUMBER.model_copy(update={"page": 2}))
     assert calls == 3
+    assert cache_key(PLUMBER) == "maps:ca:en:1:plumber laval, qc"
 
 
 async def test_requests_respect_the_rate_limit() -> None:
@@ -436,7 +464,7 @@ async def test_fixtures_contain_a_cross_language_duplicate() -> None:
     client = make_client(replay_transport(FIXTURES))
     english = await client.search_maps(PLUMBER)
     french = await client.search_maps(
-        SearchQuery(term="plombier", city="Laval", region="QC", language="fr")
+        SearchQuery(term="plombier", city="Laval", region="QC", country="CA", language="fr")
     )
     shared = {p.place_id for p in english.places} & {p.place_id for p in french.places}
     assert "ChIJsynthetic0000000001" in shared

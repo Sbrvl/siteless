@@ -66,10 +66,11 @@ This document, [decisions.md](decisions.md), [research.md](research.md),
 **Interfaces produced:**
 - `class Settings(BaseSettings)` with `serper_api_key: SecretStr | None`,
   `llm_api_key: SecretStr | None`, `llm_base_url: str = "https://api.openai.com/v1"`,
-  `llm_model: str = "gpt-5-mini"`, `search_country: str = "ca"`, `database_url: str`, `api_host: str = "127.0.0.1"`, `api_port: int = 8000`,
+  `llm_model: str = "gpt-5-mini"`, `database_url: str`, `api_host: str = "127.0.0.1"`, `api_port: int = 8000`,
   `api_token: SecretStr | None`, `web_origin: str = "http://localhost:3000"`,
   `run_max_queries: int = 150`, `run_max_usd: float = 1.00`, `serper_rps: float = 5.0`,
   `api_private_network: bool = False`. Langfuse settings arrive with the tracing work in PR 5.
+  (`search_country` was removed when search went worldwide: the planner resolves the country, D17.)
   Property `demo_mode: bool` is true when `serper_api_key` is unset or blank. A validator refuses
   a non-local `api_host` without an `api_token` of at least 32 characters unless
   `api_private_network` is set (compose only, D8). Logging and the CLI arrive with their first
@@ -90,8 +91,10 @@ raises; secrets do not appear in `repr(settings)`.
 `apps/api/fixtures/serper/*.json`, `tests/test_serper.py`.
 
 **Interfaces produced:**
-- `class SearchQuery(BaseModel)`: `term: str`, `city: str`, `region: str`,
-  `language: Literal["en", "fr"]`, `page: int = 1`; property `q -> str` ("{term} {city}, {region}").
+- `class SearchQuery(BaseModel)`: `term: str`, `city: str`, `region: str = ""`,
+  `country: Country` (ISO 3166-1 alpha-2), `language: Language = "en"` (BCP-47 primary code),
+  `page: int = 1`; property `q -> str` ("{term} {city}, {region}", without a blank or repeated
+  region). Worldwide since D17.
 - `class Place(BaseModel)`: `place_id: str | None`, `cid: str | None`, `name: str`,
   `address: str`, `latitude: float | None`, `longitude: float | None`, `phone: str | None`,
   `website: str | None`, `types: list[str]`, `rating: float | None`, `review_count: int`,

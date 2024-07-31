@@ -1,0 +1,89 @@
+{
+  "request": {
+    "q": "Sanitärinstallateur Berlin",
+    "gl": "de",
+    "hl": "en",
+    "page": 1
+  },
+  "response": {
+    "searchParameters": {
+      "q": "Sanitärinstallateur Berlin",
+      "gl": "de",
+      "hl": "en",
+      "page": 1,
+      "type": "maps",
+      "engine": "google"
+    },
+    "places": [
+      {
+        "position": 1,
+        "title": "Sanitär Beispiel GmbH",
+        "address": "Beispielweg 4, 10245 Berlin, Germany",
+        "latitude": 52.5076,
+        "longitude": 13.4545,
+        "rating": 4.5,
+        "ratingCount": 41,
+        "type": "Plumber",
+        "types": [
+          "Plumber",
+          "Bathroom remodeler"
+        ],
+        "phoneNumber": "030 23125 102",
+        "cid": "49000000000000000002",
+        "placeId": "ChIJsyntheticDE00000002",
+        "website": "https://www.gelbeseiten.de/gsbiz/sanitaer-beispiel-0000"
+      },
+      {
+        "position": 2,
+        "title": "Bad & Rohr Fiktiv",
+        "address": "Testufer 21, 10997 Berlin, Germany",
+        "latitude": 52.5003,
+        "longitude": 13.4321,
+        "rating": 4.9,
+        "ratingCount": 212,
+        "type": "Plumber",
+        "types": [
+          "Plumber"
+        ],
+        "phoneNumber": "030 23125 104",
+        "cid": "49000000000000000004",
+        "placeId": "ChIJsyntheticDE00000004",
+        "website": "https://www.bad-rohr-fiktiv.example/"
+      },
+      {
+        "position": 3,
+        "title": "Klempnerei Muster",
+        "address": "Musterstraße 12, 10115 Berlin, Germany",
+        "latitude": 52.5321,
+        "longitude": 13.3849,
+        "rating": 4.8,
+        "ratingCount": 96,
+        "type": "Plumber",
+        "types": [
+          "Plumber"
+        ],
+        "phoneNumber": "030 23125 101",
+        "cid": "49000000000000000001",
+        "placeId": "ChIJsyntheticDE00000001"
+      },
+      {
+        "position": 4,
+        "title": "Installateur Platzhalter",
+        "address": "Platzhalterstraße 30, 10405 Berlin, Germany",
+        "latitude": 52.5389,
+        "longitude": 13.4246,
+        "rating": 4.6,
+        "ratingCount": 63,
+        "type": "Plumber",
+        "types": [
+          "Plumber"
+        ],
+        "phoneNumber": "+49 30 23125 106",
+        "cid": "49000000000000000006",
+        "placeId": "ChIJsyntheticDE00000006",
+        "website": "https://www.instagram.com/installateur.platzhalter/"
+      }
+    ],
+    "credits": 3
+  }
+}

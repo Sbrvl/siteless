@@ -151,7 +151,7 @@ async def test_large_export_points_to_the_download(
 
 
 async def test_latest_cost_is_the_newest_cost_event(conn: Conn) -> None:
-    run_id = await enqueue_run(conn, "plumber", "QC", {}, {"queries": 3})
+    run_id = await enqueue_run(conn, "plumber", "QC", "CA", {}, {"queries": 3})
     assert await service.latest_cost(conn, run_id) is None
     assert await claim_next_run(conn, "w1", 60) is not None
     await append_event(conn, run_id, "w1", "cost", {"credits": 1, "done": 1})

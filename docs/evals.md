@@ -8,17 +8,31 @@ is scored before it merges. Prompt changes need a `--live` run; see Limitations.
 
 ## What is measured
 
-The set is [`apps/api/evals/dataset.yaml`](../apps/api/evals/dataset.yaml): 12 niches across
-Quebec, Ontario, Alberta, British Columbia, Manitoba and New Brunswick, given in English and in
-French. Each case lists:
+The set is [`apps/api/evals/dataset.yaml`](../apps/api/evals/dataset.yaml): 23 cases. Twelve are
+Canadian (Quebec, Ontario, Alberta, British Columbia, Manitoba and New Brunswick, given in English
+and in French). Nine are elsewhere, at least one per inhabited continent: dentists in Lyon,
+electricians in Manchester, bakeries in Mexico City, plumbers in Osaka, mechanics in Lagos, hair
+salons in São Paulo, Klempner in Berlin, cafes in Melbourne and electricians in Barcelona
+(Catalan and Spanish). Some niches are given in English for a place where people search in
+another language ("plumber", "Osaka"), so the planner has to switch. Two test place names that
+do not say their country alone: "Springfield" must be refused with a request for the country
+(`refuses: true`, no other fields), and "Paris, Texas" must resolve to the US. Each other case
+lists:
 
 - `must_include`: concepts a good plan covers, each as a list of accepted substrings. "Drain
   cleaning" is covered by either `drain` or `debouch`.
 - `must_exclude`: substrings that make a term off-target: chains ("Home Depot"), utilities
   ("Hydro-Québec") and neighbouring trades ("plumber" for a kitchen remodeler).
-- `french`: whether the region is francophone or bilingual.
-- `province`: the province code every planned city must carry.
+- `country`: the ISO 3166-1 alpha-2 code the region must resolve to.
+- `languages`: BCP-47 codes of the languages a good plan searches in; each must appear.
+- `optional_languages`: languages a plan may add without being wrong, such as French in
+  Winnipeg.
+- `province`: when set, the region code every planned city must carry. It is left out where
+  local addresses do not use a standard code (France, Japan) or where the area spans two
+  (Berlin and Brandenburg, Mexico City and the State of Mexico).
 - `cities`: municipalities a good plan covers, as lists of accepted substrings.
+- `category`: when set, the category the planner's English niche (`niche_en`) must map to, so
+  "Klempner" still gets the plumber off-niche penalty.
 
 Matching ignores case and accents. Metrics, computed on the final plan (after the critic and
 the cap of 150 queries):
@@ -29,13 +43,17 @@ the cap of 150 queries):
 | Off-target rate | share of terms containing a `must_exclude` substring, averaged over cases | <= 0.1 |
 | Duplicate rate | share of terms repeating an earlier one up to case, accents, plurals and word order; worst case | = 0 |
 | City recall | share of `cities` covered by at least one planned city, averaged over cases | >= 0.8 |
-| Off-province rate | share of planned cities outside the case's `province`; worst case | = 0 |
-| French coverage | share of francophone cases whose plan has at least one French term | reported |
+| Off-province rate | share of planned cities outside the case's `province`, where set; worst case | = 0 |
+| Country accuracy | share of cases whose plan resolved to the case's `country` | = 1.0 |
+| Language accuracy | share of cases using every `languages` entry and nothing outside `languages` and `optional_languages` | >= 0.9 |
+| Category accuracy | share of cases whose `niche_en` maps to the case's `category`, where set | = 1.0 |
 
 Why these: recall and city recall protect lead coverage; off-target, duplicate and off-province
-rates protect the budget, because each term is multiplied by every city. A case that yields no
-query at all fails the run by name. French coverage is reported rather than gated
-because a few bilingual regions are judgement calls; a drop shows up in the table.
+rates protect the budget, because each term is multiplied by every city. A wrong country sends
+every query and every phone number to the wrong place, so no miss is allowed. Language accuracy
+allows about one miss in ten, because which second language a bilingual place deserves is a
+judgement call. A case that yields no query at all fails the run by name, and so does a
+`refuses` case that gets planned instead of refused.
 
 ## How to run
 
@@ -46,7 +64,7 @@ uv run python evals/run_evals.py --live   # ask your LLM for new recordings, the
 ```
 
 Each recording in `evals/recorded/<case>.json` holds the two raw agent outputs: the planner's
-`draft` (terms and cities) and the critic's `verdict` (kept and dropped terms). The offline run
+`draft` (country, English niche, terms and cities) and the critic's `verdict` (kept and dropped terms). The offline run
 feeds them to `plan_with_model` through a replaying model, so the same code path as a live run
 builds the plan that gets scored.
 
@@ -69,5 +87,8 @@ uploads the new recordings as an artifact.
 - Substring matching is crude: it cannot tell that "roof repair" and "réparation de toiture" are
   the same concept unless both are listed, and a `must_exclude` substring can hit an innocent
   word. Keep alternatives and exclusions specific.
-- Twelve cases cannot cover every trade or province. Add a case when a real run shows a miss.
+- Twenty-three cases cannot cover every trade, country or language. Add a case when a real run
+  shows a miss.
+- The recordings outside English and French were written by hand without review by native
+  speakers; a `--live` run is the better test of the planner's wording there.
 - Live output varies between runs; a single live run near a threshold is noise, not a verdict.

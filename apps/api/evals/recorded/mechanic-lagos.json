@@ -1,0 +1,112 @@
+{
+  "draft": {
+    "country": "NG",
+    "niche_en": "mechanic",
+    "sub_niches": [
+      {
+        "text": "mechanic",
+        "language": "en"
+      },
+      {
+        "text": "mechanics",
+        "language": "en"
+      },
+      {
+        "text": "car repair",
+        "language": "en"
+      },
+      {
+        "text": "auto repair shop",
+        "language": "en"
+      },
+      {
+        "text": "Toyota Nigeria",
+        "language": "en"
+      },
+      {
+        "text": "auto electrician",
+        "language": "en"
+      },
+      {
+        "text": "panel beater",
+        "language": "en"
+      },
+      {
+        "text": "spare parts",
+        "language": "en"
+      },
+      {
+        "text": "vulcanizer",
+        "language": "en"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Lagos",
+        "region": "Lagos"
+      },
+      {
+        "name": "Ikeja",
+        "region": "Lagos"
+      },
+      {
+        "name": "Lekki",
+        "region": "Lagos"
+      },
+      {
+        "name": "Surulere",
+        "region": "Lagos"
+      },
+      {
+        "name": "Yaba",
+        "region": "Lagos"
+      },
+      {
+        "name": "Ikorodu",
+        "region": "Lagos"
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "mechanic",
+        "language": "en"
+      },
+      {
+        "text": "car repair",
+        "language": "en"
+      },
+      {
+        "text": "auto repair shop",
+        "language": "en"
+      },
+      {
+        "text": "auto electrician",
+        "language": "en"
+      },
+      {
+        "text": "panel beater",
+        "language": "en"
+      },
+      {
+        "text": "vulcanizer",
+        "language": "en"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "mechanics",
+        "reason": "Plural of \"mechanic\", already kept."
+      },
+      {
+        "text": "Toyota Nigeria",
+        "reason": "A car dealer brand, not an independent repairer."
+      },
+      {
+        "text": "spare parts",
+        "reason": "Parts sellers, not repair workshops."
+      }
+    ]
+  }
+}

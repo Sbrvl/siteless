@@ -16,6 +16,7 @@ class StoredPlan(BaseModel):
     id: UUID
     niche: str
     region: str
+    country: str
     plan: SearchPlan
     estimate: CostEstimate
     created_at: datetime
@@ -25,10 +26,17 @@ async def save_plan(conn: Conn, plan: SearchPlan, estimate: CostEstimate) -> Sto
     async with conn.cursor(row_factory=class_row(StoredPlan)) as cursor:
         await cursor.execute(
             """
-            INSERT INTO plans (niche, region, plan, estimate) VALUES (%s, %s, %s, %s)
+            INSERT INTO plans (niche, region, country, plan, estimate)
+            VALUES (%s, %s, %s, %s, %s)
             RETURNING *
             """,
-            (plan.niche, plan.region, Jsonb(plan.model_dump()), Jsonb(estimate.model_dump())),
+            (
+                plan.niche,
+                plan.region,
+                plan.country,
+                Jsonb(plan.model_dump()),
+                Jsonb(estimate.model_dump()),
+            ),
         )
         stored = await cursor.fetchone()
     assert stored is not None

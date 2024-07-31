@@ -103,7 +103,8 @@ async def execute_run(run: Run, *, deps: RunDeps) -> None:
 
 
 async def _search_plan(run: Run, deps: RunDeps, cost: RunCost, failures: list[str]) -> Outcome:
-    queries = SearchPlan.model_validate(run.plan).queries()
+    plan = SearchPlan.model_validate(run.plan)
+    queries = plan.queries()
     refusal = _cap_refusal(queries, CostEstimate.model_validate(run.estimate), deps)
     if refusal is not None:
         return RunStatus.CAPPED, refusal
@@ -111,7 +112,8 @@ async def _search_plan(run: Run, deps: RunDeps, cost: RunCost, failures: list[st
         if not await queue.set_status(conn, run.id, deps.worker_id, RunStatus.SEARCHING):
             raise LeaseLostError
     await _event(run, deps, "status", {"status": RunStatus.SEARCHING, "queries": len(queries)})
-    niche_category = normalise_category([run.niche])
+    # The English niche matches Google's English labels (D17); a plan without one uses the niche.
+    niche_category = normalise_category([plan.niche_en, run.niche])
     for index, query in enumerate(queries):
         stop = await _checkpoint(run, deps, cost)
         if stop is not None:

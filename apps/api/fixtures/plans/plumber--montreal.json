@@ -1,6 +1,8 @@
 {
   "niche": "plumber",
+  "niche_en": "plumber",
   "region": "Montreal",
+  "country": "CA",
   "sub_niches": [
     {"text": "plumber", "language": "en"},
     {"text": "plombier", "language": "fr"},

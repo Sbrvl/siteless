@@ -65,12 +65,31 @@ async def test_plan_run_leads_and_export(client: httpx2.AsyncClient, worker: Run
     run = await finished_run(client, worker)
     assert run["status"] == "done"
     assert run["cost"]["usd"] == 0
+    assert (run["country"], run["plan"]["country"]) == ("CA", "CA")
     leads = (await client.get(f"/runs/{run['id']}/leads", params={"sort": "name"})).json()
     assert leads
+    assert {lead["country"] for lead in leads} == {"CA"}
+    assert all(lead["phone_display"].startswith("+1 ") for lead in leads if lead["phone_e164"])
     assert [lead["name"] for lead in leads] == sorted(lead["name"] for lead in leads)
     export = await client.get(f"/runs/{run['id']}/export", params={"format": "csv"})
     assert export.content.startswith(b"\xef\xbb\xbf")
     assert "attachment" in export.headers["content-disposition"]
+
+
+async def test_a_plan_outside_canada_carries_its_country(
+    client: httpx2.AsyncClient, worker: RunDeps
+) -> None:
+    plan = await client.post("/plans", json={"niche": "Klempner", "region": "Berlin"})
+    assert plan.status_code == 201, plan.text
+    assert (plan.json()["country"], plan.json()["plan"]["country"]) == ("DE", "DE")
+    run = (await client.post("/runs", json={"plan_id": plan.json()["id"]})).json()
+    assert run["country"] == "DE"
+    assert await work_once(worker)
+    leads = (await client.get(f"/runs/{run['id']}/leads")).json()
+    assert leads
+    assert all(lead["phone_display"].startswith("+49 30 ") for lead in leads)
+    hubspot = await client.get(f"/runs/{run['id']}/export", params={"format": "hubspot"})
+    assert ",Germany," in hubspot.text
 
 
 async def test_unknown_sort_field_is_rejected(client: httpx2.AsyncClient, worker: RunDeps) -> None:

@@ -5,9 +5,10 @@ from enum import StrEnum
 from typing import Literal, get_args
 from uuid import UUID
 
+import phonenumbers
 from psycopg import sql
 from psycopg.rows import class_row
-from pydantic import BaseModel
+from pydantic import BaseModel, computed_field
 
 from siteless.db.pool import Conn
 from siteless.models import Presence
@@ -41,6 +42,7 @@ class PlaceRow(BaseModel):
     address: str
     city: str
     region: str
+    country: str
     lat: float | None
     lng: float | None
     phone: str | None
@@ -57,6 +59,15 @@ class PlaceRow(BaseModel):
     note: str
     first_seen_at: datetime
     last_seen_at: datetime
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def phone_display(self) -> str | None:
+        """The stored E.164 number in international format, for people to read and dial."""
+        if self.phone_e164 is None:
+            return None
+        number = phonenumbers.parse(self.phone_e164)
+        return phonenumbers.format_number(number, phonenumbers.PhoneNumberFormat.INTERNATIONAL)
 
 
 class LeadRow(PlaceRow):
