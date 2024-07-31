@@ -47,35 +47,59 @@
     "cities": [
       {
         "name": "Montréal",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.5019,
+        "lng": -73.5674,
+        "radius_km": 15
       },
       {
         "name": "Laval",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.6066,
+        "lng": -73.7124,
+        "radius_km": 12
       },
       {
         "name": "Longueuil",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.5312,
+        "lng": -73.5181,
+        "radius_km": 8
       },
       {
         "name": "Brossard",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.4584,
+        "lng": -73.4659,
+        "radius_km": 6
       },
       {
         "name": "Terrebonne",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.7,
+        "lng": -73.647,
+        "radius_km": 10
       },
       {
         "name": "Repentigny",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.742,
+        "lng": -73.45,
+        "radius_km": 6
       },
       {
         "name": "Dollard-des-Ormeaux",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.4942,
+        "lng": -73.8236,
+        "radius_km": 3
       },
       {
         "name": "Pointe-Claire",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.4489,
+        "lng": -73.8167,
+        "radius_km": 3
       }
     ]
   },

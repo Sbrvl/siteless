@@ -47,23 +47,38 @@
     "cities": [
       {
         "name": "Barcelona",
-        "region": ""
+        "region": "",
+        "lat": 41.3874,
+        "lng": 2.1686,
+        "radius_km": 8
       },
       {
         "name": "L'Hospitalet de Llobregat",
-        "region": "Barcelona"
+        "region": "Barcelona",
+        "lat": 41.3597,
+        "lng": 2.0997,
+        "radius_km": 3
       },
       {
         "name": "Badalona",
-        "region": "Barcelona"
+        "region": "Barcelona",
+        "lat": 41.45,
+        "lng": 2.2474,
+        "radius_km": 4
       },
       {
         "name": "Terrassa",
-        "region": "Barcelona"
+        "region": "Barcelona",
+        "lat": 41.563,
+        "lng": 2.0089,
+        "radius_km": 5
       },
       {
         "name": "Sabadell",
-        "region": "Barcelona"
+        "region": "Barcelona",
+        "lat": 41.5433,
+        "lng": 2.1094,
+        "radius_km": 5
       }
     ]
   },

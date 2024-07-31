@@ -39,27 +39,45 @@
     "cities": [
       {
         "name": "Melbourne",
-        "region": "VIC"
+        "region": "VIC",
+        "lat": -37.8136,
+        "lng": 144.9631,
+        "radius_km": 20
       },
       {
         "name": "Richmond",
-        "region": "VIC"
+        "region": "VIC",
+        "lat": -37.823,
+        "lng": 144.998,
+        "radius_km": 2
       },
       {
         "name": "Fitzroy",
-        "region": "VIC"
+        "region": "VIC",
+        "lat": -37.799,
+        "lng": 144.978,
+        "radius_km": 1
       },
       {
         "name": "Brunswick",
-        "region": "VIC"
+        "region": "VIC",
+        "lat": -37.767,
+        "lng": 144.962,
+        "radius_km": 2
       },
       {
         "name": "St Kilda",
-        "region": "VIC"
+        "region": "VIC",
+        "lat": -37.864,
+        "lng": 144.981,
+        "radius_km": 2
       },
       {
         "name": "Carlton",
-        "region": "VIC"
+        "region": "VIC",
+        "lat": -37.8,
+        "lng": 144.967,
+        "radius_km": 1
       }
     ]
   },

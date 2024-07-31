@@ -43,7 +43,10 @@
     "cities": [
       {
         "name": "Laval",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.6066,
+        "lng": -73.7124,
+        "radius_km": 12
       }
     ]
   },

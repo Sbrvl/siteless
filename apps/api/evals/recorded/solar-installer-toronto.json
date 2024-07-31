@@ -39,35 +39,59 @@
     "cities": [
       {
         "name": "Toronto",
-        "region": "ON"
+        "region": "ON",
+        "lat": 43.6532,
+        "lng": -79.3832,
+        "radius_km": 20
       },
       {
         "name": "Mississauga",
-        "region": "ON"
+        "region": "ON",
+        "lat": 43.589,
+        "lng": -79.6441,
+        "radius_km": 12
       },
       {
         "name": "Brampton",
-        "region": "ON"
+        "region": "ON",
+        "lat": 43.7315,
+        "lng": -79.7624,
+        "radius_km": 10
       },
       {
         "name": "Markham",
-        "region": "ON"
+        "region": "ON",
+        "lat": 43.8561,
+        "lng": -79.337,
+        "radius_km": 9
       },
       {
         "name": "Vaughan",
-        "region": "ON"
+        "region": "ON",
+        "lat": 43.8361,
+        "lng": -79.4983,
+        "radius_km": 10
       },
       {
         "name": "Richmond Hill",
-        "region": "ON"
+        "region": "ON",
+        "lat": 43.8828,
+        "lng": -79.4403,
+        "radius_km": 6
       },
       {
         "name": "Oakville",
-        "region": "ON"
+        "region": "ON",
+        "lat": 43.4675,
+        "lng": -79.6877,
+        "radius_km": 8
       },
       {
         "name": "Pickering",
-        "region": "ON"
+        "region": "ON",
+        "lat": 43.8384,
+        "lng": -79.0868,
+        "radius_km": 8
       }
     ]
   },

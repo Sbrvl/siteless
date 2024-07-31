@@ -199,8 +199,10 @@ claimers never get the same run; an expired lease is reclaimed.
 a fraction of a cent, is recorded on the plan), `POST /runs` (from a plan),
 `GET /runs`, `GET /runs/{id}`, `GET /runs/{id}/leads?presence=&min_score=&sort=`,
 `GET /runs/{id}/events` (SSE, honours `Last-Event-ID`), `POST /runs/{id}/cancel`,
-`GET /runs/{id}/export?format=csv|json|hubspot`, `PATCH /places/{id}` (status and note, D14),
-`GET /health` (reports demo or live mode and which keys are set, never their values). Sort
+`POST /runs/{id}/rerun` (a new run of the same stored plan),
+`GET /runs/{id}/export?format=csv|json|hubspot&ids=`, `PATCH /places/{id}` (status and note,
+D14), `PATCH /places` (one status for up to 500 places), `GET /health` (reports demo or live
+mode, which keys are set, never their values, and the run limits). Sort
 fields are allowlisted. Results whose normalised category does not match the niche are kept but
 scored down with the reason shown, so off-category junk sinks instead of disappearing. Demo-mode
 runs record zero credits and zero dollars.

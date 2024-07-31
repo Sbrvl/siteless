@@ -17,6 +17,10 @@ class NotFoundError(LookupError):
     """No plan or run with that id."""
 
 
+class NoStoredPlanError(LookupError):
+    """The run predates stored plans, so it cannot be run again."""
+
+
 class OverBudgetError(ValueError):
     """The plan's estimate is above the caller's limit or the server's RUN_MAX_USD."""
 
@@ -56,6 +60,15 @@ async def start_run(
         plan_id=stored.id,
     )
     return await require_run(conn, run_id)
+
+
+async def rerun(conn: Conn, settings: Settings, run_id: UUID) -> Run:
+    """Queue a new run of the plan an earlier run was started from, with the same checks."""
+    run = await require_run(conn, run_id)
+    if run.plan_id is None:
+        msg = f"Run {run_id} has no stored plan to run again; make a new plan with POST /plans"
+        raise NoStoredPlanError(msg)
+    return await start_run(conn, settings, run.plan_id)
 
 
 async def require_run(conn: Conn, run_id: UUID) -> Run:

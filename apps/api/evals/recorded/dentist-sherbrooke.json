@@ -43,19 +43,31 @@
     "cities": [
       {
         "name": "Sherbrooke",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.4042,
+        "lng": -71.8929,
+        "radius_km": 12
       },
       {
         "name": "Magog",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.2667,
+        "lng": -72.15,
+        "radius_km": 7
       },
       {
         "name": "Coaticook",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.1333,
+        "lng": -71.8,
+        "radius_km": 5
       },
       {
         "name": "North Hatley",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.2833,
+        "lng": -71.9667,
+        "radius_km": 2
       }
     ]
   },

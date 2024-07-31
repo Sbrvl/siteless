@@ -39,31 +39,52 @@
     "cities": [
       {
         "name": "Vancouver",
-        "region": "BC"
+        "region": "BC",
+        "lat": 49.2827,
+        "lng": -123.1207,
+        "radius_km": 8
       },
       {
         "name": "Burnaby",
-        "region": "BC"
+        "region": "BC",
+        "lat": 49.2488,
+        "lng": -122.9805,
+        "radius_km": 6
       },
       {
         "name": "Richmond",
-        "region": "BC"
+        "region": "BC",
+        "lat": 49.1666,
+        "lng": -123.1336,
+        "radius_km": 8
       },
       {
         "name": "Surrey",
-        "region": "BC"
+        "region": "BC",
+        "lat": 49.1913,
+        "lng": -122.849,
+        "radius_km": 12
       },
       {
         "name": "North Vancouver",
-        "region": "BC"
+        "region": "BC",
+        "lat": 49.32,
+        "lng": -123.0724,
+        "radius_km": 6
       },
       {
         "name": "Coquitlam",
-        "region": "BC"
+        "region": "BC",
+        "lat": 49.2838,
+        "lng": -122.7932,
+        "radius_km": 7
       },
       {
         "name": "New Westminster",
-        "region": "BC"
+        "region": "BC",
+        "lat": 49.2057,
+        "lng": -122.911,
+        "radius_km": 3
       }
     ]
   },

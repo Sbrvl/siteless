@@ -39,23 +39,38 @@
     "cities": [
       {
         "name": "Calgary",
-        "region": "AB"
+        "region": "AB",
+        "lat": 51.0447,
+        "lng": -114.0719,
+        "radius_km": 20
       },
       {
         "name": "Airdrie",
-        "region": "AB"
+        "region": "AB",
+        "lat": 51.2917,
+        "lng": -114.0144,
+        "radius_km": 5
       },
       {
         "name": "Chestermere",
-        "region": "AB"
+        "region": "AB",
+        "lat": 51.05,
+        "lng": -113.8225,
+        "radius_km": 4
       },
       {
         "name": "Cochrane",
-        "region": "AB"
+        "region": "AB",
+        "lat": 51.1894,
+        "lng": -114.4672,
+        "radius_km": 4
       },
       {
         "name": "Okotoks",
-        "region": "AB"
+        "region": "AB",
+        "lat": 50.7256,
+        "lng": -113.9749,
+        "radius_km": 4
       }
     ]
   },

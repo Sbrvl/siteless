@@ -28,19 +28,31 @@
   "cities": [
     {
       "name": "Berlin",
-      "region": ""
+      "region": "",
+      "lat": 52.52,
+      "lng": 13.405,
+      "radius_km": 20
     },
     {
       "name": "Potsdam",
-      "region": "Brandenburg"
+      "region": "Brandenburg",
+      "lat": 52.3906,
+      "lng": 13.0645,
+      "radius_km": 8
     },
     {
       "name": "Falkensee",
-      "region": "Brandenburg"
+      "region": "Brandenburg",
+      "lat": 52.56,
+      "lng": 13.092,
+      "radius_km": 4
     },
     {
       "name": "Bernau bei Berlin",
-      "region": "Brandenburg"
+      "region": "Brandenburg",
+      "lat": 52.6797,
+      "lng": 13.5872,
+      "radius_km": 5
     }
   ],
   "dropped": [

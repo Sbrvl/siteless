@@ -47,27 +47,45 @@
     "cities": [
       {
         "name": "Manchester",
-        "region": "Greater Manchester"
+        "region": "Greater Manchester",
+        "lat": 53.4808,
+        "lng": -2.2426,
+        "radius_km": 8
       },
       {
         "name": "Salford",
-        "region": "Greater Manchester"
+        "region": "Greater Manchester",
+        "lat": 53.4875,
+        "lng": -2.2901,
+        "radius_km": 6
       },
       {
         "name": "Stockport",
-        "region": "Greater Manchester"
+        "region": "Greater Manchester",
+        "lat": 53.4106,
+        "lng": -2.1575,
+        "radius_km": 6
       },
       {
         "name": "Oldham",
-        "region": "Greater Manchester"
+        "region": "Greater Manchester",
+        "lat": 53.5409,
+        "lng": -2.1114,
+        "radius_km": 5
       },
       {
         "name": "Sale",
-        "region": "Greater Manchester"
+        "region": "Greater Manchester",
+        "lat": 53.4246,
+        "lng": -2.322,
+        "radius_km": 3
       },
       {
         "name": "Bolton",
-        "region": "Greater Manchester"
+        "region": "Greater Manchester",
+        "lat": 53.5785,
+        "lng": -2.4299,
+        "radius_km": 6
       }
     ]
   },

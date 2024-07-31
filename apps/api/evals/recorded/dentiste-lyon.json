@@ -43,27 +43,45 @@
     "cities": [
       {
         "name": "Lyon",
-        "region": ""
+        "region": "",
+        "lat": 45.764,
+        "lng": 4.8357,
+        "radius_km": 6
       },
       {
         "name": "Villeurbanne",
-        "region": ""
+        "region": "",
+        "lat": 45.7719,
+        "lng": 4.8902,
+        "radius_km": 4
       },
       {
         "name": "Vénissieux",
-        "region": ""
+        "region": "",
+        "lat": 45.6975,
+        "lng": 4.8867,
+        "radius_km": 4
       },
       {
         "name": "Caluire-et-Cuire",
-        "region": ""
+        "region": "",
+        "lat": 45.7953,
+        "lng": 4.8467,
+        "radius_km": 3
       },
       {
         "name": "Bron",
-        "region": ""
+        "region": "",
+        "lat": 45.7386,
+        "lng": 4.9131,
+        "radius_km": 3
       },
       {
         "name": "Vaulx-en-Velin",
-        "region": ""
+        "region": "",
+        "lat": 45.7781,
+        "lng": 4.9225,
+        "radius_km": 4
       }
     ]
   },

@@ -5,19 +5,47 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
+from pydantic import BeforeValidator, Field
 
 from siteless import service
 from siteless.api.deps import ConnDep, SettingsDep
-from siteless.api.schemas import Health, Keys, PlaceUpdate, PlanRequest, RunOut, RunRequest
+from siteless.api.schemas import (
+    BulkStatusUpdate,
+    Health,
+    Keys,
+    Limits,
+    PlaceUpdate,
+    PlanRequest,
+    RunOut,
+    RunRequest,
+)
 from siteless.db import leads as lead_store
 from siteless.db import queue
-from siteless.db.leads import LeadRow, LeadSort, PlaceRow
+from siteless.db.leads import LeadRow, LeadSort, PlaceRow, RunSummary
 from siteless.db.plans import StoredPlan
 from siteless.db.pool import Conn
 from siteless.db.queue import Run
 from siteless.exporters import EXPORTS, ExportFormat
 from siteless.models import Presence
 from siteless.planner import PlanningError
+
+
+def _split_commas(value: object) -> object:
+    """Accept ids=1&ids=2 and ids=1,2 alike; an empty selection is an error, not "everything"."""
+    if isinstance(value, list):
+        ids = [part for item in value for part in str(item).split(",") if part.strip()]
+        if not ids:
+            raise ValueError("ids is empty; leave it out to export every lead")
+        return ids
+    return value
+
+
+PlaceId = Annotated[int, Field(ge=1, le=2**63 - 1)]
+SelectedIds = Annotated[
+    list[PlaceId] | None,
+    Query(description="Only these place ids; repeat the parameter or separate with commas"),
+    BeforeValidator(_split_commas),
+]
 
 public = APIRouter(tags=["health"])
 router = APIRouter()
@@ -29,6 +57,11 @@ async def health(settings: SettingsDep) -> Health:
         mode="demo" if settings.demo_mode else "live",
         keys=Keys(serper=settings.serper_api_key is not None, llm=settings.llm_api_key is not None),
         version=version("siteless"),
+        limits=Limits(
+            run_max_usd=settings.run_max_usd,
+            run_max_queries=settings.run_max_queries,
+            serper_rps=settings.serper_rps,
+        ),
     )
 
 
@@ -47,6 +80,23 @@ async def create_run(body: RunRequest, settings: SettingsDep, conn: ConnDep) -> 
         run = await service.start_run(conn, settings, body.plan_id)
     except service.NotFoundError as exc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"{exc} with POST /plans") from exc
+    except service.OverBudgetError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    return RunOut.model_validate(run.model_dump())
+
+
+@router.post("/runs/{run_id}/rerun", status_code=status.HTTP_201_CREATED, tags=["runs"])
+async def rerun(run_id: UUID, settings: SettingsDep, conn: ConnDep) -> RunOut:
+    """Start a new run of the plan this run was started from.
+
+    The server cap (RUN_MAX_USD) applies; there is no per-call max_usd as on the MCP tool.
+    """
+    try:
+        run = await service.rerun(conn, settings, run_id)
+    except service.NoStoredPlanError as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
+    except service.NotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc)) from exc
     except service.OverBudgetError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
     return RunOut.model_validate(run.model_dump())
@@ -93,12 +143,20 @@ async def run_leads(
     response_class=Response,
     responses={200: {"content": {"text/csv": {}, "application/json": {}}}},
 )
-async def export_run(run_id: UUID, conn: ConnDep, format: ExportFormat = "csv") -> Response:
+async def export_run(
+    run_id: UUID, conn: ConnDep, format: ExportFormat = "csv", ids: SelectedIds = None
+) -> Response:
     await _run_out(conn, run_id)
     render, media_type, extension = EXPORTS[format]
-    body = render(await lead_store.run_leads(conn, run_id))
+    body = render(await lead_store.run_leads(conn, run_id, ids=ids))
     disposition = f'attachment; filename="siteless-{run_id}.{extension}"'
     return Response(body, media_type=media_type, headers={"Content-Disposition": disposition})
+
+
+@router.patch("/places", tags=["leads"])
+async def update_places(body: BulkStatusUpdate, conn: ConnDep) -> list[PlaceRow]:
+    """Set the status of many places at once; returns the updated ones, unknown ids ignored."""
+    return await lead_store.update_statuses(conn, body.ids, body.status)
 
 
 @router.patch("/places/{place_id}", tags=["leads"])
@@ -117,6 +175,6 @@ async def _run_out(conn: Conn, run_id: UUID) -> RunOut:
     return _with_counts(run, await lead_store.lead_counts(conn, [run_id]))
 
 
-def _with_counts(run: Run, counts: dict[UUID, tuple[int, int]]) -> RunOut:
-    leads, new = counts.get(run.id, (0, 0))
-    return RunOut.model_validate({**run.model_dump(), "leads": leads, "new_leads": new})
+def _with_counts(run: Run, summaries: dict[UUID, RunSummary]) -> RunOut:
+    summary = summaries.get(run.id, RunSummary())
+    return RunOut.model_validate({**run.model_dump(), **summary.model_dump()})
