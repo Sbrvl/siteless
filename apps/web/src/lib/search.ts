@@ -17,7 +17,7 @@ export const PRESENCE_LABELS: Record<WebPresence, string> = {
 };
 
 /** Filters as query parameters, only where they differ from the defaults. */
-function addFilters(params: URLSearchParams, filters: SearchFilters): URLSearchParams {
+export function addFilters(params: URLSearchParams, filters: SearchFilters): URLSearchParams {
   if (filters.presence !== DEFAULT_FILTERS.presence) params.set("presence", filters.presence);
   if (filters.minReviews > 0) params.set("minReviews", String(filters.minReviews));
   if (filters.minRating > 0) params.set("minRating", String(filters.minRating));

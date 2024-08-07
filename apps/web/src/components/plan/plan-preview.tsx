@@ -210,6 +210,7 @@ export function PlanPreview({
       initialNiche={niche}
       initialWhere={where}
       busy={plan.isFetching}
+      filters={filters}
       onSearch={(request) => router.push(planHref({ ...request, filters }))}
     />
   );

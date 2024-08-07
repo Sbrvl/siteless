@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ClipboardEvent, type FormEvent } from "react";
 import { parseSearch } from "@/lib/parse-search";
+import { addFilters, DEFAULT_FILTERS, type SearchFilters } from "@/lib/search";
 
 type SearchBoxProps = {
   onSearch: (search: { niche: string; where: string }) => void;
@@ -9,13 +10,21 @@ type SearchBoxProps = {
   initialWhere?: string;
   /** While a plan is being made the button waits instead of planning twice. */
   busy?: boolean;
+  /** Sent as hidden fields so a search submitted before hydration keeps them. */
+  filters?: SearchFilters;
 };
 
 /**
  * "Trade [ ] in [ ]" with an ink Plan button. Pasting or typing "plumbers in Lisbon" into Trade splits
  * it across both fields; Enter plans; a missing field is named instead of submitting.
  */
-export function SearchBox({ onSearch, initialNiche = "", initialWhere = "", busy = false }: SearchBoxProps) {
+export function SearchBox({
+  onSearch,
+  initialNiche = "",
+  initialWhere = "",
+  busy = false,
+  filters = DEFAULT_FILTERS,
+}: SearchBoxProps) {
   const id = useId();
   const [niche, setNiche] = useState(initialNiche);
   const [where, setWhere] = useState(initialWhere);
@@ -24,7 +33,14 @@ export function SearchBox({ onSearch, initialNiche = "", initialWhere = "", busy
   const whereRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    // Text typed before hydration is in the DOM but not in state; take it over.
+    const typedNiche = nicheRef.current?.value;
+    const typedWhere = whereRef.current?.value;
+    if (typedNiche !== undefined && typedNiche !== initialNiche) setNiche(typedNiche);
+    if (typedWhere !== undefined && typedWhere !== initialWhere) setWhere(typedWhere);
     if (window.location.hash === "#search") nicheRef.current?.focus();
+    // Runs once on mount: later edits go through onChange.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function splitInto(text: string) {
@@ -62,13 +78,18 @@ export function SearchBox({ onSearch, initialNiche = "", initialWhere = "", busy
 
   const errorId = `${id}-error`;
   return (
-    <form role="search" aria-label="Plan a search" noValidate onSubmit={handleSubmit}>
+    // action and names make Enter work before hydration too; /plan splits a one-field search.
+    <form role="search" aria-label="Plan a search" action="/plan" noValidate onSubmit={handleSubmit}>
+      {[...addFilters(new URLSearchParams(), filters)].map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
       <div className="searchbox">
         <label className="sf">
           <span className="k">Trade</span>
           <input
             ref={nicheRef}
             data-search-input
+            name="niche"
             aria-label="Trade"
             value={niche}
             onChange={(e) => {
@@ -89,6 +110,7 @@ export function SearchBox({ onSearch, initialNiche = "", initialWhere = "", busy
           <span className="k">in</span>
           <input
             ref={whereRef}
+            name="where"
             aria-label="Place"
             value={where}
             onChange={(e) => {

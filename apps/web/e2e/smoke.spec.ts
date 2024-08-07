@@ -54,3 +54,22 @@ test("an empty search names the missing field under the box and focuses it", asy
   await expect(place).toHaveAccessibleDescription("Add a place, like Lisbon or 75011.");
   await expect(page).toHaveURL(/\/$/);
 });
+
+test.describe("before the page has hydrated", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("a search typed into one field still opens its plan", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("textbox", { name: "Trade" }).fill("plumbers in Laval");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/plan\?niche=plumbers&where=Laval$/);
+  });
+
+  test("a search sent from a filtered plan keeps its filters", async ({ page }) => {
+    await page.goto("/plan?niche=plumbers&where=Laval&presence=none&minReviews=10");
+    await page.getByRole("textbox", { name: "Trade" }).fill("roofers in Lisbon");
+    await page.getByRole("textbox", { name: "Place" }).fill("");
+    await page.getByRole("textbox", { name: "Trade" }).press("Enter");
+    await expect(page).toHaveURL(/\/plan\?niche=roofers&where=Lisbon&presence=none&minReviews=10$/);
+  });
+});

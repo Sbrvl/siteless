@@ -1,4 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { SearchBox } from "./search-box";
@@ -83,5 +85,22 @@ describe("SearchBox", () => {
     await user.type(niche, "electricians");
     await user.type(where, "Austin{Enter}");
     expect(onSearch).not.toHaveBeenCalled();
+  });
+
+  it("keeps a search typed before the page hydrated", async () => {
+    const onSearch = vi.fn();
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(<SearchBox onSearch={onSearch} />);
+    document.body.append(container);
+    const niche = container.querySelector<HTMLInputElement>('input[name="niche"]')!;
+    niche.value = "plumber in Montreal";
+
+    await act(async () => {
+      hydrateRoot(container, <SearchBox onSearch={onSearch} />);
+    });
+    fireEvent.submit(niche.form!);
+
+    expect(onSearch).toHaveBeenCalledWith({ niche: "plumber", where: "Montreal" });
+    container.remove();
   });
 });
