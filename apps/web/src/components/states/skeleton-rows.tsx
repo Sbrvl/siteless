@@ -1,17 +1,14 @@
-/** Placeholder rows shaped like a result row. Static on purpose: no shimmer, so reduced motion needs no fallback. */
+/** Placeholder rows at the real result-row height (64 px), so nothing jumps when the leads arrive. */
 export function SkeletonRows({ count = 5, label = "Loading results" }: { count?: number; label?: string }) {
   return (
-    <div role="status" aria-label={label} className="flex flex-col divide-y divide-border">
+    <div role="status" aria-label={label}>
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} aria-hidden="true" className="flex h-16 items-center gap-4 px-4">
-          <div className="flex flex-1 flex-col gap-2">
-            <div
-              className="h-3.5 rounded-sm bg-surface-hover"
-              style={{ width: `${40 + ((i * 17) % 30)}%` }}
-            />
-            <div className="h-3 w-1/3 rounded-sm bg-surface-hover" />
+        <div key={i} aria-hidden="true" className="flex h-16 items-center gap-4 border-b border-line px-4">
+          <div className="grid flex-1 gap-2">
+            <div className="skel" style={{ width: `${40 + ((i * 17) % 30)}%` }} />
+            <div className="skel w-1/3" />
           </div>
-          <div className="h-5 w-20 rounded-sm bg-surface-hover" />
+          <div className="skel w-6" />
         </div>
       ))}
     </div>

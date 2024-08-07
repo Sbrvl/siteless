@@ -11,6 +11,7 @@ from siteless import service
 from siteless.api.deps import ConnDep, SettingsDep
 from siteless.api.schemas import (
     BulkStatusUpdate,
+    DemoSearch,
     Health,
     Keys,
     Limits,
@@ -27,7 +28,7 @@ from siteless.db.pool import Conn
 from siteless.db.queue import Run
 from siteless.exporters import EXPORTS, ExportFormat
 from siteless.models import Presence
-from siteless.planner import PlanningError
+from siteless.planner import PlanningError, recorded_searches
 
 
 def _split_commas(value: object) -> object:
@@ -62,6 +63,11 @@ async def health(settings: SettingsDep) -> Health:
             run_max_queries=settings.run_max_queries,
             serper_rps=settings.serper_rps,
         ),
+        demo_searches=[
+            DemoSearch(niche=niche, region=region) for niche, region in recorded_searches()
+        ]
+        if settings.demo_mode
+        else [],
     )
 
 

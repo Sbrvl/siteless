@@ -1,12 +1,11 @@
-/** Marks screens filled with sample data rather than a real run. */
+/** Marks screens filled with recorded sample data rather than a live search. */
 export function DemoBadge() {
   return (
     <span
-      title="Sample data. Add a Serper key in Settings to run real searches."
-      className="inline-flex items-center gap-1.5 rounded-sm bg-accent-soft px-1.5 py-0.5 text-caption font-medium text-accent"
+      className="tag font-sans"
+      title="No Serper key is set, so runs replay recorded searches and spend nothing."
     >
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
-      Demo data
+      Sample data
     </span>
   );
 }

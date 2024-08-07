@@ -260,6 +260,13 @@ export interface components {
             /** Usd */
             usd: number;
         };
+        /** DemoSearch */
+        DemoSearch: {
+            /** Niche */
+            niche: string;
+            /** Region */
+            region: string;
+        };
         /** Dropped */
         Dropped: {
             /** Text */
@@ -284,6 +291,11 @@ export interface components {
             limits: components["schemas"]["Limits"];
             /** Version */
             version: string;
+            /**
+             * Demo Searches
+             * @description The searches demo mode has recorded plans for; empty in live mode
+             */
+            demo_searches?: components["schemas"]["DemoSearch"][];
         };
         /** Keys */
         Keys: {

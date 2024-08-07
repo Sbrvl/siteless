@@ -1,18 +1,33 @@
 import type { ButtonHTMLAttributes } from "react";
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" };
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "inverted";
 
-const VARIANTS = {
-  primary: "bg-accent text-accent-fg shadow-xs hover:opacity-90",
-  secondary: "bg-surface text-text border border-border-control hover:bg-surface-hover",
-  ghost: "text-muted hover:bg-surface-hover hover:text-text",
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: Variant;
+  size?: "sm" | "md";
 };
 
-export function Button({ variant = "secondary", className = "", type = "button", ...props }: ButtonProps) {
+const VARIANTS: Record<Variant, string> = {
+  primary: "btn btn-primary",
+  secondary: "btn",
+  ghost: "btn btn-ghost",
+  danger: "btn btn-danger",
+  // On the ink bulk bar and toasts.
+  inverted: "btn btn-inv",
+};
+
+/** Ink primary (one per view), hairline secondary, ghost, danger, and inverted for ink surfaces. */
+export function Button({
+  variant = "secondary",
+  size = "md",
+  className = "",
+  type = "button",
+  ...props
+}: ButtonProps) {
   return (
     <button
       type={type}
-      className={`inline-flex h-8 items-center justify-center gap-2 rounded-md px-3 font-medium transition-colors duration-(--dur-fast) ease-out disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
+      className={`${VARIANTS[variant]} ${size === "sm" ? "btn-sm" : ""} ${className}`}
       {...props}
     />
   );

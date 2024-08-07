@@ -356,10 +356,19 @@ def cap_plan(plan: SearchPlan, max_queries: int) -> SearchPlan:
     return plan.model_copy(update={"sub_niches": terms, "cities": cities, "dropped": dropped})
 
 
+def recorded_searches() -> list[tuple[str, str]]:
+    """The (niche, region) pairs demo mode has recorded plans for, as a person types them."""
+    plans = [
+        SearchPlan.model_validate_json(path.read_text(encoding="utf-8"))
+        for path in sorted(PLANS_DIR.glob("*.json"))
+    ]
+    return [(plan.niche, plan.region) for plan in plans]
+
+
 def recorded_plan(niche: str, region: str) -> SearchPlan:
     path = PLANS_DIR / f"{_slug(niche)}--{_slug(region)}.json"
     if not path.is_file():
-        known = ", ".join(sorted(p.stem.replace("--", " in ") for p in PLANS_DIR.glob("*.json")))
+        known = ", ".join(f"{known_niche} in {place}" for known_niche, place in recorded_searches())
         msg = (
             f"Demo mode has no recorded plan for {niche!r} in {region!r}. "
             f"Try one of: {known}. Set LLM_API_KEY and SERPER_API_KEY to plan new searches."

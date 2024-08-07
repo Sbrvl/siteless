@@ -61,6 +61,7 @@ async def test_health_reports_demo_mode_without_secrets(client: httpx2.AsyncClie
     response = await client.get("/health")
     assert response.json()["mode"] == "demo"
     assert response.json()["keys"] == {"serper": False, "llm": False}
+    assert {"niche": "Klempner", "region": "Berlin"} in response.json()["demo_searches"]
 
 
 async def test_plan_run_leads_and_export(client: httpx2.AsyncClient, worker: RunDeps) -> None:

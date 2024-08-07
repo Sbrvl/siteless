@@ -15,6 +15,8 @@ export type RunProgress = {
   credits: number;
   error: string | null;
   failedQueries: number;
+  /** The last search the worker finished, from `query_done`, and when it arrived (ms). */
+  lastQuery: { query: string; places: number; at: number } | null;
   connection: Connection;
 };
 
@@ -26,18 +28,20 @@ export const INITIAL_PROGRESS: RunProgress = {
   credits: 0,
   error: null,
   failedQueries: 0,
+  lastQuery: null,
   connection: "connecting",
 };
 
 type Payload = Record<string, unknown>;
-export type RunEvent = { kind: string; payload: Payload } | { kind: "connection"; connection: Connection };
+export type RunEvent =
+  { kind: string; payload: Payload; at?: number } | { kind: "connection"; connection: Connection };
 
 const num = (value: unknown, fallback: number) => (typeof value === "number" ? value : fallback);
 
 /** Fold one server event into the progress; unknown kinds are ignored so the API can add more. */
 export function applyRunEvent(progress: RunProgress, event: RunEvent): RunProgress {
   if ("connection" in event) return { ...progress, connection: event.connection };
-  const { kind, payload } = event;
+  const { kind, payload, at = 0 } = event;
   switch (kind) {
     case "status":
       return {
@@ -52,6 +56,11 @@ export function applyRunEvent(progress: RunProgress, event: RunEvent): RunProgre
         done: num(payload.done, progress.done),
         usd: num(payload.usd, progress.usd),
         credits: num(payload.credits, progress.credits),
+      };
+    case "query_done":
+      return {
+        ...progress,
+        lastQuery: { query: String(payload.query ?? ""), places: num(payload.places, 0), at },
       };
     case "error":
       return { ...progress, failedQueries: progress.failedQueries + 1 };
@@ -125,7 +134,7 @@ export function useRunEvents(runId: string, handlers: Handlers = {}, settled = f
             lastId = id;
           }
           const payload = JSON.parse(message.data) as Payload;
-          dispatch({ kind, payload });
+          dispatch({ kind, payload, at: Date.now() });
           if (kind === "leads") handlersRef.current.onLeads?.();
           if (kind === "status" && isTerminal(payload.status as RunStatus)) {
             finish();

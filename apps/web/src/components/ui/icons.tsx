@@ -1,152 +1,125 @@
-import type { SVGProps } from "react";
+import type { ReactNode, SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement>;
 
-function Icon({ children, ...props }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width={16}
-      height={16}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-      {...props}
-    >
-      {children}
-    </svg>
-  );
+/** Line icons on a 16-unit grid with a 1.5 stroke, drawn at 14 px unless a class says otherwise. */
+function icon(name: string, paths: ReactNode) {
+  function Icon({ className = "", ...props }: IconProps) {
+    return (
+      <svg
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        focusable="false"
+        className={`icon ${className}`}
+        {...props}
+      >
+        {paths}
+      </svg>
+    );
+  }
+  Icon.displayName = name;
+  return Icon;
 }
 
-export function SearchIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.5-3.5" />
-    </Icon>
-  );
-}
-
-export function SunIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-    </Icon>
-  );
-}
-
-export function MoonIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" />
-    </Icon>
-  );
-}
-
-export function MonitorIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <rect x="3" y="4" width="18" height="12" rx="2" />
-      <path d="M8 20h8M12 16v4" />
-    </Icon>
-  );
-}
-
-export function AlertIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7.5v5M12 16.2v.3" />
-    </Icon>
-  );
-}
-
-export function CheckCircleIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="m8.5 12.5 2.5 2.5 4.5-5" />
-    </Icon>
-  );
-}
-
-export function GlobeIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
-    </Icon>
-  );
-}
-
-export function AtIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
-    </Icon>
-  );
-}
-
-export function XCircleIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="m9 9 6 6M15 9l-6 6" />
-    </Icon>
-  );
-}
-
-export function GaugeIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M12 14 15.5 9.5" />
-      <path d="M3.3 17a10 10 0 1 1 17.4 0" />
-    </Icon>
-  );
-}
-
-export function CloseIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M6 6l12 12M18 6 6 18" />
-    </Icon>
-  );
-}
-
-export function MapIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="m9 4-6 2.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4ZM9 4v13.5M15 6.5V20" />
-    </Icon>
-  );
-}
-
-export function ListIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" />
-    </Icon>
-  );
-}
-
-export function DownloadIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" />
-    </Icon>
-  );
-}
-
-export function PhoneIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" />
-    </Icon>
-  );
-}
+export const NoSiteIcon = icon(
+  "NoSiteIcon",
+  <>
+    <circle cx="8" cy="8" r="5.75" />
+    <path d="M3.9 12.1 12.1 3.9" />
+  </>,
+);
+export const AtIcon = icon(
+  "AtIcon",
+  <>
+    <circle cx="8" cy="8" r="2.4" />
+    <path d="M10.4 8v1.1a1.7 1.7 0 0 0 3.4 0V8A5.8 5.8 0 1 0 11.5 12.6" />
+  </>,
+);
+export const GlobeIcon = icon(
+  "GlobeIcon",
+  <>
+    <circle cx="8" cy="8" r="5.75" />
+    <path d="M2.25 8h11.5M8 2.25c1.6 1.6 2.4 3.5 2.4 5.75S9.6 12.15 8 13.75M8 2.25C6.4 3.85 5.6 5.75 5.6 8s.8 4.15 2.4 5.75" />
+  </>,
+);
+export const NewIcon = icon("NewIcon", <circle cx="8" cy="8" r="4.5" />);
+export const ContactedIcon = icon("ContactedIcon", <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />);
+export const SkippedIcon = icon("SkippedIcon", <path d="M4.5 8h7" />);
+export const CheckIcon = icon("CheckIcon", <path d="m3.5 8.5 3 3 6-7" />);
+export const CloseIcon = icon("CloseIcon", <path d="m4.5 4.5 7 7M11.5 4.5l-7 7" />);
+export const UpIcon = icon("UpIcon", <path d="m4.5 10 3.5-3.5 3.5 3.5" />);
+export const DownIcon = icon("DownIcon", <path d="m4.5 6 3.5 3.5 3.5-3.5" />);
+export const ChevronIcon = icon("ChevronIcon", <path d="m6 4.5 3.5 3.5L6 11.5" />);
+export const BackIcon = icon("BackIcon", <path d="M12.5 8h-9M7 4.5 3.5 8 7 11.5" />);
+export const CopyIcon = icon(
+  "CopyIcon",
+  <>
+    <rect x="5.5" y="5.5" width="7" height="7" rx="1" />
+    <path d="M3.5 10.5v-7h7" />
+  </>,
+);
+export const AlertIcon = icon(
+  "AlertIcon",
+  <>
+    <path d="M8 2.5 14 13H2z" />
+    <path d="M8 6.5v3M8 11.2v.1" />
+  </>,
+);
+export const DownloadIcon = icon("DownloadIcon", <path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />);
+export const PlusIcon = icon("PlusIcon", <path d="M8 3.5v9M3.5 8h9" />);
+export const DroppedIcon = icon(
+  "DroppedIcon",
+  <>
+    <path d="M4.5 8h7" />
+    <circle cx="8" cy="8" r="5.75" />
+  </>,
+);
+export const PhoneIcon = icon(
+  "PhoneIcon",
+  <path d="M5.2 2.8 6.6 5.4 5.4 6.6a7 7 0 0 0 4 4l1.2-1.2 2.6 1.4-.6 2.2c-5.3.3-10-4.4-9.6-9.6z" />,
+);
+export const PinIcon = icon(
+  "PinIcon",
+  <>
+    <path d="M8 14s4.5-4.2 4.5-7.5a4.5 4.5 0 0 0-9 0C3.5 9.8 8 14 8 14z" />
+    <circle cx="8" cy="6.5" r="1.6" />
+  </>,
+);
+export const LinkIcon = icon(
+  "LinkIcon",
+  <path d="M7 9a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 9 3.5l-.7.7M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.5l.7-.7" />,
+);
+export const MapIcon = icon(
+  "MapIcon",
+  <>
+    <path d="M2.5 4.5 6 3l4 1.5L13.5 3v8.5L10 13l-4-1.5-3.5 1.5z" />
+    <path d="M6 3v8.5M10 4.5V13" />
+  </>,
+);
+export const TableIcon = icon(
+  "TableIcon",
+  <>
+    <rect x="2.5" y="3" width="11" height="10" rx="1" />
+    <path d="M2.5 6.5h11M2.5 10h11M6.5 6.5V13" />
+  </>,
+);
+export const ColumnsIcon = icon(
+  "ColumnsIcon",
+  <>
+    <rect x="2.5" y="3" width="11" height="10" rx="1" />
+    <path d="M6.2 3v10M9.8 3v10" />
+  </>,
+);
+export const FilterIcon = icon("FilterIcon", <path d="M2.5 4h11M4.5 8h7M6.5 12h3" />);
+export const TagIcon = icon(
+  "TagIcon",
+  <>
+    <path d="M2.5 2.5h5l6 6-5 5-6-6z" />
+    <circle cx="5.5" cy="5.5" r="0.8" />
+  </>,
+);

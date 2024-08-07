@@ -344,7 +344,7 @@ async def test_demo_mode_refuses_unknown_niches_with_a_way_out() -> None:
             "astronaut", "Montreal", settings=Settings(serper_api_key=None, llm_api_key=None)
         )
 
-    assert "plumber" in str(error.value)
+    assert "Klempner in Berlin, landscaper in Quebec City, plumber in Montreal" in str(error.value)
 
 
 async def test_a_serper_key_without_an_llm_key_refuses_instead_of_replaying() -> None:

@@ -71,8 +71,17 @@ class Limits(BaseModel):
     serper_rps: float = Field(description="SERPER_RPS: Serper requests per second")
 
 
+class DemoSearch(BaseModel):
+    niche: str
+    region: str
+
+
 class Health(BaseModel):
     mode: Literal["demo", "live"]
     keys: Keys = Field(description="Which keys the server has; never their values")
     limits: Limits
     version: str
+    demo_searches: list[DemoSearch] = Field(
+        default_factory=list,
+        description="The searches demo mode has recorded plans for; empty in live mode",
+    )

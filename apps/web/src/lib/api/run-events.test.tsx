@@ -169,6 +169,15 @@ describe("useRunEvents", () => {
 });
 
 describe("applyRunEvent", () => {
+  it("keeps the last finished query, its place count and when it arrived", () => {
+    const next = applyRunEvent(INITIAL_PROGRESS, {
+      kind: "query_done",
+      payload: { query: "desentupidora Odivelas", language: "pt", places: 6, cached: false },
+      at: 1000,
+    });
+    expect(next.lastQuery).toEqual({ query: "desentupidora Odivelas", places: 6, at: 1000 });
+  });
+
   it("counts failed queries", () => {
     const next = applyRunEvent(INITIAL_PROGRESS, { kind: "error", payload: { query: "q", message: "429" } });
     expect(next.failedQueries).toBe(1);

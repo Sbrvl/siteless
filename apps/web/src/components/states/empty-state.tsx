@@ -2,12 +2,13 @@ import type { ReactNode } from "react";
 
 type EmptyStateProps = { title: string; description: string; children?: ReactNode };
 
+/** One sentence on what is missing, one on what to do, and the action. Left-aligned, no illustration. */
 export function EmptyState({ title, description, children }: EmptyStateProps) {
   return (
-    <section className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-      <h2 className="font-display text-title text-text">{title}</h2>
-      <p className="max-w-[52ch] text-muted">{description}</p>
-      {children && <div className="mt-3 flex flex-wrap justify-center gap-2">{children}</div>}
+    <section className="grid max-w-[52ch] gap-1 px-4 py-8">
+      <h2 className="text-3 font-semibold">{title}</h2>
+      <p className="text-fg-2">{description}</p>
+      {children && <div className="mt-2 flex flex-wrap gap-2">{children}</div>}
     </section>
   );
 }

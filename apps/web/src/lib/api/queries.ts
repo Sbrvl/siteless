@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { isTerminal } from "@/lib/format";
 import { api, unwrap } from "./client";
 
 export const keys = {
@@ -17,6 +18,15 @@ export function useHealth() {
     queryKey: keys.health,
     queryFn: async () => unwrap(await api.GET("/health")),
     staleTime: 60_000,
+  });
+}
+
+/** Every run, newest first; polls while one is still going so statuses and the live chip stay current. */
+export function useRuns() {
+  return useQuery({
+    queryKey: keys.runs,
+    queryFn: async () => unwrap(await api.GET("/runs", { params: { query: { limit: 200 } } })),
+    refetchInterval: (query) => (query.state.data?.some((run) => !isTerminal(run.status)) ? 3000 : false),
   });
 }
 

@@ -1,0 +1,31 @@
+import type { Lead } from "@/lib/api/client";
+
+/** A synthetic lead for tests: invented name, 555 number. */
+export const makeLead = (overrides: Partial<Lead>): Lead => ({
+  id: 1,
+  place_id: null,
+  name: "Plomberie Exemple",
+  address: "1 Rue Test, Laval, QC",
+  city: "Laval",
+  region: "QC",
+  country: "CA",
+  lat: 45.5,
+  lng: -73.7,
+  phone: "(450) 555-0100",
+  phone_e164: "+14505550100",
+  phone_display: "+1 450-555-0100",
+  website: null,
+  presence: "none",
+  signals: [],
+  category: "plumber",
+  rating: 4.5,
+  review_count: 10,
+  score: 50,
+  reasons: [],
+  status: "new",
+  note: "",
+  first_seen_at: "2026-12-19T12:00:00Z",
+  last_seen_at: "2026-12-19T12:00:00Z",
+  is_new: true,
+  ...overrides,
+});
