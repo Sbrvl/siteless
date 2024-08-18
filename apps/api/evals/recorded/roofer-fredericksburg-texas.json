@@ -1,0 +1,79 @@
+{
+  "draft": {
+    "country": "US",
+    "niche_en": "roofer",
+    "sub_niches": [
+      {
+        "text": "roofer",
+        "language": "en"
+      },
+      {
+        "text": "roofing contractor",
+        "language": "en"
+      },
+      {
+        "text": "roof repair",
+        "language": "en"
+      },
+      {
+        "text": "metal roofing",
+        "language": "en"
+      },
+      {
+        "text": "roof replacement",
+        "language": "en"
+      },
+      {
+        "text": "gutter installation",
+        "language": "en"
+      },
+      {
+        "text": "roofers",
+        "language": "en"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Fredericksburg",
+        "region": "TX",
+        "lat": 30.2752,
+        "lng": -98.872,
+        "radius_km": 5
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "roofer",
+        "language": "en"
+      },
+      {
+        "text": "roofing contractor",
+        "language": "en"
+      },
+      {
+        "text": "roof repair",
+        "language": "en"
+      },
+      {
+        "text": "metal roofing",
+        "language": "en"
+      },
+      {
+        "text": "roof replacement",
+        "language": "en"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "gutter installation",
+        "reason": "Gutters are another trade; mostly returns gutter companies."
+      },
+      {
+        "text": "roofers",
+        "reason": "Plural of \"roofer\"; returns the same places."
+      }
+    ]
+  }
+}
