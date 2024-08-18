@@ -785,16 +785,8 @@
     width: calc(408px - 24px);
     z-index: 3;
   }
-  .float .searchbox,
-  .float-card {
+  .float .searchbox {
     box-shadow: var(--float-shadow);
-  }
-  .float-card {
-    margin-top: 8px;
-    background: var(--bg);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-3);
-    padding: 12px 16px;
   }
   .pane {
     position: absolute;
