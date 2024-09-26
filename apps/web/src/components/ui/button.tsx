@@ -15,9 +15,11 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "bg-action text-on-action hover:bg-action-hover disabled:bg-surface-4 disabled:text-fg-disabled",
+  // A loading button is disabled but keeps its colours, so it reads as working, not unavailable.
+  primary:
+    "bg-action text-on-action hover:bg-action-hover disabled:bg-surface-4 disabled:text-fg-disabled aria-busy:bg-action! aria-busy:text-on-action!",
   secondary:
-    "border border-border-control bg-surface text-action hover:bg-action-soft disabled:bg-surface disabled:text-fg-disabled",
+    "border border-border-control bg-surface text-action hover:bg-action-soft disabled:bg-surface disabled:text-fg-disabled aria-busy:text-action!",
   quiet: "text-fg-2 hover:bg-surface-3 hover:text-fg disabled:bg-transparent disabled:text-fg-disabled",
 };
 
@@ -45,7 +47,7 @@ export function Button({
       aria-busy={loading || undefined}
       className={cx(
         "inline-flex shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap select-none",
-        "transition-colors duration-(--duration-fast) ease-out disabled:cursor-not-allowed",
+        "transition-colors duration-(--duration-fast) ease-out disabled:cursor-not-allowed aria-busy:cursor-wait",
         focusRing,
         VARIANTS[variant],
         SIZES[size],

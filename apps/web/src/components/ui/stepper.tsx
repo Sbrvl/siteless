@@ -23,7 +23,7 @@ export function Stepper<T extends string>({ label, steps, value, onValueChange }
       role="radiogroup"
       aria-label={label}
       onKeyDown={radioKeyDown(values, value, onValueChange)}
-      className="flex gap-1.5"
+      className="flex w-full gap-1.5"
     >
       {steps.map((step) => {
         const checked = step.value === value;
