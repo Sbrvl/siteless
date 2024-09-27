@@ -1,143 +1,9 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/*
- * siteless design system: tokens first, then components. Cool greys, near-black ink for primary
- * actions, one chart-magenta accent for what siteless adds to the map. Contrast ratios are in
- * docs/design.md. next-themes puts .light or .dark on <html>.
- */
-:root,
-.light {
-  color-scheme: light;
-  --bg: #ffffff;
-  --bg-subtle: #f6f7f8;
-  --bg-hover: #eff1f3;
-  --bg-active: #e6e9ec;
-  --line: #e3e6e9;
-  --line-strong: #cdd2d7;
-  --line-control: #868c95;
-  --text: #121417;
-  --text-2: #50565e;
-  --text-3: #61676f;
-  --ink: #121417;
-  --ink-hover: #2a2e33;
-  --ink-fg: #ffffff;
-  --accent: #b8155f;
-  --accent-text: #a8125a;
-  --social: #8a5800;
-  --won: #146c40;
-  --danger: #b3261e;
-  --map-land: #eceff1;
-  --map-water: #d6dfe6;
-  --map-label: #7c828b;
-  --pin-stroke: #ffffff;
-  --overlay: rgb(18 20 23 / 0.32);
-  --float-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 14px -6px rgb(0 0 0 / 0.16);
-  --menu-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.18);
-}
-
-.dark {
-  color-scheme: dark;
-  --bg: #111214;
-  --bg-subtle: #16181b;
-  --bg-hover: #1d2024;
-  --bg-active: #25282d;
-  --line: #26292e;
-  --line-strong: #33373d;
-  --line-control: #6d737c;
-  --text: #e8eaed;
-  --text-2: #a4aab2;
-  --text-3: #8d939b;
-  --ink: #e8eaed;
-  --ink-hover: #ffffff;
-  --ink-fg: #111214;
-  --accent: #e0699f;
-  --accent-text: #e77fae;
-  --social: #d1a253;
-  --won: #55c287;
-  --danger: #ff7a6e;
-  --map-land: #191b1e;
-  --map-water: #0d1115;
-  --map-label: #6f757d;
-  --pin-stroke: #111214;
-  --overlay: rgb(0 0 0 / 0.6);
-}
-
-:root {
-  /* type scale: 5 steps */
-  --fs-1: 11px;
-  --lh-1: 16px;
-  --fs-2: 12px;
-  --lh-2: 16px;
-  --fs-3: 13px;
-  --lh-3: 20px;
-  --fs-4: 15px;
-  --lh-4: 22px;
-  --fs-5: 20px;
-  --lh-5: 28px;
-  /* radii: tags 2, controls 4, floating surfaces 6 */
-  --r-1: 2px;
-  --r-2: 4px;
-  --r-3: 6px;
-  /* sizes */
-  --h-bar: 44px;
-  --h-control: 28px;
-  --h-row: 32px;
-  --pane-w: 408px;
-  /* motion */
-  --dur-1: 150ms;
-  --dur-2: 200ms;
-  --dur-3: 250ms;
-  --ease: cubic-bezier(0.2, 0, 0, 1);
-}
-
-@media (max-width: 760px) {
-  :root {
-    --h-control: 36px;
-    --h-row: 44px;
-    --pane-w: 0px;
-  }
-}
-
-@theme inline {
-  --color-bg: var(--bg);
-  --color-subtle: var(--bg-subtle);
-  --color-hover: var(--bg-hover);
-  --color-active: var(--bg-active);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-control: var(--line-control);
-  --color-fg: var(--text);
-  --color-fg-2: var(--text-2);
-  --color-fg-3: var(--text-3);
-  --color-ink: var(--ink);
-  --color-ink-fg: var(--ink-fg);
-  --color-accent: var(--accent);
-  --color-social: var(--social);
-  --color-won: var(--won);
-  --color-danger: var(--danger);
-  --color-overlay: var(--overlay);
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
-  --text-1: 11px;
-  --text-1--line-height: 16px;
-  --text-2: 12px;
-  --text-2--line-height: 16px;
-  --text-3: 13px;
-  --text-3--line-height: 20px;
-  --text-4: 15px;
-  --text-4--line-height: 22px;
-  --text-5: 20px;
-  --text-5--line-height: 28px;
-  --radius-1: 2px;
-  --radius-2: 4px;
-  --radius-3: 6px;
-  --shadow-float: var(--float-shadow);
-  --shadow-menu: var(--menu-shadow);
-  --ease-out: var(--ease);
-}
-
+/* Component classes of the pre-D19 screens. Tokens live in styles/tokens.css. */
 @layer base {
   html,
   body {
@@ -175,7 +41,7 @@
     text-decoration-color: currentColor;
   }
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus);
     outline-offset: 1px;
     border-radius: var(--r-1);
   }
@@ -278,24 +144,6 @@
   .bar-live .meter {
     width: 48px;
   }
-  .kbd {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 4px;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-1);
-    font: 400 11px/1 var(--font-mono);
-    color: var(--text-2);
-    background: var(--bg);
-  }
-  .btn-primary .kbd {
-    border-color: color-mix(in srgb, var(--ink-fg) 35%, transparent);
-    color: color-mix(in srgb, var(--ink-fg) 75%, transparent);
-    background: transparent;
-  }
   .main {
     min-height: 0;
     overflow: hidden;
@@ -396,7 +244,7 @@
   }
   .input:focus,
   .select:focus {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus);
     outline-offset: -1px;
     border-color: transparent;
   }
@@ -695,7 +543,7 @@
     cursor: pointer;
   }
   .rowlink:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus);
   }
 
   /* ---------- Map shell: full-bleed map, floating search, results pane ---------- */
@@ -766,7 +614,7 @@
     height: 30px;
   }
   .searchbox:focus-within {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--focus);
     outline-offset: -1px;
     border-color: transparent;
   }
@@ -1540,7 +1388,7 @@
     margin-right: 8px;
   }
 
-  /* menus, toasts, callouts */
+  /* menus */
   .menu {
     position: absolute;
     min-width: 200px;
@@ -1573,7 +1421,6 @@
     background: var(--bg-hover);
     outline: none;
   }
-  .menu .item .kbd,
   .menu .item .aside {
     margin-left: auto;
   }
@@ -1586,47 +1433,6 @@
     font-size: var(--fs-2);
     color: var(--text-3);
     padding: 6px 8px 2px;
-  }
-  .toast {
-    position: fixed;
-    left: calc(var(--pane-w) + 12px);
-    bottom: 56px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: var(--ink);
-    color: var(--ink-fg);
-    padding: 8px 8px 8px 12px;
-    border-radius: var(--r-3);
-    font-size: var(--fs-3);
-    z-index: 30;
-    box-shadow: var(--float-shadow);
-    max-width: calc(100vw - 24px);
-  }
-  .toast .linkbtn {
-    color: var(--ink-fg);
-    font-size: var(--fs-3);
-    text-decoration-color: color-mix(in srgb, var(--ink-fg) 50%, transparent);
-  }
-  .callout {
-    display: grid;
-    grid-template-columns: 16px minmax(0, 1fr);
-    gap: 8px;
-    padding: 12px 16px;
-    border: 1px solid var(--line-strong);
-    background: var(--bg);
-    border-radius: var(--r-2);
-  }
-  .callout h3 {
-    color: var(--danger);
-    margin-bottom: 2px;
-  }
-  .callout > .icon {
-    color: var(--danger);
-    margin-top: 3px;
-  }
-  .callout p {
-    color: var(--text-2);
   }
   .code {
     font: 400 12px/18px var(--font-mono);
@@ -2006,11 +1812,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
-  .toast {
-    left: 12px;
-    right: 12px;
-    bottom: calc(var(--sheet-h, 56%) + 12px);
-  }
   .run-label {
     display: none;
   }
@@ -2059,8 +1860,7 @@
 .swap {
   animation: slide-in var(--dur-2) var(--ease) both;
 }
-.bulk,
-.toast {
+.bulk {
   animation: rise var(--dur-2) var(--ease) both;
 }
 .live-dot {
@@ -2070,8 +1870,7 @@
 /* Under reduced motion every movement becomes a fade. */
 @media (prefers-reduced-motion: reduce) {
   .swap,
-  .bulk,
-  .toast {
+  .bulk {
     animation: fade var(--dur-1) linear both;
   }
   .live-dot,

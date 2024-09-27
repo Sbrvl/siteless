@@ -98,3 +98,25 @@ test.describe("before the page has hydrated", () => {
     await expect(page).toHaveURL(/\/plan\?niche=roofers&where=Lisbon&presence=none&minReviews=10$/);
   });
 });
+
+test("the design gallery renders every section and its controls work from the keyboard", async ({ page }) => {
+  await page.goto("/design");
+  await expect(page.getByRole("heading", { name: "Design system", level: 1 })).toBeVisible();
+  for (const name of [
+    "Composition",
+    "Tokens",
+    "Actions",
+    "Selection",
+    "Place data",
+    "Overlays",
+    "States",
+    "Sheet",
+  ]) {
+    await expect(page.getByRole("heading", { name, level: 2 })).toBeVisible();
+  }
+  const view = page.getByRole("radiogroup", { name: "View" });
+  await view.getByRole("radio", { name: "Map" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(view.getByRole("radio", { name: "Pipeline" })).toBeChecked();
+  await expect(view.getByRole("radio", { name: "Pipeline" })).toBeFocused();
+});

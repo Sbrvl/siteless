@@ -1,7 +1,8 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useReturnFocus } from "./return-focus";
 
 type ModalProps = {
   open: boolean;
@@ -28,25 +29,20 @@ export function Modal({
   onClosed,
   children,
 }: ModalProps) {
-  const opener = useRef<HTMLElement | null>(null);
+  const returnFocus = useReturnFocus();
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-overlay" />
+        <Dialog.Overlay className="fixed inset-0 z-(--z-overlay) bg-scrim" />
         <Dialog.Content
           aria-describedby={undefined}
-          onOpenAutoFocus={() => {
-            opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-          }}
+          onOpenAutoFocus={returnFocus.onOpenAutoFocus}
           onCloseAutoFocus={(event) => {
-            if (opener.current?.isConnected) {
-              event.preventDefault();
-              opener.current.focus();
-            }
+            returnFocus.onCloseAutoFocus(event);
             if (onClosed) window.setTimeout(onClosed, 0);
           }}
-          className={`fixed top-[16vh] left-1/2 z-50 w-[min(560px,calc(100vw-24px))] -translate-x-1/2 overflow-hidden rounded-3 border border-line-strong bg-bg shadow-menu outline-none ${className}`}
+          className={`fixed top-[16vh] left-1/2 z-(--z-modal) w-[min(560px,calc(100vw-24px))] -translate-x-1/2 overflow-hidden rounded-lg bg-surface shadow-3 outline-none ${className}`}
         >
           <Dialog.Title
             className={hideTitle ? "sr-only" : "border-b border-line px-4 py-3 text-4 font-semibold"}
