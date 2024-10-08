@@ -168,3 +168,19 @@ test("the map toggles are one solid group, the legend shows once, and on a phone
   expect(phone).toEqual({ inside: true, overflow: "auto", rows: 1 });
   await expect(page.locator(".lg-pin.none").filter({ visible: true })).toHaveCount(1);
 });
+
+test("the layers menu changes the basemap, and the choice survives a reload", async ({ page }) => {
+  await page.goto("/plan?niche=plumber&where=Montreal");
+  const layers = page.getByRole("button", { name: "Layers" });
+  await layers.click();
+  await page.getByRole("radio", { name: "Dark" }).click();
+  await page.getByRole("checkbox", { name: "Lead density" }).check();
+  await page.keyboard.press("Escape");
+  await expect(layers).toBeFocused();
+
+  await page.reload();
+  await page.getByRole("button", { name: "Layers" }).click();
+  await expect(page.getByRole("radio", { name: "Dark" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("checkbox", { name: "Lead density" })).toBeChecked();
+  await expect(page.locator("canvas.maplibregl-canvas")).toBeVisible();
+});

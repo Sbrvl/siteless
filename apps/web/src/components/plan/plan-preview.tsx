@@ -18,9 +18,10 @@ import { formatCount, formatNumber, formatUsd, runLabel } from "@/lib/format";
 import { isTyping } from "@/lib/keyboard";
 import { describeFilters, hasFilters, planHref, runHref, type SearchFilters } from "@/lib/search";
 import { PlanError } from "./plan-error";
-import type { Area } from "./plan-map";
+import type { PlanArea } from "@/components/map/lead-map";
 
-const PlanMap = dynamic(() => import("./plan-map"), { ssr: false });
+const LeadMap = dynamic(() => import("@/components/map/lead-map"), { ssr: false });
+const ignore = () => {};
 
 const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
 const languageName = (code: string) => languageNames.of(code) ?? code;
@@ -217,17 +218,16 @@ export function PlanPreview({
 
   const stored = plan.data;
   const settled = stored !== undefined && !plan.isFetching;
-  const areas: Area[] =
+  const areas: PlanArea[] =
     (settled &&
       stored.plan.cities.flatMap((city) =>
         city.lat != null && city.lng != null
           ? [
               {
-                name: city.name,
                 lat: city.lat,
                 lng: city.lng,
-                radiusKm: city.radius_km ?? 8,
-                queries: stored.plan.sub_niches.length,
+                radius_km: city.radius_km ?? 8,
+                label: `${city.name}\n${stored.plan.sub_niches.length} queries`,
               },
             ]
           : [],
@@ -329,7 +329,22 @@ export function PlanPreview({
   return (
     <MapShell
       world={areas.length === 0}
-      map={areas.length > 0 ? <PlanMap areas={areas} inset={inset} /> : <WorldMap />}
+      map={
+        areas.length > 0 ? (
+          <LeadMap
+            places={[]}
+            selectedId={null}
+            hoveredId={null}
+            onSelect={ignore}
+            onHover={ignore}
+            fit="areas"
+            inset={inset}
+            planAreas={areas}
+          />
+        ) : (
+          <WorldMap />
+        )
+      }
       paneLabel="Plan"
       tall
       pane={
@@ -348,14 +363,6 @@ export function PlanPreview({
       }
     >
       <div className="float mobile-only">{search}</div>
-      {areas.length > 0 && (
-        <div className="map-legend">
-          <span>
-            <i className="lg-area" />
-            Search area per city
-          </span>
-        </div>
-      )}
     </MapShell>
   );
 }

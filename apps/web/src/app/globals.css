@@ -32,6 +32,11 @@
   --map-water: #d6dfe6;
   --map-label: #7c828b;
   --pin-stroke: #ffffff;
+  /* the map's two hues (D19); the same values are drawn into the map in components/map/palette.ts */
+  --lead: #d93025;
+  --action: #1a5fd0;
+  --star: #f2a100;
+  --map-shadow: 0 1px 2px rgb(60 64 67 / 0.3), 0 2px 6px 2px rgb(60 64 67 / 0.15);
   --overlay: rgb(18 20 23 / 0.32);
   --float-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 14px -6px rgb(0 0 0 / 0.16);
   --menu-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.18);
@@ -61,6 +66,10 @@
   --map-water: #0d1115;
   --map-label: #6f757d;
   --pin-stroke: #111214;
+  --lead: #f28b82;
+  --action: #8ab4f8;
+  --star: #f2a100;
+  --map-shadow: 0 1px 3px rgb(0 0 0 / 0.5), 0 4px 10px 2px rgb(0 0 0 / 0.3);
   --overlay: rgb(0 0 0 / 0.6);
 }
 
@@ -1119,33 +1128,6 @@
     gap: 6px;
     align-items: center;
   }
-  .map-ctrl {
-    position: absolute;
-    right: 12px;
-    bottom: 32px;
-    display: grid;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-2);
-    background: var(--bg);
-    overflow: hidden;
-    box-shadow: var(--float-shadow);
-    z-index: 1;
-  }
-  .map-ctrl button {
-    width: 32px;
-    height: 32px;
-    border: 0;
-    background: var(--bg);
-    color: var(--text-2);
-    font: 400 16px/1 var(--font-mono);
-    cursor: pointer;
-  }
-  .map-ctrl button:hover {
-    background: var(--bg-hover);
-  }
-  .map-ctrl button + button {
-    border-top: 1px solid var(--line);
-  }
   .map-attr {
     position: absolute;
     right: 8px;
@@ -1164,11 +1146,23 @@
     display: inline-block;
   }
   .lg-pin.none {
-    background: var(--accent);
+    background: var(--lead);
   }
   .lg-pin.social {
-    border: 2px solid var(--accent);
+    border: 2px solid var(--lead);
     background: var(--bg);
+  }
+  .lg-pin.site {
+    width: 7px;
+    height: 7px;
+    background: var(--text-3);
+  }
+  .lg-density {
+    width: 14px;
+    height: 9px;
+    border-radius: 5px;
+    display: inline-block;
+    background: radial-gradient(color-mix(in srgb, var(--lead) 60%, transparent), transparent 75%);
   }
   .lg-run {
     width: 7px;
@@ -1185,6 +1179,248 @@
     border-radius: 50%;
     border: 1px dashed var(--ink);
     display: inline-block;
+  }
+
+  /* ---------- Map engine chrome: layers, controls, legend, hover card (components/map) ---------- */
+  .map-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: var(--bg);
+    color: var(--text-2);
+    cursor: pointer;
+    transition: background var(--dur-1) var(--ease);
+  }
+  .map-btn:hover {
+    background: var(--bg-hover);
+  }
+  .map-btn:focus-visible,
+  .map-style:focus-visible {
+    outline: 2px solid var(--action);
+    outline-offset: -2px;
+  }
+  .map-btn[aria-disabled="true"] {
+    color: var(--text-3);
+  }
+  .map-btns {
+    display: grid;
+    border-radius: 8px;
+    background: var(--bg);
+    box-shadow: var(--map-shadow);
+    overflow: hidden;
+  }
+  .map-btns .map-btn + .map-btn {
+    border-top: 1px solid var(--line);
+  }
+  .compass {
+    display: grid;
+    transition: transform var(--dur-1) var(--ease);
+  }
+  .map-corner {
+    position: absolute;
+    right: 12px;
+    bottom: 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .map-corner > * {
+    pointer-events: auto;
+  }
+  .map-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .map-scale {
+    display: grid;
+    justify-items: end;
+    font-size: var(--fs-1);
+    color: var(--text-2);
+    text-shadow:
+      0 0 2px var(--bg),
+      0 0 2px var(--bg);
+  }
+  .map-scale i {
+    display: block;
+    height: 5px;
+    border: 1.5px solid var(--text-2);
+    border-top: 0;
+  }
+  .map-corner .map-legend {
+    position: static;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    box-shadow: var(--map-shadow);
+  }
+  .map-layers {
+    position: absolute;
+    left: calc(var(--pane-w) + 12px);
+    bottom: 36px;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .map-layers-btn {
+    width: auto;
+    grid-auto-flow: column;
+    gap: 6px;
+    padding: 0 14px 0 12px;
+    border-radius: 8px;
+    box-shadow: var(--map-shadow);
+    font: 500 var(--fs-3) / 1 var(--font-sans);
+    color: var(--text);
+  }
+  .map-layers-btn[aria-expanded="true"] {
+    color: var(--action);
+  }
+  .map-layers-menu {
+    display: grid;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--bg);
+    box-shadow: var(--map-shadow);
+    font-size: var(--fs-3);
+  }
+  .map-styles {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .map-style {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    border: 0;
+    border-radius: 8px;
+    padding: 2px;
+    background: none;
+    color: var(--text-2);
+    font: 500 var(--fs-2) / 1.2 var(--font-sans);
+    cursor: pointer;
+  }
+  .map-style[aria-checked="true"] {
+    color: var(--action);
+  }
+  .map-swatch {
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+    border: 2px solid var(--line);
+  }
+  .map-style[aria-checked="true"] .map-swatch {
+    border-color: var(--action);
+  }
+  /* each swatch is a tiny drawing of its basemap: ground, a park, water and a road */
+  .map-swatch.default {
+    background:
+      linear-gradient(160deg, transparent 58%, #aad3ee 58%),
+      linear-gradient(20deg, transparent 46%, #fde9a9 46% 52%, transparent 52%),
+      radial-gradient(circle at 28% 30%, #d8ebd2 0 30%, transparent 31%), #f5f3ef;
+  }
+  .map-swatch.bright {
+    background:
+      linear-gradient(160deg, transparent 58%, #8fc3ec 58%),
+      linear-gradient(20deg, transparent 46%, #f8c96b 46% 52%, transparent 52%),
+      radial-gradient(circle at 28% 30%, #b9dea6 0 30%, transparent 31%), #f2efe9;
+  }
+  .map-swatch.dark {
+    background:
+      linear-gradient(160deg, transparent 58%, #1b2b3c 58%),
+      linear-gradient(20deg, transparent 46%, #4a463a 46% 52%, transparent 52%),
+      radial-gradient(circle at 28% 30%, #1f2c24 0 30%, transparent 31%), #1f2023;
+  }
+  .map-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .map-toggle input {
+    accent-color: var(--action);
+    width: 15px;
+    height: 15px;
+  }
+  .map-hover {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    display: grid;
+    gap: 2px;
+    max-width: 240px;
+    margin: -50px 0 0 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--bg);
+    box-shadow: var(--map-shadow);
+    font-size: var(--fs-2);
+    color: var(--text-2);
+    pointer-events: none;
+    translate: -50% -100%;
+    white-space: nowrap;
+  }
+  .map-hover.site {
+    margin-top: -10px;
+  }
+  .map-hover b {
+    font-size: var(--fs-3);
+    font-weight: 600;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .star {
+    color: var(--star);
+  }
+  .lead-text {
+    color: var(--lead);
+    font-weight: 600;
+  }
+  .map-hint {
+    position: absolute;
+    top: 12px;
+    left: calc(var(--pane-w) + (100% - var(--pane-w)) / 2);
+    translate: -50% 0;
+    z-index: 2;
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--bg);
+    box-shadow: var(--map-shadow);
+    font-size: var(--fs-3);
+    color: var(--text);
+  }
+  .map-loading {
+    position: absolute;
+    inset: 0;
+    background: var(--map-land);
+  }
+  .map-failed {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
+    padding: 24px;
+    padding-left: calc(var(--pane-w) + 24px);
+    background: var(--map-land);
+    color: var(--text-2);
+    text-align: center;
   }
 
   /* world map */
@@ -1935,9 +2171,31 @@
     left: 12px;
     max-width: calc(100% - 24px);
   }
+  /* On a phone the sheet covers the bottom: zoom is a pinch, and layers and locate move up top. */
   .map-legend,
-  .map-ctrl {
+  .map-zoom,
+  .map-scale,
+  .map-hover {
     display: none;
+  }
+  .map-corner {
+    top: 56px;
+    bottom: auto;
+  }
+  .map-layers {
+    left: auto;
+    right: 12px;
+    top: 152px;
+    bottom: auto;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .map-layers-btn span {
+    display: none;
+  }
+  .map-layers-btn {
+    width: 40px;
+    padding: 0;
   }
   .map-attr {
     bottom: auto;

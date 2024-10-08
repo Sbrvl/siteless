@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Lead } from "@/lib/api/client";
 import {
-  cameraMove,
   DEFAULT_LEAD_FILTERS,
   facetCounts,
   filterChips,
   filterLeads,
-  leadBounds,
   leadFiltersFor,
-  leadsGeoJson,
+  mapPlaces,
   toggle,
 } from "./leads";
 
@@ -163,33 +161,22 @@ describe("leadFiltersFor", () => {
   });
 });
 
-describe("map helpers", () => {
-  it("skips leads without coordinates and marks presence and fresh arrivals", () => {
-    const { features } = leadsGeoJson(leads, new Set([2]));
-    expect(features).toHaveLength(3);
-    expect(features.find((f) => f.properties.id === 2)?.properties).toEqual({
+describe("mapPlaces", () => {
+  it("leaves out leads without coordinates and carries what the pins need", () => {
+    const places = mapPlaces(leads);
+    expect(places).toHaveLength(3);
+    const second = leads.find((l) => l.id === 2)!;
+    expect(places.find((p) => p.id === 2)).toEqual({
       id: 2,
+      name: second.name,
+      lat: second.lat,
+      lng: second.lng,
       presence: "none",
-      fresh: true,
+      category: second.category,
+      stage: second.status,
+      score: second.score,
+      rating: second.rating,
+      reviewCount: second.review_count,
     });
   });
-  it("bounds the located leads", () =>
-    expect(leadBounds([lead({ lat: 45, lng: -74 }), lead({ lat: 46, lng: -73 })])).toEqual([
-      [-74, 45],
-      [-73, 46],
-    ]));
-  it("has no bounds without coordinates", () => expect(leadBounds([lead({ lat: null })])).toBeNull());
-});
-
-describe("cameraMove", () => {
-  const still = { cardOpen: false, leadsChanged: false, insetChanged: false, hasCursor: false };
-  it("keeps an open lead in view", () => expect(cameraMove({ ...still, cardOpen: true })).toBe("reveal"));
-  it("follows arrivals after a card was opened and closed", () =>
-    expect(cameraMove({ ...still, hasCursor: true, leadsChanged: true })).toBe("follow"));
-  it("stays put when a card closes and the sheet shrinks", () => {
-    expect(cameraMove({ ...still, hasCursor: true })).toBeNull();
-    expect(cameraMove({ ...still, hasCursor: true, insetChanged: true })).toBeNull();
-  });
-  it("refits when the sheet moves before any lead was picked", () =>
-    expect(cameraMove({ ...still, insetChanged: true })).toBe("follow"));
 });

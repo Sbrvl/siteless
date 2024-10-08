@@ -58,10 +58,12 @@ All tokens live in `apps/web/src/app/globals.css`: light on `:root`, dark on `.d
 | `--text-2` | `#50565e` | `#a4aab2` | secondary; the words "Social only" |
 | `--text-3` | `#61676f` (5.7:1) | `#8d939b` (6.1:1) | meta, column heads |
 | `--ink` / `--ink-fg` | `#121417` / `#fff` | `#e8eaed` / `#111214` | primary button, bulk bar, toast, pressed map toggle, facet badge |
-| `--accent` | `#b8155f` (6.3:1) | `#e0699f` (6.0:1) | pins, progress, live dot, arrival bar, focus ring |
+| `--accent` | `#b8155f` (6.3:1) | `#e0699f` (6.0:1) | progress, live dot, arrival bar, focus ring (until the shell moves to `--lead` / `--action`) |
+| `--lead` | `#d93025` | `#f28b82` | map pins, cluster rings, the density layer, the map legend (D19) |
+| `--action` | `#1a5fd0` | `#8ab4f8` | map chrome: chosen layer, focus ring, the circle being drawn (D19) |
 | `--social` | `#8a5800` | `#d1a253` | the @ icon, "Stopped at limit" |
 | `--won` / `--danger` | `#146c40` / `#b3261e` | `#55c287` / `#ff7a6e` | Won, key set / failed, missing key |
-| map land / water | `#eceff1` / `#d6dfe6` | `#191b1e` / `#0d1115` | match OpenFreeMap positron / dark; the world map paints the ocean in the water tone |
+| map land / water | `#eceff1` / `#d6dfe6` | `#191b1e` / `#0d1115` | the world map and the space behind a loading tile map |
 
 **Accent budget.** The accent appears only on the no-website icon, lead pins, the run progress line and top-bar meter, the live dot and live-run square, the 2 px "found in the last 5 s" bar on result rows, and the focus ring. It never appears on buttons, toggles, chips, links or scores.
 
@@ -69,9 +71,21 @@ All tokens live in `apps/web/src/app/globals.css`: light on `:root`, dark on `.d
 
 | Presence | Icon | Word | Pin |
 |---|---|---|---|
-| `none` | slashed circle, in the accent | "No website", 500, `--text` | filled accent dot, r 5.5 |
-| `social_only` | @, in ochre | "Social only", 400, `--text-2` | accent ring, r 4.6 |
-| `has_site` | globe | "Has website", `--text-3` | grey dot, r 3, hidden unless filtered in |
+| `none` | slashed circle, in the accent | "No website", 500, `--text` | filled red pin, white category glyph |
+| `social_only` | @, in ochre | "Social only", 400, `--text-2` | white pin, red outline and glyph |
+| `has_site` | globe | "Has website", `--text-3` | grey dot, shown with "Show all places" or from zoom 13 |
+
+### The map (`components/map`, D19, D21)
+
+One `LeadMap` draws every tile map. The OpenFreeMap style (liberty for light, dark for dark) is
+restyled at load by `calmStyle(style, theme)`: white roads with grey casings, pale yellow
+motorways, soft green parks, soft blue water, faint buildings and landuse, POI icons hidden. Places
+are one clustered GeoJSON source under GL symbol layers; pins, dots, cluster bubbles and stage
+badges are drawn once to canvas from Lucide paths at the screen's pixel ratio. Hover and selection
+are feature-state; names label pins from zoom 12 with a halo of the map's ground. The layers button
+(bottom left) picks Default, Bright or Dark and toggles Lead density and Show all places, saved in
+this browser. Compass, locate, zoom and scale sit bottom right under the legend; on a phone,
+compass, locate and layers move to the top right and zoom is a pinch.
 
 ### Type
 
