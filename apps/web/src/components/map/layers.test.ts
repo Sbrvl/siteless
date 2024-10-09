@@ -47,6 +47,14 @@ describe("placeLayers", () => {
     );
   });
 
+  it("keeps stage badges on top, and on the selected pin's larger shoulder", () => {
+    const layers = placeLayers("light", { ...off, selectedId: 5 });
+    expect(layers.at(-1)?.id).toBe(LAYER.badges);
+    expect(JSON.stringify(byId(layers, LAYER.badges).layout?.["icon-offset"])).toContain(
+      '["==",["get","id"],5]',
+    );
+  });
+
   it("draws the halos from feature-state, so hover never re-renders React", () => {
     const halo = byId(placeLayers("light", off), LAYER.leadFocus);
     expect(JSON.stringify(halo.paint?.["circle-opacity"])).toContain('"feature-state","hover"');

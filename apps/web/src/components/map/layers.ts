@@ -144,18 +144,6 @@ function pinLayers(theme: MapTheme, showAll: boolean): LayerProps[] {
       paint: { "icon-opacity": ["coalesce", ["feature-state", "appear"], 1] },
     },
     {
-      id: LAYER.badges,
-      type: "symbol",
-      filter: ["all", single, isLead, ["!=", ["get", "badge"], null]],
-      layout: {
-        "icon-image": ["get", "badge"],
-        "icon-offset": [11, -33],
-        "icon-allow-overlap": true,
-        "symbol-sort-key": ["get", "score"],
-      },
-      paint: { "icon-opacity": ["coalesce", ["feature-state", "appear"], 1] },
-    },
-    {
       id: LAYER.labels,
       type: "symbol",
       minzoom: LABELS_ZOOM,
@@ -172,6 +160,28 @@ function pinLayers(theme: MapTheme, showAll: boolean): LayerProps[] {
       paint: labelText(theme),
     },
   ];
+}
+
+/** Stage badges sit on the pin's top-right shoulder, above every pin, the selected one included. */
+function badgeLayer(selectedId: number | null): LayerProps {
+  return {
+    id: LAYER.badges,
+    type: "symbol",
+    filter: ["all", single, isLead, ["!=", ["get", "badge"], null]],
+    layout: {
+      "icon-image": ["get", "badge"],
+      // The selected pin is drawn 1.3 times larger, so its shoulder is further out.
+      "icon-offset": [
+        "case",
+        ["==", ["get", "id"], selectedId ?? -1],
+        ["literal", [14, -43]],
+        ["literal", [11, -33]],
+      ],
+      "icon-allow-overlap": true,
+      "symbol-sort-key": ["get", "score"],
+    },
+    paint: { "icon-opacity": ["coalesce", ["feature-state", "appear"], 1] },
+  };
 }
 
 function selectedLayer(theme: MapTheme, selectedId: number | null): LayerProps {
@@ -197,7 +207,7 @@ function selectedLayer(theme: MapTheme, selectedId: number | null): LayerProps {
 
 /**
  * Every layer over the places source, bottom to top: density, clusters, has-site dots, hover and
- * selection halos (feature-state), lead pins, stage badges, names, then the selected place.
+ * selection halos (feature-state), lead pins, names, the selected place, then stage badges.
  */
 export function placeLayers(theme: MapTheme, options: PlaceLayerOptions): LayerProps[] {
   return [
@@ -205,6 +215,7 @@ export function placeLayers(theme: MapTheme, options: PlaceLayerOptions): LayerP
     clusterLayer(theme, options.showAll),
     ...pinLayers(theme, options.showAll),
     selectedLayer(theme, options.selectedId),
+    badgeLayer(options.selectedId),
   ];
 }
 
