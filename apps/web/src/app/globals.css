@@ -23,8 +23,6 @@
   --ink: #121417;
   --ink-hover: #2a2e33;
   --ink-fg: #ffffff;
-  --accent: #b8155f;
-  --accent-text: #a8125a;
   --social: #8a5800;
   --won: #146c40;
   --danger: #b3261e;
@@ -33,8 +31,8 @@
   --map-label: #7c828b;
   --pin-stroke: #ffffff;
   /* the map's two hues (D19); the same values are drawn into the map in components/map/palette.ts */
-  --lead: #d93025;
-  --action: #1a5fd0;
+  --lead: #cf3b32;
+  --action: #2a63d4;
   --star: #f2a100;
   --map-shadow: 0 1px 2px rgb(60 64 67 / 0.3), 0 2px 6px 2px rgb(60 64 67 / 0.15);
   --overlay: rgb(18 20 23 / 0.32);
@@ -57,8 +55,6 @@
   --ink: #e8eaed;
   --ink-hover: #ffffff;
   --ink-fg: #111214;
-  --accent: #e0699f;
-  --accent-text: #e77fae;
   --social: #d1a253;
   --won: #55c287;
   --danger: #ff7a6e;
@@ -66,8 +62,8 @@
   --map-water: #0d1115;
   --map-label: #6f757d;
   --pin-stroke: #111214;
-  --lead: #f28b82;
-  --action: #8ab4f8;
+  --lead: #ee8b84;
+  --action: #93b4f5;
   --star: #f2a100;
   --map-shadow: 0 1px 3px rgb(0 0 0 / 0.5), 0 4px 10px 2px rgb(0 0 0 / 0.3);
   --overlay: rgb(0 0 0 / 0.6);
@@ -122,7 +118,6 @@
   --color-fg-3: var(--text-3);
   --color-ink: var(--ink);
   --color-ink-fg: var(--ink-fg);
-  --color-accent: var(--accent);
   --color-social: var(--social);
   --color-won: var(--won);
   --color-danger: var(--danger);
@@ -184,7 +179,7 @@
     text-decoration-color: currentColor;
   }
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--action);
     outline-offset: 1px;
     border-radius: var(--r-1);
   }
@@ -405,7 +400,7 @@
   }
   .input:focus,
   .select:focus {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--action);
     outline-offset: -1px;
     border-color: transparent;
   }
@@ -529,7 +524,7 @@
     color: var(--text);
   }
   .presence.none .icon {
-    color: var(--accent-text);
+    color: var(--lead);
   }
   .presence.social {
     color: var(--text-2);
@@ -603,7 +598,7 @@
     font-weight: 500;
   }
   .runstatus.live .dot {
-    background: var(--accent);
+    background: var(--action);
   }
   .runstatus.failed {
     color: var(--danger);
@@ -621,7 +616,7 @@
   .progress i {
     display: block;
     height: 100%;
-    background: var(--accent);
+    background: var(--action);
     transition: width var(--dur-3) var(--ease);
   }
 
@@ -704,7 +699,7 @@
     cursor: pointer;
   }
   .rowlink:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--action);
   }
 
   /* ---------- Map shell: full-bleed map, floating search, results pane ---------- */
@@ -775,7 +770,7 @@
     height: 30px;
   }
   .searchbox:focus-within {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--action);
     outline-offset: -1px;
     border-color: transparent;
   }
@@ -1058,7 +1053,7 @@
     display: inline-block;
     width: 2px;
     height: 12px;
-    background: var(--accent);
+    background: var(--lead);
     vertical-align: -2px;
     margin-right: 6px;
   }
@@ -1171,7 +1166,7 @@
     display: inline-block;
   }
   .lg-run.live {
-    background: var(--accent);
+    background: var(--action);
   }
   .lg-area {
     width: 12px;
@@ -1325,9 +1320,9 @@
   /* each swatch is a tiny drawing of its basemap: ground, a park, water and a road */
   .map-swatch.default {
     background:
-      linear-gradient(160deg, transparent 58%, #aad3ee 58%),
-      linear-gradient(20deg, transparent 46%, #fde9a9 46% 52%, transparent 52%),
-      radial-gradient(circle at 28% 30%, #d8ebd2 0 30%, transparent 31%), #f5f3ef;
+      linear-gradient(160deg, transparent 58%, #cfdde8 58%),
+      linear-gradient(20deg, transparent 46%, #e2d9c2 46% 52%, transparent 52%),
+      radial-gradient(circle at 28% 30%, #dfecd9 0 30%, transparent 31%), #f5f3ef;
   }
   .map-swatch.bright {
     background:
@@ -1337,9 +1332,9 @@
   }
   .map-swatch.dark {
     background:
-      linear-gradient(160deg, transparent 58%, #1b2b3c 58%),
-      linear-gradient(20deg, transparent 46%, #4a463a 46% 52%, transparent 52%),
-      radial-gradient(circle at 28% 30%, #1f2c24 0 30%, transparent 31%), #1f2023;
+      linear-gradient(160deg, transparent 58%, #1f2a35 58%),
+      linear-gradient(20deg, transparent 46%, #3b3934 46% 52%, transparent 52%),
+      radial-gradient(circle at 28% 30%, #232b25 0 30%, transparent 31%), #1f2023;
   }
   .map-toggle {
     display: flex;
@@ -1443,7 +1438,7 @@
     fill: var(--ink);
   }
   .run-mark-live {
-    fill: var(--accent);
+    fill: var(--action);
   }
   .run-label {
     fill: var(--text);
@@ -1468,7 +1463,7 @@
     text-decoration: underline;
   }
   .run-link:focus-visible rect {
-    stroke: var(--accent);
+    stroke: var(--action);
     stroke-width: 2px;
   }
 
@@ -2276,7 +2271,7 @@
 
 @keyframes arrived-bar {
   from {
-    box-shadow: inset 2px 0 0 var(--accent);
+    box-shadow: inset 2px 0 0 var(--lead);
   }
   to {
     box-shadow: inset 2px 0 0 transparent;
@@ -2342,7 +2337,7 @@
   }
   .res.arrived {
     animation: none;
-    box-shadow: inset 2px 0 0 var(--accent);
+    box-shadow: inset 2px 0 0 var(--lead);
   }
   *,
   *::before,

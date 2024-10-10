@@ -22,11 +22,11 @@ Only their patterns are taken, not their look: no Google blue, Material elevatio
 
 - IBM Plex Sans and Plex Mono, self-hosted by `next/font` (no runtime font requests).
 - Cool greys, with near-black ink for primary actions.
-- One chart-magenta accent, used only where it means something.
+- Two hues (D19): red marks a lead, blue marks an action or something in progress. Everything else is neutral.
 - Hairlines, 2–6 px radii, rectangular segmented controls.
 - Plain copy that leads with cost.
 
-**Why magenta.** Nautical and aeronautical charts print what is added on top of the base map in magenta. siteless does the same thing: it marks gaps on an existing map. No basemap uses magenta, so a pin never reads as a map feature.
+**Why two colours.** An earlier version gave each category and stage its own colour and was hard to read. Now red means "lead" and blue means "you can act on this"; the calm basemap keeps its greens and blues pale so the pins are the strongest colour on the map (D19).
 
 ## Board citations
 
@@ -36,7 +36,7 @@ Only their patterns are taken, not their look: no Google blue, Material elevatio
 | Facet rail with counts, applied-filter chips, dense table, checkboxes, bulk action bar, column chooser, run switcher | **Apollo.io** (lead database) |
 | Density, j/k and 1–4 keys, aligned numeric columns, hairline rows | **Linear**, **Notion** tables |
 | Two fields, "Trade in Place" | **Airbnb**: the search clarity, not the pill shape |
-| Cool neutrals, one accent, nothing decorative | **Muji** |
+| Cool neutrals, two hues with one meaning each, nothing decorative | **Muji** |
 | One family with its mono, a 5-step scale | **Pentagram** |
 | 150–250 ms ease-out, motion only on state change, reduced motion respected | **Apple** HIG |
 | Empty state: one sentence and three numbered steps | **Duolingo** (say what happens next) |
@@ -58,20 +58,19 @@ All tokens live in `apps/web/src/app/globals.css`: light on `:root`, dark on `.d
 | `--text-2` | `#50565e` | `#a4aab2` | secondary; the words "Social only" |
 | `--text-3` | `#61676f` (5.7:1) | `#8d939b` (6.1:1) | meta, column heads |
 | `--ink` / `--ink-fg` | `#121417` / `#fff` | `#e8eaed` / `#111214` | primary button, bulk bar, toast, pressed map toggle, facet badge |
-| `--accent` | `#b8155f` (6.3:1) | `#e0699f` (6.0:1) | progress, live dot, arrival bar, focus ring (until the shell moves to `--lead` / `--action`) |
-| `--lead` | `#d93025` | `#f28b82` | map pins, cluster rings, the density layer, the map legend (D19) |
-| `--action` | `#1a5fd0` | `#8ab4f8` | map chrome: chosen layer, focus ring, the circle being drawn (D19) |
+| `--lead` | `#cf3b32` | `#ee8b84` | the no-website icon, map pins, cluster rings, the density layer, the legend, the arrival bar (D19) |
+| `--action` | `#2a63d4` | `#93b4f5` | focus ring, chosen layer, the circle being drawn, run progress and the live dot (D19) |
 | `--social` | `#8a5800` | `#d1a253` | the @ icon, "Stopped at limit" |
 | `--won` / `--danger` | `#146c40` / `#b3261e` | `#55c287` / `#ff7a6e` | Won, key set / failed, missing key |
 | map land / water | `#eceff1` / `#d6dfe6` | `#191b1e` / `#0d1115` | the world map and the space behind a loading tile map |
 
-**Accent budget.** The accent appears only on the no-website icon, lead pins, the run progress line and top-bar meter, the live dot and live-run square, the 2 px "found in the last 5 s" bar on result rows, and the focus ring. It never appears on buttons, toggles, chips, links or scores.
+**Colour budget.** Red (`--lead`) appears only on the no-website icon, lead pins and their legend, the density layer and the 2 px "found in the last 5 s" bar. Blue (`--action`) marks focus, the chosen map layer, run progress and live runs. Only one red is ever on screen.
 
 **Presence never relies on colour alone:**
 
 | Presence | Icon | Word | Pin |
 |---|---|---|---|
-| `none` | slashed circle, in the accent | "No website", 500, `--text` | filled red pin, white category glyph |
+| `none` | slashed circle, in `--lead` | "No website", 500, `--text` | filled red pin, white category glyph |
 | `social_only` | @, in ochre | "Social only", 400, `--text-2` | white pin, red outline and glyph |
 | `has_site` | globe | "Has website", `--text-3` | grey dot, shown with "Show all places" or from zoom 13 |
 
@@ -115,7 +114,7 @@ Ease `cubic-bezier(.2,0,0,1)`. 150 ms for hover, press and chevrons; 200 ms for 
 | Screen | What it shows |
 |---|---|
 | Home, first visit | The world map (Equal Earth, Natural Earth 110 m, pre-projected by `scripts/world-land.mjs`). The same pane as with runs, with one sentence and three numbered steps in place of the run list, so the search box never moves (or loses what was typed) when the runs arrive. |
-| Home with runs | **Pane:** search box; a callout when the API is down or the planner key is missing in live mode; "Recent runs" with "All n runs"; one row per run with "trade in Place CC", status, "n leads · n new" and the date. **Map:** an ink square labelled "City n" at each run's `center`; a running run's square is in the accent. |
+| Home with runs | **Pane:** search box; a callout when the API is down or the planner key is missing in live mode; "Recent runs" with "All n runs"; one row per run with "trade in Place CC", status, "n leads · n new" and the date. **Map:** an ink square labelled "City n" at each run's `center`; a running run's square is in `--action`. |
 | Plan | **Pane:** filled search box; the header confirms region and languages and says "nothing spent yet"; terms grouped by language; dropped terms struck through with the reviewer's reason; cities with region; the cost ledger against the server limits. Footer: "Plan again" and "Start run · n credits" ("free" in demo mode). **Map:** fitted to the plan, each city drawn as a dashed search area labelled with its query count. While planning: spinner, elapsed seconds, one honest line, skeleton sections, Start disabled, Cancel. |
 | Run, map view | **Pane header:** run switcher, country, status, sample-data tag in demo mode; Queries x/N, Credits, Leads, No site; the 2 px progress line; "Last query: '…' · n places · n s ago" from `query_done`. **Tools:** Map/Table, Filters (count), Export; chips with "n of N · by score"; the results list. **Over the map:** toggles No website, Social only, New in this run, each with a count; legend; zoom. |
 | Run, table view | **Header:** switcher, status, when, queries, credits and cost, "Run again", Export. **Facet rail:** Presence, Score, Status, City, New in this run, Rating, Reviews, Category. **Main:** chips with "Clear"; the view toggle, "n of N leads", sort, Columns; the table; the bulk bar. Opening a lead shows the place card in a drawer on the right. |

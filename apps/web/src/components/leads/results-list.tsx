@@ -64,7 +64,7 @@ type ResultsListProps = {
   onOpen: (id: number) => void;
   hover: Hover;
   onHover: (hover: Hover) => void;
-  /** Leads that arrived in the last 5 s; their rows carry the accent bar while it fades. */
+  /** Leads that arrived in the last 5 s; their rows carry the red bar while it fades. */
   arrived: ReadonlySet<number>;
 };
 
