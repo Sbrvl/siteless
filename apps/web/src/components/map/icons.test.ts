@@ -21,10 +21,10 @@ describe("placeIcon", () => {
 });
 
 describe("badgeIcon", () => {
-  it("badges contacted, meeting and won", () => {
-    expect(badgeIcon("contacted", "light")).toBe("sl:badge:contacted:light");
-    expect(badgeIcon("meeting", "dark")).toBe("sl:badge:meeting:dark");
-    expect(badgeIcon("won", "light")).toBe("sl:badge:won:light");
+  it("puts the same plain dot on contacted, meeting and won", () => {
+    expect(badgeIcon("contacted", "light")).toBe("sl:badge:light");
+    expect(badgeIcon("meeting", "dark")).toBe("sl:badge:dark");
+    expect(badgeIcon("won", "light")).toBe("sl:badge:light");
   });
   it("leaves new, lost and skipped places unbadged", () => {
     for (const stage of ["new", "lost", "skipped"]) expect(badgeIcon(stage, "light")).toBeNull();
@@ -38,7 +38,7 @@ describe("parseIconId", () => {
     { kind: "dot", theme: "dark" },
     { kind: "cluster", leads: true, theme: "light" },
     { kind: "cluster", leads: false, theme: "dark" },
-    { kind: "badge", stage: "won", theme: "light" },
+    { kind: "badge", theme: "light" },
   ];
 
   it("reads back every id it makes", () => {
@@ -51,7 +51,7 @@ describe("parseIconId", () => {
       "sl:pin:none:plumber",
       "sl:pin:has_site:plumber:light",
       "sl:dot:sepia",
-      "sl:badge:new:light",
+      "sl:badge:won:light",
       "sl:pin:none:nope:light",
       "xx:dot:light",
     ])

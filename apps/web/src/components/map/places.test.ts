@@ -32,9 +32,9 @@ describe("placesGeoJson", () => {
       "dark",
     );
     expect(features.map((f) => f.properties)).toMatchObject([
-      { icon: "sl:pin:none:plumber:dark", badge: "sl:badge:contacted:dark", lead: 1 },
+      { icon: "sl:pin:none:plumber:dark", badge: "sl:badge:dark", lead: 1 },
       { icon: "sl:pin:social_only:cafe:dark", badge: null, lead: 1 },
-      { icon: "sl:dot:dark", badge: "sl:badge:won:dark", lead: 0 },
+      { icon: "sl:dot:dark", badge: "sl:badge:dark", lead: 0 },
     ]);
   });
 });

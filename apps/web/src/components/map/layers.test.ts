@@ -47,12 +47,18 @@ describe("placeLayers", () => {
     );
   });
 
-  it("keeps stage badges on top, and on the selected pin's larger shoulder", () => {
-    const layers = placeLayers("light", { ...off, selectedId: 5 });
-    expect(layers.at(-1)?.id).toBe(LAYER.badges);
-    expect(JSON.stringify(byId(layers, LAYER.badges).layout?.["icon-offset"])).toContain(
-      '["==",["get","id"],5]',
-    );
+  it("never lets a stage dot push a pin's name off the map", () => {
+    const layers = placeLayers("light", off);
+    expect(byId(layers, LAYER.badges).layout?.["icon-ignore-placement"]).toBe(true);
+    expect(byId(layers, LAYER.selectedBadge).layout?.["icon-ignore-placement"]).toBe(true);
+  });
+
+  it("moves only the small selected layers when the selection changes", () => {
+    const a = placeLayers("light", { ...off, selectedId: 1 });
+    const b = placeLayers("light", { ...off, selectedId: 2 });
+    const changed = a.filter((layer, i) => JSON.stringify(layer) !== JSON.stringify(b[i])).map((l) => l.id);
+    expect(changed).toEqual([LAYER.selected, LAYER.selectedBadge]);
+    expect(b.at(-1)?.id).toBe(LAYER.selectedBadge);
   });
 
   it("draws the halos from feature-state, so hover never re-renders React", () => {

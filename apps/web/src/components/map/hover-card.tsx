@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMap } from "react-map-gl/maplibre";
 import { formatNumber } from "@/lib/format";
+import { STAGE_TEXT } from "./glyphs";
 import type { MapPlace } from "./places";
 
 const PRESENCE_TEXT: Record<MapPlace["presence"], string> = {
@@ -50,6 +51,7 @@ export function HoverCard({ place }: { place: MapPlace }) {
         <span className={lead && place.presence === "none" ? "lead-text" : undefined}>
           {PRESENCE_TEXT[place.presence]}
         </span>
+        {Object.hasOwn(STAGE_TEXT, place.stage) && <> · {STAGE_TEXT[place.stage]}</>}
       </span>
     </div>
   );

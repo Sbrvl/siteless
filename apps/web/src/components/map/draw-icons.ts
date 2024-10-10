@@ -1,6 +1,6 @@
 import type { IconNode } from "lucide";
 import type { Map as MapLibre } from "maplibre-gl";
-import { CATEGORY_GLYPHS, STAGE_GLYPHS } from "./glyphs";
+import { CATEGORY_GLYPHS } from "./glyphs";
 import { parseIconId, type IconSpec } from "./icons";
 import { PALETTE } from "./palette";
 
@@ -101,13 +101,12 @@ function drawing(spec: IconSpec): Drawing {
       };
     case "badge":
       return {
-        width: 16 + 2 * PAD,
-        height: 16 + 2 * PAD,
+        // A plain dot reads at a glance where a 10 px glyph is a smudge.
+        width: 12 + 2 * PAD,
+        height: 12 + 2 * PAD,
         draw: (ctx) => {
           softShadow(ctx);
-          disc(ctx, 8, ink.surface, ink.neutral, 1);
-          ctx.strokeStyle = ink.ink;
-          strokeGlyph(ctx, STAGE_GLYPHS[spec.stage], PAD + 3, PAD + 3, 10);
+          disc(ctx, 6, ink.ink, ink.surface, 2);
         },
       };
   }

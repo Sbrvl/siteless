@@ -9,7 +9,7 @@ export type IconSpec =
   | { kind: "pin"; presence: LeadPresence; glyph: string; theme: MapTheme }
   | { kind: "dot"; theme: MapTheme }
   | { kind: "cluster"; leads: boolean; theme: MapTheme }
-  | { kind: "badge"; stage: string; theme: MapTheme };
+  | { kind: "badge"; theme: MapTheme };
 
 // Prefixed so the basemap sprite's own images are never mistaken for ours.
 const PREFIX = "sl";
@@ -25,7 +25,7 @@ export function iconId(spec: IconSpec): string {
     case "cluster":
       return [PREFIX, "cluster", spec.leads ? "leads" : "sites", spec.theme].join(":");
     case "badge":
-      return [PREFIX, "badge", spec.stage, spec.theme].join(":");
+      return [PREFIX, "badge", spec.theme].join(":");
   }
 }
 
@@ -39,7 +39,7 @@ export function parseIconId(id: string): IconSpec | null {
   if (kind === "dot" && rest.length === 1) return { kind, theme };
   if (kind === "cluster" && rest.length === 2 && (rest[0] === "leads" || rest[0] === "sites"))
     return { kind, leads: rest[0] === "leads", theme };
-  if (kind === "badge" && rest.length === 2 && hasStageBadge(rest[0])) return { kind, stage: rest[0], theme };
+  if (kind === "badge" && rest.length === 1) return { kind, theme };
   return null;
 }
 
@@ -50,6 +50,6 @@ export function placeIcon(place: { presence: string; category: string }, theme: 
   return iconId({ kind: "dot", theme });
 }
 
-/** The stage badge image, or null for a stage that shows none (new, lost, skipped). */
+/** The stage dot image, or null for a stage that shows none (new, lost, skipped). */
 export const badgeIcon = (stage: string, theme: MapTheme): string | null =>
-  hasStageBadge(stage) ? iconId({ kind: "badge", stage, theme }) : null;
+  hasStageBadge(stage) ? iconId({ kind: "badge", theme }) : null;

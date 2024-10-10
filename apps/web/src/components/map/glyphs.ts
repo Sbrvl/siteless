@@ -4,10 +4,8 @@ import {
   BrushCleaning,
   Building2,
   Calculator,
-  CalendarCheck,
   Camera,
   Car,
-  Check,
   Coffee,
   Croissant,
   Dog,
@@ -19,7 +17,6 @@ import {
   KeyRound,
   PaintRoller,
   PawPrint,
-  PhoneOutgoing,
   Scale,
   Scissors,
   ShoppingBag,
@@ -76,11 +73,14 @@ export const CATEGORY_GLYPHS: Readonly<Record<string, IconNode>> = {
 /** The category's glyph key, or "other" for a category this build does not know yet. */
 export const glyphKey = (category: string) => (Object.hasOwn(CATEGORY_GLYPHS, category) ? category : "other");
 
-/** Stages past "new" that get a badge on the pin. Lost and skipped places carry none. */
-export const STAGE_GLYPHS: Readonly<Record<string, IconNode>> = {
-  contacted: PhoneOutgoing,
-  meeting: CalendarCheck,
-  won: Check,
+/**
+ * Stages past "new" that put a neutral dot on the pin, so worked leads stand out from fresh ones.
+ * Which stage it is lives in the hover card and the place card. Lost and skipped carry none.
+ */
+export const STAGE_TEXT: Readonly<Record<string, string>> = {
+  contacted: "Contacted",
+  meeting: "Meeting",
+  won: "Won",
 };
 
-export const hasStageBadge = (stage: string) => Object.hasOwn(STAGE_GLYPHS, stage);
+export const hasStageBadge = (stage: string) => Object.hasOwn(STAGE_TEXT, stage);
