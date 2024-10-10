@@ -11,23 +11,21 @@ import { PALETTE, type MapTheme } from "./palette";
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const duration = (ms: number) => (reducedMotion() ? 0 : ms);
 
+type MapView = NonNullable<ReturnType<typeof useMap>["current"]>;
+const cameraOf = (map: MapView) => ({
+  bearing: map.getBearing(),
+  pitch: map.getPitch(),
+  zoom: map.getZoom(),
+  lat: map.getCenter().lat,
+});
+
 /** The camera values the controls show, updated as the map moves. */
 function useCamera() {
   const { current: map } = useMap();
-  const read = () =>
-    map
-      ? { bearing: map.getBearing(), pitch: map.getPitch(), zoom: map.getZoom(), lat: map.getCenter().lat }
-      : null;
-  const [camera, setCamera] = useState(read);
+  const [camera, setCamera] = useState(() => (map ? cameraOf(map) : null));
   useEffect(() => {
     if (!map) return;
-    const update = () =>
-      setCamera({
-        bearing: map.getBearing(),
-        pitch: map.getPitch(),
-        zoom: map.getZoom(),
-        lat: map.getCenter().lat,
-      });
+    const update = () => setCamera(cameraOf(map));
     map.on("move", update);
     return () => {
       map.off("move", update);
