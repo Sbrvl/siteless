@@ -23,9 +23,15 @@ export function cameraMove(change: CameraChange): "reveal" | "follow" | null {
 export type Padding = { top: number; right: number; bottom: number; left: number };
 export type Inset = { left: number; bottom: number };
 
-export const paddingFor = (inset: Inset): Padding => ({
+/** Below this map width the controls stack top-right and the legend is hidden (globals.css). */
+export const NARROW_MAP = 760;
+// The legend and controls column at the bottom right is about 105 px wide, plus its 12 px inset.
+const CONTROLS_COLUMN = 140;
+const BUTTONS_COLUMN = 64;
+
+export const paddingFor = (inset: Inset, mapWidth: number): Padding => ({
   top: 64,
-  right: 64,
+  right: mapWidth > NARROW_MAP ? CONTROLS_COLUMN : BUTTONS_COLUMN,
   left: inset.left + 48,
   bottom: inset.bottom + 48,
 });

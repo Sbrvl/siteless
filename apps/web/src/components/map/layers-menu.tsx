@@ -13,7 +13,8 @@ const ARROW_STEPS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, Arrow
  * The layers button, bottom left, and its menu: the basemap (Default follows the theme), the lead
  * density shading and has-site places. Choices are saved in this browser.
  */
-export function LayersMenu() {
+/** `basemapOnly` hides the place toggles where there are no places (the plan map). */
+export function LayersMenu({ basemapOnly = false }: { basemapOnly?: boolean }) {
   const prefs = usePrefs();
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -86,22 +87,26 @@ export function LayersMenu() {
               </button>
             ))}
           </div>
-          <label className="map-toggle">
-            <input
-              type="checkbox"
-              checked={prefs.density}
-              onChange={(event) => setPrefs({ density: event.target.checked })}
-            />
-            Lead density
-          </label>
-          <label className="map-toggle">
-            <input
-              type="checkbox"
-              checked={prefs.showAll}
-              onChange={(event) => setPrefs({ showAll: event.target.checked })}
-            />
-            Show all places
-          </label>
+          {!basemapOnly && (
+            <>
+              <label className="map-toggle">
+                <input
+                  type="checkbox"
+                  checked={prefs.density}
+                  onChange={(event) => setPrefs({ density: event.target.checked })}
+                />
+                Lead density
+              </label>
+              <label className="map-toggle">
+                <input
+                  type="checkbox"
+                  checked={prefs.showAll}
+                  onChange={(event) => setPrefs({ showAll: event.target.checked })}
+                />
+                Show all places
+              </label>
+            </>
+          )}
         </div>
       )}
     </div>

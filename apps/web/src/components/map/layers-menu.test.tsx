@@ -63,4 +63,12 @@ describe("LayersMenu", () => {
     await user.click(screen.getByText("outside"));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+
+  it("offers only the basemap where there are no places to toggle", async () => {
+    const user = userEvent.setup();
+    render(<LayersMenu basemapOnly />);
+    await user.click(screen.getByRole("button", { name: "Layers" }));
+    expect(screen.getByRole("radio", { name: "Bright" })).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+  });
 });

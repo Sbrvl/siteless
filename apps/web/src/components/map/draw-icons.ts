@@ -125,15 +125,46 @@ export function drawIcon(spec: IconSpec, pixelRatio: number): ImageData {
   return ctx.getImageData(0, 0, canvas.width, canvas.height);
 }
 
+/** The part of a MapLibre map the icon provider touches, so tests can pass a fake. */
+export type IconHost = Pick<
+  MapLibre,
+  "setMissingStyleImageResolver" | "hasImage" | "addImage" | "removeImage" | "listImages"
+>;
+
+const screenRatio = () => Math.min(3, Math.max(1, Math.ceil(window.devicePixelRatio || 1)));
+
 /**
  * Draws our images the first time a layer asks for one, and again after a basemap change drops
- * them. Must be set before the map loads its style, so no request goes unanswered.
+ * them. When the window moves to a screen of another pixel density, every one of ours is redrawn
+ * for it. Must be set before the map loads its style; returns a function that stops watching.
  */
-export function provideIcons(map: MapLibre) {
-  map.setMissingStyleImageResolver((id) => {
+export function provideIcons(map: IconHost, draw: typeof drawIcon = drawIcon): () => void {
+  let ratio = screenRatio();
+  const add = (id: string) => {
     const spec = parseIconId(id);
-    if (!spec || map.hasImage(id)) return;
-    const pixelRatio = Math.min(3, Math.max(1, Math.ceil(window.devicePixelRatio || 1)));
-    map.addImage(id, drawIcon(spec, pixelRatio), { pixelRatio });
+    if (spec) map.addImage(id, draw(spec, ratio), { pixelRatio: ratio });
+  };
+  map.setMissingStyleImageResolver((id) => {
+    if (!map.hasImage(id)) add(id);
   });
+
+  let query: MediaQueryList | null = null;
+  const watch = () => {
+    query?.removeEventListener("change", redraw);
+    query = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+    query.addEventListener("change", redraw);
+  };
+  function redraw() {
+    ratio = screenRatio();
+    for (const id of map.listImages().filter((image) => parseIconId(image))) {
+      map.removeImage(id);
+      add(id);
+    }
+    watch();
+  }
+  watch();
+  return () => {
+    query?.removeEventListener("change", redraw);
+    map.setMissingStyleImageResolver(null);
+  };
 }

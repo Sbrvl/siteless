@@ -3,8 +3,8 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { FeatureCollection, Point, Polygon } from "geojson";
 import { setWorkerUrl, type GeoJSONSource, type Map as MapLibre } from "maplibre-gl";
-import { useEffect, useMemo, useState } from "react";
-import Map, { Layer, Source, type MapLayerMouseEvent } from "react-map-gl/maplibre";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Map, { Layer, Source, type MapLayerMouseEvent, type MapRef } from "react-map-gl/maplibre";
 import { usePrefs } from "@/lib/prefs";
 import type { Inset } from "./camera";
 import { startDrawing, type DrawnArea } from "./draw-circle";
@@ -80,6 +80,8 @@ export default function LeadMap(props: LeadMapProps) {
   const prefs = usePrefs();
   const { theme, style } = useBasemapStyle(prefs.basemap);
   const [map, setMap] = useState<MapLibre | null>(null);
+  // Stable, so the image resolver is set once when the map is created, before its style loads.
+  const iconsRef = useCallback((ref: MapRef | null) => (ref ? provideIcons(ref.getMap()) : undefined), []);
   const [preview, setPreview] = useState<DrawnArea | null>(null);
 
   const data = useMemo(() => placesGeoJson(places, theme), [places, theme]);
@@ -143,9 +145,7 @@ export default function LeadMap(props: LeadMapProps) {
 
   return (
     <Map
-      ref={(ref) => {
-        if (ref) provideIcons(ref.getMap());
-      }}
+      ref={iconsRef}
       initialViewState={WORLD}
       mapStyle={style.data}
       onLoad={(event) => setMap(event.target)}
@@ -189,7 +189,7 @@ export default function LeadMap(props: LeadMapProps) {
           Press at the centre and drag outwards to draw the area. Esc cancels.
         </p>
       )}
-      <LayersMenu />
+      <LayersMenu basemapOnly={places.length === 0} />
       <div className="map-corner">
         <MapLegend
           pins={places.length > 0}

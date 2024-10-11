@@ -227,7 +227,7 @@ export function PlanPreview({
                 lat: city.lat,
                 lng: city.lng,
                 radius_km: city.radius_km ?? 8,
-                label: `${city.name}\n${stored.plan.sub_niches.length} queries`,
+                label: `${city.name}\n${formatCount(stored.plan.sub_niches.length, "query", "queries")}`,
               },
             ]
           : [],

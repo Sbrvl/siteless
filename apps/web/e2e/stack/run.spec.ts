@@ -174,13 +174,13 @@ test("the layers menu changes the basemap, and the choice survives a reload", as
   const layers = page.getByRole("button", { name: "Layers" });
   await layers.click();
   await page.getByRole("radio", { name: "Dark" }).click();
-  await page.getByRole("checkbox", { name: "Lead density" }).check();
+  // The plan map has no places, so only the basemap is offered.
+  await expect(page.getByRole("checkbox", { name: "Lead density" })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(layers).toBeFocused();
 
   await page.reload();
   await page.getByRole("button", { name: "Layers" }).click();
   await expect(page.getByRole("radio", { name: "Dark" })).toHaveAttribute("aria-checked", "true");
-  await expect(page.getByRole("checkbox", { name: "Lead density" })).toBeChecked();
   await expect(page.locator("canvas.maplibregl-canvas")).toBeVisible();
 });

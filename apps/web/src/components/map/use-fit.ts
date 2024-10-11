@@ -56,7 +56,7 @@ export function useFit(map: MapLibre | null, { fit, places, areas, selectedId, r
 
   useEffect(() => {
     if (!map) return;
-    const padding = paddingFor(inset);
+    const padding = paddingFor(inset, map.getContainer().clientWidth);
     const duration = reducedMotion() || last.current.left < 0 ? 0 : 400;
     const follow = () => {
       const bounds = boundsOf(fit === "areas" ? areaPoints(areas) : fit === "places" ? places : []);
