@@ -1,4 +1,4 @@
-import type { FeatureCollection, Point } from "geojson";
+import type { MapPlace } from "@/components/map/places";
 import type { Lead, PlaceStatus, Presence } from "@/lib/api/client";
 import type { SearchFilters, WebPresence } from "@/lib/search";
 
@@ -190,59 +190,24 @@ export function filterChips(filters: LeadFilters): Chip[] {
 export const toggle = <T>(values: T[], value: T): T[] =>
   values.includes(value) ? values.filter((v) => v !== value) : [...values, value];
 
-export type CameraChange = {
-  /** A place card is open: its pin must stay in view. */
-  cardOpen: boolean;
-  /** Leads arrived or left (a live run, a filter), not merely changed status. */
-  leadsChanged: boolean;
-  /** The pane or sheet now covers a different part of the map. */
-  insetChanged: boolean;
-  /** A lead is ringed: the open one or the keyboard cursor. */
-  hasCursor: boolean;
-};
-
-/**
- * How the run map's camera reacts: keep an open lead's pin in view, otherwise fit the run as leads
- * arrive. Closing a card, or the sheet shrinking after it, leaves the camera where the user looked.
- */
-export function cameraMove(change: CameraChange): "reveal" | "follow" | null {
-  if (change.cardOpen) return "reveal";
-  if (change.leadsChanged || (change.insetChanged && !change.hasCursor)) return "follow";
-  return null;
-}
-
-type PinProps = { id: number; presence: Presence; fresh: boolean };
-
-/** Leads that can be drawn on the map, as one GeoJSON source. */
-export function leadsGeoJson(leads: readonly Lead[], fresh: ReadonlySet<number> = new Set()) {
-  const collection: FeatureCollection<Point, PinProps> = {
-    type: "FeatureCollection",
-    features: leads.flatMap((lead) =>
-      lead.lat === null || lead.lng === null
-        ? []
-        : [
-            {
-              type: "Feature",
-              geometry: { type: "Point", coordinates: [lead.lng, lead.lat] },
-              properties: { id: lead.id, presence: lead.presence, fresh: fresh.has(lead.id) },
-            },
-          ],
-    ),
-  };
-  return collection;
-}
-
-/** [[west, south], [east, north]] around every lead with coordinates, or null when none has any. */
-export function leadBounds(leads: readonly Lead[]): [[number, number], [number, number]] | null {
-  const points = leads.filter((lead) => lead.lat !== null && lead.lng !== null) as (Lead & {
-    lat: number;
-    lng: number;
-  })[];
-  if (points.length === 0) return null;
-  const lngs = points.map((p) => p.lng);
-  const lats = points.map((p) => p.lat);
-  return [
-    [Math.min(...lngs), Math.min(...lats)],
-    [Math.max(...lngs), Math.max(...lats)],
-  ];
+/** Leads that can be drawn on the map, in the map's own shape. Leads without coordinates are left out. */
+export function mapPlaces(leads: readonly Lead[]): MapPlace[] {
+  return leads.flatMap((lead) =>
+    lead.lat === null || lead.lng === null
+      ? []
+      : [
+          {
+            id: lead.id,
+            name: lead.name,
+            lat: lead.lat,
+            lng: lead.lng,
+            presence: lead.presence,
+            category: lead.category,
+            stage: lead.status,
+            score: lead.score,
+            rating: lead.rating,
+            reviewCount: lead.review_count,
+          },
+        ],
+  );
 }

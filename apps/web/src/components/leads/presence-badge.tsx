@@ -18,7 +18,7 @@ export const PRESENCE: Record<Presence, Look> = {
   has_site: { label: "Has website", Icon: GlobeIcon, tone: "site" },
 };
 
-/** Web presence as an icon and a word, never colour alone; only the no-website icon takes the accent. */
+/** Web presence as an icon and a word, never colour alone; only the no-website icon is red (--lead). */
 export function PresenceBadge({ presence, source }: { presence: Presence; source?: string | null }) {
   const { label, Icon, tone } = PRESENCE[presence];
   return (

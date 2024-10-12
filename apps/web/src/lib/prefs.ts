@@ -1,15 +1,29 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { BASEMAPS, type Basemap } from "@/components/map/basemap";
 
-/** Choices saved in this browser: the view runs open in, the export format, the table's columns. */
+/**
+ * Choices saved in this browser: the view runs open in, the export format, the table's columns,
+ * and the map's layers menu (basemap, lead density, show all places).
+ */
 export type Prefs = {
   view: "map" | "table";
   exportFormat: "csv" | "json" | "hubspot";
   columns: string[] | null;
+  basemap: Basemap;
+  density: boolean;
+  showAll: boolean;
 };
 
-export const DEFAULT_PREFS: Prefs = { view: "map", exportFormat: "csv", columns: null };
+export const DEFAULT_PREFS: Prefs = {
+  view: "map",
+  exportFormat: "csv",
+  columns: null,
+  basemap: "default",
+  density: false,
+  showAll: false,
+};
 
 const KEY = "siteless:prefs";
 const listeners = new Set<() => void>();
@@ -30,7 +44,7 @@ export function parsePrefs(raw: string | null): Prefs {
   } catch {
     // Corrupt JSON: every field takes its default below.
   }
-  const { view, exportFormat, columns } = saved;
+  const { view, exportFormat, columns, basemap, density, showAll } = saved;
   return {
     view: VIEWS.includes(view) ? (view as Prefs["view"]) : DEFAULT_PREFS.view,
     exportFormat: FORMATS.includes(exportFormat)
@@ -40,6 +54,11 @@ export function parsePrefs(raw: string | null): Prefs {
       Array.isArray(columns) && columns.every((id) => typeof id === "string")
         ? columns
         : DEFAULT_PREFS.columns,
+    basemap: (BASEMAPS as readonly unknown[]).includes(basemap)
+      ? (basemap as Basemap)
+      : DEFAULT_PREFS.basemap,
+    density: typeof density === "boolean" ? density : DEFAULT_PREFS.density,
+    showAll: typeof showAll === "boolean" ? showAll : DEFAULT_PREFS.showAll,
   };
 }
 

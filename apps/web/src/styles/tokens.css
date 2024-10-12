@@ -144,6 +144,7 @@
   --pin-stroke: var(--surface);
   --overlay: var(--scrim);
   --float-shadow: var(--elevation-2);
+  --map-shadow: var(--elevation-2);
   --menu-shadow: var(--elevation-3);
   --fs-1: 12px;
   --lh-1: 16px;
