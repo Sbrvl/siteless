@@ -19,11 +19,11 @@ from psycopg import sql
 from psycopg.rows import class_row, dict_row
 from pydantic import BaseModel, Field, model_validator
 
-from siteless.db.leads import PlaceRow, PlaceStatus
+from siteless.db.leads import PlaceRow, normalise_status
 from siteless.db.pool import Conn
 from siteless.db.queue import RunStatus
 from siteless.geo import EARTH_RADIUS_KM
-from siteless.models import Presence
+from siteless.models import PlaceStatus, Presence
 
 PlaceSort = Literal["score", "rating", "reviews", "name", "distance"]
 PresenceFilter = Literal["lead", "any", "none", "social_only", "has_site"]
@@ -66,6 +66,7 @@ class PlaceFilters:
     presence: PresenceFilter = "lead"
     status: PlaceStatus | None = None
     q: str | None = None
+    list_id: int | None = None
 
 
 class PlaceCounts(BaseModel):
@@ -128,9 +129,12 @@ _ORDERS: dict[PlaceSort, _Order] = {
 }
 
 
-def status_condition(status: PlaceStatus) -> tuple[sql.Composable, dict[str, Any]]:
-    """The one place the status filter is written, so a change to statuses changes it once."""
-    return sql.SQL("p.status = %(status)s"), {"status": status}
+def status_condition(status: PlaceStatus | str) -> tuple[sql.Composable, dict[str, Any]]:
+    """The one place the status filter is written, so a change to statuses changes it once.
+
+    "skipped", the name before decision D20, matches the places now called lost.
+    """
+    return sql.SQL("p.status = %(status)s"), {"status": normalise_status(status)}
 
 
 def _like_pattern(text: str) -> str:
@@ -149,7 +153,7 @@ def _bbox_conditions(box: BBox) -> tuple[list[sql.Composable], dict[str, Any]]:
     return conditions, box.model_dump()
 
 
-def _conditions(filters: PlaceFilters) -> tuple[list[sql.Composable], dict[str, Any]]:
+def filter_conditions(filters: PlaceFilters) -> tuple[list[sql.Composable], dict[str, Any]]:
     conditions: list[sql.Composable] = []
     params: dict[str, Any] = {}
     if filters.bbox is not None:
@@ -164,6 +168,14 @@ def _conditions(filters: PlaceFilters) -> tuple[list[sql.Composable], dict[str, 
         condition, status_params = status_condition(filters.status)
         conditions.append(condition)
         params.update(status_params)
+    if filters.list_id is not None:
+        conditions.append(
+            sql.SQL(
+                "EXISTS (SELECT 1 FROM list_places lp"
+                " WHERE lp.list_id = %(list_id)s AND lp.place_id = p.id)"
+            )
+        )
+        params["list_id"] = filters.list_id
     text = (filters.q or "").strip().lower()
     if text:
         # A substring of the name or address, or a close spelling of a word in the name.
@@ -177,13 +189,13 @@ def _conditions(filters: PlaceFilters) -> tuple[list[sql.Composable], dict[str, 
     return conditions, params
 
 
-def _where(conditions: list[sql.Composable]) -> sql.Composable:
+def where_clause(conditions: list[sql.Composable]) -> sql.Composable:
     if not conditions:
         return sql.SQL("")
     return sql.SQL("WHERE ") + sql.SQL(" AND ").join(conditions)
 
 
-_COLUMNS = sql.SQL(", ").join(sql.Identifier("p", name) for name in PlaceRow.model_fields)
+QUALIFIED_COLUMNS = sql.SQL(", ").join(sql.Identifier("p", name) for name in PlaceRow.model_fields)
 
 
 def _near_key(near: Near | None) -> list[float] | None:
@@ -258,7 +270,7 @@ async def search_places(
         msg = "sort=distance needs near=lat,lng, the point to measure from"
         raise ValueError(msg)
     order = _ORDERS[sort]
-    conditions, params = _conditions(filters)
+    conditions, params = filter_conditions(filters)
     if near is not None:
         params.update(near_lat=near.lat, near_lng=near.lng)
     if cursor is not None:
@@ -276,7 +288,12 @@ async def search_places(
     query = sql.SQL(
         "SELECT {columns}, {expr} AS sort_value FROM places p {where}"
         " ORDER BY {expr} {direction}, p.id {direction} LIMIT %(limit)s"
-    ).format(columns=_COLUMNS, expr=order.expression, where=_where(conditions), direction=direction)
+    ).format(
+        columns=QUALIFIED_COLUMNS,
+        expr=order.expression,
+        where=where_clause(conditions),
+        direction=direction,
+    )
     async with conn.cursor(row_factory=dict_row) as rows:
         await rows.execute(query, {**params, "limit": limit + 1})
         found = await rows.fetchall()
@@ -289,10 +306,10 @@ async def search_places(
 
 async def count_places(conn: Conn, filters: PlaceFilters) -> PlaceCounts:
     """How many places match the filters, bbox included, by presence and by status."""
-    conditions, params = _conditions(filters)
+    conditions, params = filter_conditions(filters)
     query = sql.SQL(
         "SELECT p.presence, p.status, count(*) FROM places p {where} GROUP BY 1, 2"
-    ).format(where=_where(conditions))
+    ).format(where=where_clause(conditions))
     cursor = await conn.execute(query, params)
     presence = dict.fromkeys(Presence, 0)
     status = dict.fromkeys(PlaceStatus, 0)
@@ -304,7 +321,9 @@ async def count_places(conn: Conn, filters: PlaceFilters) -> PlaceCounts:
 
 async def get_place(conn: Conn, place_pk: int) -> PlaceDetail | None:
     """A place with the runs that found it, newest first; None when there is no such place."""
-    query = sql.SQL("SELECT {columns} FROM places p WHERE p.id = %s").format(columns=_COLUMNS)
+    query = sql.SQL("SELECT {columns} FROM places p WHERE p.id = %s").format(
+        columns=QUALIFIED_COLUMNS
+    )
     async with conn.cursor(row_factory=dict_row) as cursor:
         await cursor.execute(query, (place_pk,))
         place = await cursor.fetchone()

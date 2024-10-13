@@ -9,8 +9,9 @@ import { keys } from "./queries";
 const WORDS: Record<PlaceStatus, string> = {
   new: "New",
   contacted: "Contacted",
-  skipped: "Skipped",
+  meeting: "Meeting",
   won: "Won",
+  lost: "Lost",
 };
 
 /** What is being saved right now, for "Marking 8 Contacted…". */

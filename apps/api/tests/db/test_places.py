@@ -4,7 +4,7 @@ from uuid import UUID
 
 import pytest
 
-from siteless.db.leads import PlaceStatus, update_place
+from siteless.db.leads import PlaceChanges, update_places
 from siteless.db.places import (
     BBox,
     CursorError,
@@ -15,6 +15,7 @@ from siteless.db.places import (
     encode_cursor,
     get_place,
     search_places,
+    status_condition,
 )
 from siteless.db.pool import Conn
 from siteless.db.queue import enqueue_run
@@ -24,6 +25,7 @@ from siteless.models import (
     LeadScore,
     PhoneInfo,
     Place,
+    PlaceStatus,
     Presence,
     PresenceVerdict,
     SearchQuery,
@@ -121,7 +123,7 @@ async def test_status_filter(conn: Conn) -> None:
     await store(conn, lead("Called"), lead("Fresh"))
     places, _ = await search_places(conn, PlaceFilters())
     (called,) = [place for place in places if place.name == "Called"]
-    await update_place(conn, called.id, status=PlaceStatus.CONTACTED, note=None)
+    await update_places(conn, [called.id], PlaceChanges(status=PlaceStatus.CONTACTED))
 
     assert await names(conn, PlaceFilters(status=PlaceStatus.CONTACTED)) == ["Called"]
     assert await names(conn, PlaceFilters(status=PlaceStatus.NEW)) == ["Fresh"]
@@ -279,3 +281,8 @@ async def test_a_tampered_cursor_value_is_refused_before_it_reaches_postgres(
     cursor = encode_cursor(sort, near, value, place_pk)
     with pytest.raises(CursorError, match="leave it out"):
         await search_places(conn, PlaceFilters(), sort=sort, near=near, cursor=cursor)
+
+
+def test_the_status_filter_reads_skipped_as_lost() -> None:
+    assert status_condition("skipped")[1] == {"status": PlaceStatus.LOST}
+    assert status_condition(PlaceStatus.MEETING)[1] == {"status": PlaceStatus.MEETING}
