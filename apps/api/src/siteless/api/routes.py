@@ -10,7 +10,7 @@ from pydantic import BeforeValidator, Field, ValidationError
 from siteless import service
 from siteless.api.deps import ConnDep, HttpDep, PoolDep, SettingsDep
 from siteless.api.schemas import (
-    BulkStatusUpdate,
+    BulkPlaceUpdate,
     DemoSearch,
     Health,
     Keys,
@@ -19,11 +19,12 @@ from siteless.api.schemas import (
     PlanRequest,
     RunOut,
     RunRequest,
+    StatusInput,
 )
 from siteless.db import leads as lead_store
 from siteless.db import places as place_store
 from siteless.db import queue
-from siteless.db.leads import LeadRow, LeadSort, PlaceRow, PlaceStatus, RunSummary
+from siteless.db.leads import LeadRow, LeadSort, PlaceChanges, PlaceRow, RunSummary
 from siteless.db.places import (
     BBox,
     Near,
@@ -219,7 +220,10 @@ async def list_places(
         Query(description="lead (no website or social only, the default), any, or one label"),
     ] = "lead",
     status_filter: Annotated[
-        PlaceStatus | None, Query(alias="status", description="Only places with this status")
+        StatusInput | None, Query(alias="status", description="Only places with this status")
+    ] = None,
+    list_id: Annotated[
+        int | None, Query(ge=1, le=2**63 - 1, description="Only places on this saved list")
     ] = None,
     q: Annotated[
         str | None, Query(max_length=100, description="Words of the name or address")
@@ -240,6 +244,7 @@ async def list_places(
         presence=presence,
         status=status_filter,
         q=q,
+        list_id=list_id,
     )
     point = None if near is None else parse_near(near)
     try:
@@ -281,17 +286,23 @@ async def get_place_photo(place_id: PlaceId, pool: PoolDep, http: HttpDep) -> Re
 
 
 @router.patch("/places", tags=["leads"])
-async def update_places(body: BulkStatusUpdate, conn: ConnDep) -> list[PlaceRow]:
-    """Set the status of many places at once; returns the updated ones, unknown ids ignored."""
-    return await lead_store.update_statuses(conn, body.ids, body.status)
+async def update_places(body: BulkPlaceUpdate, conn: ConnDep) -> list[PlaceRow]:
+    """Set the status and/or follow-up of many places at once.
+
+    Returns the updated places; unknown ids are ignored. Each change is logged as activity.
+    """
+    changes = PlaceChanges.model_validate(body.model_dump(exclude_unset=True, exclude={"ids"}))
+    return await lead_store.update_places(conn, body.ids, changes)
 
 
 @router.patch("/places/{place_id}", tags=["leads"])
-async def update_place(place_id: int, body: PlaceUpdate, conn: ConnDep) -> PlaceRow:
-    place = await lead_store.update_place(conn, place_id, status=body.status, note=body.note)
-    if place is None:
+async def update_place(place_id: PlaceId, body: PlaceUpdate, conn: ConnDep) -> PlaceRow:
+    """Change a place's status, note and/or follow-up date; each change is logged as activity."""
+    changes = PlaceChanges.model_validate(body.model_dump(exclude_unset=True))
+    updated = await lead_store.update_places(conn, [place_id], changes)
+    if not updated:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"No place {place_id}")
-    return place
+    return updated[0]
 
 
 async def _run_out(conn: Conn, run_id: UUID) -> RunOut:

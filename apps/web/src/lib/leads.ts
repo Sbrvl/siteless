@@ -137,8 +137,9 @@ const PRESENCE_WORDS: Record<Presence, string> = {
 const STATUS_WORDS: Record<PlaceStatus, string> = {
   new: "New",
   contacted: "Contacted",
-  skipped: "Skipped",
+  meeting: "Meeting",
   won: "Won",
+  lost: "Lost",
 };
 
 export type Chip = { id: Facet; label: string; value: string; clear: Partial<LeadFilters> };

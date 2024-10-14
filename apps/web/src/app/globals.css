@@ -407,7 +407,7 @@
     color: var(--won);
     font-weight: 500;
   }
-  .tstatus.skipped {
+  .tstatus.lost {
     color: var(--text-3);
   }
   .tag {

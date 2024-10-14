@@ -33,6 +33,7 @@ const lead = (overrides: Partial<Lead>): Lead => ({
   reasons: [],
   status: "new",
   note: "",
+  follow_up_at: null,
   first_seen_at: "2026-12-19T12:00:00Z",
   last_seen_at: "2026-12-19T12:00:00Z",
   is_new: true,

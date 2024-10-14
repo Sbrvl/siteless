@@ -4,6 +4,7 @@ import {
   CheckIcon,
   ContactedIcon,
   GlobeIcon,
+  MeetingIcon,
   NewIcon,
   NoSiteIcon,
   SkippedIcon,
@@ -43,8 +44,9 @@ export function Score({ score }: { score: number }) {
 export const TRIAGE: Record<PlaceStatus, { label: string; Icon: ComponentType }> = {
   new: { label: "New", Icon: NewIcon },
   contacted: { label: "Contacted", Icon: ContactedIcon },
-  skipped: { label: "Skipped", Icon: SkippedIcon },
+  meeting: { label: "Meeting", Icon: MeetingIcon },
   won: { label: "Won", Icon: CheckIcon },
+  lost: { label: "Lost", Icon: SkippedIcon },
 };
 
 /** A lead's triage status as an icon and a word. */
