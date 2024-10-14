@@ -11,9 +11,9 @@ const rgb = (hex: string) => {
 const chroma = (hex: string) => Math.max(...rgb(hex)) - Math.min(...rgb(hex));
 
 describe("PALETTE", () => {
-  it("matches the --lead and --action tokens in globals.css, so map and app share one red and one blue", () => {
+  it("matches the --lead and --action tokens in tokens.css, so map and app share one red and one blue", () => {
     // Vitest runs from apps/web.
-    const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
+    const css = readFileSync(join(process.cwd(), "src/styles/tokens.css"), "utf8");
     const [light, dark] = css.split(/^\.dark \{/m);
     for (const [block, theme] of [
       [light, "light"],

@@ -4,7 +4,7 @@ export type MapTheme = "light" | "dark";
 /**
  * Colours drawn into the map itself (canvas pins, GL layers, the restyled basemap), which cannot
  * read CSS variables. Two hues only (D19): red marks a lead, blue marks an action. The lead and
- * action values match --lead and --action in globals.css.
+ * action values match --lead and --action in styles/tokens.css.
  */
 export const PALETTE = {
   light: {
