@@ -27,6 +27,7 @@ import {
   filterChips,
   filterLeads,
   leadFiltersFor,
+  mapPlaces,
   SORT_LABELS,
   toggle,
   type LeadFilters,
@@ -40,7 +41,7 @@ import { RunStatusBadge } from "./run-status-badge";
 import { useArrivals } from "./use-arrivals";
 
 // MapLibre needs the DOM and WebGL, so the map renders in the browser only.
-const LeadMap = dynamic(() => import("@/components/leads/lead-map"), { ssr: false });
+const LeadMap = dynamic(() => import("@/components/map/lead-map"), { ssr: false });
 
 const STATUS_KEYS: Record<string, PlaceStatus> = {
   "1": "new",
@@ -159,6 +160,23 @@ export function RunView({
   const all = useMemo(() => leadsQuery.data ?? [], [leadsQuery.data]);
   const leads = useMemo(() => filterLeads(all, filters), [all, filters]);
   const arrived = useArrivals(leadsQuery.data);
+  // "Show all places" adds the places that have a website, under the same filters, as grey dots.
+  const showSites = prefs.showAll && filters.presence.length === 0;
+  const places = useMemo(
+    () =>
+      mapPlaces(
+        showSites ? filterLeads(all, { ...filters, presence: ["none", "social_only", "has_site"] }) : leads,
+      ),
+    [showSites, all, filters, leads],
+  );
+  // The map reports its own hover; it clears only a hover it started, not one from the list.
+  const onMapHover = useCallback(
+    (hoverId: number | null) =>
+      setHover((current) =>
+        hoverId !== null ? { id: hoverId, from: "map" } : current?.from === "map" ? null : current,
+      ),
+    [],
+  );
   const selected = all.find((lead) => lead.id === selectedId);
   const selectedIndex = leads.findIndex((lead) => lead.id === selectedId);
   const pickedIds = useMemo(
@@ -524,13 +542,13 @@ export function RunView({
     <MapShell
       map={
         <LeadMap
-          leads={leads}
+          places={places}
           selectedId={selectedId ?? cursorId}
-          cardOpen={selectedId !== null}
+          revealSelected={selectedId !== null}
+          hoveredId={hover?.id ?? null}
           onSelect={setSelectedId}
-          hover={hover}
-          onHover={setHover}
-          arrived={arrived}
+          onHover={onMapHover}
+          fit="places"
           inset={
             mobile
               ? {
@@ -539,7 +557,6 @@ export function RunView({
                 }
               : { left: 408, bottom: 0 }
           }
-          zoomButtons={!mobile}
         />
       }
       paneLabel="Run"
@@ -548,16 +565,6 @@ export function RunView({
       onSheetChange={setSheet}
     >
       {toggles}
-      <div className="map-legend">
-        <span>
-          <i className="lg-pin none" />
-          No website
-        </span>
-        <span>
-          <i className="lg-pin social" />
-          Social only
-        </span>
-      </div>
     </MapShell>
   );
 }
