@@ -238,6 +238,13 @@ async def test_pipeline_export_by_status_and_filters(
     assert [row["status"] for row in rows(every.content)] == ["new", "won"]
 
 
+async def test_pipeline_export_can_be_limited_to_selected_places(
+    client: httpx2.AsyncClient, places: list[int]
+) -> None:
+    picked = await client.get("/pipeline/export", params={"ids": f"{places[1]}", "presence": "any"})
+    assert [row["name"] for row in rows(picked.content)] == ["Plomberie Deux"]
+
+
 async def test_run_exports_carry_follow_up_at(client: httpx2.AsyncClient, worker: RunDeps) -> None:
     plan = (await client.post("/plans", json={"niche": "plumber", "region": "Montreal"})).json()
     run = (await client.post("/runs", json={"plan_id": plan["id"]})).json()
