@@ -1057,22 +1057,6 @@
     display: grid;
     transition: transform var(--dur-1) var(--ease);
   }
-  /* MapLibre's attribution, in the app's surface and text colours in both themes */
-  .maplibregl-ctrl.maplibregl-ctrl-attrib {
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    color: var(--text-3);
-    font-size: 10px;
-  }
-  .maplibregl-ctrl-attrib a {
-    color: var(--text-3);
-  }
-  .maplibregl-ctrl-attrib.maplibregl-compact {
-    background: var(--bg);
-  }
-  .dark .maplibregl-ctrl-attrib-button {
-    background-color: transparent;
-    filter: invert(1);
-  }
   .map-corner {
     position: absolute;
     right: 12px;
@@ -2009,13 +1993,6 @@
     right: 12px;
     z-index: 40;
   }
-  /* The sheet covers the bottom, so the credit moves up under the toggles and the search box. */
-  .maplibregl-ctrl-bottom-right {
-    top: 76px;
-    bottom: auto;
-    right: auto;
-    left: 0;
-  }
   .map-layers-btn span {
     display: none;
   }
@@ -2167,5 +2144,32 @@
   *::before,
   *::after {
     transition-duration: 0ms !important;
+  }
+}
+
+/*
+ * MapLibre's attribution, in the app's colours in both themes. Outside @layer on purpose: MapLibre's
+ * own stylesheet is unlayered, and unlayered rules beat every layer.
+ */
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib,
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  color: var(--text-3);
+  font-size: 10px;
+}
+.maplibregl-map .maplibregl-ctrl-attrib a {
+  color: var(--text-3);
+}
+.dark .maplibregl-map .maplibregl-ctrl-attrib-button {
+  background-color: transparent;
+  filter: invert(1);
+}
+@media (max-width: 760px) {
+  /* The sheet covers the bottom right, so the credit sits just above its top edge, on the left. */
+  .maplibregl-map .maplibregl-ctrl-bottom-right {
+    right: auto;
+    left: 0;
+    bottom: calc(var(--sheet-h, 56%) + 4px);
+    max-width: calc(100% - 12px);
   }
 }
