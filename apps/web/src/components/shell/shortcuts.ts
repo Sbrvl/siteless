@@ -1,38 +1,39 @@
 export type Shortcut = { keys: string[]; label: string };
 
-/** Everything the keyboard does; ⌘K and the footer hints (j k move, x select, 1–5 status) also show on screen. */
+/** Everything the keyboard does (docs/specs/maps-platform.md, Keyboard). Each has a visible control too. */
 export const SHORTCUTS: { group: string; items: Shortcut[] }[] = [
   {
     group: "Anywhere",
     items: [
       { keys: ["⌘", "K"], label: "Command palette (Ctrl K on Windows and Linux)" },
-      { keys: ["/"], label: "Focus Trade in the search box" },
+      { keys: ["/"], label: "Focus the search box" },
       { keys: ["?"], label: "This list" },
+      { keys: ["g", "m"], label: "Go to the map" },
+      { keys: ["g", "p"], label: "Go to the pipeline" },
+      { keys: ["g", "l"], label: "Go to lists" },
       { keys: ["⌘", "⇧", "L"], label: "Switch between light and dark" },
     ],
   },
   {
-    group: "Search and plan",
+    group: "Places",
     items: [
-      { keys: ["↵"], label: "Plan the search" },
-      { keys: ["⌘", "↵"], label: "Start the run" },
+      { keys: ["j"], label: "Next place (the map follows)" },
+      { keys: ["k"], label: "Previous place" },
+      { keys: ["↵"], label: "Open the place card" },
+      { keys: ["Esc"], label: "Close the card, or clear the selection" },
+      { keys: ["1", "–", "5"], label: "New, Contacted, Meeting, Won, Lost, for the place or the selection" },
+      { keys: ["s"], label: "Save to a list" },
+      { keys: ["f"], label: "Set a follow-up" },
+      { keys: ["x"], label: "Select the place" },
+      { keys: ["e"], label: "Export the results, or the selection" },
+      { keys: ["⌘", "Z"], label: "Undo the last stage change" },
     ],
   },
   {
-    group: "Run",
-    items: [
-      { keys: ["v"], label: "Switch between Map and Table" },
-      { keys: ["f"], label: "Focus the filters" },
-      { keys: ["j"], label: "Next lead (the map follows)" },
-      { keys: ["k"], label: "Previous lead" },
-      { keys: ["↵"], label: "Open the place card" },
-      { keys: ["Esc"], label: "Close the place card" },
-      { keys: ["x"], label: "Select the lead" },
-      { keys: ["⇧", "click"], label: "Select a range" },
-      { keys: ["1", "–", "5"], label: "New, Contacted, Meeting, Won, Lost, for the lead or the selection" },
-      { keys: ["n"], label: "Focus the note" },
-      { keys: ["e"], label: "Export in the default format" },
-      { keys: ["⌘", "Z"], label: "Undo the last status change" },
-    ],
+    group: "Plan",
+    items: [{ keys: ["⌘", "↵"], label: "Start the run" }],
   },
 ];
+
+/** Single letters can be turned off in Settings (WCAG 2.1.4); ⌘K and Esc always work. */
+export const SINGLE_KEYS_NOTE = "Single-key shortcuts can be turned off in Settings.";
