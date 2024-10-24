@@ -36,7 +36,10 @@ export type LeadMapProps = {
   hoveredId: number | null;
   onSelect: (id: number) => void;
   onHover: (id: number | null) => void;
-  onMoveEnd?: (bbox: Bbox) => void;
+  /** Every move that settles; `byUser` is false for the camera's own moves (fit, reveal). */
+  onMoveEnd?: (bbox: Bbox, byUser: boolean) => void;
+  /** Where the camera starts, e.g. a viewport restored from the URL; the world otherwise. */
+  initialBounds?: Bbox;
   /** What the camera frames on its own; it stops once the user moves the map. */
   fit: Fit;
   /** The selected place's card is open: keep its pin in view. */
@@ -146,7 +149,7 @@ export default function LeadMap(props: LeadMapProps) {
   return (
     <Map
       ref={iconsRef}
-      initialViewState={WORLD}
+      initialViewState={props.initialBounds ? { bounds: props.initialBounds } : WORLD}
       mapStyle={style.data}
       onLoad={(event) => setMap(event.target)}
       interactiveLayerIds={drawing ? [] : INTERACTIVE}
@@ -157,7 +160,9 @@ export default function LeadMap(props: LeadMapProps) {
       }}
       onMouseLeave={() => hoveredId !== null && onHover(null)}
       onClick={onClick}
-      onMoveEnd={(event) => props.onMoveEnd?.(event.target.getBounds().toArray().flat() as Bbox)}
+      onMoveEnd={(event) =>
+        props.onMoveEnd?.(event.target.getBounds().toArray().flat() as Bbox, Boolean(event.originalEvent))
+      }
       attributionControl={{ compact: true }}
       style={{ width: "100%", height: "100%" }}
     >
