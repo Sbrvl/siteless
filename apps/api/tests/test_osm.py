@@ -159,6 +159,29 @@ def test_presence_follows_the_tags() -> None:
     assert leads[0].category == "plumber"
 
 
+@pytest.mark.parametrize(
+    ("tags", "website"),
+    [
+        ({"contact:instagram": "joe.plumbing"}, "https://www.instagram.com/joe.plumbing"),
+        ({"contact:instagram": "@joe.plumbing"}, "https://www.instagram.com/joe.plumbing"),
+        ({"contact:facebook": "facebook.com/joe.plumbing"}, "https://facebook.com/joe.plumbing"),
+        ({"contact:facebook": "https://m.facebook.com/joe"}, "https://m.facebook.com/joe"),
+        ({"contact:instagram": "https://joeplumbing.example"}, None),
+        (
+            {"website": "https://www.facebook.com/joe", "contact:instagram": "joe.plumbing"},
+            "https://www.facebook.com/joe",
+        ),
+    ],
+)
+def test_social_tags_only_ever_give_profile_links(
+    tags: dict[str, str], website: str | None
+) -> None:
+    element = {"type": "node", "id": 1, "tags": {"name": "Joe Fictif", **tags}}
+    (place,) = parse_elements([element], SEARCH)
+    assert place.website == website
+    assert enrich(place).presence.label is not Presence.HAS_SITE
+
+
 def test_street_comes_before_the_number_where_addresses_are_written_so() -> None:
     query = QUERY.model_copy(update={"country": "DE"})
     tags = {

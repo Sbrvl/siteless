@@ -12,6 +12,7 @@ import random
 import time
 from importlib.metadata import version
 from typing import Any, Literal
+from urllib.parse import urlsplit
 
 import httpx2
 
@@ -35,10 +36,8 @@ BACKOFF_BASE_SECONDS = 2.0
 RETRY_STATUSES = frozenset({429, 502, 503, 504})
 
 SITE_KEYS = ("website", "contact:website", "url")
-SOCIAL_KEYS = {
-    "contact:facebook": "https://www.facebook.com/",
-    "contact:instagram": "https://www.instagram.com/",
-}
+# The network each social key links to; its value is a profile link or a bare account name.
+SOCIAL_KEYS = {"contact:facebook": "facebook.com", "contact:instagram": "instagram.com"}
 PHONE_KEYS = ("phone", "contact:phone", "contact:mobile")
 ELEMENT_TYPES = frozenset({"node", "way", "relation"})
 CACHED_FIELDS = ("type", "id", "lat", "lon", "center", "tags")
@@ -178,20 +177,28 @@ def _website(tags: dict[str, Any]) -> str | None:
     """The tagged link most like a site the business owns, else its social page (D6)."""
     sites = [url for key in SITE_KEYS if (url := _first_value(tags, key))]
     social = [
-        _profile_url(handle, base)
-        for key, base in SOCIAL_KEYS.items()
-        if (handle := _first_value(tags, key))
+        url
+        for key, domain in SOCIAL_KEYS.items()
+        if (value := _first_value(tags, key)) and (url := _profile_url(value, domain))
     ]
     links = [*sites, *social]
     owned = (url for url in links if classify_presence(url).label is Presence.HAS_SITE)
     return next(owned, links[0] if links else None)
 
 
-def _profile_url(handle: str, base: str) -> str:
-    # The contact:* keys hold either a full link or a bare account name.
-    if "/" in handle or "." in handle:
-        return handle
-    return base + handle.removeprefix("@")
+def _profile_url(value: str, domain: str) -> str | None:
+    """A link to the profile on `domain`; None for a link elsewhere, which is not a profile.
+
+    Account names may contain dots ("joe.plumbing"), so only a link that names the network's
+    host is read as a link.
+    """
+    link = value if "://" in value else f"https://{value}"
+    host = (urlsplit(link).hostname or "").lower()
+    if host == domain or host.endswith(f".{domain}"):
+        return link
+    if "://" in value or "/" in value:
+        return None
+    return f"https://www.{domain}/{value.removeprefix('@')}"
 
 
 class OverpassSource:
