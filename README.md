@@ -4,6 +4,25 @@ Finds Canadian businesses on Google Maps that have **no website** — ready-to-c
 
 ---
 
+## Free mode: OpenStreetMap, no paid service
+
+siteless runs without paying anyone (decision D24). With no `SERPER_API_KEY`, places come from
+OpenStreetMap through the Overpass API: each search asks for the trade's OSM tags (plumber is
+`craft=plumber`) around the city's centre, or the area drawn on the map, and costs nothing; runs
+show their cost as "free (OpenStreetMap)". Add a Serper key for Google Maps listings, which cover
+more small businesses and include reviews.
+
+The trade-off: OpenStreetMap lists fewer businesses than Google, has no reviews, and its "no
+website" means **no website tagged**, weaker evidence than a Google profile without one. Every
+lead shows its source, and the presence reason says which it is.
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `PLACE_SOURCE` | `auto` | `auto` (Serper with a key, else OpenStreetMap), `osm` or `serper` |
+| `OVERPASS_URL` | a public instance that allows any project | Overpass endpoint; self-host it for heavy use |
+
+Details, the public instances' usage policies and self-hosting: [docs/place-sources.md](docs/place-sources.md).
+
 ## How it works
 
 ```
