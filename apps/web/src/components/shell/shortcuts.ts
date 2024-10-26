@@ -1,6 +1,6 @@
 export type Shortcut = { keys: string[]; label: string };
 
-/** Everything the keyboard does; ⌘K and the footer hints (j k move, x select, 1–4 status) also show on screen. */
+/** Everything the keyboard does; ⌘K and the footer hints (j k move, x select, 1–5 status) also show on screen. */
 export const SHORTCUTS: { group: string; items: Shortcut[] }[] = [
   {
     group: "Anywhere",
@@ -29,7 +29,7 @@ export const SHORTCUTS: { group: string; items: Shortcut[] }[] = [
       { keys: ["Esc"], label: "Close the place card" },
       { keys: ["x"], label: "Select the lead" },
       { keys: ["⇧", "click"], label: "Select a range" },
-      { keys: ["1", "–", "4"], label: "New, Contacted, Skipped, Won, for the lead or the selection" },
+      { keys: ["1", "–", "5"], label: "New, Contacted, Meeting, Won, Lost, for the lead or the selection" },
       { keys: ["n"], label: "Focus the note" },
       { keys: ["e"], label: "Export in the default format" },
       { keys: ["⌘", "Z"], label: "Undo the last status change" },

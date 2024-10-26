@@ -108,7 +108,7 @@ describe("RunView selection", () => {
     expect(footer()).toContain("1 selected of 4");
   });
 
-  it("marks only the open lead with 1-4 when a place card is open, not the selection", async () => {
+  it("marks only the open lead with 1-5 when a place card is open, not the selection", async () => {
     setup("table");
     tick("Alpha");
     tick("Bravo");
@@ -117,14 +117,14 @@ describe("RunView selection", () => {
     expect(patches).toEqual([{ ids: [4], status: "contacted" }]);
   });
 
-  it("marks only the lead under the cursor with 1-4 in map view", async () => {
+  it("marks only the lead under the cursor with 1-5 in map view", async () => {
     const { show } = setup("table");
     tick("Alpha");
     tick("Bravo");
     show("map");
     press("j");
-    await act(async () => press("3"));
-    expect(patches).toEqual([{ ids: [1], status: "skipped" }]);
+    await act(async () => press("5"));
+    expect(patches).toEqual([{ ids: [1], status: "lost" }]);
   });
 
   it("keeps the selection after a failed bulk save and clears it after a good one", async () => {

@@ -42,7 +42,13 @@ import { useArrivals } from "./use-arrivals";
 // MapLibre needs the DOM and WebGL, so the map renders in the browser only.
 const LeadMap = dynamic(() => import("@/components/leads/lead-map"), { ssr: false });
 
-const STATUS_KEYS: Record<string, PlaceStatus> = { "1": "new", "2": "contacted", "3": "skipped", "4": "won" };
+const STATUS_KEYS: Record<string, PlaceStatus> = {
+  "1": "new",
+  "2": "contacted",
+  "3": "meeting",
+  "4": "won",
+  "5": "lost",
+};
 type View = "map" | "table";
 
 function ViewSwitch({ view, onView }: { view: View; onView: (view: View) => void }) {

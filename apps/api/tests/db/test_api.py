@@ -1,53 +1,20 @@
 """The HTTP API over a real Postgres, driven in-process through the ASGI transport."""
 
 import json
-from collections.abc import AsyncIterator, Callable
-from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from collections.abc import AsyncIterator
 from typing import Any
 
 import httpx2
 import pytest
-from psycopg_pool import AsyncConnectionPool
+from conftest import ClientFactory
 
-from siteless.api import create_app
 from siteless.db import queue
 from siteless.db.places import encode_cursor
 from siteless.db.pool import Conn
-from siteless.runner import RunDeps, serper_client
-from siteless.settings import Settings
+from siteless.runner import RunDeps
 from siteless.worker import work_once
 
 TOKEN = "t" * 40
-type ClientFactory = Callable[..., AbstractAsyncContextManager[httpx2.AsyncClient]]
-
-
-@pytest.fixture
-def api(conninfo: str) -> ClientFactory:
-    @asynccontextmanager
-    async def open_client(
-        photo_transport: httpx2.AsyncBaseTransport | None = None, **overrides: Any
-    ) -> AsyncIterator[httpx2.AsyncClient]:
-        settings = {"database_url": conninfo, "serper_api_key": None, **overrides}
-        app = create_app(Settings(**settings), photo_transport=photo_transport)
-        async with app.router.lifespan_context(app):
-            transport = httpx2.ASGITransport(app=app)
-            async with httpx2.AsyncClient(transport=transport, base_url="http://test") as client:
-                yield client
-
-    return open_client
-
-
-@pytest.fixture
-async def client(api: ClientFactory, conn: Conn) -> AsyncIterator[httpx2.AsyncClient]:
-    async with api() as opened:
-        yield opened
-
-
-@pytest.fixture
-async def worker(pool: AsyncConnectionPool[Conn], conninfo: str) -> AsyncIterator[RunDeps]:
-    settings = Settings(database_url=conninfo, serper_api_key=None)
-    async with serper_client(settings, pool) as serper:
-        yield RunDeps(pool=pool, source=serper, settings=settings, worker_id="w1", paid=False)
 
 
 async def finished_run(client: httpx2.AsyncClient, worker: RunDeps) -> dict[str, Any]:
@@ -224,7 +191,7 @@ async def test_a_run_without_leads_has_no_center(client: httpx2.AsyncClient) -> 
     assert run["counts"] == {"none": 0, "social_only": 0, "won": 0}
 
 
-async def test_bulk_status_updates_the_places_that_exist(
+async def test_bulk_status_updates_the_places_that_exist_and_reads_skipped_as_lost(
     client: httpx2.AsyncClient, worker: RunDeps
 ) -> None:
     run = await finished_run(client, worker)
@@ -233,11 +200,11 @@ async def test_bulk_status_updates_the_places_that_exist(
     response = await client.patch("/places", json=body)
     assert response.status_code == 200, response.text
     assert sorted(p["id"] for p in response.json()) == sorted([first["id"], second["id"]])
-    assert {p["status"] for p in response.json()} == {"skipped"}
+    assert {p["status"] for p in response.json()} == {"lost"}
     after = {p["id"]: p["status"] for p in (await client.get(f"/runs/{run['id']}/leads")).json()}
     assert (after[first["id"]], after[second["id"]], after[untouched["id"]]) == (
-        "skipped",
-        "skipped",
+        "lost",
+        "lost",
         "new",
     )
 
@@ -365,7 +332,28 @@ async def test_bbox_and_status_filters(client: httpx2.AsyncClient, worker: RunDe
     assert tokyo == {"places": [], "next_cursor": None, "counts": tokyo["counts"]}
     assert tokyo["counts"]["total"] == 0
     assert [p["id"] for p in contacted["places"]] == [some["id"]]
-    assert contacted["counts"]["status"] == {"new": 0, "contacted": 1, "skipped": 0, "won": 0}
+    assert contacted["counts"]["status"] == {
+        "new": 0,
+        "contacted": 1,
+        "meeting": 0,
+        "won": 0,
+        "lost": 0,
+    }
+
+
+async def test_places_filter_by_list_and_read_skipped_as_lost(
+    client: httpx2.AsyncClient, worker: RunDeps
+) -> None:
+    await finished_run(client, worker)
+    first, second = (await places(client, presence="any", sort="name", limit=2))["places"]
+    await client.patch(f"/places/{first['id']}", json={"status": "lost"})
+    skipped = await places(client, status="skipped", presence="any")
+    assert [p["id"] for p in skipped["places"]] == [first["id"]]
+    saved = (await client.post("/lists", json={"name": "To call"})).json()
+    await client.post(f"/lists/{saved['id']}/places", json={"ids": [second["id"]]})
+    on_list = await places(client, list_id=saved["id"], presence="any")
+    assert [p["id"] for p in on_list["places"]] == [second["id"]]
+    assert on_list["counts"]["total"] == 1
 
 
 @pytest.mark.parametrize(

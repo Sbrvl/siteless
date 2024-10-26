@@ -213,7 +213,7 @@ export function LeadTable({ leads, picked, onPick, cursorId, onOpen, openId }: L
   );
 }
 
-const BULK: PlaceStatus[] = ["contacted", "skipped", "won"];
+const BULK: PlaceStatus[] = ["contacted", "meeting", "won", "lost"];
 
 type BulkBarProps = {
   runId: string;
@@ -223,7 +223,7 @@ type BulkBarProps = {
   onClear: () => void;
 };
 
-/** The floating ink bar for the selection: three statuses, export of just these, clear. */
+/** The floating ink bar for the selection: four statuses, export of just these, clear. */
 export function BulkBar({ runId, picked, saving, onStatus, onClear }: BulkBarProps) {
   if (picked.length === 0) return null;
   return (

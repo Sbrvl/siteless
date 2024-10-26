@@ -27,6 +27,7 @@ const lead = {
   phone_display: "+1 450-555-0107",
   status: "new",
   note: "",
+  follow_up_at: null,
   first_seen_at: "2026-12-18T10:00:00Z",
   last_seen_at: "2026-12-19T10:00:00Z",
 } as unknown as Lead;
@@ -251,7 +252,7 @@ describe("useStatusChange", () => {
   it("undoes the last change, putting back each lead's own previous status", async () => {
     const { client, result } = hook();
     client.setQueryData<Lead[]>(keys.leads("run"), (all) =>
-      all?.map((l) => (l.id === 8 ? { ...l, status: "skipped" } : l)),
+      all?.map((l) => (l.id === 8 ? { ...l, status: "lost" } : l)),
     );
     let done: Promise<boolean> = Promise.resolve(false);
     await act(async () => {
@@ -265,10 +266,10 @@ describe("useStatusChange", () => {
     await act(async () => {
       expect(runToastAction()).toBe(true);
     });
-    expect(statusOf(client)?.slice(0, 2)).toEqual(["new", "skipped"]);
+    expect(statusOf(client)?.slice(0, 2)).toEqual(["new", "lost"]);
     expect(patches.slice(1)).toEqual([
       { ids: [7], status: "new" },
-      { ids: [8], status: "skipped" },
+      { ids: [8], status: "lost" },
     ]);
   });
 });
