@@ -27,5 +27,7 @@ export const makeLead = (overrides: Partial<Lead>): Lead => ({
   first_seen_at: "2026-12-19T12:00:00Z",
   last_seen_at: "2026-12-19T12:00:00Z",
   is_new: true,
+  has_photo: false,
+  maps_url: null,
   ...overrides,
 });

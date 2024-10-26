@@ -12,6 +12,7 @@ async def test_migrations_are_recorded_and_idempotent(conn: Conn) -> None:
         "0002_plans_and_lead_status.sql",
         "0003_run_scores.sql",
         "0004_country.sql",
+        "0005_place_details.sql",
         "0008_place_source.sql",
     ]
 
@@ -21,12 +22,20 @@ async def test_schema_has_core_tables(conn: Conn) -> None:
         "SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()"
     )
     tables = {row[0] for row in await cursor.fetchall()}
-    assert {"runs", "run_events", "places", "run_places", "serper_cache", "plans"} <= tables
+    assert {
+        "runs",
+        "run_events",
+        "places",
+        "run_places",
+        "serper_cache",
+        "plans",
+        "place_photos",
+    } <= tables
 
 
 async def test_rows_stored_before_worldwide_search_are_marked_canadian(conninfo: str) -> None:
     async with await AsyncConnection.connect(conninfo, autocommit=True) as connection:
-        before, country = migration_files()[:3], migration_files()[3]
+        before, later = migration_files()[:3], migration_files()[3:]
         for migration in before:
             await connection.execute(migration.read_bytes())
         await connection.execute(
@@ -41,6 +50,6 @@ async def test_rows_stored_before_worldwide_search_are_marked_canadian(conninfo:
             """'{"niche": "plombier"}', '{}')"""
         )
 
-        assert (await apply_migrations(connection))[0] == country.name
+        assert await apply_migrations(connection) == [m.name for m in later]
         cursor = await connection.execute("SELECT country, plan->>'country' FROM plans")
         assert await cursor.fetchall() == [("CA", "CA")]

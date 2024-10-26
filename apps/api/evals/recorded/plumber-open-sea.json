@@ -1,0 +1,46 @@
+{
+  "draft": {
+    "country": "",
+    "niche_en": "plumber",
+    "sub_niches": [
+      {
+        "text": "plumber",
+        "language": "en"
+      },
+      {
+        "text": "plumbing contractor",
+        "language": "en"
+      },
+      {
+        "text": "emergency plumber",
+        "language": "en"
+      }
+    ],
+    "cities": [
+      {
+        "name": "North Atlantic Ocean",
+        "region": "",
+        "lat": 30.0,
+        "lng": -40.0,
+        "radius_km": 10
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "plumber",
+        "language": "en"
+      },
+      {
+        "text": "plumbing contractor",
+        "language": "en"
+      },
+      {
+        "text": "emergency plumber",
+        "language": "en"
+      }
+    ],
+    "dropped": []
+  }
+}

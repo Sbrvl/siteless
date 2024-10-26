@@ -16,11 +16,11 @@ from typing import Any, Literal
 import httpx2
 
 from siteless.categories import OTHER, normalise_category
-from siteless.models import Place, Presence
+from siteless.models import Area, Place, Presence
 from siteless.osm_tags import BUSINESS_KEYS, OSM_TAGS
 from siteless.presence import classify_presence
 from siteless.serper import Clock, RateLimiter, SerperCache, Sleep
-from siteless.sources import Circle, PlaceSearch, SourceError, SourceResult
+from siteless.sources import PlaceSearch, SourceError, SourceResult
 
 # Identifies the app to instance operators, as their policies ask; no personal data.
 USER_AGENT = f"siteless/{version('siteless')} (+https://github.com/Sbrvl/siteless)"
@@ -59,9 +59,9 @@ class _RetryableError(Exception):
 
 
 def build_query(search: PlaceSearch) -> str:
-    """Overpass QL for the businesses of one trade around one circle, with way centres."""
-    circle = _circle(search)
-    around = f"(around:{round(circle.radius_km * 1000)},{circle.lat:.6f},{circle.lng:.6f})"
+    """Overpass QL for the businesses of one trade around one area, with way centres."""
+    area = _area(search)
+    around = f"(around:{round(area.radius_km * 1000)},{area.lat:.6f},{area.lng:.6f})"
     statements = "".join(f"nwr{tag_filter}{around};" for tag_filter in tag_filters(search))
     return f"[out:json][timeout:{QUERY_TIMEOUT_SECONDS}];({statements});out center {RESULT_LIMIT};"
 
@@ -88,14 +88,14 @@ def _name_pattern(term: str) -> str:
     return "".join(char if char.isalnum() or char in " -'" else "." for char in term.strip())
 
 
-def _circle(search: PlaceSearch) -> Circle:
-    if search.circle is None:
+def _area(search: PlaceSearch) -> Area:
+    if search.area is None:
         msg = (
             f"{search.query.city} has no map position, which OpenStreetMap searches need; "
             "plan the search again"
         )
         raise OverpassError(msg)
-    return search.circle
+    return search.area
 
 
 def parse_elements(elements: list[RawElement], search: PlaceSearch) -> tuple[Place, ...]:

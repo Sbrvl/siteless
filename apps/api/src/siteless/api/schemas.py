@@ -4,24 +4,43 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from siteless.cost import CostEstimate
 from siteless.db.leads import Center, LeadCounts, PlaceStatus
 from siteless.db.queue import RunStatus
-from siteless.models import SourceName
-from siteless.planner import SearchPlan
+from siteless.models import Area, SourceName
+from siteless.planner import SearchPlan, Where
 from siteless.runner import RunCost
 
 
 class PlanRequest(BaseModel):
+    """A niche and exactly one of: a region by name, or an area on the map."""
+
     niche: str = Field(min_length=1, max_length=100, examples=["plumber"])
-    region: str = Field(
+    region: str | None = Field(
+        default=None,
         min_length=1,
         max_length=100,
         description="Where to search, in any language: a city, area or country",
         examples=["Montreal", "Osaka", "São Paulo, Brazil"],
     )
+    area: Area | None = Field(
+        default=None,
+        description="Or a circle on the map to search around (radius 0.5 to 50 km); the "
+        "planner names it and finds its country and languages",
+    )
+
+    @model_validator(mode="after")
+    def _one_place(self) -> "PlanRequest":
+        if (self.region is None) == (self.area is None):
+            msg = "give either region (a place name) or area ({lat, lng, radius_km}), not both"
+            raise ValueError(msg)
+        return self
+
+    @property
+    def where(self) -> Where:
+        return self.area if self.area is not None else str(self.region)
 
 
 class RunRequest(BaseModel):

@@ -25,10 +25,17 @@ def lead(
     region: str = "QC",
     country: str = "CA",
     phone: str | None = None,
+    details: dict[str, object] | None = None,
 ) -> Lead:
     query = SearchQuery(term="plombier", city=city, region=region, country=country, language="fr")
     place = Place(
-        place_id=place_id, cid=cid, name=name, address=address, phone=phone, source_query=query
+        place_id=place_id,
+        cid=cid,
+        name=name,
+        address=address,
+        phone=phone,
+        source_query=query,
+        **(details or {}),
     )
     return Lead(
         place=place,
@@ -243,3 +250,40 @@ async def test_two_osm_elements_are_two_places_even_at_one_phone(conn: Conn) -> 
         osm_lead("Toiture Roy", place_id="osm:node/2", phone=phone),
     ]
     assert await upsert_leads(conn, run, leads) == UpsertResult(new=2, merged=0)
+
+
+DETAILS: dict[str, object] = {
+    "thumbnail_url": "https://lh3.example.com/p/roy.jpg",
+    "opening_hours": {"Monday": "8 AM-5 PM", "Sunday": "Closed"},
+    "price_level": "$$",
+    "description": "Plombier de quartier.",
+}
+
+
+async def test_place_details_are_stored_and_kept_when_a_later_sighting_lacks_them(
+    conn: Conn,
+) -> None:
+    run = await new_run(conn)
+    await upsert_leads(conn, run, [lead("Plomberie Roy", place_id="P1", cid="42", details=DETAILS)])
+    await upsert_leads(conn, run, [lead("Plomberie Roy", place_id="P1", cid="42")])
+
+    (row,) = await run_leads(conn, run)
+    assert (row.opening_hours, row.price_level, row.description) == (
+        DETAILS["opening_hours"],
+        "$$",
+        "Plombier de quartier.",
+    )
+    assert row.has_photo
+    assert row.maps_url == "https://www.google.com/maps?cid=42"
+    assert "thumbnail_url" not in row.model_dump()
+
+
+async def test_a_later_sighting_refreshes_the_details(conn: Conn) -> None:
+    run = await new_run(conn)
+    await upsert_leads(conn, run, [lead("Plomberie Roy", place_id="P1", details=DETAILS)])
+    newer = {**DETAILS, "opening_hours": {"Monday": "7 AM-3 PM"}}
+    await upsert_leads(conn, run, [lead("Plomberie Roy", place_id="P1", details=newer)])
+
+    (row,) = await run_leads(conn, run)
+    assert row.opening_hours == {"Monday": "7 AM-3 PM"}
+    assert row.maps_url is None

@@ -17,6 +17,14 @@ class Frozen(BaseModel):
     model_config = ConfigDict(frozen=True)
 
 
+class Area(Frozen):
+    """A circle on the map, as "search this area" and a drawn circle send it (decision D22)."""
+
+    lat: float = Field(ge=-90, le=90)
+    lng: float = Field(ge=-180, le=180)
+    radius_km: float = Field(ge=0.5, le=50, description="0.5 to 50 km")
+
+
 class SearchQuery(Frozen):
     """One Google Maps search: a term in one city of one country, one result page."""
 
@@ -28,9 +36,16 @@ class SearchQuery(Frozen):
     country: Country
     language: Language = Field(default="en", description="Language the term is written in")
     page: int = Field(default=1, ge=1)
+    area: Area | None = Field(
+        default=None,
+        description="Searched around this circle instead of by city name (decision D22); "
+        "`city` then only names the area",
+    )
 
     @property
     def q(self) -> str:
+        if self.area is not None:
+            return self.term
         # A city-state ("Berlin, Berlin") or a region-less city reads better without the repeat.
         if not self.region or self.region.casefold() == self.city.casefold():
             return f"{self.term} {self.city}"
@@ -51,6 +66,12 @@ class Place(Frozen):
     types: tuple[str, ...] = ()
     rating: float | None = None
     review_count: int = 0
+    thumbnail_url: str | None = None
+    opening_hours: dict[str, str] | None = Field(
+        default=None, description="Opening hours as Google lists them: day name to text"
+    )
+    price_level: str | None = Field(default=None, description="Google's price band, e.g. $$")
+    description: str | None = None
     source: SourceName = "serper"
     source_query: SearchQuery
 

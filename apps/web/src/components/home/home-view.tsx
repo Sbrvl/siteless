@@ -15,7 +15,7 @@ import { WorldMap, type RunMark } from "./world-map";
 
 function Steps() {
   return (
-    <div className="float-card">
+    <div className="pane-sec">
       <p>
         Type a trade and a place anywhere. siteless plans the search and shows the cost before anything is
         spent.
@@ -52,7 +52,7 @@ function Legend({ live }: { live: boolean }) {
   );
 }
 
-/** The world map of past runs, the search box and the recent runs; the empty state on a first visit. */
+/** The world map of past runs, the search box and the recent runs, or the steps on a first visit. */
 export function HomeView() {
   const router = useRouter();
   const runs = useRuns();
@@ -65,21 +65,6 @@ export function HomeView() {
   });
   const map = <WorldMap marks={marks} />;
   const attribution = <div className="map-attr">Natural Earth</div>;
-
-  if (runs.data?.length === 0) {
-    return (
-      <MapShell world map={map}>
-        <div className="float">
-          {search}
-          <div className="mt-2 grid gap-2">
-            <KeyCallout />
-          </div>
-          <Steps />
-        </div>
-        {attribution}
-      </MapShell>
-    );
-  }
 
   let body;
   if (runs.isError) {
@@ -94,15 +79,19 @@ export function HomeView() {
     );
   } else if (!runs.data) {
     body = <SkeletonRows count={6} label="Loading runs" />;
+  } else if (runs.data.length === 0) {
+    body = <Steps />;
   } else {
     body = <RecentRuns runs={runs.data} />;
   }
 
+  // One tree for every state: switching layouts when the runs arrive would remount the search box
+  // and drop whatever the user had already typed into it.
   return (
     <MapShell
       world
       map={map}
-      paneLabel="Recent runs"
+      paneLabel={runs.data?.length === 0 ? "Getting started" : "Recent runs"}
       pane={
         <>
           <div className="pane-search">{search}</div>

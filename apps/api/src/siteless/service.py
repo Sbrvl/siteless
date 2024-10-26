@@ -8,7 +8,7 @@ from siteless.db import queue
 from siteless.db.plans import StoredPlan, get_plan, save_plan
 from siteless.db.pool import Conn
 from siteless.db.queue import Run
-from siteless.planner import plan_search
+from siteless.planner import Where, plan_search
 from siteless.serper import MAPS_CREDITS_PER_REQUEST
 from siteless.settings import Settings
 
@@ -25,9 +25,10 @@ class OverBudgetError(ValueError):
     """The plan's estimate is above the caller's limit or the server's RUN_MAX_USD."""
 
 
-async def make_plan(conn: Conn, settings: Settings, niche: str, region: str) -> StoredPlan:
-    """Plan and price a search, then store it; spends no Serper credits. May raise PlanningError."""
-    plan = await plan_search(niche, region, settings=settings)
+async def make_plan(conn: Conn, settings: Settings, niche: str, where: Where) -> StoredPlan:
+    """Plan and price a search of a region or a map area, then store it; spends no Serper
+    credits. May raise PlanningError."""
+    plan = await plan_search(niche, where, settings=settings)
     estimate = estimate_cost(
         plan,
         credits_per_query=MAPS_CREDITS_PER_REQUEST,

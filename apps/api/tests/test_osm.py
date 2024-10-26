@@ -10,7 +10,7 @@ import pytest
 
 from siteless.categories import CATEGORIES
 from siteless.enrich import enrich
-from siteless.models import Presence, SearchQuery
+from siteless.models import Area, Presence, SearchQuery
 from siteless.osm import (
     MAX_ATTEMPTS,
     USER_AGENT,
@@ -21,13 +21,13 @@ from siteless.osm import (
 )
 from siteless.osm_tags import OSM_TAGS
 from siteless.serper import MemoryCache
-from siteless.sources import Circle, PlaceSearch, PlaceSource
+from siteless.sources import PlaceSearch, PlaceSource
 
 FIXTURE = Path(__file__).parents[1] / "fixtures" / "overpass" / "plumbers-laval.json"
 URL = "https://overpass.test/api/interpreter"
-LAVAL = Circle(lat=45.57, lng=-73.69, radius_km=12)
+LAVAL = Area(lat=45.57, lng=-73.69, radius_km=12)
 QUERY = SearchQuery(term="plombier", city="Laval", region="QC", country="CA", language="fr")
-SEARCH = PlaceSearch(query=QUERY, circle=LAVAL, niche_category="plumber")
+SEARCH = PlaceSearch(query=QUERY, area=LAVAL, niche_category="plumber")
 
 
 def fixture_body() -> dict[str, Any]:
@@ -86,14 +86,14 @@ def test_a_term_with_its_own_category_wins_over_the_niche() -> None:
 
 def test_an_unknown_trade_matches_business_names_instead() -> None:
     query = QUERY.model_copy(update={"term": "Glasbläser"})
-    ql = build_query(PlaceSearch(query=query, circle=LAVAL))
+    ql = build_query(PlaceSearch(query=query, area=LAVAL))
     assert 'nwr["name"~"Glasbläser",i]["craft"](around:12000,45.570000,-73.690000);' in ql
     assert 'nwr["name"~"Glasbläser",i]["shop"](around:' in ql
 
 
 def test_punctuation_in_a_term_matches_any_character_and_cannot_break_out() -> None:
     query = QUERY.model_copy(update={"term": "x\"];out;\\ (o'k-zz)*"})
-    ql = build_query(PlaceSearch(query=query, circle=LAVAL))
+    ql = build_query(PlaceSearch(query=query, area=LAVAL))
     assert '["name"~"x...out.. .o\'k-zz..",i]' in ql
     assert 'x"' not in ql
 
@@ -169,7 +169,7 @@ def test_street_comes_before_the_number_where_addresses_are_written_so() -> None
         "addr:city": "Berlin",
     }
     element = {"type": "node", "id": 1, "lat": 52.5, "lon": 13.4, "tags": tags}
-    (place,) = parse_elements([element], PlaceSearch(query=query, circle=LAVAL))
+    (place,) = parse_elements([element], PlaceSearch(query=query, area=LAVAL))
     assert place.address == "Fiktivstraße 12, 10999 Berlin"
 
 

@@ -13,6 +13,31 @@ test("a typed phrase becomes a plan URL", async ({ page }) => {
   await expect(page).toHaveURL(/\/plan\?niche=plumbers&where=Laval$/);
 });
 
+test("text typed before the runs load survives their arrival", async ({ page }) => {
+  // Hold the runs until the user is mid-search, then answer with none: the first-visit state.
+  let answerRuns!: () => void;
+  const runsAnswered = new Promise<void>((resolve) => (answerRuns = resolve));
+  await page.route("**/api/runs?*", async (route) => {
+    await runsAnswered;
+    await route.fulfill({ json: [] });
+  });
+  await page.goto("/");
+  const trade = page.getByRole("textbox", { name: "Trade" });
+  await expect(async () => {
+    await page.keyboard.press("/");
+    await expect(trade).toBeFocused({ timeout: 500 });
+  }).toPass();
+  await page.keyboard.type("plumbers");
+  const runsLoaded = page.waitForResponse("**/api/runs?*");
+  answerRuns();
+  await runsLoaded;
+  await expect(page.getByText("Plan: terms in the local language")).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Getting started" })).toBeVisible();
+  await page.keyboard.type(" in Laval");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/plan\?niche=plumbers&where=Laval$/);
+});
+
 test("the command palette opens from the keyboard", async ({ page }) => {
   await page.goto("/");
   // The shortcut listener attaches on hydration, so retry until the page answers it.

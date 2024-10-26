@@ -4,6 +4,7 @@ import hmac
 from collections.abc import AsyncIterator
 from typing import Annotated
 
+import httpx2
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg_pool import AsyncConnectionPool
@@ -22,6 +23,12 @@ def get_settings(request: Request) -> Settings:
 def get_pool(request: Request) -> AsyncConnectionPool[Conn]:
     pool: AsyncConnectionPool[Conn] = request.app.state.pool
     return pool
+
+
+def get_http(request: Request) -> httpx2.AsyncClient:
+    """The API's outbound HTTP client, for fetching place photos."""
+    http: httpx2.AsyncClient = request.app.state.http
+    return http
 
 
 async def get_conn(
@@ -51,3 +58,4 @@ def require_token(
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 PoolDep = Annotated[AsyncConnectionPool[Conn], Depends(get_pool)]
 ConnDep = Annotated[Conn, Depends(get_conn)]
+HttpDep = Annotated[httpx2.AsyncClient, Depends(get_http)]

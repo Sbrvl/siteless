@@ -1,0 +1,79 @@
+{
+  "draft": {
+    "country": "PT",
+    "niche_en": "plumber",
+    "sub_niches": [
+      {
+        "text": "canalizador",
+        "language": "pt"
+      },
+      {
+        "text": "canalizadores",
+        "language": "pt"
+      },
+      {
+        "text": "desentupimentos",
+        "language": "pt"
+      },
+      {
+        "text": "reparação de esquentadores",
+        "language": "pt"
+      },
+      {
+        "text": "canalizador urgente",
+        "language": "pt"
+      },
+      {
+        "text": "Leroy Merlin",
+        "language": "pt"
+      },
+      {
+        "text": "instalação de termoacumulador",
+        "language": "pt"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Alvalade",
+        "region": "Lisboa",
+        "lat": 38.7487,
+        "lng": -9.144,
+        "radius_km": 1.5
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "canalizador",
+        "language": "pt"
+      },
+      {
+        "text": "desentupimentos",
+        "language": "pt"
+      },
+      {
+        "text": "reparação de esquentadores",
+        "language": "pt"
+      },
+      {
+        "text": "canalizador urgente",
+        "language": "pt"
+      },
+      {
+        "text": "instalação de termoacumulador",
+        "language": "pt"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "canalizadores",
+        "reason": "Plural of \"canalizador\"; returns the same places."
+      },
+      {
+        "text": "Leroy Merlin",
+        "reason": "A DIY store chain, not a plumbing business."
+      }
+    ]
+  }
+}

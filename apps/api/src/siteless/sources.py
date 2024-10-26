@@ -5,7 +5,7 @@ from typing import Protocol
 from pydantic import Field
 
 from siteless.categories import OTHER
-from siteless.models import Frozen, Place, SearchQuery, SourceName
+from siteless.models import Area, Frozen, Place, SearchQuery, SourceName
 from siteless.planner import SearchPlan
 
 
@@ -17,18 +17,14 @@ class SourceRejectedError(SourceError):
     """The source refuses this configuration: every further search would fail the same way."""
 
 
-class Circle(Frozen):
-    lat: float = Field(ge=-90, le=90)
-    lng: float = Field(ge=-180, le=180)
-    radius_km: float = Field(gt=0)
-
-
 class PlaceSearch(Frozen):
     """One term searched in one area: what every place source is asked."""
 
     query: SearchQuery
-    circle: Circle | None = Field(
-        default=None, description="The city's centre and radius; None for plans stored before them"
+    area: Area | None = Field(
+        default=None,
+        description="The circle to search: the query's own area, else its city's centre and "
+        "radius; None for cities stored without them",
     )
     niche_category: str = Field(
         default=OTHER, description="The plan's category, for sources that search by tags"
@@ -49,16 +45,16 @@ class PlaceSource(Protocol):
 
 
 def place_searches(plan: SearchPlan, niche_category: str) -> list[PlaceSearch]:
-    """The plan's queries, each with the circle of its city (decision D18)."""
+    """The plan's queries, each with its area (D22) or its city's circle (D18)."""
     circles = {
-        (city.name, city.region): Circle(lat=city.lat, lng=city.lng, radius_km=city.radius_km)
+        (city.name, city.region): Area(lat=city.lat, lng=city.lng, radius_km=city.radius_km)
         for city in plan.cities
         if city.lat is not None and city.lng is not None and city.radius_km is not None
     }
     return [
         PlaceSearch(
             query=query,
-            circle=circles.get((query.city, query.region)),
+            area=query.area or circles.get((query.city, query.region)),
             niche_category=niche_category,
         )
         for query in plan.queries()
