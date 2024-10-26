@@ -13,6 +13,7 @@ from siteless.enrich import enrich
 from siteless.models import Area, Presence, SearchQuery
 from siteless.osm import (
     MAX_ATTEMPTS,
+    RESULT_LIMIT,
     USER_AGENT,
     OverpassError,
     OverpassSource,
@@ -51,7 +52,11 @@ class Recorder:
 
 
 def make_source(
-    handler: Recorder, *, cache: MemoryCache | None = None, sleeps: list[float] | None = None
+    handler: Recorder,
+    *,
+    cache: MemoryCache | None = None,
+    sleeps: list[float] | None = None,
+    urls: tuple[str, ...] = (URL,),
 ) -> OverpassSource:
     async def sleep(seconds: float) -> None:
         if sleeps is not None:
@@ -59,7 +64,7 @@ def make_source(
         await asyncio.sleep(0)
 
     return OverpassSource(
-        URL,
+        urls,
         http=httpx2.AsyncClient(transport=httpx2.MockTransport(handler)),
         cache=cache or MemoryCache(),
         rps=1000,
@@ -283,7 +288,7 @@ async def test_network_errors_are_retried() -> None:
         return httpx2.Response(200, json=fixture_body())
 
     source = OverpassSource(
-        URL,
+        [URL],
         http=httpx2.AsyncClient(transport=httpx2.MockTransport(handler)),
         cache=MemoryCache(),
         rps=1000,
@@ -310,3 +315,66 @@ async def test_a_city_without_a_map_position_cannot_be_searched() -> None:
     with pytest.raises(OverpassError, match="plan the search again"):
         await make_source(recorder).search(PlaceSearch(query=QUERY))
     assert recorder.requests == []
+
+
+RUNTIME_ERROR_PAGE = """<?xml version="1.0" encoding="UTF-8"?>
+<html><head><title>OSM3S Response</title></head><body>
+<p><strong style="color:#FF0000">Error</strong>: runtime error: open64: 2 No such file or
+directory /opt/osm/db//osm3s_osm_base Unix_Socket::7 </p></body></html>"""
+
+
+async def test_a_runtime_error_page_is_retried() -> None:
+    page = httpx2.Response(200, text=RUNTIME_ERROR_PAGE, headers={"Content-Type": "text/html"})
+    recorder = Recorder(page, httpx2.Response(200, json=fixture_body()))
+    result = await make_source(recorder).search(SEARCH)
+    assert len(result.places) == 5
+    assert len(recorder.requests) == 2
+
+
+async def test_retry_after_is_honoured() -> None:
+    busy = httpx2.Response(429, headers={"Retry-After": "9"})
+    sleeps: list[float] = []
+    recorder = Recorder(busy, httpx2.Response(200, json=fixture_body()))
+    await make_source(recorder, sleeps=sleeps).search(SEARCH)
+    assert max(sleeps) == 9
+
+
+async def test_a_broken_instance_fails_over_to_the_next_and_stays_there() -> None:
+    page = httpx2.Response(200, text=RUNTIME_ERROR_PAGE)
+    ok = httpx2.Response(200, json=fixture_body())
+    recorder = Recorder(page, ok, ok)
+    sleeps: list[float] = []
+    second = "https://second.test/api/interpreter"
+    source = make_source(recorder, sleeps=sleeps, urls=(URL, second))
+
+    await source.search(SEARCH)
+    other = SEARCH.model_copy(update={"query": QUERY.model_copy(update={"term": "electrician"})})
+    await source.search(other)
+
+    assert [str(r.url) for r in recorder.requests] == [URL, second, second]
+    assert not [seconds for seconds in sleeps if seconds >= 1]
+
+
+async def test_a_refused_query_is_not_sent_to_other_instances() -> None:
+    recorder = Recorder(httpx2.Response(400, text="Error: line 1: parse error"))
+    with pytest.raises(OverpassError, match="parse error"):
+        await make_source(recorder, urls=(URL, "https://second.test/api/interpreter")).search(
+            SEARCH
+        )
+    assert len(recorder.requests) == 1
+
+
+async def test_a_capped_answer_is_flagged_and_sorted_nearest_first() -> None:
+    near = {"type": "node", "id": 1, "lat": 45.571, "lon": -73.691, "tags": {"name": "Près"}}
+    far = {"type": "node", "id": 2, "lat": 45.65, "lon": -73.8, "tags": {"name": "Loin"}}
+    unplaced = {"type": "way", "id": 3, "tags": {"name": "Sans position"}}
+    filler = [{"type": "node", "id": 10 + i, "tags": {}} for i in range(RESULT_LIMIT - 3)]
+    body = {"elements": [unplaced, far, near, *filler]}
+    result = await make_source(Recorder(httpx2.Response(200, json=body))).search(SEARCH)
+    assert result.truncated
+    assert [p.name for p in result.places] == ["Près", "Loin", "Sans position"]
+
+
+async def test_an_answer_under_the_cap_is_not_flagged() -> None:
+    result = await make_source(Recorder(httpx2.Response(200, json=fixture_body()))).search(SEARCH)
+    assert not result.truncated

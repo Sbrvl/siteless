@@ -9,14 +9,18 @@ time or memory with HTTP 200 and a "runtime error" remark
 import asyncio
 import math
 import random
+import re
 import time
+from collections.abc import Sequence
 from importlib.metadata import version
 from typing import Any, Literal
 from urllib.parse import urlsplit
 
 import httpx2
+import structlog
 
 from siteless.categories import OTHER, normalise_category
+from siteless.geo import distance_km
 from siteless.models import Area, Place, Presence
 from siteless.osm_tags import BUSINESS_KEYS, OSM_TAGS
 from siteless.presence import classify_presence
@@ -28,12 +32,16 @@ USER_AGENT = f"siteless/{version('siteless')} (+https://github.com/Sbrvl/siteles
 QUERY_TIMEOUT_SECONDS = 25
 # The server may queue a request for 15 s before it starts, then run it for up to the timeout.
 HTTP_TIMEOUT_SECONDS = QUERY_TIMEOUT_SECONDS + 20.0
+# Overpass returns the first matches by id, not by distance, so a capped answer is flagged.
 RESULT_LIMIT = 500
 # One request a second keeps well inside every public instance's fair use.
 DEFAULT_RPS = 1.0
 MAX_ATTEMPTS = 4
 BACKOFF_BASE_SECONDS = 2.0
 RETRY_STATUSES = frozenset({429, 502, 503, 504})
+RETRY_AFTER_MAX_SECONDS = 30.0
+# Words of an Overpass error page that mean "busy or broken, try again or elsewhere".
+BUSY_MARKERS = ("runtime error", "rate_limited", "timeout", "too many requests")
 
 SITE_KEYS = ("website", "contact:website", "url")
 # The network each social key links to; its value is a profile link or a bare account name.
@@ -47,6 +55,7 @@ NUMBER_FIRST = frozenset(
 )
 
 RawElement = dict[str, Any]
+log = structlog.get_logger(__name__)
 
 
 class OverpassError(SourceError):
@@ -54,7 +63,9 @@ class OverpassError(SourceError):
 
 
 class _RetryableError(Exception):
-    pass
+    def __init__(self, reason: str, retry_after: float | None = None) -> None:
+        super().__init__(reason)
+        self.retry_after = retry_after
 
 
 def build_query(search: PlaceSearch) -> str:
@@ -202,13 +213,17 @@ def _profile_url(value: str, domain: str) -> str | None:
 
 
 class OverpassSource:
-    """A place source (see sources.py) over OpenStreetMap; every search is free."""
+    """A place source (see sources.py) over OpenStreetMap; every search is free.
+
+    Instances are tried in order; one that fails with a server error hands the query to the
+    next, and the one that answered is asked first from then on.
+    """
 
     name: Literal["osm"] = "osm"
 
     def __init__(
         self,
-        url: str,
+        urls: Sequence[str],
         *,
         http: httpx2.AsyncClient,
         cache: SerperCache,
@@ -216,7 +231,10 @@ class OverpassSource:
         clock: Clock = time.monotonic,
         sleep: Sleep = asyncio.sleep,
     ) -> None:
-        self._url = url
+        if not urls:
+            raise ValueError("OverpassSource needs at least one Overpass API URL")
+        self._urls = tuple(urls)
+        self._preferred = 0
         self._http = http
         # The Serper cache stores raw results by key; Overpass keys start with "overpass:".
         self._cache = cache
@@ -227,32 +245,45 @@ class OverpassSource:
         query = build_query(search)
         key = f"overpass:{query}"
         cached = await self._cache.get(key)
-        if cached is not None:
-            return SourceResult(places=parse_elements(cached, search), credits=0, cached=True)
-        elements = [_slim(element) for element in await self._fetch(query)]
-        await self._cache.set(key, elements)
-        return SourceResult(places=parse_elements(elements, search), credits=0, cached=False)
+        elements = cached
+        if elements is None:
+            elements = [_slim(element) for element in await self._fetch(query)]
+            await self._cache.set(key, elements)
+        truncated = len(elements) >= RESULT_LIMIT
+        if truncated:
+            log.info("overpass.capped", query=search.query.q, limit=RESULT_LIMIT)
+        places = _nearest_first(parse_elements(elements, search), _area(search))
+        return SourceResult(
+            places=places, credits=0, cached=cached is not None, truncated=truncated
+        )
 
     async def _fetch(self, query: str) -> list[RawElement]:
-        last_error: _RetryableError | None = None
+        last_error = _RetryableError("no attempt made")
         for attempt in range(1, MAX_ATTEMPTS + 1):
-            try:
-                return await self._post(query)
-            except _RetryableError as exc:
-                last_error = exc
+            for offset in range(len(self._urls)):
+                index = (self._preferred + offset) % len(self._urls)
+                try:
+                    elements = await self._post(self._urls[index], query)
+                except _RetryableError as exc:
+                    log.warning("overpass.failed", url=self._urls[index], reason=str(exc))
+                    last_error = exc
+                    continue
+                self._preferred = index
+                return elements
             if attempt < MAX_ATTEMPTS:
-                await self._sleep(_backoff(attempt))
+                await self._sleep(max(_backoff(attempt), last_error.retry_after or 0.0))
         msg = (
-            f"OpenStreetMap (Overpass) failed after {MAX_ATTEMPTS} attempts: {last_error}. "
-            "The instance is busy; try again later, or set OVERPASS_URL to another instance"
+            f"OpenStreetMap (Overpass) failed after {MAX_ATTEMPTS} attempts on "
+            f"{len(self._urls)} instance(s): {last_error}. Try again later, or add another "
+            "instance to OVERPASS_URL"
         )
         raise OverpassError(msg) from last_error
 
-    async def _post(self, query: str) -> list[RawElement]:
+    async def _post(self, url: str, query: str) -> list[RawElement]:
         await self._limiter.wait()
         try:
             response = await self._http.post(
-                self._url, data={"data": query}, headers={"User-Agent": USER_AGENT}
+                url, data={"data": query}, headers={"User-Agent": USER_AGENT}
             )
         except httpx2.TransportError as exc:
             raise _RetryableError(f"network error ({type(exc).__name__})") from exc
@@ -262,13 +293,17 @@ class OverpassSource:
 def _elements(response: httpx2.Response) -> list[RawElement]:
     status = response.status_code
     if status in RETRY_STATUSES:
-        raise _RetryableError(f"HTTP {status}")
+        raise _RetryableError(f"HTTP {status}", _retry_after(response))
     if status >= 400:
         msg = f"Overpass refused the query (HTTP {status}): {response.text[:200]}"
         raise OverpassError(msg)
     try:
         body = response.json()
     except ValueError as exc:
+        # Overpass reports runtime errors as an HTML page with status 200, even for JSON output.
+        error = _page_error(response.text)
+        if error is not None:
+            raise _RetryableError(error) from exc
         raise OverpassError("Overpass returned a body that is not JSON") from exc
     if not isinstance(body, dict):
         raise OverpassError("Overpass returned JSON that is not an object")
@@ -279,6 +314,38 @@ def _elements(response: httpx2.Response) -> list[RawElement]:
     if not isinstance(elements, list) or not all(isinstance(e, dict) for e in elements):
         raise OverpassError("Overpass returned malformed elements")
     return elements
+
+
+def _page_error(page: str) -> str | None:
+    """The error line of an Overpass HTML error page when it says the server was busy."""
+    text = " ".join(re.sub(r"<[^>]+>", " ", page).split())
+    lowered = text.casefold()
+    marker = next((m for m in BUSY_MARKERS if m in lowered), None)
+    if marker is None:
+        return None
+    start = lowered.find(marker)
+    return text[start : start + 200]
+
+
+def _retry_after(response: httpx2.Response) -> float | None:
+    try:
+        seconds = float(response.headers.get("Retry-After", ""))
+    except ValueError:
+        return None
+    return (
+        min(seconds, RETRY_AFTER_MAX_SECONDS) if math.isfinite(seconds) and seconds >= 0 else None
+    )
+
+
+def _nearest_first(places: tuple[Place, ...], area: Area) -> tuple[Place, ...]:
+    """Closest to the centre first; places without a position last (sorted() is stable)."""
+
+    def distance(place: Place) -> float:
+        if place.latitude is None or place.longitude is None:
+            return math.inf
+        return distance_km((area.lat, area.lng), (place.latitude, place.longitude))
+
+    return tuple(sorted(places, key=distance))
 
 
 def _slim(element: RawElement) -> RawElement:

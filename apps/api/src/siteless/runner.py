@@ -97,7 +97,8 @@ async def place_source(
         return
     headers = {"User-Agent": USER_AGENT}
     async with httpx2.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS, headers=headers) as http:
-        yield OverpassSource(str(settings.overpass_url), http=http, cache=PostgresCache(pool))
+        urls = [str(url) for url in settings.overpass_url]
+        yield OverpassSource(urls, http=http, cache=PostgresCache(pool))
 
 
 async def execute_run(run: Run, *, deps: RunDeps) -> None:
@@ -204,7 +205,8 @@ async def _search_query(run: Run, deps: RunDeps, cost: RunCost, search: PlaceSea
             raise LeaseLostError
         stored = await upsert_leads(conn, run.id, leads)
     done = {"query": query.q, "language": query.language, "places": len(leads)}
-    await _event(run, deps, "query_done", {**done, "cached": result.cached})
+    capped = {"cached": result.cached, "truncated": result.truncated}
+    await _event(run, deps, "query_done", {**done, **capped})
     await _event(run, deps, "leads", stored.model_dump())
     return None
 

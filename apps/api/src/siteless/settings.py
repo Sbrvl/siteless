@@ -1,7 +1,7 @@
 """Runtime configuration, validated once at startup."""
 
 from functools import cache
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import (
     AnyHttpUrl,
@@ -11,16 +11,20 @@ from pydantic import (
     field_validator,
     model_validator,
 )
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from siteless.models import SourceName
 
 LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 SECRET_FIELDS = ("serper_api_key", "llm_api_key", "api_token")
 MIN_TOKEN_LENGTH = 32
-# A public instance whose policy allows use from any project; overpass-api.de's does not allow
 # apps that only read OSM data (see docs/place-sources.md).
-DEFAULT_OVERPASS_URL = "https://overpass.private.coffee/api/interpreter"
+# Public instances whose policies allow use from any project, tried in order; overpass-api.de's
+# policy does not allow apps (see docs/place-sources.md).
+DEFAULT_OVERPASS_URLS = (
+    AnyHttpUrl("https://overpass.private.coffee/api/interpreter"),
+    AnyHttpUrl("https://maps.vk.com/osm/tools/overpass/api/interpreter"),
+)
 
 
 class Settings(BaseSettings):
@@ -53,7 +57,8 @@ class Settings(BaseSettings):
 
     # Where places come from (decision D24): auto is Serper with a key, OpenStreetMap without.
     place_source: Literal["auto", "osm", "serper"] = "auto"
-    overpass_url: AnyHttpUrl = AnyHttpUrl(DEFAULT_OVERPASS_URL)
+    # Comma-separated in the environment; later ones take over when one fails.
+    overpass_url: Annotated[tuple[AnyHttpUrl, ...], NoDecode] = DEFAULT_OVERPASS_URLS
 
     log_json: bool = False
 
@@ -86,6 +91,13 @@ class Settings(BaseSettings):
     def _blank_secret_is_absent(cls, value: object) -> object:
         if isinstance(value, str) and not value.strip():
             return None
+        return value
+
+    @field_validator("overpass_url", mode="before")
+    @classmethod
+    def _split_urls(cls, value: object) -> object:
+        if isinstance(value, str):
+            return tuple(url.strip() for url in value.split(",") if url.strip())
         return value
 
     @field_validator("api_host")

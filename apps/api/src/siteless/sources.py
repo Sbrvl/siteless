@@ -35,6 +35,9 @@ class SourceResult(Frozen):
     places: tuple[Place, ...]
     credits: int = Field(ge=0, description="Serper credits spent; 0 when cached or free")
     cached: bool
+    truncated: bool = Field(
+        default=False, description="The source's result cap was reached: more places exist"
+    )
 
 
 class PlaceSource(Protocol):

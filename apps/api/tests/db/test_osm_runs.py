@@ -52,7 +52,7 @@ async def test_an_openstreetmap_run_is_free_and_stores_tagged_places(
     settings = Settings(database_url=conninfo, place_source="osm", run_max_usd=0.01)
     http = httpx2.AsyncClient(transport=httpx2.MockTransport(handle))
     source = OverpassSource(
-        "https://overpass.test/api/interpreter", http=http, cache=PostgresCache(pool), rps=1000
+        ["https://overpass.test/api/interpreter"], http=http, cache=PostgresCache(pool), rps=1000
     )
     deps = RunDeps(
         pool=pool, source=source, settings=settings, worker_id="w1", paid=settings.paid_search
@@ -95,7 +95,7 @@ async def test_a_city_without_coordinates_fails_its_query_with_a_way_out(
     settings = Settings(database_url=conninfo, place_source="osm")
     http = httpx2.AsyncClient(transport=httpx2.MockTransport(lambda _: httpx2.Response(500)))
     source = OverpassSource(
-        "https://overpass.test/api/interpreter", http=http, cache=PostgresCache(pool), rps=1000
+        ["https://overpass.test/api/interpreter"], http=http, cache=PostgresCache(pool), rps=1000
     )
     deps = RunDeps(pool=pool, source=source, settings=settings, worker_id="w1", paid=False)
     await enqueue(conn, PLAN.model_copy(update={"cities": [City(name="Laval", region="QC")]}))

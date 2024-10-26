@@ -117,7 +117,18 @@ def test_unknown_place_source_is_refused() -> None:
         make(place_source="bing")
 
 
-def test_overpass_url_must_be_http() -> None:
-    assert str(make().overpass_url).startswith("https://")
+def test_overpass_url_is_an_ordered_list_of_http_endpoints() -> None:
+    assert len(make().overpass_url) >= 2
+    assert all(str(url).startswith("https://") for url in make().overpass_url)
+    urls = make(overpass_url=" https://a.test/api/interpreter , https://b.test/api/interpreter")
+    assert [str(url) for url in urls.overpass_url] == [
+        "https://a.test/api/interpreter",
+        "https://b.test/api/interpreter",
+    ]
     with pytest.raises(ValidationError):
-        make(overpass_url="ftp://example.org/api/interpreter")
+        make(overpass_url="https://a.test/api/interpreter,ftp://example.org/api/interpreter")
+
+
+def test_overpass_url_list_is_read_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OVERPASS_URL", "https://a.test/api/interpreter,https://b.test/x")
+    assert len(make().overpass_url) == 2
