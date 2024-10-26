@@ -197,3 +197,49 @@ async def test_each_run_keeps_its_own_score_for_a_shared_place(conn: Conn) -> No
     assert (second.score, second.reasons) == (40, ["Category is not electrician"])
     assert await run_leads(conn, plumbers, min_score=50) == [first]
     assert await run_leads(conn, electricians, min_score=50) == []
+
+
+def osm_lead(name: str, *, place_id: str, phone: str | None = None) -> Lead:
+    found = lead(name, place_id=place_id, phone=phone)
+    return found.model_copy(update={"place": found.place.model_copy(update={"source": "osm"})})
+
+
+async def place_rows(conn: Conn) -> list[tuple[str, str, float | None, int]]:
+    cursor = await conn.execute(
+        "SELECT place_id, source, rating, review_count FROM places ORDER BY id"
+    )
+    return list(await cursor.fetchall())
+
+
+async def test_each_place_records_the_source_it_was_last_seen_in(conn: Conn) -> None:
+    run = await new_run(conn)
+    await upsert_leads(conn, run, [osm_lead("Plomberie Roy", place_id="osm:node/1")])
+    assert await place_rows(conn) == [("osm:node/1", "osm", None, 0)]
+
+
+async def test_one_business_from_both_sources_is_stored_once(conn: Conn) -> None:
+    run = await new_run(conn)
+    phone = "+18195550101"
+    google = lead("Plomberie Roy", place_id="ChIJsynthetic1", phone=phone)
+    google = google.model_copy(
+        update={"place": google.place.model_copy(update={"rating": 4.6, "review_count": 31})}
+    )
+    await upsert_leads(conn, run, [google])
+
+    result = await upsert_leads(
+        conn, run, [osm_lead("Plomberie Roy", place_id="osm:node/1", phone=phone)]
+    )
+
+    assert result == UpsertResult(new=0, merged=1)
+    # OpenStreetMap has no reviews, so it never erases Google's.
+    assert await place_rows(conn) == [("ChIJsynthetic1", "osm", 4.6, 31)]
+
+
+async def test_two_osm_elements_are_two_places_even_at_one_phone(conn: Conn) -> None:
+    run = await new_run(conn)
+    phone = "+18195550102"
+    leads = [
+        osm_lead("Plomberie Roy", place_id="osm:node/1", phone=phone),
+        osm_lead("Toiture Roy", place_id="osm:node/2", phone=phone),
+    ]
+    assert await upsert_leads(conn, run, leads) == UpsertResult(new=2, merged=0)

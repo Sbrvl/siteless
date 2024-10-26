@@ -12,6 +12,7 @@ from siteless.models import Lead
 SIMILARITY_THRESHOLD = 0.75
 
 # Fields refreshed from the latest sighting; values it lacks keep what an earlier one found.
+# OpenStreetMap has no reviews, so its sightings keep the ones Google listed.
 REFRESH = """
     place_id = coalesce(places.place_id, %(place_id)s), cid = coalesce(places.cid, %(cid)s),
     name = %(name)s, address = %(address)s, city = %(city)s, region = %(region)s,
@@ -21,7 +22,11 @@ REFRESH = """
     phone_e164 = coalesce(%(phone_e164)s, places.phone_e164),
     website = coalesce(%(website)s, places.website), types = %(types)s,
     presence = %(presence)s, signals = %(signals)s,
-    category = %(category)s, rating = %(rating)s, review_count = %(review_count)s,
+    category = %(category)s,
+    rating = CASE WHEN %(source)s = 'osm' THEN places.rating ELSE %(rating)s END,
+    review_count = CASE WHEN %(source)s = 'osm' THEN places.review_count
+        ELSE %(review_count)s END,
+    source = %(source)s,
     score = %(score)s, reasons = %(reasons)s, last_seen_at = now()
 """
 
@@ -29,18 +34,22 @@ UPDATE_PLACE = f"UPDATE places SET {REFRESH} WHERE id = %(id)s"  # noqa: S608 (c
 
 INSERT_PLACE = f"""
 INSERT INTO places (place_id, cid, name, address, city, region, country, lat, lng, phone,
-    phone_e164, website, types, presence, signals, category, rating, review_count, score, reasons)
+    phone_e164, website, types, presence, signals, category, rating, review_count, score, reasons,
+    source)
 VALUES (%(place_id)s, %(cid)s, %(name)s, %(address)s, %(city)s, %(region)s, %(country)s,
     %(lat)s, %(lng)s, %(phone)s, %(phone_e164)s, %(website)s, %(types)s, %(presence)s,
-    %(signals)s, %(category)s, %(rating)s, %(review_count)s, %(score)s, %(reasons)s)
+    %(signals)s, %(category)s, %(rating)s, %(review_count)s, %(score)s, %(reasons)s,
+    %(source)s)
 ON CONFLICT (place_id) DO UPDATE SET {REFRESH}
 RETURNING id, xmax = 0 AS inserted
 """  # noqa: S608 (constant)
 
-# Two different non-null Google ids are two places, so the fallbacks only match rows whose
-# ids are unknown or equal.
+# Two different non-null ids from one source are two places, so the fallbacks only match rows
+# whose ids are unknown, equal, or from the other source (a Google id and an OSM id say nothing
+# about each other).
 SAME_OR_UNKNOWN_IDS = """
-    (place_id IS NULL OR %(place_id)s::text IS NULL OR place_id = %(place_id)s)
+    (place_id IS NULL OR %(place_id)s::text IS NULL OR place_id = %(place_id)s
+        OR (place_id LIKE 'osm:%%') <> (%(place_id)s::text LIKE 'osm:%%'))
     AND (cid IS NULL OR %(cid)s::text IS NULL OR cid = %(cid)s)
 """
 
@@ -99,6 +108,7 @@ def lead_params(lead: Lead) -> dict[str, Any]:
         "review_count": place.review_count,
         "score": lead.score.score,
         "reasons": list(lead.score.reasons),
+        "source": place.source,
         "threshold": SIMILARITY_THRESHOLD,
     }
 

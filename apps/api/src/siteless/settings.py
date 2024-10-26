@@ -1,7 +1,7 @@
 """Runtime configuration, validated once at startup."""
 
 from functools import cache
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import (
     AnyHttpUrl,
@@ -13,9 +13,14 @@ from pydantic import (
 )
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from siteless.models import SourceName
+
 LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 SECRET_FIELDS = ("serper_api_key", "llm_api_key", "api_token")
 MIN_TOKEN_LENGTH = 32
+# A public instance whose policy allows use from any project; overpass-api.de's does not allow
+# apps that only read OSM data (see docs/place-sources.md).
+DEFAULT_OVERPASS_URL = "https://overpass.private.coffee/api/interpreter"
 
 
 class Settings(BaseSettings):
@@ -46,12 +51,35 @@ class Settings(BaseSettings):
     run_max_usd: PositiveFloat = 1.00
     serper_rps: PositiveFloat = 5.0
 
+    # Where places come from (decision D24): auto is Serper with a key, OpenStreetMap without.
+    place_source: Literal["auto", "osm", "serper"] = "auto"
+    overpass_url: AnyHttpUrl = AnyHttpUrl(DEFAULT_OVERPASS_URL)
+
     log_json: bool = False
 
     @property
     def demo_mode(self) -> bool:
-        """Without a Serper key, runs replay recorded fixtures and spend nothing."""
-        return self.serper_api_key is None
+        """With nothing configured, plans and runs replay recorded fixtures and spend nothing.
+
+        Any key, or an explicit PLACE_SOURCE, makes runs live (decision D24).
+        """
+        return (
+            self.place_source == "auto" and self.serper_api_key is None and self.llm_api_key is None
+        )
+
+    @property
+    def active_place_source(self) -> SourceName:
+        """Where runs get places; demo mode replays recorded Serper responses."""
+        if self.place_source == "osm":
+            return "osm"
+        if self.place_source == "serper" or self.serper_api_key is not None or self.demo_mode:
+            return "serper"
+        return "osm"
+
+    @property
+    def paid_search(self) -> bool:
+        """Whether searches spend Serper credits, so the spend caps apply."""
+        return self.active_place_source == "serper" and not self.demo_mode
 
     @field_validator(*SECRET_FIELDS, mode="before")
     @classmethod
@@ -72,6 +100,16 @@ class Settings(BaseSettings):
             msg = f"API_TOKEN must be at least {MIN_TOKEN_LENGTH} characters"
             raise ValueError(msg)
         return token
+
+    @model_validator(mode="after")
+    def _serper_source_needs_key(self) -> Self:
+        if self.place_source == "serper" and self.serper_api_key is None:
+            msg = (
+                "PLACE_SOURCE=serper needs SERPER_API_KEY; set it, or use PLACE_SOURCE=osm "
+                "(free, OpenStreetMap) or auto"
+            )
+            raise ValueError(msg)
+        return self
 
     @model_validator(mode="after")
     def _exposed_api_needs_token(self) -> Self:

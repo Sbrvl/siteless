@@ -20,6 +20,7 @@ from siteless.serper import (
     cache_key,
     parse_place,
 )
+from siteless.sources import Circle, PlaceSearch, PlaceSource, SourceRejectedError
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "serper"
 PLUMBER = SearchQuery(term="plumber", city="Laval", region="QC", country="CA")
@@ -468,3 +469,23 @@ async def test_fixtures_contain_a_cross_language_duplicate() -> None:
     )
     shared = {p.place_id for p in english.places} & {p.place_id for p in french.places}
     assert "ChIJsynthetic0000000001" in shared
+
+
+async def test_is_a_place_source_that_searches_the_query_text() -> None:
+    sent: list[dict[str, Any]] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        sent.append(json.loads(request.content))
+        return places_response({"title": "Plomberie Fictive", "placeId": "p1"}, credits=3)
+
+    source: PlaceSource = make_client(handler)
+    circle = Circle(lat=45.57, lng=-73.69, radius_km=12)
+    result = await source.search(PlaceSearch(query=PLUMBER, circle=circle, niche_category="x"))
+
+    assert source.name == "serper"
+    assert sent == [{"q": "plumber Laval, QC", "gl": "ca", "hl": "en", "page": 1}]
+    assert (result.credits, result.cached, result.places[0].source) == (3, False, "serper")
+
+
+def test_a_rejected_key_stops_every_source_run() -> None:
+    assert issubclass(SerperAuthError, SourceRejectedError)

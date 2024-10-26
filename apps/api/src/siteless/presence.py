@@ -3,7 +3,7 @@
 import re
 from urllib.parse import SplitResult, parse_qs, parse_qsl, urlencode, urlsplit, urlunsplit
 
-from siteless.models import Presence, PresenceVerdict
+from siteless.models import Presence, PresenceVerdict, SourceName
 
 _HOST = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+")
 _SCHEME = re.compile(r"[a-z][a-z0-9+.-]*://", re.IGNORECASE)
@@ -18,6 +18,11 @@ _TRACKING_PARAMS = frozenset(
     {"fbclid", "gclid", "dclid", "msclkid", "yclid", "igshid", "mc_cid", "mc_eid", "y_source"}
 )
 _MAX_REDIRECT_HOPS = 3
+# OpenStreetMap's "no website" means none is tagged, weaker evidence than a Maps profile (D24).
+_NO_SITE_SIGNALS: dict[SourceName, str] = {
+    "serper": "No website is listed on the business profile.",
+    "osm": "No website is tagged in OpenStreetMap.",
+}
 
 # Each entry: how the signal describes the page, and the registrable domains it lives on.
 # A host matches a domain when it equals it or is a subdomain of it, never on a bare substring.
@@ -161,7 +166,7 @@ def normalise_website(raw: str | None) -> str | None:
     return None if url is None else _canonical(url)
 
 
-def classify_presence(website: str | None) -> PresenceVerdict:
+def classify_presence(website: str | None, *, source: SourceName = "serper") -> PresenceVerdict:
     """Label a business's web presence from its listed website, with the reason in plain words.
 
     A listed value that cannot be read still counts as a site: a wrong "none" would send a
@@ -169,9 +174,7 @@ def classify_presence(website: str | None) -> PresenceVerdict:
     """
     listed = (website or "").strip()
     if listed.casefold() in _PLACEHOLDERS or not listed:
-        return PresenceVerdict(
-            label=Presence.NONE, signals=("No website is listed on the business profile.",)
-        )
+        return PresenceVerdict(label=Presence.NONE, signals=(_NO_SITE_SIGNALS[source],))
     url = normalise_website(listed)
     if url is None:
         return PresenceVerdict(

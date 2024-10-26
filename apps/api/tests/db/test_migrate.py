@@ -12,6 +12,7 @@ async def test_migrations_are_recorded_and_idempotent(conn: Conn) -> None:
         "0002_plans_and_lead_status.sql",
         "0003_run_scores.sql",
         "0004_country.sql",
+        "0008_place_source.sql",
     ]
 
 
@@ -40,6 +41,6 @@ async def test_rows_stored_before_worldwide_search_are_marked_canadian(conninfo:
             """'{"niche": "plombier"}', '{}')"""
         )
 
-        assert await apply_migrations(connection) == [country.name]
+        assert (await apply_migrations(connection))[0] == country.name
         cursor = await connection.execute("SELECT country, plan->>'country' FROM plans")
         assert await cursor.fetchall() == [("CA", "CA")]

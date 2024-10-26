@@ -166,7 +166,7 @@ def _register_tools(server: MCPServer[Pool], settings: Settings) -> None:
         max_usd: Annotated[float, Field(gt=0, allow_inf_nan=False)],
         ctx: Context[Pool, Any],
     ) -> RunStarted:
-        """Start the search for a plan from plan_leads; this spends real search credits.
+        """Start the search for a plan from plan_leads; with Serper this spends real credits.
 
         Only call it after the user has seen the plan_leads estimate and agreed. It refuses when
         the estimate is above max_usd or the server's RUN_MAX_USD. The run happens in the

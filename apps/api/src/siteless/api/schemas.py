@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from siteless.cost import CostEstimate
 from siteless.db.leads import Center, LeadCounts, PlaceStatus
 from siteless.db.queue import RunStatus
+from siteless.models import SourceName
 from siteless.planner import SearchPlan
 from siteless.runner import RunCost
 
@@ -78,6 +79,9 @@ class DemoSearch(BaseModel):
 
 class Health(BaseModel):
     mode: Literal["demo", "live"]
+    place_source: SourceName = Field(
+        description="Where runs get places: serper (Google Maps, paid) or osm (OpenStreetMap, free)"
+    )
     keys: Keys = Field(description="Which keys the server has; never their values")
     limits: Limits
     version: str

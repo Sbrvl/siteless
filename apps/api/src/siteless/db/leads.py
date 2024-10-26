@@ -12,7 +12,7 @@ from psycopg.rows import class_row
 from pydantic import BaseModel, Field, computed_field
 
 from siteless.db.pool import Conn
-from siteless.models import Presence
+from siteless.models import Presence, SourceName
 
 LeadSort = Literal[
     "score",
@@ -49,6 +49,9 @@ class PlaceRow(BaseModel):
     phone: str | None
     phone_e164: str | None
     website: str | None
+    source: SourceName = Field(
+        default="serper", description="Where the place was last seen: serper or osm"
+    )
     presence: Presence
     signals: list[str]
     category: str

@@ -44,7 +44,7 @@ async def client(api: ClientFactory, conn: Conn) -> AsyncIterator[httpx2.AsyncCl
 async def worker(pool: AsyncConnectionPool[Conn], conninfo: str) -> AsyncIterator[RunDeps]:
     settings = Settings(database_url=conninfo, serper_api_key=None)
     async with serper_client(settings, pool) as serper:
-        yield RunDeps(pool=pool, serper=serper, settings=settings, worker_id="w1", paid=False)
+        yield RunDeps(pool=pool, source=serper, settings=settings, worker_id="w1", paid=False)
 
 
 async def finished_run(client: httpx2.AsyncClient, worker: RunDeps) -> dict[str, Any]:
@@ -59,7 +59,7 @@ async def finished_run(client: httpx2.AsyncClient, worker: RunDeps) -> dict[str,
 
 async def test_health_reports_demo_mode_without_secrets(client: httpx2.AsyncClient) -> None:
     response = await client.get("/health")
-    assert response.json()["mode"] == "demo"
+    assert (response.json()["mode"], response.json()["place_source"]) == ("demo", "serper")
     assert response.json()["keys"] == {"serper": False, "llm": False}
     assert {"niche": "Klempner", "region": "Berlin"} in response.json()["demo_searches"]
 

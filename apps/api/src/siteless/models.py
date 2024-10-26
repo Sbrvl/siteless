@@ -9,6 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 Country = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")]
 # BCP-47 primary language subtag, lower case, e.g. en, fr, pt, ja.
 Language = Annotated[str, StringConstraints(pattern=r"^[a-z]{2,3}$")]
+# Where a place was found: Google Maps through Serper, or OpenStreetMap (decision D24).
+SourceName = Literal["serper", "osm"]
 
 
 class Frozen(BaseModel):
@@ -49,6 +51,7 @@ class Place(Frozen):
     types: tuple[str, ...] = ()
     rating: float | None = None
     review_count: int = 0
+    source: SourceName = "serper"
     source_query: SearchQuery
 
 

@@ -82,3 +82,42 @@ def test_local_host_spellings_need_no_token(host: str) -> None:
 
 def test_private_network_allows_tokenless_bind() -> None:
     assert make(api_host="0.0.0.0", api_private_network=True).api_token is None
+
+
+@pytest.mark.parametrize(
+    ("overrides", "source", "paid"),
+    [
+        ({}, "serper", False),  # demo mode replays recorded Serper responses
+        ({"llm_api_key": "lk"}, "osm", False),
+        ({"llm_api_key": "lk", "serper_api_key": "sk"}, "serper", True),
+        ({"serper_api_key": "sk"}, "serper", True),
+        ({"place_source": "osm"}, "osm", False),
+        ({"place_source": "osm", "serper_api_key": "sk"}, "osm", False),
+        ({"place_source": "serper", "serper_api_key": "sk"}, "serper", True),
+    ],
+)
+def test_place_source_selection(overrides: dict[str, Any], source: str, paid: bool) -> None:
+    settings = make(**overrides)
+    assert (settings.active_place_source, settings.paid_search) == (source, paid)
+
+
+def test_demo_mode_only_when_nothing_is_configured() -> None:
+    assert make().demo_mode is True
+    assert make(llm_api_key="lk").demo_mode is False
+    assert make(place_source="osm").demo_mode is False
+
+
+def test_serper_source_needs_its_key() -> None:
+    with pytest.raises(ValidationError, match="SERPER_API_KEY"):
+        make(place_source="serper")
+
+
+def test_unknown_place_source_is_refused() -> None:
+    with pytest.raises(ValidationError):
+        make(place_source="bing")
+
+
+def test_overpass_url_must_be_http() -> None:
+    assert str(make().overpass_url).startswith("https://")
+    with pytest.raises(ValidationError):
+        make(overpass_url="ftp://example.org/api/interpreter")
