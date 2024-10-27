@@ -27,3 +27,13 @@ describe("CircleAction", () => {
     expect(screen.getByRole("button", { name: "Call" })).toBeDisabled();
   });
 });
+
+describe("CircleAction disabled", () => {
+  it("draws a disabled primary as one grey circle, not white on white", () => {
+    render(<CircleAction label="Call" icon={Phone} primary disabled />);
+    const circle = screen.getByRole("button", { name: "Call" }).querySelector("span");
+    expect(circle).toHaveClass("bg-surface-3", "text-fg-disabled");
+    expect(circle).not.toHaveClass("bg-action");
+    expect(circle).not.toHaveClass("text-on-action");
+  });
+});
