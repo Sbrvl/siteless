@@ -1,7 +1,7 @@
 "use client";
 
 import { cx, focusRing } from "./class-names";
-import { radioKeyDown } from "./roving";
+import { isTabStop, radioKeyDown } from "./roving";
 
 export type Step<T extends string> = { value: T; label: string };
 
@@ -33,7 +33,7 @@ export function Stepper<T extends string>({ label, steps, value, onValueChange }
             type="button"
             role="radio"
             aria-checked={checked}
-            tabIndex={checked ? 0 : -1}
+            tabIndex={isTabStop(values, value, step.value) ? 0 : -1}
             data-value={step.value}
             onClick={() => onValueChange(step.value)}
             className={cx(

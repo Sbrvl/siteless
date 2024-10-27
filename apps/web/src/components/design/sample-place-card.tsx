@@ -95,7 +95,7 @@ export function SamplePlaceCard() {
             </div>
           </PanelSection>
           <PanelSection title="Pipeline">
-            <Stepper label="Stage" steps={STAGES.slice(0, 4)} value={stage} onValueChange={setStage} />
+            <Stepper label="Stage" steps={STAGES} value={stage} onValueChange={setStage} />
             <textarea
               aria-label="Note"
               placeholder="Add a note"
