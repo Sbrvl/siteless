@@ -80,12 +80,16 @@ async def test_an_openstreetmap_run_is_free_and_stores_tagged_places(
     assert len(leads) == 5
     assert {lead.source for lead in leads.values()} == {"osm"}
     dubois = leads["Plomberie Fictive Dubois"]
-    assert (dubois.place_id, dubois.presence, dubois.phone_e164) == (
-        "osm:node/9000000001",
+    assert (dubois.osm_id, dubois.presence, dubois.phone_e164) == (
+        "node/9000000001",
         Presence.NONE,
         "+14505550101",
     )
     assert dubois.signals == ["No website is tagged in OpenStreetMap."]
+    assert (dubois.osm_url, dubois.maps_url) == (
+        "https://www.openstreetmap.org/node/9000000001",
+        None,
+    )
     assert (dubois.lat, dubois.lng, dubois.category) == (45.5902, -73.7151, "plumber")
 
 

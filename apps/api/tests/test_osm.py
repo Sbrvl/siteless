@@ -116,13 +116,14 @@ def test_every_category_has_reviewed_osm_tags() -> None:
 def test_parses_named_businesses_into_places() -> None:
     places = parse_elements(fixture_body()["elements"], SEARCH)
 
-    assert [p.place_id for p in places] == [
-        "osm:node/9000000001",
-        "osm:way/9000000002",
-        "osm:node/9000000003",
-        "osm:node/9000000004",
-        "osm:relation/9000000006",
+    assert [p.osm_id for p in places] == [
+        "node/9000000001",
+        "way/9000000002",
+        "node/9000000003",
+        "node/9000000004",
+        "relation/9000000006",
     ]
+    assert {p.place_id for p in places} == {None}  # Google ids only
     first = places[0]
     assert first.name == "Plomberie Fictive Dubois"
     assert first.address == "2150 Boulevard des Laurentides, Laval H7M 2R1"

@@ -124,7 +124,8 @@ def parse_element(element: RawElement, search: PlaceSearch) -> Place | None:
     position = element if kind == "node" else element.get("center")
     lat, lng = _coordinates(position if isinstance(position, dict) else {})
     return Place(
-        place_id=f"osm:{kind}/{osm_id}",
+        place_id=None,
+        osm_id=f"{kind}/{osm_id}",
         name=name,
         address=_address(tags, search.query.country),
         latitude=lat,

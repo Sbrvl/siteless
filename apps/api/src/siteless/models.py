@@ -57,6 +57,10 @@ class Place(Frozen):
 
     place_id: str | None
     cid: str | None = None
+    osm_id: str | None = Field(
+        default=None,
+        description="OpenStreetMap element, e.g. node/123; Google ids stay in place_id",
+    )
     name: str
     address: str
     latitude: float | None = None

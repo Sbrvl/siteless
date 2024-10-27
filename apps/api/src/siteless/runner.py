@@ -203,7 +203,7 @@ async def _search_query(run: Run, deps: RunDeps, cost: RunCost, search: PlaceSea
         # Raising rolls the leads back: a worker that lost the run must not write to it.
         if not await queue.save_cost(conn, run.id, deps.worker_id, cost.model_dump()):
             raise LeaseLostError
-        stored = await upsert_leads(conn, run.id, leads)
+        stored = await upsert_leads(conn, run.id, leads, niche_category=search.niche_category)
     done = {"query": query.q, "language": query.language, "places": len(leads)}
     capped = {"cached": result.cached, "truncated": result.truncated}
     await _event(run, deps, "query_done", {**done, **capped})

@@ -4,6 +4,7 @@ from siteless.db.leads import run_leads
 from siteless.db.pool import Conn
 from siteless.db.queue import enqueue_run
 from siteless.db.repo import UpsertResult, upsert_leads
+from siteless.enrich import enrich
 from siteless.models import (
     Lead,
     LeadScore,
@@ -12,6 +13,7 @@ from siteless.models import (
     Presence,
     PresenceVerdict,
     SearchQuery,
+    SourceName,
 )
 
 
@@ -206,48 +208,147 @@ async def test_each_run_keeps_its_own_score_for_a_shared_place(conn: Conn) -> No
     assert await run_leads(conn, electricians, min_score=50) == []
 
 
-def osm_lead(name: str, *, place_id: str, phone: str | None = None) -> Lead:
-    found = lead(name, place_id=place_id, phone=phone)
-    return found.model_copy(update={"place": found.place.model_copy(update={"source": "osm"})})
+def sighting(
+    name: str,
+    *,
+    source: SourceName,
+    phone: str | None = "+18195550101",
+    website: str | None = None,
+    address: str = "",
+    place_id: str | None = None,
+    osm_id: str | None = None,
+    rating: float | None = None,
+    review_count: int = 0,
+    lat: float | None = None,
+    lng: float | None = None,
+) -> Lead:
+    """A place as a source reports it, judged the way the runner judges it."""
+    query = SearchQuery(term="plombier", city="Sherbrooke", region="QC", country="CA")
+    place = Place(
+        place_id=place_id,
+        osm_id=osm_id,
+        name=name,
+        address=address,
+        phone=phone,
+        website=website,
+        rating=rating,
+        review_count=review_count,
+        latitude=lat,
+        longitude=lng,
+        source=source,
+        source_query=query,
+    )
+    return enrich(place, niche_category="plumber")
 
 
-async def place_rows(conn: Conn) -> list[tuple[str, str, float | None, int]]:
+GOOGLE_ROY = sighting(
+    "Plomberie Roy",
+    source="serper",
+    place_id="ChIJsynthetic1",
+    website="https://plomberieroy.example",
+    address="123 rue Principale, Sherbrooke, QC",
+    rating=4.6,
+    review_count=31,
+)
+
+
+async def stored(conn: Conn) -> list[dict[str, object]]:
     cursor = await conn.execute(
-        "SELECT place_id, source, rating, review_count FROM places ORDER BY id"
+        "SELECT place_id, osm_id, source, name, address, website, presence, rating, review_count"
+        " FROM places ORDER BY id"
     )
-    return list(await cursor.fetchall())
+    columns = [column.name for column in cursor.description or []]
+    return [dict(zip(columns, row, strict=True)) for row in await cursor.fetchall()]
 
 
-async def test_each_place_records_the_source_it_was_last_seen_in(conn: Conn) -> None:
+async def test_each_place_records_its_source_and_osm_id(conn: Conn) -> None:
     run = await new_run(conn)
-    await upsert_leads(conn, run, [osm_lead("Plomberie Roy", place_id="osm:node/1")])
-    assert await place_rows(conn) == [("osm:node/1", "osm", None, 0)]
+    await upsert_leads(conn, run, [sighting("Plomberie Roy", source="osm", osm_id="node/1")])
+    (row,) = await stored(conn)
+    assert (row["place_id"], row["osm_id"], row["source"]) == (None, "node/1", "osm")
 
 
-async def test_one_business_from_both_sources_is_stored_once(conn: Conn) -> None:
+async def test_an_osm_sighting_never_takes_a_website_or_address_from_a_google_place(
+    conn: Conn,
+) -> None:
     run = await new_run(conn)
-    phone = "+18195550101"
-    google = lead("Plomberie Roy", place_id="ChIJsynthetic1", phone=phone)
-    google = google.model_copy(
-        update={"place": google.place.model_copy(update={"rating": 4.6, "review_count": 31})}
-    )
-    await upsert_leads(conn, run, [google])
+    await upsert_leads(conn, run, [GOOGLE_ROY])
+    osm = sighting("Plomberie Roy", source="osm", osm_id="node/1")
 
-    result = await upsert_leads(
-        conn, run, [osm_lead("Plomberie Roy", place_id="osm:node/1", phone=phone)]
-    )
+    result = await upsert_leads(conn, run, [osm], niche_category="plumber")
 
     assert result == UpsertResult(new=0, merged=1)
-    # OpenStreetMap has no reviews, so it never erases Google's.
-    assert await place_rows(conn) == [("ChIJsynthetic1", "osm", 4.6, 31)]
+    assert await stored(conn) == [
+        {
+            "place_id": "ChIJsynthetic1",
+            "osm_id": "node/1",
+            "source": "serper",
+            "name": "Plomberie Roy",
+            "address": "123 rue Principale, Sherbrooke, QC",
+            "website": "https://plomberieroy.example",
+            "presence": "has_site",
+            "rating": 4.6,
+            "review_count": 31,
+        }
+    ]
+    (lead,) = await run_leads(conn, run)
+    assert lead.score < 20  # judged as the business with a site, not as an OSM no-website lead
+
+
+async def test_a_google_sighting_fills_an_osm_place_and_keeps_both_ids(conn: Conn) -> None:
+    run = await new_run(conn)
+    await upsert_leads(conn, run, [sighting("Plomberie Roy", source="osm", osm_id="node/1")])
+    await upsert_leads(conn, run, [GOOGLE_ROY])
+    (row,) = await stored(conn)
+    assert (row["place_id"], row["osm_id"], row["presence"]) == (
+        "ChIJsynthetic1",
+        "node/1",
+        "has_site",
+    )
+    assert (row["rating"], row["review_count"], row["source"]) == (4.6, 31, "serper")
+
+
+async def test_a_site_found_by_osm_upgrades_a_social_only_google_place(conn: Conn) -> None:
+    run = await new_run(conn)
+    google = sighting(
+        "Plomberie Roy",
+        source="serper",
+        place_id="ChIJsynthetic1",
+        website="https://www.facebook.com/plomberieroy",
+    )
+    await upsert_leads(conn, run, [google])
+    osm = sighting(
+        "Plomberie Roy", source="osm", osm_id="node/1", website="https://plomberieroy.example"
+    )
+    await upsert_leads(conn, run, [osm])
+    (row,) = await stored(conn)
+    assert (row["presence"], row["website"]) == ("has_site", "https://plomberieroy.example")
+
+
+async def test_another_business_sharing_the_phone_is_not_absorbed(conn: Conn) -> None:
+    run = await new_run(conn)
+    await upsert_leads(conn, run, [GOOGLE_ROY])
+    other = sighting("Toiture Gagnon", source="osm", osm_id="node/2")
+    assert await upsert_leads(conn, run, [other]) == UpsertResult(new=1, merged=0)
+
+
+async def test_the_same_name_far_away_is_not_merged_across_sources(conn: Conn) -> None:
+    run = await new_run(conn)
+    near = GOOGLE_ROY.model_copy(
+        update={
+            "place": GOOGLE_ROY.place.model_copy(update={"latitude": 45.40, "longitude": -71.89})
+        }
+    )
+    await upsert_leads(conn, run, [near])
+    far = sighting("Plomberie Roy", source="osm", osm_id="node/3", lat=45.50, lng=-71.89)
+    assert await upsert_leads(conn, run, [far]) == UpsertResult(new=1, merged=0)
 
 
 async def test_two_osm_elements_are_two_places_even_at_one_phone(conn: Conn) -> None:
     run = await new_run(conn)
-    phone = "+18195550102"
     leads = [
-        osm_lead("Plomberie Roy", place_id="osm:node/1", phone=phone),
-        osm_lead("Toiture Roy", place_id="osm:node/2", phone=phone),
+        sighting("Plomberie Roy", source="osm", osm_id="node/1"),
+        sighting("Plomberie Roy Inc.", source="osm", osm_id="node/2"),
     ]
     assert await upsert_leads(conn, run, leads) == UpsertResult(new=2, merged=0)
 
