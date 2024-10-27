@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
   type ReactNode,
   type RefObject,
@@ -34,6 +35,7 @@ type Drag = {
   lastTime: number;
   velocity: number;
   moved: boolean;
+  onHandle: boolean;
 };
 
 function useParentHeight(ref: RefObject<HTMLElement | null>) {
@@ -79,16 +81,21 @@ export function Sheet({
     onSnapChange?.(next);
   };
 
+  const handle = useRef<HTMLButtonElement>(null);
+  const cycle = () => setSnap(snap === "full" ? "peek" : stepSnap(snap, 1));
+
+  // Pointer taps are handled here, on release, not by the button's click: the capture that keeps a
+  // drag alive when the pointer outruns the handle also retargets that click away from the button.
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     event.currentTarget.setPointerCapture(event.pointerId);
-    const now = event.timeStamp;
     drag.current = {
       startY: event.clientY,
       startHeight: height,
       lastY: event.clientY,
-      lastTime: now,
+      lastTime: event.timeStamp,
       velocity: 0,
       moved: false,
+      onHandle: event.target instanceof Node && Boolean(handle.current?.contains(event.target)),
     };
   };
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -105,13 +112,20 @@ export function Sheet({
   };
   const onPointerUp = () => {
     const state = drag.current;
-    if (state?.moved && dragHeight !== null) setSnap(releaseSnap(snap, dragHeight, state.velocity, heights));
+    drag.current = null;
+    setDragHeight(null);
+    if (!state) return;
+    if (state.moved && dragHeight !== null) setSnap(releaseSnap(snap, dragHeight, state.velocity, heights));
+    else if (!state.moved && state.onHandle) cycle();
+  };
+  const onPointerCancel = () => {
+    drag.current = null;
     setDragHeight(null);
   };
 
-  const onHandleClick = () => {
-    if (drag.current?.moved) return;
-    setSnap(snap === "full" ? "peek" : stepSnap(snap, 1));
+  /** Enter and Space: a keyboard click has detail 0; pointer clicks were handled on release. */
+  const onHandleClick = (event: MouseEvent<HTMLButtonElement>) => {
+    if (event.detail === 0) cycle();
   };
   const onHandleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     const direction = event.key === "ArrowUp" ? 1 : event.key === "ArrowDown" ? -1 : 0;
@@ -137,9 +151,10 @@ export function Sheet({
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
+        onPointerCancel={onPointerCancel}
       >
         <button
+          ref={handle}
           type="button"
           aria-label={`${label}: ${SNAP_TEXT[snap]}. Resize`}
           aria-keyshortcuts="ArrowUp ArrowDown"
