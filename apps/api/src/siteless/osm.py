@@ -2,8 +2,9 @@
 
 Query language: https://wiki.openstreetmap.org/wiki/Overpass_API/Overpass_QL. Public instances
 answer overload with HTTP 429 (rate limit) or 504 (no capacity), and a query that runs out of
-time or memory with HTTP 200 and a "runtime error" remark
-(https://dev.overpass-api.de/overpass-doc/en/preface/commons.html); all three are retried.
+time or memory, or a broken backend, with HTTP 200 and a "runtime error" in a JSON remark or an
+HTML page (https://dev.overpass-api.de/overpass-doc/en/preface/commons.html); all of these move
+the query to the next instance and are retried.
 """
 
 import asyncio

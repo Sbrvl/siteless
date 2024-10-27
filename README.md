@@ -19,7 +19,7 @@ lead shows its source, and the presence reason says which it is.
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `PLACE_SOURCE` | `auto` | `auto` (Serper with a key, else OpenStreetMap), `osm` or `serper` |
-| `OVERPASS_URL` | a public instance that allows any project | Overpass endpoint; self-host it for heavy use |
+| `OVERPASS_URL` | two public instances that allow any project | Overpass endpoints, comma-separated, tried in order; self-host for heavy use |
 
 Details, the public instances' usage policies and self-hosting: [docs/place-sources.md](docs/place-sources.md).
 
