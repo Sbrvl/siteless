@@ -181,9 +181,9 @@ async def plan_search(niche: str, where: Where, *, settings: Settings) -> Search
     if settings.llm_api_key is None:
         # A live run never guesses a plan (decision D13).
         msg = (
-            "SERPER_API_KEY is set, so runs are live and need a planning model: set LLM_API_KEY "
-            "(and LLM_BASE_URL and LLM_MODEL for a provider other than OpenAI), "
-            "or unset SERPER_API_KEY to use demo mode."
+            "Runs are live (SERPER_API_KEY or PLACE_SOURCE is set) and need a planning model: "
+            "set LLM_API_KEY (and LLM_BASE_URL and LLM_MODEL for a provider other than OpenAI), "
+            "or unset SERPER_API_KEY and PLACE_SOURCE to use demo mode."
         )
         raise PlanningError(msg)
     return await plan_with_model(

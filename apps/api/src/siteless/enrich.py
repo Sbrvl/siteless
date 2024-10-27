@@ -62,7 +62,7 @@ def score_lead(
     off-category results sink in the list instead of disappearing.
     """
     factors = [
-        _review_factor(place.review_count),
+        _review_factor(place),
         _rating_factor(place.rating),
         _phone_factor(phone),
         _category_factor(category),
@@ -79,7 +79,7 @@ def score_lead(
 
 
 def enrich(place: Place, *, niche_category: str = OTHER) -> Lead:
-    presence = classify_presence(place.website)
+    presence = classify_presence(place.website, source=place.source)
     phone = normalise_phone(place.phone, place.source_query.country)
     category = normalise_category(place.types)
     return Lead(
@@ -98,7 +98,10 @@ def _off_niche_reason(category: str, niche_category: str) -> str:
     return f"Listed as {listed}, not {wanted}, so it may not match this search."
 
 
-def _review_factor(review_count: int) -> tuple[int, str]:
+def _review_factor(place: Place) -> tuple[int, str]:
+    if place.source == "osm":
+        return 0, "OpenStreetMap has no reviews, so demand is unknown."
+    review_count = place.review_count
     if review_count <= 0:
         return 0, "No Google reviews yet, so demand is unproven."
     share = min(1.0, math.log1p(review_count) / math.log1p(_REVIEWS_FOR_FULL_POINTS))
