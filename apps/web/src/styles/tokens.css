@@ -40,7 +40,6 @@
 
   --star: #e8a317;
   --star-empty: #dadce0;
-  --focus: var(--action);
   --scrim: rgb(32 33 36 / 0.32);
 
   /* elevation: the soft two-layer maps shadow, three heights */
@@ -120,31 +119,6 @@
   --z-toast: 70;
   --z-tooltip: 80;
 
-  /* legacy names the pre-D19 screens still read, mapped onto the new palette; PR D removes them */
-  --bg: var(--surface);
-  --bg-subtle: var(--surface-2);
-  --bg-hover: var(--surface-3);
-  --bg-active: var(--surface-4);
-  --line: var(--border);
-  --line-strong: var(--border-control);
-  --line-control: var(--border-strong);
-  --text: var(--fg);
-  --text-2: var(--fg-2);
-  --text-3: var(--fg-3);
-  --ink-hover: color-mix(in srgb, var(--ink) 88%, var(--surface));
-  --ink-fg: var(--on-ink);
-  --accent: var(--lead);
-  --accent-text: var(--lead);
-  --social: var(--fg-2);
-  --won: var(--fg);
-  --danger: var(--fg);
-  --map-land: var(--surface-3);
-  --map-water: var(--surface-4);
-  --map-label: var(--fg-3);
-  --pin-stroke: var(--surface);
-  --overlay: var(--scrim);
-  --float-shadow: var(--elevation-2);
-  --menu-shadow: var(--elevation-3);
   --fs-1: 12px;
   --lh-1: 16px;
   --fs-2: 12px;
@@ -166,6 +140,35 @@
   --dur-2: var(--duration-base);
   --dur-3: var(--duration-slow);
   --ease: var(--ease-standard);
+}
+
+:root,
+.light,
+.dark {
+  /* Declared on every theme class, not only :root, so a .dark subtree inside a light page re-resolves them. */
+  --focus: var(--action);
+  /* legacy names the pre-D19 screens still read, mapped onto the new palette; PR D removes them */
+  --bg: var(--surface);
+  --bg-subtle: var(--surface-2);
+  --bg-hover: var(--surface-3);
+  --bg-active: var(--surface-4);
+  --line: var(--border);
+  --line-strong: var(--border-control);
+  --line-control: var(--border-strong);
+  --ink-hover: color-mix(in srgb, var(--ink) 88%, var(--surface));
+  --ink-fg: var(--on-ink);
+  --accent: var(--lead);
+  --accent-text: var(--lead);
+  --social: var(--fg-2);
+  --won: var(--fg);
+  --danger: var(--fg);
+  --map-land: var(--surface-3);
+  --map-water: var(--surface-4);
+  --map-label: var(--fg-3);
+  --pin-stroke: var(--surface);
+  --overlay: var(--scrim);
+  --float-shadow: var(--elevation-2);
+  --menu-shadow: var(--elevation-3);
 }
 
 @media (max-width: 760px) {

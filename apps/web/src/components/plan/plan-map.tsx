@@ -29,7 +29,7 @@ export default function PlanMap({
   const { resolvedTheme } = useTheme();
   const theme = resolvedTheme === "dark" ? "dark" : "light";
   const colors = useMemo(
-    () => ({ ink: cssVar("--ink"), fg2: cssVar("--text-2"), bg: cssVar("--bg") }),
+    () => ({ ink: cssVar("--ink"), fg2: cssVar("--fg-2"), bg: cssVar("--bg") }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the tokens change with the theme class
     [theme],
   );

@@ -55,7 +55,7 @@ export default function LeadMap({
       accent: cssVar("--accent"),
       bg: cssVar("--bg"),
       ink: cssVar("--ink"),
-      site: cssVar("--text-3"),
+      site: cssVar("--fg-3"),
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the tokens change with the theme class
     [theme],
