@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { renderInApp } from "@/test/render";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
@@ -20,7 +21,7 @@ function Runs() {
 
 describe("Drawer", () => {
   it("is a named, described modal dialog that closes with Esc and returns focus", async () => {
-    render(<Runs />);
+    renderInApp(<Runs />);
     const opener = screen.getByRole("button", { name: "Runs" });
     await userEvent.click(opener);
     const dialog = screen.getByRole("dialog", { name: "Runs" });
@@ -31,7 +32,7 @@ describe("Drawer", () => {
   });
 
   it("closes from its Close button", async () => {
-    render(<Runs />);
+    renderInApp(<Runs />);
     await userEvent.click(screen.getByRole("button", { name: "Runs" }));
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
