@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorState } from "@/components/states/error-state";
+import { ErrorState } from "@/components/ui/error-state";
 import { Button } from "@/components/ui/button";
 import { useHealth } from "@/lib/api/queries";
 

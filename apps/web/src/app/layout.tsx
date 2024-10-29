@@ -1,23 +1,13 @@
 import type { Metadata } from "next";
 import { ThemeProvider } from "next-themes";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { AppShell } from "@/components/shell/app-shell";
 import "./globals.css";
 
-// next/font downloads the files at build time and serves them from this origin: no runtime font requests.
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500"],
-  display: "swap",
-});
+// next/font downloads Inter at build time and serves it from this origin: no runtime font requests.
+// No weight list: the variable font carries every weight in one file.
+const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext"], display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "siteless", template: "%s · siteless" },
@@ -27,7 +17,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // next-themes sets the theme class before paint, so the server markup differs on purpose.
-    <html lang="en" suppressHydrationWarning className={`${plexSans.variable} ${plexMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={inter.variable}>
       <body>
         <a
           href="#main"

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { ErrorState } from "@/components/states/error-state";
+import { ErrorState } from "@/components/ui/error-state";
 import { SkeletonRows } from "@/components/states/skeleton-rows";
 import { Button } from "@/components/ui/button";
 import type { Lead } from "@/lib/api/client";
