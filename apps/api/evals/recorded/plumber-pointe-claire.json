@@ -1,0 +1,87 @@
+{
+  "draft": {
+    "country": "CA",
+    "niche_en": "plumber",
+    "sub_niches": [
+      {
+        "text": "plumber",
+        "language": "en"
+      },
+      {
+        "text": "plombier",
+        "language": "fr"
+      },
+      {
+        "text": "emergency plumber",
+        "language": "en"
+      },
+      {
+        "text": "plombier urgence",
+        "language": "fr"
+      },
+      {
+        "text": "drain cleaning",
+        "language": "en"
+      },
+      {
+        "text": "débouchage de drain",
+        "language": "fr"
+      },
+      {
+        "text": "plumbers",
+        "language": "en"
+      },
+      {
+        "text": "Home Depot",
+        "language": "en"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Pointe-Claire",
+        "region": "QC",
+        "lat": 45.4486,
+        "lng": -73.8167,
+        "radius_km": 4
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "plumber",
+        "language": "en"
+      },
+      {
+        "text": "plombier",
+        "language": "fr"
+      },
+      {
+        "text": "emergency plumber",
+        "language": "en"
+      },
+      {
+        "text": "plombier urgence",
+        "language": "fr"
+      },
+      {
+        "text": "drain cleaning",
+        "language": "en"
+      },
+      {
+        "text": "débouchage de drain",
+        "language": "fr"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "plumbers",
+        "reason": "Plural of \"plumber\"; returns the same places."
+      },
+      {
+        "text": "Home Depot",
+        "reason": "A hardware store chain, not a plumbing business."
+      }
+    ]
+  }
+}

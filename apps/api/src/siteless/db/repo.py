@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from typing import Any
 from uuid import UUID
 
+from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
 from siteless.db.pool import Conn
@@ -22,17 +23,24 @@ REFRESH = """
     website = coalesce(%(website)s, places.website), types = %(types)s,
     presence = %(presence)s, signals = %(signals)s,
     category = %(category)s, rating = %(rating)s, review_count = %(review_count)s,
-    score = %(score)s, reasons = %(reasons)s, last_seen_at = now()
+    score = %(score)s, reasons = %(reasons)s,
+    thumbnail_url = coalesce(%(thumbnail_url)s, places.thumbnail_url),
+    opening_hours = coalesce(%(opening_hours)s, places.opening_hours),
+    price_level = coalesce(%(price_level)s, places.price_level),
+    description = coalesce(%(description)s, places.description),
+    last_seen_at = now()
 """
 
 UPDATE_PLACE = f"UPDATE places SET {REFRESH} WHERE id = %(id)s"  # noqa: S608 (constant)
 
 INSERT_PLACE = f"""
 INSERT INTO places (place_id, cid, name, address, city, region, country, lat, lng, phone,
-    phone_e164, website, types, presence, signals, category, rating, review_count, score, reasons)
+    phone_e164, website, types, presence, signals, category, rating, review_count, score, reasons,
+    thumbnail_url, opening_hours, price_level, description)
 VALUES (%(place_id)s, %(cid)s, %(name)s, %(address)s, %(city)s, %(region)s, %(country)s,
     %(lat)s, %(lng)s, %(phone)s, %(phone_e164)s, %(website)s, %(types)s, %(presence)s,
-    %(signals)s, %(category)s, %(rating)s, %(review_count)s, %(score)s, %(reasons)s)
+    %(signals)s, %(category)s, %(rating)s, %(review_count)s, %(score)s, %(reasons)s,
+    %(thumbnail_url)s, %(opening_hours)s, %(price_level)s, %(description)s)
 ON CONFLICT (place_id) DO UPDATE SET {REFRESH}
 RETURNING id, xmax = 0 AS inserted
 """  # noqa: S608 (constant)
@@ -99,6 +107,10 @@ def lead_params(lead: Lead) -> dict[str, Any]:
         "review_count": place.review_count,
         "score": lead.score.score,
         "reasons": list(lead.score.reasons),
+        "thumbnail_url": place.thumbnail_url,
+        "opening_hours": None if place.opening_hours is None else Jsonb(place.opening_hours),
+        "price_level": place.price_level,
+        "description": place.description,
         "threshold": SIMILARITY_THRESHOLD,
     }
 

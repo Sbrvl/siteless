@@ -368,7 +368,7 @@
     color: var(--fg);
   }
   .presence.none .icon {
-    color: var(--accent-text);
+    color: var(--lead);
   }
   .presence.social {
     color: var(--fg-2);
@@ -407,7 +407,7 @@
     color: var(--won);
     font-weight: 500;
   }
-  .tstatus.skipped {
+  .tstatus.lost {
     color: var(--fg-3);
   }
   .tag {
@@ -442,7 +442,7 @@
     font-weight: 500;
   }
   .runstatus.live .dot {
-    background: var(--accent);
+    background: var(--action);
   }
   .runstatus.failed {
     color: var(--danger);
@@ -460,7 +460,7 @@
   .progress i {
     display: block;
     height: 100%;
-    background: var(--accent);
+    background: var(--action);
     transition: width var(--dur-3) var(--ease);
   }
 
@@ -897,7 +897,7 @@
     display: inline-block;
     width: 2px;
     height: 12px;
-    background: var(--accent);
+    background: var(--lead);
     vertical-align: -2px;
     margin-right: 6px;
   }
@@ -967,33 +967,6 @@
     gap: 6px;
     align-items: center;
   }
-  .map-ctrl {
-    position: absolute;
-    right: 12px;
-    bottom: 32px;
-    display: grid;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-2);
-    background: var(--bg);
-    overflow: hidden;
-    box-shadow: var(--float-shadow);
-    z-index: 1;
-  }
-  .map-ctrl button {
-    width: 32px;
-    height: 32px;
-    border: 0;
-    background: var(--bg);
-    color: var(--fg-2);
-    font: 400 16px/1 var(--font-mono);
-    cursor: pointer;
-  }
-  .map-ctrl button:hover {
-    background: var(--bg-hover);
-  }
-  .map-ctrl button + button {
-    border-top: 1px solid var(--line);
-  }
   .map-attr {
     position: absolute;
     right: 8px;
@@ -1012,11 +985,23 @@
     display: inline-block;
   }
   .lg-pin.none {
-    background: var(--accent);
+    background: var(--lead);
   }
   .lg-pin.social {
-    border: 2px solid var(--accent);
+    border: 2px solid var(--lead);
     background: var(--bg);
+  }
+  .lg-pin.site {
+    width: 7px;
+    height: 7px;
+    background: var(--fg-3);
+  }
+  .lg-density {
+    width: 14px;
+    height: 9px;
+    border-radius: 5px;
+    display: inline-block;
+    background: radial-gradient(color-mix(in srgb, var(--lead) 60%, transparent), transparent 75%);
   }
   .lg-run {
     width: 7px;
@@ -1025,7 +1010,7 @@
     display: inline-block;
   }
   .lg-run.live {
-    background: var(--accent);
+    background: var(--action);
   }
   .lg-area {
     width: 12px;
@@ -1033,6 +1018,248 @@
     border-radius: 50%;
     border: 1px dashed var(--ink);
     display: inline-block;
+  }
+
+  /* ---------- Map engine chrome: layers, controls, legend, hover card (components/map) ---------- */
+  .map-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: var(--bg);
+    color: var(--fg-2);
+    cursor: pointer;
+    transition: background var(--dur-1) var(--ease);
+  }
+  .map-btn:hover {
+    background: var(--bg-hover);
+  }
+  .map-btn:focus-visible,
+  .map-style:focus-visible {
+    outline: 2px solid var(--action);
+    outline-offset: -2px;
+  }
+  .map-btn[aria-disabled="true"] {
+    color: var(--fg-3);
+  }
+  .map-btns {
+    display: grid;
+    border-radius: 8px;
+    background: var(--bg);
+    box-shadow: var(--map-shadow);
+    overflow: hidden;
+  }
+  .map-btns .map-btn + .map-btn {
+    border-top: 1px solid var(--line);
+  }
+  .compass {
+    display: grid;
+    transition: transform var(--dur-1) var(--ease);
+  }
+  .map-corner {
+    position: absolute;
+    right: 12px;
+    bottom: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .map-corner > * {
+    pointer-events: auto;
+  }
+  .map-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .map-scale {
+    display: grid;
+    justify-items: end;
+    font-size: var(--fs-1);
+    color: var(--fg-2);
+    text-shadow:
+      0 0 2px var(--bg),
+      0 0 2px var(--bg);
+  }
+  .map-scale i {
+    display: block;
+    height: 5px;
+    border: 1.5px solid var(--fg-2);
+    border-top: 0;
+  }
+  .map-corner .map-legend {
+    position: static;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    box-shadow: var(--map-shadow);
+  }
+  .map-layers {
+    position: absolute;
+    left: calc(var(--pane-w) + 12px);
+    bottom: 48px;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .map-layers-btn {
+    width: auto;
+    grid-auto-flow: column;
+    gap: 6px;
+    padding: 0 14px 0 12px;
+    border-radius: 8px;
+    box-shadow: var(--map-shadow);
+    font: 500 var(--fs-3) / 1 var(--font-sans);
+    color: var(--fg);
+  }
+  .map-layers-btn[aria-expanded="true"] {
+    color: var(--action);
+  }
+  .map-layers-menu {
+    display: grid;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--bg);
+    box-shadow: var(--map-shadow);
+    font-size: var(--fs-3);
+  }
+  .map-styles {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .map-style {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    border: 0;
+    border-radius: 8px;
+    padding: 2px;
+    background: none;
+    color: var(--fg-2);
+    font: 500 var(--fs-2) / 1.2 var(--font-sans);
+    cursor: pointer;
+  }
+  .map-style[aria-checked="true"] {
+    color: var(--action);
+  }
+  .map-swatch {
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+    border: 2px solid var(--line);
+  }
+  .map-style[aria-checked="true"] .map-swatch {
+    border-color: var(--action);
+  }
+  /* each swatch is a tiny drawing of its basemap: ground, a park, water and a road */
+  .map-swatch.default {
+    background:
+      linear-gradient(160deg, transparent 58%, #cfdde8 58%),
+      linear-gradient(20deg, transparent 46%, #e2d9c2 46% 52%, transparent 52%),
+      radial-gradient(circle at 28% 30%, #dfecd9 0 30%, transparent 31%), #f5f3ef;
+  }
+  .map-swatch.bright {
+    background:
+      linear-gradient(160deg, transparent 58%, #8fc3ec 58%),
+      linear-gradient(20deg, transparent 46%, #f8c96b 46% 52%, transparent 52%),
+      radial-gradient(circle at 28% 30%, #b9dea6 0 30%, transparent 31%), #f2efe9;
+  }
+  .map-swatch.dark {
+    background:
+      linear-gradient(160deg, transparent 58%, #1f2a35 58%),
+      linear-gradient(20deg, transparent 46%, #3b3934 46% 52%, transparent 52%),
+      radial-gradient(circle at 28% 30%, #232b25 0 30%, transparent 31%), #1f2023;
+  }
+  .map-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    color: var(--fg);
+    cursor: pointer;
+  }
+  .map-toggle input {
+    accent-color: var(--action);
+    width: 15px;
+    height: 15px;
+  }
+  .map-hover {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    display: grid;
+    gap: 2px;
+    max-width: 240px;
+    margin: -50px 0 0 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--bg);
+    box-shadow: var(--map-shadow);
+    font-size: var(--fs-2);
+    color: var(--fg-2);
+    pointer-events: none;
+    translate: -50% -100%;
+    white-space: nowrap;
+  }
+  .map-hover.site {
+    margin-top: -10px;
+  }
+  .map-hover b {
+    font-size: var(--fs-3);
+    font-weight: 600;
+    color: var(--fg);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .star {
+    color: var(--star);
+  }
+  .lead-text {
+    color: var(--lead);
+    font-weight: 600;
+  }
+  .map-hint {
+    position: absolute;
+    top: 12px;
+    left: calc(var(--pane-w) + (100% - var(--pane-w)) / 2);
+    translate: -50% 0;
+    z-index: 2;
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--bg);
+    box-shadow: var(--map-shadow);
+    font-size: var(--fs-3);
+    color: var(--fg);
+  }
+  .map-loading {
+    position: absolute;
+    inset: 0;
+    background: var(--map-land);
+  }
+  .map-failed {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
+    padding: 24px;
+    padding-left: calc(var(--pane-w) + 24px);
+    background: var(--map-land);
+    color: var(--fg-2);
+    text-align: center;
   }
 
   /* world map */
@@ -1055,7 +1282,7 @@
     fill: var(--ink);
   }
   .run-mark-live {
-    fill: var(--accent);
+    fill: var(--action);
   }
   .run-label {
     fill: var(--fg);
@@ -1080,7 +1307,7 @@
     text-decoration: underline;
   }
   .run-link:focus-visible rect {
-    stroke: var(--accent);
+    stroke: var(--action);
     stroke-width: 2px;
   }
 
@@ -1741,9 +1968,37 @@
     left: 12px;
     max-width: calc(100% - 24px);
   }
+  /* On a phone the sheet covers the bottom: zoom is a pinch, and layers and locate move up top. */
   .map-legend,
-  .map-ctrl {
+  .map-zoom,
+  .map-scale,
+  .map-hover {
     display: none;
+  }
+  .map-corner {
+    top: 56px;
+    bottom: auto;
+  }
+  /* Beside compass and locate, so the buttons stay above even the tallest sheet's edge. */
+  .map-layers {
+    left: auto;
+    right: 60px;
+    top: 56px;
+    bottom: auto;
+  }
+  .map-layers-menu {
+    position: fixed;
+    top: 100px;
+    left: 12px;
+    right: 12px;
+    z-index: 40;
+  }
+  .map-layers-btn span {
+    display: none;
+  }
+  .map-layers-btn {
+    width: 40px;
+    padding: 0;
   }
   .map-attr {
     bottom: auto;
@@ -1819,7 +2074,7 @@
 
 @keyframes arrived-bar {
   from {
-    box-shadow: inset 2px 0 0 var(--accent);
+    box-shadow: inset 2px 0 0 var(--lead);
   }
   to {
     box-shadow: inset 2px 0 0 transparent;
@@ -1883,11 +2138,38 @@
   }
   .res.arrived {
     animation: none;
-    box-shadow: inset 2px 0 0 var(--accent);
+    box-shadow: inset 2px 0 0 var(--lead);
   }
   *,
   *::before,
   *::after {
     transition-duration: 0ms !important;
+  }
+}
+
+/*
+ * MapLibre's attribution, in the app's colours in both themes. Outside @layer on purpose: MapLibre's
+ * own stylesheet is unlayered, and unlayered rules beat every layer.
+ */
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib,
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  color: var(--fg-3);
+  font-size: 10px;
+}
+.maplibregl-map .maplibregl-ctrl-attrib a {
+  color: var(--fg-3);
+}
+.dark .maplibregl-map .maplibregl-ctrl-attrib-button {
+  background-color: transparent;
+  filter: invert(1);
+}
+@media (max-width: 760px) {
+  /* The sheet covers the bottom right, so the credit sits just above its top edge, on the left. */
+  .maplibregl-map .maplibregl-ctrl-bottom-right {
+    right: auto;
+    left: 0;
+    bottom: calc(var(--sheet-h, 56%) + 4px);
+    max-width: calc(100% - 12px);
   }
 }

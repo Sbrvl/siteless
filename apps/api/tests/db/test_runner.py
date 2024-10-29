@@ -23,7 +23,7 @@ from siteless.db.queue import (
     get_run,
     request_cancel,
 )
-from siteless.models import Presence
+from siteless.models import Area, Presence
 from siteless.planner import City, SearchPlan, Term, recorded_plan
 from siteless.runner import RunDeps, execute_run, serper_client
 from siteless.serper import MemoryCache, SerperClient
@@ -406,3 +406,41 @@ async def expire_lease(conn: Conn, run_id: UUID) -> None:
 async def _runs(conn: Conn) -> list[UUID]:
     cursor = await conn.execute("SELECT id FROM runs ORDER BY created_at, id")
     return [row[0] for row in await cursor.fetchall()]
+
+
+async def test_an_area_run_searches_around_the_circle_and_stores_the_area_name(
+    conn: Conn, live_deps: MakeDeps
+) -> None:
+    sent: list[dict[str, object]] = []
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        sent.append(json.loads(request.content))
+        place = {
+            "title": "Elektro Fiktiv",
+            "address": "1 Fiktivstraße, 10999 Berlin",
+            "placeId": "ChIJsyntheticArea1",
+            "thumbnailUrl": "https://lh3.googleusercontent.com/p/synthetic",
+            "openingHours": {"Monday": "8 AM-6 PM"},
+        }
+        return httpx2.Response(200, json={"places": [place], "credits": 3})
+
+    area = Area(lat=52.4986, lng=13.403, radius_km=2)
+    plan = SearchPlan(
+        niche="Elektriker",
+        region="Kreuzberg",
+        country="DE",
+        sub_niches=[Term(text="Elektriker", language="de")],
+        cities=[City(name="Kreuzberg", region="", lat=area.lat, lng=area.lng, radius_km=2)],
+        dropped=[],
+        area=area,
+    )
+    await enqueue(conn, plan)
+    assert await work_once(live_deps(handle))
+
+    assert sent == [
+        {"q": "Elektriker", "gl": "de", "hl": "en", "page": 1, "ll": "@52.498600,13.403000,14z"}
+    ]
+    (lead,) = await run_leads(conn, (await _runs(conn))[0])
+    assert (lead.city, lead.country) == ("Kreuzberg", "DE")
+    assert lead.opening_hours == {"Monday": "8 AM-6 PM"}
+    assert lead.has_photo

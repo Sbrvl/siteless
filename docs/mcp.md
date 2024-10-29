@@ -27,8 +27,10 @@ nothing. Settings come from the repository's `.env`, as for the API.
 | --- | --- | --- |
 | `plan_leads` | `niche` (e.g. `"plumber"`), `region` (e.g. `"Montreal"`) | `plan_id`, mode (`demo` or `live`), sub-niches, cities, every query, the cost `estimate` (queries, credits, USD) and the server cap. **Spends no search credits.** |
 | `find_leads` | `plan_id`, `max_usd` (a positive number) | `run_id` and status `queued`. Refused when the estimate is above `max_usd` or above the server's `RUN_MAX_USD`. Poll `get_run` until the status is `done`, `failed`, `cancelled` or `capped`; on anything but `done`, report the `error` and the leads found so far. |
-| `get_run` | `run_id` | Status, error, progress (queries done and total, leads, how many have no website or only a social page), cost so far, and the 10 best leads: name, presence, score, reasons, phone, city. |
+| `get_run` | `run_id` | Status, error, progress (queries done and total, leads, how many have no website or only a social page), cost so far, and the 10 best leads: place id, name, presence, score, reasons, phone, city. |
 | `export_run` | `run_id`, `format` (`csv`, `hubspot` or `json`; default `csv`) | The export as text, plus a `download_url` on the API. Exports over 50,000 characters return only the `download_url`, to keep them out of the conversation. |
+| `get_pipeline` | optional `list_name` (any case), `presence` (`none`, `social_only`, or `any` to include places with a website; leads only by default), `q` (text in the name, city or address) | Every status (`new`, `contacted`, `meeting`, `won`, `lost`) with its count and up to 10 places: id, name, city, presence, score, phone, follow-up date. Soonest follow-up first, then best score. An unknown list name is an error that names the lists there are. |
+| `add_to_list` | `list_name` (1 to 80 characters), `place_ids` (1 to 500, from `get_run` or `get_pipeline`) | The list's id and name, whether it was `created` (no list had that name in any case), the ids `added`, those `already_on_list`, and the new `place_count`. Unknown place ids are an error naming them, and nothing is added. |
 
 The server's instructions and the tool descriptions tell the model to call `plan_leads` first,
 show you the estimate, and call `find_leads` only once you agree.

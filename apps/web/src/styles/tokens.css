@@ -157,8 +157,6 @@
   --line-control: var(--border-strong);
   --ink-hover: color-mix(in srgb, var(--ink) 88%, var(--surface));
   --ink-fg: var(--on-ink);
-  --accent: var(--lead);
-  --accent-text: var(--lead);
   --social: var(--fg-2);
   --won: var(--fg);
   --danger: var(--fg);
@@ -169,6 +167,7 @@
   --overlay: var(--scrim);
   --float-shadow: var(--elevation-2);
   --menu-shadow: var(--elevation-3);
+  --map-shadow: var(--elevation-2);
 }
 
 @media (max-width: 760px) {
@@ -235,7 +234,6 @@
   --color-line-strong: var(--border-control);
   --color-control: var(--border-strong);
   --color-ink-fg: var(--on-ink);
-  --color-accent: var(--lead);
   --color-social: var(--fg-2);
   --color-won: var(--fg);
   --color-danger: var(--fg);

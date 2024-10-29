@@ -1,50 +1,20 @@
 """The HTTP API over a real Postgres, driven in-process through the ASGI transport."""
 
 import json
-from collections.abc import AsyncIterator, Callable
-from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from collections.abc import AsyncIterator
 from typing import Any
 
 import httpx2
 import pytest
-from psycopg_pool import AsyncConnectionPool
+from conftest import ClientFactory
 
-from siteless.api import create_app
 from siteless.db import queue
+from siteless.db.places import encode_cursor
 from siteless.db.pool import Conn
-from siteless.runner import RunDeps, serper_client
-from siteless.settings import Settings
+from siteless.runner import RunDeps
 from siteless.worker import work_once
 
 TOKEN = "t" * 40
-type ClientFactory = Callable[..., AbstractAsyncContextManager[httpx2.AsyncClient]]
-
-
-@pytest.fixture
-def api(conninfo: str) -> ClientFactory:
-    @asynccontextmanager
-    async def open_client(**overrides: Any) -> AsyncIterator[httpx2.AsyncClient]:
-        settings = {"database_url": conninfo, "serper_api_key": None, **overrides}
-        app = create_app(Settings(**settings))
-        async with app.router.lifespan_context(app):
-            transport = httpx2.ASGITransport(app=app)
-            async with httpx2.AsyncClient(transport=transport, base_url="http://test") as client:
-                yield client
-
-    return open_client
-
-
-@pytest.fixture
-async def client(api: ClientFactory, conn: Conn) -> AsyncIterator[httpx2.AsyncClient]:
-    async with api() as opened:
-        yield opened
-
-
-@pytest.fixture
-async def worker(pool: AsyncConnectionPool[Conn], conninfo: str) -> AsyncIterator[RunDeps]:
-    settings = Settings(database_url=conninfo, serper_api_key=None)
-    async with serper_client(settings, pool) as serper:
-        yield RunDeps(pool=pool, serper=serper, settings=settings, worker_id="w1", paid=False)
 
 
 async def finished_run(client: httpx2.AsyncClient, worker: RunDeps) -> dict[str, Any]:
@@ -221,7 +191,7 @@ async def test_a_run_without_leads_has_no_center(client: httpx2.AsyncClient) -> 
     assert run["counts"] == {"none": 0, "social_only": 0, "won": 0}
 
 
-async def test_bulk_status_updates_the_places_that_exist(
+async def test_bulk_status_updates_the_places_that_exist_and_reads_skipped_as_lost(
     client: httpx2.AsyncClient, worker: RunDeps
 ) -> None:
     run = await finished_run(client, worker)
@@ -230,11 +200,11 @@ async def test_bulk_status_updates_the_places_that_exist(
     response = await client.patch("/places", json=body)
     assert response.status_code == 200, response.text
     assert sorted(p["id"] for p in response.json()) == sorted([first["id"], second["id"]])
-    assert {p["status"] for p in response.json()} == {"skipped"}
+    assert {p["status"] for p in response.json()} == {"lost"}
     after = {p["id"]: p["status"] for p in (await client.get(f"/runs/{run['id']}/leads")).json()}
     assert (after[first["id"]], after[second["id"]], after[untouched["id"]]) == (
-        "skipped",
-        "skipped",
+        "lost",
+        "lost",
         "new",
     )
 
@@ -307,3 +277,204 @@ async def test_rerun_of_a_run_without_a_stored_plan_is_a_conflict(
     response = await client.post(f"/runs/{run_id}/rerun")
     assert response.status_code == 409
     assert "POST /plans" in response.json()["detail"]
+
+
+JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 32
+PHOTO_URL = "https://lh3.googleusercontent.com/p/AF1Qsynthetic"
+
+
+async def places(client: httpx2.AsyncClient, **params: Any) -> dict[str, Any]:
+    response = await client.get("/places", params=params)
+    assert response.status_code == 200, response.text
+    body: dict[str, Any] = response.json()
+    return body
+
+
+async def test_places_across_runs_with_counts(client: httpx2.AsyncClient, worker: RunDeps) -> None:
+    await finished_run(client, worker)
+
+    leads = await places(client)
+    everything = await places(client, presence="any", limit=500)
+
+    assert leads["places"]
+    assert {place["presence"] for place in leads["places"]} <= {"none", "social_only"}
+    assert leads["counts"]["total"] == len(leads["places"])
+    assert leads["counts"]["presence"]["has_site"] == 0
+    assert everything["counts"]["total"] == len(everything["places"]) > len(leads["places"])
+    assert leads["counts"]["status"]["new"] == leads["counts"]["total"]
+    scores = [place["score"] for place in leads["places"]]
+    assert scores == sorted(scores, reverse=True)
+    assert "thumbnail_url" not in leads["places"][0]
+    assert leads["places"][0]["has_photo"] is False
+
+
+async def test_pages_follow_the_cursor(client: httpx2.AsyncClient, worker: RunDeps) -> None:
+    await finished_run(client, worker)
+    first = await places(client, presence="any", sort="name", limit=3)
+    second = await places(client, presence="any", sort="name", limit=3, cursor=first["next_cursor"])
+    every = await places(client, presence="any", sort="name", limit=6)
+
+    assert [p["id"] for p in first["places"] + second["places"]] == [
+        p["id"] for p in every["places"]
+    ]
+    assert first["counts"] == second["counts"]
+
+
+async def test_bbox_and_status_filters(client: httpx2.AsyncClient, worker: RunDeps) -> None:
+    await finished_run(client, worker)
+    laval = await places(client, bbox="-73.95,45.50,-73.55,45.72", presence="any")
+    tokyo = await places(client, bbox="139.5,35.5,140.0,35.9")
+    some = laval["places"][0]
+    await client.patch(f"/places/{some['id']}", json={"status": "contacted"})
+    contacted = await places(client, status="contacted", presence="any")
+
+    assert laval["places"]
+    assert tokyo == {"places": [], "next_cursor": None, "counts": tokyo["counts"]}
+    assert tokyo["counts"]["total"] == 0
+    assert [p["id"] for p in contacted["places"]] == [some["id"]]
+    assert contacted["counts"]["status"] == {
+        "new": 0,
+        "contacted": 1,
+        "meeting": 0,
+        "won": 0,
+        "lost": 0,
+    }
+
+
+async def test_places_filter_by_list_and_read_skipped_as_lost(
+    client: httpx2.AsyncClient, worker: RunDeps
+) -> None:
+    await finished_run(client, worker)
+    first, second = (await places(client, presence="any", sort="name", limit=2))["places"]
+    await client.patch(f"/places/{first['id']}", json={"status": "lost"})
+    skipped = await places(client, status="skipped", presence="any")
+    assert [p["id"] for p in skipped["places"]] == [first["id"]]
+    saved = (await client.post("/lists", json={"name": "To call"})).json()
+    await client.post(f"/lists/{saved['id']}/places", json={"ids": [second["id"]]})
+    on_list = await places(client, list_id=saved["id"], presence="any")
+    assert [p["id"] for p in on_list["places"]] == [second["id"]]
+    assert on_list["counts"]["total"] == 1
+
+
+@pytest.mark.parametrize(
+    ("params", "message"),
+    [
+        ({"bbox": "1,2,3"}, "bbox must be 4 numbers"),
+        ({"bbox": "a,b,c,d"}, "bbox must be 4 numbers"),
+        ({"bbox": "-200,0,10,10"}, "bbox is out of range"),
+        ({"bbox": "0,10,1,5"}, "above north"),
+        ({"sort": "distance"}, "needs near"),
+        ({"sort": "distance", "near": "95,0"}, "near is out of range"),
+        ({"cursor": "garbage"}, "leave it out"),
+        ({"cursor": encode_cursor("score", None, "abc", 1)}, "leave it out"),
+        ({"cursor": encode_cursor("rating", None, 1e300, 1)}, "leave it out"),
+    ],
+)
+async def test_bad_parameters_say_what_to_change(
+    client: httpx2.AsyncClient, params: dict[str, str], message: str
+) -> None:
+    response = await client.get("/places", params=params)
+    assert response.status_code == 422
+    assert message in response.json()["detail"]
+
+
+async def test_place_detail_lists_its_runs(client: httpx2.AsyncClient, worker: RunDeps) -> None:
+    run = await finished_run(client, worker)
+    some = (await places(client))["places"][0]
+
+    detail = await client.get(f"/places/{some['id']}")
+
+    assert detail.status_code == 200
+    assert detail.json()["name"] == some["name"]
+    assert [r["run_id"] for r in detail.json()["runs"]] == [run["id"]]
+    assert detail.json()["runs"][0]["run_status"] == "done"
+    missing = await client.get("/places/999999")
+    assert (missing.status_code, missing.json()["detail"]) == (404, "No place 999999")
+
+
+@pytest.fixture
+def photo_calls() -> list[str]:
+    return []
+
+
+@pytest.fixture
+async def photo_client(
+    api: ClientFactory, conn: Conn, photo_calls: list[str]
+) -> AsyncIterator[httpx2.AsyncClient]:
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        photo_calls.append(str(request.url))
+        return httpx2.Response(200, content=JPEG, headers={"content-type": "image/jpeg"})
+
+    async with api(photo_transport=httpx2.MockTransport(handler)) as client:
+        yield client
+
+
+async def test_photo_is_proxied_and_cached(
+    photo_client: httpx2.AsyncClient, conn: Conn, worker: RunDeps, photo_calls: list[str]
+) -> None:
+    await finished_run(photo_client, worker)
+    some = (await places(photo_client))["places"][0]
+    await conn.execute(
+        "UPDATE places SET thumbnail_url = %s WHERE id = %s", (PHOTO_URL, some["id"])
+    )
+
+    first = await photo_client.get(f"/places/{some['id']}/photo")
+    second = await photo_client.get(f"/places/{some['id']}/photo")
+
+    assert first.status_code == second.status_code == 200
+    assert (first.content, first.headers["content-type"]) == (JPEG, "image/jpeg")
+    assert first.headers["x-content-type-options"] == "nosniff"
+    assert photo_calls == [PHOTO_URL]
+
+
+async def test_no_photo_is_404(
+    photo_client: httpx2.AsyncClient, worker: RunDeps, photo_calls: list[str]
+) -> None:
+    await finished_run(photo_client, worker)
+    some = (await places(photo_client))["places"][0]
+
+    response = await photo_client.get(f"/places/{some['id']}/photo")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == f"No photo for place {some['id']}"
+    assert photo_calls == []
+
+
+async def test_an_area_plan_in_demo_mode_runs_the_recorded_city(
+    client: httpx2.AsyncClient, worker: RunDeps
+) -> None:
+    area = {"lat": 45.60, "lng": -73.71, "radius_km": 3}
+    plan = await client.post("/plans", json={"niche": "plumber", "area": area})
+    assert plan.status_code == 201, plan.text
+    assert [c["name"] for c in plan.json()["plan"]["cities"]] == ["Laval"]
+    assert plan.json()["region"] == "Laval"
+    run = (await client.post("/runs", json={"plan_id": plan.json()["id"]})).json()
+    assert await work_once(worker)
+    assert (await client.get(f"/runs/{run['id']}/leads")).json()
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"niche": "plumber"},
+        {
+            "niche": "plumber",
+            "region": "Laval",
+            "area": {"lat": 45.6, "lng": -73.7, "radius_km": 3},
+        },
+        {"niche": "plumber", "area": {"lat": 45.6, "lng": -73.7, "radius_km": 0.2}},
+        {"niche": "plumber", "area": {"lat": 45.6, "lng": -73.7, "radius_km": 51}},
+        {"niche": "plumber", "area": {"lat": 91, "lng": -73.7, "radius_km": 3}},
+    ],
+)
+async def test_a_plan_needs_exactly_one_valid_place(
+    client: httpx2.AsyncClient, body: dict[str, Any]
+) -> None:
+    assert (await client.post("/plans", json=body)).status_code == 422
+
+
+async def test_a_demo_area_far_from_the_recordings_is_refused(client: httpx2.AsyncClient) -> None:
+    area = {"lat": 35.68, "lng": 139.76, "radius_km": 5}
+    response = await client.post("/plans", json={"niche": "plumber", "area": area})
+    assert response.status_code == 422
+    assert "Demo mode has no recorded plan" in response.json()["detail"]

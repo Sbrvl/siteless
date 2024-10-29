@@ -1,16 +1,16 @@
-"""Plans, runs, leads, exports, lead triage and health."""
+"""Plans, runs, leads, the places explorer, exports, lead triage and health."""
 
 from importlib.metadata import version
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
-from pydantic import BeforeValidator, Field
+from pydantic import BeforeValidator, Field, ValidationError
 
 from siteless import service
-from siteless.api.deps import ConnDep, SettingsDep
+from siteless.api.deps import ConnDep, HttpDep, PoolDep, SettingsDep
 from siteless.api.schemas import (
-    BulkStatusUpdate,
+    BulkPlaceUpdate,
     DemoSearch,
     Health,
     Keys,
@@ -19,15 +19,27 @@ from siteless.api.schemas import (
     PlanRequest,
     RunOut,
     RunRequest,
+    StatusInput,
 )
 from siteless.db import leads as lead_store
+from siteless.db import places as place_store
 from siteless.db import queue
-from siteless.db.leads import LeadRow, LeadSort, PlaceRow, RunSummary
+from siteless.db.leads import LeadRow, LeadSort, PlaceChanges, PlaceRow, RunSummary
+from siteless.db.places import (
+    BBox,
+    Near,
+    PlaceDetail,
+    PlaceFilters,
+    PlaceSort,
+    PlacesPage,
+    PresenceFilter,
+)
 from siteless.db.plans import StoredPlan
 from siteless.db.pool import Conn
 from siteless.db.queue import Run
 from siteless.exporters import EXPORTS, ExportFormat
 from siteless.models import Presence
+from siteless.photos import place_photo
 from siteless.planner import PlanningError, recorded_searches
 
 
@@ -73,9 +85,10 @@ async def health(settings: SettingsDep) -> Health:
 
 @router.post("/plans", status_code=status.HTTP_201_CREATED, tags=["plans"])
 async def create_plan(body: PlanRequest, settings: SettingsDep, conn: ConnDep) -> StoredPlan:
-    """Plan and price a search. Spends no Serper credits."""
+    """Plan and price a search of a named region or of an area on the map. Spends no Serper
+    credits."""
     try:
-        return await service.make_plan(conn, settings, body.niche, body.region)
+        return await service.make_plan(conn, settings, body.niche, body.where)
     except PlanningError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
 
@@ -159,18 +172,137 @@ async def export_run(
     return Response(body, media_type=media_type, headers={"Content-Disposition": disposition})
 
 
-@router.patch("/places", tags=["leads"])
-async def update_places(body: BulkStatusUpdate, conn: ConnDep) -> list[PlaceRow]:
-    """Set the status of many places at once; returns the updated ones, unknown ids ignored."""
-    return await lead_store.update_statuses(conn, body.ids, body.status)
+def _numbers(text: str, count: int, name: str, example: str) -> list[float]:
+    parts = text.split(",")
+    try:
+        numbers = [float(part) for part in parts]
+    except ValueError:
+        numbers = []
+    if len(numbers) != count:
+        msg = f"{name} must be {count} numbers separated by commas, e.g. {name}={example}"
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, msg)
+    return numbers
 
 
-@router.patch("/places/{place_id}", tags=["leads"])
-async def update_place(place_id: int, body: PlaceUpdate, conn: ConnDep) -> PlaceRow:
-    place = await lead_store.update_place(conn, place_id, status=body.status, note=body.note)
+def _parse[T: (BBox, Near)](model: type[T], values: dict[str, float], name: str) -> T:
+    try:
+        return model.model_validate(values)
+    except ValidationError as exc:
+        reasons = "; ".join(str(error["msg"]) for error in exc.errors())
+        msg = f"{name} is out of range: {reasons}"
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, msg) from exc
+
+
+def parse_bbox(text: str) -> BBox:
+    west, south, east, north = _numbers(text, 4, "bbox", "-73.9,45.4,-73.4,45.7")
+    values = {"west": west, "south": south, "east": east, "north": north}
+    return _parse(BBox, values, "bbox")
+
+
+def parse_near(text: str) -> Near:
+    lat, lng = _numbers(text, 2, "near", "45.50,-73.57")
+    return _parse(Near, {"lat": lat, "lng": lng}, "near")
+
+
+@router.get("/places", tags=["places"])
+async def list_places(
+    conn: ConnDep,
+    bbox: Annotated[
+        str | None,
+        Query(
+            description="Viewport as west,south,east,north in degrees; west > east crosses the "
+            "antimeridian. Places without coordinates match only when it is left out.",
+            examples=["-73.9,45.4,-73.4,45.7"],
+        ),
+    ] = None,
+    presence: Annotated[
+        PresenceFilter,
+        Query(description="lead (no website or social only, the default), any, or one label"),
+    ] = "lead",
+    status_filter: Annotated[
+        StatusInput | None, Query(alias="status", description="Only places with this status")
+    ] = None,
+    list_id: Annotated[
+        int | None, Query(ge=1, le=2**63 - 1, description="Only places on this saved list")
+    ] = None,
+    q: Annotated[
+        str | None, Query(max_length=100, description="Words of the name or address")
+    ] = None,
+    sort: Annotated[
+        PlaceSort, Query(description="Best first; distance needs near; ties broken by id")
+    ] = "score",
+    near: Annotated[
+        str | None, Query(description="lat,lng to measure distance from, for sort=distance")
+    ] = None,
+    limit: Annotated[int, Query(ge=1, le=place_store.MAX_LIMIT)] = 200,
+    cursor: Annotated[str | None, Query(max_length=500)] = None,
+) -> PlacesPage:
+    """Places from every run, with each one's score, reasons and presence from the latest run
+    that saw it, and counts by presence and status for the same filters without the limit."""
+    filters = PlaceFilters(
+        bbox=None if bbox is None else parse_bbox(bbox),
+        presence=presence,
+        status=status_filter,
+        q=q,
+        list_id=list_id,
+    )
+    point = None if near is None else parse_near(near)
+    try:
+        places, next_cursor = await place_store.search_places(
+            conn, filters, sort=sort, near=point, limit=limit, cursor=cursor
+        )
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    counts = await place_store.count_places(conn, filters)
+    return PlacesPage(places=places, next_cursor=next_cursor, counts=counts)
+
+
+@router.get("/places/{place_id}", tags=["places"])
+async def get_place(place_id: PlaceId, conn: ConnDep) -> PlaceDetail:
+    """A place with everything known about it and the runs that found it, newest first."""
+    place = await place_store.get_place(conn, place_id)
     if place is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"No place {place_id}")
     return place
+
+
+@router.get(
+    "/places/{place_id}/photo",
+    tags=["places"],
+    response_class=Response,
+    responses={
+        200: {"content": {"image/jpeg": {}, "image/png": {}, "image/webp": {}, "image/gif": {}}},
+        404: {"description": "The place has no photo, or it could not be fetched"},
+    },
+)
+async def get_place_photo(place_id: PlaceId, pool: PoolDep, http: HttpDep) -> Response:
+    """The place's photo, fetched by the API and cached 7 days; the browser never contacts the
+    image host."""
+    photo = await place_photo(pool, http, place_id)
+    if photo is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"No photo for place {place_id}")
+    headers = {"Cache-Control": "private, max-age=604800", "X-Content-Type-Options": "nosniff"}
+    return Response(photo.body, media_type=photo.content_type, headers=headers)
+
+
+@router.patch("/places", tags=["leads"])
+async def update_places(body: BulkPlaceUpdate, conn: ConnDep) -> list[PlaceRow]:
+    """Set the status and/or follow-up of many places at once.
+
+    Returns the updated places; unknown ids are ignored. Each change is logged as activity.
+    """
+    changes = PlaceChanges.model_validate(body.model_dump(exclude_unset=True, exclude={"ids"}))
+    return await lead_store.update_places(conn, body.ids, changes)
+
+
+@router.patch("/places/{place_id}", tags=["leads"])
+async def update_place(place_id: PlaceId, body: PlaceUpdate, conn: ConnDep) -> PlaceRow:
+    """Change a place's status, note and/or follow-up date; each change is logged as activity."""
+    changes = PlaceChanges.model_validate(body.model_dump(exclude_unset=True))
+    updated = await lead_store.update_places(conn, [place_id], changes)
+    if not updated:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"No place {place_id}")
+    return updated[0]
 
 
 async def _run_out(conn: Conn, run_id: UUID) -> RunOut:

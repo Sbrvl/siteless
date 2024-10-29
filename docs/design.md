@@ -170,6 +170,22 @@ Dates are `YYYY-MM-DD` strings calculated in UTC, because a follow-up is a calen
 instant ([`calendar.ts`](../apps/web/src/components/ui/calendar.ts)); "today" is the user's local
 date.
 
+## The map (`components/map`, D19, D21)
+
+One `LeadMap` draws every tile map. The OpenFreeMap style (liberty for light, dark for dark) is
+restyled at load by `calmStyle(style, theme)`: white roads with grey casings, pale yellow
+motorways, soft green parks, soft blue water, faint buildings and landuse, POI icons hidden. Places
+are one clustered GeoJSON source under GL symbol layers; pins, dots, cluster bubbles and stage
+badges are drawn once to canvas from Lucide paths at the screen's pixel ratio. A no-website place is
+a filled red pin with a white category glyph, a social-only place a white pin with a red outline,
+and a place with a website a small grey dot shown with "Show all places" or from zoom 13. Hover and
+selection are feature-state; names label pins from zoom 12 with a halo of the map's ground. The
+layers button (bottom left) picks Default, Bright or Dark and toggles Lead density and Show all
+places, saved in this browser. Compass, locate, zoom and scale sit bottom right under the legend; on
+a phone, compass, locate and layers move to the top right and zoom is a pinch. The canvas cannot
+read CSS variables, so `components/map/palette.ts` repeats the lead and action values; change both
+together.
+
 ## Keyboard
 
 The app-wide map, from the spec. Shortcuts never fire while typing or inside a menu or dialog.

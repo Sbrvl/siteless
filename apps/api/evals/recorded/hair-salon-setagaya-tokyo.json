@@ -1,0 +1,79 @@
+{
+  "draft": {
+    "country": "JP",
+    "niche_en": "hair salon",
+    "sub_niches": [
+      {
+        "text": "美容院",
+        "language": "ja"
+      },
+      {
+        "text": "美容室",
+        "language": "ja"
+      },
+      {
+        "text": "ヘアサロン",
+        "language": "ja"
+      },
+      {
+        "text": "カット 専門店",
+        "language": "ja"
+      },
+      {
+        "text": "ヘアカラー 専門店",
+        "language": "ja"
+      },
+      {
+        "text": "理容室",
+        "language": "ja"
+      },
+      {
+        "text": "美容院 世田谷",
+        "language": "ja"
+      }
+    ],
+    "cities": [
+      {
+        "name": "世田谷区",
+        "region": "東京都",
+        "lat": 35.6464,
+        "lng": 139.6533,
+        "radius_km": 3
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "美容院",
+        "language": "ja"
+      },
+      {
+        "text": "美容室",
+        "language": "ja"
+      },
+      {
+        "text": "ヘアサロン",
+        "language": "ja"
+      },
+      {
+        "text": "カット 専門店",
+        "language": "ja"
+      },
+      {
+        "text": "ヘアカラー 専門店",
+        "language": "ja"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "理容室",
+        "reason": "A barber shop, another trade."
+      },
+      {
+        "text": "美容院 世田谷",
+        "reason": "Repeats \"美容院\" with the area's name, which the search already covers."
+      }
+    ]
+  }
+}
