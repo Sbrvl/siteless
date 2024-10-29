@@ -58,7 +58,7 @@ All tokens are CSS custom properties in
 `<html>`, and any element with either class re-themes its subtree. Tailwind reads them through
 `@theme inline`, and its default colour, text, radius and shadow scales are reset so only the
 system's steps exist (`bg-surface-2`, `text-fg-3`, `rounded-lg`, `shadow-2`, …). The pre-D19
-token names (`--bg`, `--text-2`, `--accent`, …) are aliased onto the new palette until the screens
+token names (`--bg`, `--line`, `--ink-fg`, …) are aliased onto the new palette until the screens
 that read them are replaced.
 
 ### Colour
