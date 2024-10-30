@@ -23,6 +23,9 @@ describe("PALETTE", () => {
       expect(block).toContain(`--action: ${PALETTE[theme].action};`);
     }
     expect(css).not.toMatch(/--accent/);
+    // tokens.css is the one source: globals.css must not define these colours again.
+    const globals = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8");
+    expect(globals).not.toMatch(/--(lead|action|star):/);
   });
 
   for (const theme of ["light", "dark"] as const) {

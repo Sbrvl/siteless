@@ -1,0 +1,75 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-19T12:00:00Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 9000000001,
+      "lat": 45.5902,
+      "lon": -73.7151,
+      "tags": {
+        "craft": "plumber",
+        "name": "Plomberie Fictive Dubois",
+        "addr:housenumber": "2150",
+        "addr:street": "Boulevard des Laurentides",
+        "addr:city": "Laval",
+        "addr:postcode": "H7M 2R1",
+        "phone": "+1 450-555-0101"
+      }
+    },
+    {
+      "type": "way",
+      "id": 9000000002,
+      "center": {"lat": 45.5741, "lon": -73.7489},
+      "nodes": [1, 2, 3, 4, 1],
+      "tags": {
+        "craft": "plumber",
+        "name": "Drains Imaginaires",
+        "contact:phone": "+1 450-555-0102;+1 450-555-0199",
+        "contact:facebook": "drainsimaginaires"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9000000003,
+      "lat": 45.562,
+      "lon": -73.7385,
+      "tags": {
+        "craft": "plumber",
+        "name": "Aqua Inventée",
+        "website": "https://www.facebook.com/aquainventee",
+        "contact:website": "https://aquainventee.example"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9000000004,
+      "lat": 45.5551,
+      "lon": -73.721,
+      "tags": {"shop": "yes", "name": "Tuyaux Fictifs", "url": "tuyauxfictifs.example"}
+    },
+    {
+      "type": "node",
+      "id": 9000000005,
+      "lat": 45.56,
+      "lon": -73.72,
+      "tags": {"craft": "plumber"}
+    },
+    {
+      "type": "relation",
+      "id": 9000000006,
+      "center": {"lat": 45.6, "lon": -73.67},
+      "members": [],
+      "tags": {
+        "craft": "plumber",
+        "name": "Chauffe-Eau Rêvé",
+        "addr:full": "77 Rue Principale, Laval, QC",
+        "contact:instagram": "@chauffeeaureve"
+      }
+    }
+  ]
+}

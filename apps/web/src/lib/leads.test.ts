@@ -39,6 +39,9 @@ const lead = (overrides: Partial<Lead>): Lead => ({
   is_new: true,
   has_photo: false,
   maps_url: null,
+  osm_url: null,
+  osm_id: null,
+  source: "serper",
   ...overrides,
 });
 

@@ -2,7 +2,7 @@
 
 import type { LucideIcon } from "lucide-react";
 import { cx, focusRing } from "./class-names";
-import { radioKeyDown } from "./roving";
+import { isTabStop, radioKeyDown } from "./roving";
 
 export type SegmentedOption<T extends string> = { value: T; label: string; icon?: LucideIcon };
 
@@ -32,7 +32,7 @@ export function Segmented<T extends string>({ label, options, value, onValueChan
             type="button"
             role="radio"
             aria-checked={checked}
-            tabIndex={checked ? 0 : -1}
+            tabIndex={isTabStop(values, value, optionValue) ? 0 : -1}
             data-value={optionValue}
             onClick={() => onValueChange(optionValue)}
             className={cx(

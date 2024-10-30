@@ -11,7 +11,7 @@ import structlog
 from siteless.db.migrate import apply_migrations
 from siteless.db.pool import create_pool
 from siteless.db.queue import Run, claim_next_run, renew_lease
-from siteless.runner import RunDeps, execute_run, serper_client
+from siteless.runner import RunDeps, execute_run, place_source
 from siteless.settings import Settings
 
 POLL_SECONDS = 1.0
@@ -38,15 +38,20 @@ async def run_worker(
     async with create_pool(settings.database_url) as pool:
         async with pool.connection() as conn:
             await apply_migrations(conn)
-        async with serper_client(settings, pool) as serper:
+        async with place_source(settings, pool) as source:
             deps = RunDeps(
                 pool=pool,
-                serper=serper,
+                source=source,
                 settings=settings,
                 worker_id=new_worker_id(),
-                paid=not settings.demo_mode,
+                paid=settings.paid_search,
             )
-            log.info("worker.started", worker_id=deps.worker_id, demo=settings.demo_mode)
+            log.info(
+                "worker.started",
+                worker_id=deps.worker_id,
+                demo=settings.demo_mode,
+                source=source.name,
+            )
             await work_until(deps, stop=stop, poll_seconds=poll_seconds)
     log.info("worker.stopped", worker_id=deps.worker_id)
 

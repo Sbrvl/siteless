@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { cx, focusRing } from "./class-names";
+import { cx, focusRingOnInk } from "./class-names";
 
 type ToastProps = {
   message: string;
@@ -22,7 +22,7 @@ export function Toast({ message, action, onDismiss }: ToastProps) {
           onClick={action.onAction}
           className={cx(
             "h-9 shrink-0 rounded-full px-3 text-sm font-semibold text-action-on-ink hover:bg-on-ink/10",
-            focusRing,
+            focusRingOnInk,
           )}
         >
           {action.label}
@@ -34,7 +34,7 @@ export function Toast({ message, action, onDismiss }: ToastProps) {
         onClick={onDismiss}
         className={cx(
           "grid size-9 shrink-0 place-items-center rounded-full text-on-ink/80 hover:bg-on-ink/10",
-          focusRing,
+          focusRingOnInk,
         )}
       >
         <X aria-hidden="true" className="size-[18px]" />

@@ -38,10 +38,11 @@ export function IconButton({
   ...props
 }: IconButtonProps) {
   return (
-    <Tooltip content={label} shortcut={shortcut} side={tooltipSide}>
+    <Tooltip content={label} shortcut={shortcut} side={tooltipSide} repeatsName>
       <button
         type={type}
         aria-label={label}
+        aria-keyshortcuts={shortcut}
         className={cx(
           "inline-grid shrink-0 place-items-center rounded-full transition-colors duration-(--duration-fast) ease-out",
           "disabled:cursor-not-allowed disabled:text-fg-disabled",

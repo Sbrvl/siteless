@@ -245,3 +245,11 @@ def test_off_niche_category_is_scored_down_with_a_reason() -> None:
 def test_unknown_niche_category_does_not_penalise() -> None:
     place = make_place(review_count=10, types=("Electrician",))
     assert enrich(place, niche_category=OTHER).score == enrich(place).score
+
+
+def test_an_osm_place_is_not_said_to_lack_google_reviews() -> None:
+    place = make_place(phone="514-555-0123").model_copy(update={"source": "osm"})
+    lead = enrich(place)
+    assert lead.presence.signals == ("No website is tagged in OpenStreetMap.",)
+    assert "OpenStreetMap has no reviews, so demand is unknown." in lead.score.reasons
+    assert not any("Google" in reason for reason in lead.score.reasons)

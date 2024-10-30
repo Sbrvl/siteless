@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field, computed_field
 from siteless.db import activity
 from siteless.db.activity import Detail, FollowUpDetail, NoteDetail, StatusDetail
 from siteless.db.pool import Conn
-from siteless.models import PlaceStatus, Presence
+from siteless.models import PlaceStatus, Presence, SourceName
 
 LeadSort = Literal[
     "score",
@@ -44,6 +44,10 @@ class PlaceRow(BaseModel):
     phone: str | None
     phone_e164: str | None
     website: str | None
+    source: SourceName = Field(
+        default="serper", description="Where the place was found: serper, or osm when only there"
+    )
+    osm_id: str | None = Field(default=None, description="OpenStreetMap element, e.g. node/123")
     presence: Presence
     signals: list[str]
     category: str
@@ -70,6 +74,12 @@ class PlaceRow(BaseModel):
     def has_photo(self) -> bool:
         """Whether GET /places/{id}/photo may have an image to serve."""
         return self.thumbnail_url is not None
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def osm_url(self) -> str | None:
+        """The place on openstreetmap.org, for places found there."""
+        return f"https://www.openstreetmap.org/{self.osm_id}" if self.osm_id else None
 
     @computed_field  # type: ignore[prop-decorator]
     @property
