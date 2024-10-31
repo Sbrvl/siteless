@@ -295,7 +295,7 @@ export interface paths {
         };
         /**
          * Export Pipeline
-         * @description The places on the board (one status, or all) with the board's filters.
+         * @description The board's places (one status, or all) with its filters, or only the selected ones.
          */
         get: operations["export_pipeline_pipeline_export_get"];
         put?: never;
@@ -2125,6 +2125,8 @@ export interface operations {
                 q?: string | null;
                 status?: components["schemas"]["PlaceStatus"] | "skipped" | null;
                 format?: "csv" | "json" | "hubspot";
+                /** @description Only these place ids; repeat the parameter or separate with commas */
+                ids?: number[] | null;
             };
             header?: never;
             path?: never;
