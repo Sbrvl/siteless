@@ -1,7 +1,8 @@
 import type { LucideIcon } from "lucide-react";
+import type { ButtonHTMLAttributes, Ref } from "react";
 import { cx, focusRing } from "./class-names";
 
-type CircleActionProps = {
+type CircleActionProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "onClick"> & {
   label: string;
   icon: LucideIcon;
   /** The one filled circle of the row, usually Call. */
@@ -12,6 +13,8 @@ type CircleActionProps = {
   external?: boolean;
   onClick?: () => void;
   disabled?: boolean;
+  /** For a menu trigger (Save opens the lists): the ref and props reach the button. */
+  ref?: Ref<HTMLButtonElement>;
 };
 
 const ROOT = cx(
@@ -29,6 +32,7 @@ export function CircleAction({
   external,
   onClick,
   disabled,
+  ...props
 }: CircleActionProps) {
   const circle = (
     <span
@@ -59,7 +63,7 @@ export function CircleAction({
     );
   }
   return (
-    <button type="button" className={ROOT} onClick={onClick} disabled={disabled}>
+    <button type="button" className={ROOT} onClick={onClick} disabled={disabled} {...props}>
       {circle}
       {label}
     </button>

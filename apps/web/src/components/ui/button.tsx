@@ -28,6 +28,16 @@ const SIZES = {
   md: "h-9 gap-2 px-4 text-base [&_svg]:size-[18px]",
 };
 
+/** The button look for a link (a tel: or a maps link), so links and buttons sit side by side. */
+export const buttonClasses = (variant: ButtonVariant = "secondary", size: "sm" | "md" = "md") =>
+  cx(
+    "inline-flex shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap select-none no-underline",
+    "transition-colors duration-(--duration-fast) ease-out",
+    focusRing,
+    VARIANTS[variant],
+    SIZES[size],
+  );
+
 /** Pill-shaped like a maps app. There is no red button: red means a lead, never an action. */
 export function Button({
   variant = "secondary",
