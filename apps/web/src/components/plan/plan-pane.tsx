@@ -1,0 +1,78 @@
+"use client";
+
+import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { useHealth } from "@/lib/api/queries";
+import { formatNumber } from "@/lib/format";
+import { isTyping } from "@/lib/keyboard";
+import { PlanError } from "./plan-error";
+import { overLimit, PlanBody, PlanHeader, PlanSkeleton, StartButton } from "./plan-panel";
+import type { usePlan } from "./use-plan";
+
+type PlanPaneProps = { title: string; where: string; planning: ReturnType<typeof usePlan> };
+
+/** The plan step in the panel: what will be searched, what it costs, and the one button that spends. */
+export function PlanPane({ title, where, planning }: PlanPaneProps) {
+  const { plan, start, settled } = planning;
+  const health = useHealth();
+  const demo = health.data?.mode === "demo";
+  const stored = plan.data;
+  const ready =
+    settled && stored !== undefined && !start.isPending && !start.isSuccess && !overLimit(stored, demo, health.data?.limits);
+  const startRun = () => {
+    if (ready && stored) start.mutate(stored.id);
+  };
+
+  // ⌘↵ starts from anywhere; a plain ↵ too, unless a field, button or link has the key.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Enter" || event.defaultPrevented) return;
+      if (!(event.metaKey || event.ctrlKey) && isTyping(event.target)) return;
+      if (document.querySelector("[role=dialog],[role=menu]")) return;
+      event.preventDefault();
+      startRun();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
+  if (plan.isError && !plan.isFetching) {
+    return (
+      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+        <PlanError
+          message={plan.error.message}
+          examples={demo ? (health.data?.demo_searches ?? []) : []}
+          onRetry={() => plan.refetch()}
+        />
+      </div>
+    );
+  }
+  const label = start.isPending || start.isSuccess
+    ? "Starting…"
+    : `Start run · ${demo ? "free" : stored ? `${formatNumber(stored.estimate.credits)} credits` : ""}`;
+  return (
+    <>
+      <div className="min-h-0 flex-1 overflow-y-auto" aria-busy={!settled}>
+        {settled && stored ? (
+          <>
+            <PlanHeader stored={stored} demo={demo} title={title} />
+            <PlanBody stored={stored} demo={demo} limits={health.data?.limits} />
+          </>
+        ) : (
+          <PlanSkeleton title={title} where={where} />
+        )}
+        {start.isError && (
+          <p role="alert" className="px-5 py-3 text-sm text-fg-2">
+            Could not start the run: {start.error.message}
+          </p>
+        )}
+      </div>
+      <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-4 py-3">
+        <Button onClick={() => plan.refetch()} disabled={!settled}>
+          Plan again
+        </Button>
+        <StartButton label={label} disabled={!ready} onStart={startRun} />
+      </footer>
+    </>
+  );
+}
