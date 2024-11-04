@@ -6,7 +6,7 @@ import { cachedPlace, patchPlaceCaches, previousValues } from "./place-cache";
 function seeded() {
   const client = new QueryClient();
   client.setQueryData(["leads", "run-1"], [makeLead({ id: 1 }), makeLead({ id: 2 })]);
-  client.setQueryData(["places", null, null], {
+  client.setQueryData(["places", null], {
     places: [makeLead({ id: 2, note: "old" })],
     next_cursor: null,
     counts: { total: 1, presence: {}, status: {} },
@@ -21,7 +21,7 @@ describe("patchPlaceCaches", () => {
     patchPlaceCaches(client, new Map([[2, { status: "won" }]]));
     const leads = client.getQueryData<{ id: number; status: string }[]>(["leads", "run-1"]);
     expect(leads?.map((lead) => lead.status)).toEqual(["new", "won"]);
-    const page = client.getQueryData<{ places: { status: string }[] }>(["places", null, null]);
+    const page = client.getQueryData<{ places: { status: string }[] }>(["places", null]);
     expect(page?.places[0].status).toBe("won");
     expect(client.getQueryData<{ status: string }>(["place", 2])?.status).toBe("won");
   });

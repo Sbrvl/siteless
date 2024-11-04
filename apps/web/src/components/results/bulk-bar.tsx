@@ -1,0 +1,77 @@
+"use client";
+
+import { Bookmark, ChevronDown, Download, ListChecks, X } from "lucide-react";
+import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
+import { STAGES } from "@/components/ui/status-tag";
+import type { PlaceStatus } from "@/lib/api/client";
+import { EXPORT_LABELS, type ExportFormat } from "./export";
+
+const ON_INK =
+  "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-action-on-ink hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-action-on-ink [&_svg]:size-4";
+
+type BulkBarProps = {
+  count: number;
+  onStatus: (status: PlaceStatus) => void;
+  onSave: () => void;
+  exportHref: (format: ExportFormat) => string;
+  onClear: () => void;
+};
+
+const LAW = "Check the anti-spam law where your leads are before any cold outreach.";
+
+/** What to do with the selected places: set a stage, save them to a list, export them. */
+export function BulkBar({ count, onStatus, onSave, exportHref, onClear }: BulkBarProps) {
+  if (count === 0) return null;
+  return (
+    <div
+      role="toolbar"
+      aria-label="Selected places"
+      className="absolute inset-x-3 bottom-3 z-10 flex animate-rise items-center gap-1 rounded-xl bg-ink py-1.5 pr-1.5 pl-4 text-sm text-on-ink shadow-3"
+    >
+      <span className="mr-auto font-medium tabular-nums">{count} selected</span>
+      <Menu>
+        <MenuTrigger className={ON_INK}>
+          <ListChecks aria-hidden="true" />
+          Stage
+          <ChevronDown aria-hidden="true" />
+        </MenuTrigger>
+        <MenuContent align="end" side="top">
+          {STAGES.map((stage, index) => (
+            <MenuItem
+              key={stage.value}
+              icon={stage.icon}
+              shortcut={String(index + 1)}
+              onSelect={() => onStatus(stage.value)}
+            >
+              {stage.label}
+            </MenuItem>
+          ))}
+        </MenuContent>
+      </Menu>
+      <button type="button" className={ON_INK} onClick={onSave} aria-keyshortcuts="s">
+        <Bookmark aria-hidden="true" />
+        Save
+      </button>
+      <Menu>
+        <MenuTrigger className={ON_INK} aria-keyshortcuts="e">
+          <Download aria-hidden="true" />
+          Export
+        </MenuTrigger>
+        <MenuContent align="end" side="top" className="max-w-64">
+          {(Object.keys(EXPORT_LABELS) as ExportFormat[]).map((format) => (
+            <MenuItem key={format} asChild>
+              <a href={exportHref(format)} download>
+                {EXPORT_LABELS[format]}
+              </a>
+            </MenuItem>
+          ))}
+          <MenuSeparator />
+          <MenuLabel>{LAW}</MenuLabel>
+        </MenuContent>
+      </Menu>
+      <button type="button" aria-label="Clear the selection" className={ON_INK} onClick={onClear}>
+        <X aria-hidden="true" />
+      </button>
+    </div>
+  );
+}

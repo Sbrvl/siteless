@@ -26,7 +26,9 @@ const SINGLE: Record<string, ShortcutAction> = {
   f: { type: "followUp" },
   x: { type: "select" },
   e: { type: "export" },
-  ...Object.fromEntries(Object.entries(STATUS_KEYS).map(([key, status]) => [key, { type: "status", status }])),
+  ...Object.fromEntries(
+    Object.entries(STATUS_KEYS).map(([key, status]) => [key, { type: "status", status }]),
+  ),
 };
 
 const GO: Record<string, ShortcutAction> = {
