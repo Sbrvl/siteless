@@ -85,8 +85,9 @@ type Handlers = {
  * Follows a run over SSE. The browser reconnects on its own after a dropped stream and sends
  * Last-Event-ID; after an error response it gives up, so the hook opens a new stream with backoff and
  * skips the events it has already seen. `settled` (the run fetch says the run ended) stops the retries.
+ * With no run (the explorer, a plan) it opens nothing.
  */
-export function useRunEvents(runId: string, handlers: Handlers = {}, settled = false): RunProgress {
+export function useRunEvents(runId: string | null, handlers: Handlers = {}, settled = false): RunProgress {
   const [progress, dispatch] = useReducer(applyRunEvent, INITIAL_PROGRESS);
   const handlersRef = useRef(handlers);
   const settledRef = useRef(settled);
@@ -96,6 +97,7 @@ export function useRunEvents(runId: string, handlers: Handlers = {}, settled = f
   });
 
   useEffect(() => {
+    if (runId === null) return;
     let source: EventSource | null = null;
     let retry: ReturnType<typeof setTimeout> | undefined;
     let failures = 0;
