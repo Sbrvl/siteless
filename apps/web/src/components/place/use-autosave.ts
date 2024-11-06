@@ -12,7 +12,9 @@ export function useAutosave(saved: string, save: (text: string) => Promise<boole
   const [text, setText] = useState(saved);
   const [state, setState] = useState<SaveState>("idle");
   const latest = useRef({ text, saved, save });
-  latest.current = { text, saved, save };
+  useEffect(() => {
+    latest.current = { text, saved, save };
+  });
 
   // A new value from the server (another tab, an undo) shows when nothing typed is waiting.
   const [lastSaved, setLastSaved] = useState(saved);
@@ -21,6 +23,7 @@ export function useAutosave(saved: string, save: (text: string) => Promise<boole
     if (text === lastSaved) setText(saved);
   }
 
+  // flush reads the latest values through the ref, so effects need not list it.
   const flush = async () => {
     const { text: current, saved: stored, save: send } = latest.current;
     if (current === stored) return;
@@ -32,12 +35,9 @@ export function useAutosave(saved: string, save: (text: string) => Promise<boole
     if (text === latest.current.saved) return;
     const timer = setTimeout(() => void flush(), delay);
     return () => clearTimeout(timer);
-    // flush reads the latest values through the ref.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, delay]);
 
   // The card closing (or moving to the next place) saves what was typed.
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- flush reads the latest values through the ref
   useEffect(() => () => void flush(), []);
 
   return { text, setText, state, flush };

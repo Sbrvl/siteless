@@ -33,6 +33,8 @@ export type ResultListProps = {
 export function ResultList(props: ResultListProps) {
   const { places, activeId } = props;
   const scroller = useRef<HTMLDivElement>(null);
+  // The compiler skips this component; TanStack Virtual's functions change identity on purpose.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
     count: places.length,
     getScrollElement: () => scroller.current,

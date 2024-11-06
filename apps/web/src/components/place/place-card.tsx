@@ -48,7 +48,8 @@ export function PlaceCard({ id, row, position, onBack, onStep, onSave }: PlaceCa
     : row;
 
   // Focus moves to the name when a card opens or steps, so a screen reader hears the new place.
-  useEffect(() => heading.current?.focus(), [id, place === undefined]);
+  const loaded = place !== undefined;
+  useEffect(() => heading.current?.focus(), [id, loaded]);
 
   return (
     <section aria-label={place?.name ?? "Place"} className="flex h-full flex-col bg-surface">
