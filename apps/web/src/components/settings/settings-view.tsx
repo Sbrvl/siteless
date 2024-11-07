@@ -1,197 +1,215 @@
 "use client";
 
+import { ArrowLeft, CircleAlert, CircleCheck, Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import type { ReactNode } from "react";
-import { EXPORT_LABELS } from "@/components/runs/export-menu";
+import Link from "next/link";
+import { useId, type ReactNode } from "react";
+import { EXPORT_LABELS, type ExportFormat } from "@/components/results/export";
+import { LogoMark } from "@/components/shell/search-card";
+import { SINGLE_KEYS_NOTE } from "@/components/shell/shortcuts";
+import { Button, buttonClasses } from "@/components/ui/button";
+import { cx, focusRing } from "@/components/ui/class-names";
 import { ErrorState } from "@/components/ui/error-state";
-import { Button } from "@/components/ui/button";
-import { AlertIcon, CheckIcon, MapIcon, TableIcon } from "@/components/ui/icons";
+import { Segmented } from "@/components/ui/segmented";
 import { useHealth } from "@/lib/api/queries";
 import { formatUsd } from "@/lib/format";
-import { setPrefs, usePrefs, type Prefs } from "@/lib/prefs";
+import { setPrefs, usePrefs } from "@/lib/prefs";
 
-function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+function Row({ label, hint, children }: { label: ReactNode; hint?: ReactNode; children: ReactNode }) {
   return (
-    <div className="set-row">
-      <div className="lbl">
-        {label}
-        {hint && <small>{hint}</small>}
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border py-3.5 first-of-type:border-t-0">
+      <div className="min-w-0 flex-1 basis-60">
+        <div className="text-base font-medium text-fg">{label}</div>
+        {hint && <p className="mt-0.5 text-sm text-fg-3">{hint}</p>}
       </div>
-      <div className="ctl">{children}</div>
+      <div className="flex items-center gap-2">{children}</div>
     </div>
   );
 }
 
-function Key({ set, name }: { set: boolean | undefined; name: string }) {
+function Section({ title, lead, children }: { title: string; lead?: ReactNode; children: ReactNode }) {
+  const id = useId();
   return (
-    <div className="keyrow">
+    <section aria-labelledby={id} className="rounded-xl bg-surface px-5 py-4 shadow-1">
+      <h2 id={id} className="text-lg font-semibold text-fg">
+        {title}
+      </h2>
+      {lead && <p className="mt-0.5 text-sm text-fg-3">{lead}</p>}
+      <div className="mt-2">{children}</div>
+    </section>
+  );
+}
+
+const Code = ({ children }: { children: ReactNode }) => (
+  <code className="rounded bg-surface-3 px-1 font-mono text-sm text-fg-2">{children}</code>
+);
+
+function KeyState({ set, name }: { set: boolean | undefined; name: string }) {
+  return (
+    <span className="flex items-center gap-2 text-sm">
       {set === undefined ? (
         <span className="text-fg-3">Checking…</span>
-      ) : set ? (
-        <span className="ok">
-          <CheckIcon />
-          Set
-        </span>
       ) : (
-        <span className="bad">
-          <AlertIcon />
-          Missing
+        <span className="flex items-center gap-1 font-medium text-fg-2">
+          {set ? (
+            <CircleCheck aria-hidden="true" className="size-4" />
+          ) : (
+            <CircleAlert aria-hidden="true" className="size-4" />
+          )}
+          {set ? "Set" : "Not set"}
         </span>
       )}
-      <span className="mono text-fg-2">{name}</span>
-    </div>
+      <Code>{name}</Code>
+    </span>
   );
 }
 
-function Choice<T extends string>({
+function Switch({
   label,
-  value,
-  options,
+  checked,
   onChange,
 }: {
   label: string;
-  value: T;
-  options: [T, ReactNode][];
-  onChange: (value: T) => void;
+  checked: boolean;
+  onChange: (on: boolean) => void;
 }) {
   return (
-    <div className="seg" role="radiogroup" aria-label={label}>
-      {options.map(([option, text]) => (
-        <button
-          key={option}
-          type="button"
-          role="radio"
-          aria-checked={value === option}
-          onClick={() => onChange(option)}
-        >
-          {text}
-        </button>
-      ))}
-    </div>
+    <button
+      type="button"
+      role="switch"
+      aria-label={label}
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className={cx(
+        "relative h-6 w-10 rounded-full transition-colors duration-(--duration-fast)",
+        checked ? "bg-action" : "bg-surface-3 ring-1 ring-border-strong ring-inset",
+        focusRing,
+      )}
+    >
+      <span
+        className={cx(
+          "absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow-1 transition-transform duration-(--duration-fast)",
+          checked && "translate-x-4",
+        )}
+      />
+    </button>
   );
 }
 
-/** One column: what the server has (keys, mode, limits, from /health), then this browser's choices. */
+const THEMES = [
+  { value: "system", label: "System", icon: Monitor },
+  { value: "light", label: "Light", icon: Sun },
+  { value: "dark", label: "Dark", icon: Moon },
+] as const;
+
+/** What the server has (keys, mode, limits, from /health), then this browser's choices. */
 export function SettingsView() {
   const health = useHealth();
   const prefs = usePrefs();
   const { theme = "system", setTheme } = useTheme();
   const limits = health.data?.limits;
+  const mode = health.data
+    ? health.data.mode === "live"
+      ? "Live"
+      : "Demo: sample data, nothing spent"
+    : "…";
 
   return (
-    <div className="h-full overflow-auto">
-      <div className="set-body">
-        <section className="set-sec" aria-labelledby="keys">
-          <h2 id="keys">Keys</h2>
-          <p className="lead">
-            Keys live in your <span className="mono">.env</span> file. The API reads them at start and only
-            reports whether each one is set.
-          </p>
+    <div className="h-dvh overflow-y-auto bg-bg">
+      <header className="sticky top-0 z-10 border-b border-border bg-surface/90 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-2xl items-center gap-3 px-4">
+          <Link href="/" className={buttonClasses("quiet", "sm")}>
+            <ArrowLeft aria-hidden="true" className="size-4" />
+            Map
+          </Link>
+          <h1 className="flex items-center gap-2 text-lg font-semibold text-fg">
+            <LogoMark />
+            Settings
+          </h1>
+        </div>
+      </header>
+      <main id="main" className="mx-auto grid max-w-2xl gap-4 px-4 py-6">
+        <Section
+          title="Keys"
+          lead={
+            <>
+              Keys live in your <Code>.env</Code> file. The API reads them at start and only says whether each
+              one is set.
+            </>
+          }
+        >
           {health.isError && (
-            <ErrorState title="The API is not answering" fix={health.error.message}>
-              <Button size="sm" onClick={() => health.refetch()}>
-                Check again
-              </Button>
-            </ErrorState>
+            <ErrorState
+              title="The API is not answering"
+              fix={health.error.message}
+              onRetry={() => health.refetch()}
+            />
           )}
-          <Row label="Serper" hint="Map listings. Needed to run live; without it runs replay sample data.">
-            <Key set={health.data?.keys.serper} name="SERPER_API_KEY" />
-            <Button size="sm" onClick={() => health.refetch()} disabled={health.isFetching}>
-              {health.isFetching ? "Checking…" : "Check again"}
+          <Row
+            label="Map listings"
+            hint="Optional. Without it, searches use OpenStreetMap, or replay sample data."
+          >
+            <KeyState set={health.data?.keys.serper} name="SERPER_API_KEY" />
+          </Row>
+          <Row label="Planner" hint="Optional. Writes search terms in local languages and picks the towns.">
+            <KeyState set={health.data?.keys.llm} name="LLM_API_KEY" />
+          </Row>
+          <Row label="Mode" hint={mode}>
+            <Button size="sm" onClick={() => health.refetch()} loading={health.isFetching}>
+              Check again
             </Button>
           </Row>
-          <Row label="Planner" hint="Writes the terms and picks the cities. Needed to plan live.">
-            <Key set={health.data?.keys.llm} name="LLM_API_KEY" />
-          </Row>
-          <Row label="Mode">
-            <span>
-              {health.data ? (health.data.mode === "live" ? "Live" : "Demo") : "…"}{" "}
-              <span className="text-2 text-fg-3">· demo mode turns on when no Serper key is set</span>
-            </span>
-          </Row>
-        </section>
+        </Section>
 
-        <section className="set-sec" aria-labelledby="limits">
-          <h2 id="limits">Limits</h2>
-          <p className="lead">
-            Read from <span className="mono">.env</span>. A run over these is refused before it starts, or
-            stops when it reaches them. Change them and restart the API.
-          </p>
-          <Row label="Cost per run">
-            <span>
-              <span className="mono">{limits ? formatUsd(limits.run_max_usd) : "…"}</span>{" "}
-              <span className="mono text-2 text-fg-3">RUN_MAX_USD</span>
-            </span>
+        <Section
+          title="Limits"
+          lead={
+            <>
+              Read from <Code>.env</Code>. A run over these is refused before it starts, or stops when it
+              reaches them.
+            </>
+          }
+        >
+          <Row label="Cost per run" hint={<Code>RUN_MAX_USD</Code>}>
+            <span className="text-fg tabular-nums">{limits ? formatUsd(limits.run_max_usd) : "…"}</span>
           </Row>
-          <Row label="Queries per run">
-            <span>
-              <span className="mono">{limits?.run_max_queries ?? "…"}</span>{" "}
-              <span className="mono text-2 text-fg-3">RUN_MAX_QUERIES</span>
-            </span>
+          <Row label="Searches per run" hint={<Code>RUN_MAX_QUERIES</Code>}>
+            <span className="text-fg tabular-nums">{limits?.run_max_queries ?? "…"}</span>
           </Row>
-          <Row label="Request rate">
-            <span>
-              <span className="mono">{limits?.serper_rps ?? "…"}</span> per second{" "}
-              <span className="mono text-2 text-fg-3">SERPER_RPS</span>
-            </span>
+          <Row label="Requests per second" hint={<Code>SERPER_RPS</Code>}>
+            <span className="text-fg tabular-nums">{limits?.serper_rps ?? "…"}</span>
           </Row>
-        </section>
+        </Section>
 
-        <section className="set-sec" aria-labelledby="appearance">
-          <h2 id="appearance">Appearance</h2>
-          <p className="lead">Saved in this browser.</p>
+        <Section title="This browser" lead="Saved here only.">
           <Row label="Theme">
-            <Choice
+            <Segmented
               label="Theme"
-              value={theme}
-              options={[
-                ["system", "System"],
-                ["light", "Light"],
-                ["dark", "Dark"],
-              ]}
-              onChange={setTheme}
+              options={THEMES}
+              value={theme as (typeof THEMES)[number]["value"]}
+              onValueChange={setTheme}
             />
           </Row>
-          <Row label="Open runs in">
-            <Choice<Prefs["view"]>
-              label="Default view"
-              value={prefs.view}
-              options={[
-                [
-                  "map",
-                  <>
-                    <MapIcon />
-                    Map
-                  </>,
-                ],
-                [
-                  "table",
-                  <>
-                    <TableIcon />
-                    Table
-                  </>,
-                ],
-              ]}
-              onChange={(view) => setPrefs({ view })}
+          <Row label="Single-key shortcuts" hint={SINGLE_KEYS_NOTE}>
+            <Switch
+              label="Single-key shortcuts"
+              checked={prefs.singleKeys}
+              onChange={(singleKeys) => setPrefs({ singleKeys })}
             />
           </Row>
-        </section>
-
-        <section className="set-sec" aria-labelledby="export">
-          <h2 id="export">Export</h2>
-          <Row label="Default format">
-            <Choice<Prefs["exportFormat"]>
-              label="Default format"
+          <Row label="Export format">
+            <Segmented<ExportFormat>
+              label="Export format"
+              options={(Object.keys(EXPORT_LABELS) as ExportFormat[]).map((value) => ({
+                value,
+                label: EXPORT_LABELS[value],
+              }))}
               value={prefs.exportFormat}
-              options={(Object.keys(EXPORT_LABELS) as Prefs["exportFormat"][]).map((format) => [
-                format,
-                EXPORT_LABELS[format],
-              ])}
-              onChange={(exportFormat) => setPrefs({ exportFormat })}
+              onValueChange={(exportFormat) => setPrefs({ exportFormat })}
             />
           </Row>
-        </section>
-      </div>
+        </Section>
+      </main>
     </div>
   );
 }
