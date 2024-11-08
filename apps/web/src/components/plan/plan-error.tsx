@@ -29,7 +29,7 @@ export function PlanError({ message, examples, onRetry }: PlanErrorProps) {
           </li>
         ))}
       </ul>
-      <p>Set SERPER_API_KEY in .env to search anywhere.</p>
+      <p>Set PLACE_SOURCE=osm in .env to search anywhere for free with OpenStreetMap.</p>
     </>
   ) : (
     message

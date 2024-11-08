@@ -215,10 +215,10 @@ export function MapScreen({ children }: { children?: ReactNode }) {
           onHover={setHovered}
           onMoveEnd={onMoveEnd}
           initialBounds={initialBounds}
-          fit={mode === "plan" ? "areas" : mode === "run" || state.bbox === null ? "places" : null}
+          fit={data.areas.length ? "areas" : mode === "run" || state.bbox === null ? "places" : null}
           revealSelected={state.place !== null}
           inset={{ left: paneWidth, bottom: sheetHeight }}
-          planAreas={data.planning.areas}
+          planAreas={data.areas}
         />
       </div>
       <SidePanel

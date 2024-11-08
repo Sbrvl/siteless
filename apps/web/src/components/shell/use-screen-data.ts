@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { usePlan } from "@/components/plan/use-plan";
+import { planAreas, usePlan } from "@/components/plan/use-plan";
 import type { Place } from "@/lib/api/client";
 import { usePlaces } from "@/lib/api/queries";
 import { usePrefs } from "@/lib/prefs";
@@ -42,7 +42,20 @@ export function useScreenData(state: ShellState) {
     [showSites, runRows, state.pills, state.sort, centre, rows],
   );
 
+  // A run with no places yet shows where it is searching.
+  const runPlan = results.run.data?.plan;
+  const areas = useMemo(
+    () =>
+      mode === "plan"
+        ? planning.areas
+        : mode === "run" && runPlan && !runRows.length
+          ? planAreas(runPlan)
+          : [],
+    [mode, planning.areas, runPlan, runRows.length],
+  );
+
   return {
+    areas,
     mode,
     explorer,
     results,

@@ -4,10 +4,20 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import type { PlanArea } from "@/components/map/lead-map";
-import { api, unwrap } from "@/lib/api/client";
+import { api, unwrap, type StoredPlan } from "@/lib/api/client";
 import { keys } from "@/lib/api/queries";
 import { formatCount } from "@/lib/format";
 import { areaParam, runHref, type Area } from "@/lib/shell-url";
+
+/** The circles a plan searches, labelled with the town and how many searches each gets. */
+export function planAreas(plan: StoredPlan["plan"]): PlanArea[] {
+  const queries = formatCount(plan.sub_niches.length, "search", "searches");
+  return plan.cities.flatMap((city) =>
+    city.lat != null && city.lng != null
+      ? [{ lat: city.lat, lng: city.lng, radius_km: city.radius_km ?? 8, label: `${city.name}\n${queries}` }]
+      : [],
+  );
+}
 
 export type PlanRequest = { niche: string; where: string; area: Area | null };
 

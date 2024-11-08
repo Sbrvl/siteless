@@ -53,8 +53,8 @@ export function RunHeader({ run, demo, counts, percent, failed }: RunHeaderProps
       )}
       <dl className="mt-3 grid grid-cols-4 gap-1.5">
         {stats.map(([value, label], index) => (
-          <div key={label} className="flex flex-col-reverse rounded-[10px] border border-border px-2.5 py-2">
-            <dt className="text-xs text-fg-3">{label}</dt>
+          <div key={label} className="flex flex-col-reverse rounded-[10px] border border-border px-2 py-2">
+            <dt className="text-xs whitespace-nowrap text-fg-3">{label}</dt>
             <dd className={`text-lg font-semibold tabular-nums ${index === 0 ? "text-lead" : "text-fg"}`}>
               {formatNumber(value)}
             </dd>

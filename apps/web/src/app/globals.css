@@ -1975,20 +1975,21 @@
   .map-hover {
     display: none;
   }
+  /* Under the search card and the view switch row. */
   .map-corner {
-    top: 56px;
+    top: 128px;
     bottom: auto;
   }
   /* Beside compass and locate, so the buttons stay above even the tallest sheet's edge. */
   .map-layers {
     left: auto;
     right: 60px;
-    top: 56px;
+    top: 128px;
     bottom: auto;
   }
   .map-layers-menu {
     position: fixed;
-    top: 100px;
+    top: 172px;
     left: 12px;
     right: 12px;
     z-index: 40;

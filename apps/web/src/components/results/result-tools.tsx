@@ -40,7 +40,7 @@ export function ResultTools({
       <div
         role="group"
         aria-label="Filters"
-        className="flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pt-2.5 pb-2"
+        className="flex [scrollbar-width:none] gap-2 overflow-x-auto [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)] px-4 pt-2.5 pb-2"
       >
         {PILLS.map(({ key, label, icon }) => (
           <Pill

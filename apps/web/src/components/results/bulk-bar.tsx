@@ -7,7 +7,7 @@ import type { PlaceStatus } from "@/lib/api/client";
 import { EXPORT_LABELS, type ExportFormat } from "./export";
 
 const ON_INK =
-  "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-action-on-ink hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-action-on-ink [&_svg]:size-4";
+  "inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-action-on-ink hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-action-on-ink [&_svg]:size-4";
 
 type BulkBarProps = {
   count: number;
@@ -28,7 +28,7 @@ export function BulkBar({ count, onStatus, onSave, exportHref, onClear }: BulkBa
       aria-label="Selected places"
       className="absolute inset-x-3 bottom-3 z-10 flex animate-rise items-center gap-1 rounded-xl bg-ink py-1.5 pr-1.5 pl-4 text-sm text-on-ink shadow-3"
     >
-      <span className="mr-auto font-medium tabular-nums">{count} selected</span>
+      <span className="mr-auto font-medium whitespace-nowrap tabular-nums">{count} selected</span>
       <Menu>
         <MenuTrigger className={ON_INK}>
           <ListChecks aria-hidden="true" />
