@@ -1,6 +1,7 @@
 "use client";
 
 import { Search } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { IconButton } from "@/components/ui/icon-button";
 import { parseSearch } from "@/lib/parse-search";
@@ -30,12 +31,13 @@ export function SearchCard({ text, onSearch }: SearchCardProps) {
   const input = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(text);
   const [error, setError] = useState<string | null>(null);
+  const [typing, setTyping] = useState(false);
 
   // A new screen (a run opened from history, a chip) shows its search, unless the user is typing.
   const [shown, setShown] = useState(text);
   if (text !== shown) {
     setShown(text);
-    if (typeof document === "undefined" || document.activeElement !== input.current) setValue(text);
+    if (!typing) setValue(text);
   }
 
   useEffect(() => {
@@ -64,13 +66,13 @@ export function SearchCard({ text, onSearch }: SearchCardProps) {
         onSubmit={submit}
         className="flex h-(--search-height) items-center gap-2 rounded-full bg-surface pr-1.5 pl-4 shadow-2"
       >
-        <a
+        <Link
           href="/"
           className="flex shrink-0 items-center gap-1.5 border-r border-border pr-2.5 text-[15px] font-bold tracking-tight text-fg no-underline"
         >
           <LogoMark />
           <span className="max-[400px]:sr-only">siteless</span>
-        </a>
+        </Link>
         <input
           ref={input}
           id={`${id}-q`}
@@ -82,6 +84,8 @@ export function SearchCard({ text, onSearch }: SearchCardProps) {
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
           value={value}
+          onFocus={() => setTyping(true)}
+          onBlur={() => setTyping(false)}
           onChange={(event) => {
             setValue(event.target.value);
             setError(null);

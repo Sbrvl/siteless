@@ -37,7 +37,14 @@ export function usePlan({ niche, where, area }: PlanRequest, enabled: boolean) {
     const queries = formatCount(plan.data.plan.sub_niches.length, "search", "searches");
     return plan.data.plan.cities.flatMap((city) =>
       city.lat != null && city.lng != null
-        ? [{ lat: city.lat, lng: city.lng, radius_km: city.radius_km ?? 8, label: `${city.name}\n${queries}` }]
+        ? [
+            {
+              lat: city.lat,
+              lng: city.lng,
+              radius_km: city.radius_km ?? 8,
+              label: `${city.name}\n${queries}`,
+            },
+          ]
         : [],
     );
   }, [settled, plan.data]);

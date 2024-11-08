@@ -99,14 +99,17 @@ export function PlanBody({ stored, demo, limits }: { stored: StoredPlan; demo: b
             <tr className="border-t border-border font-semibold text-fg">
               <td>Estimate</td>
               <td>
-                {demo ? "free: sample data" : `${formatNumber(estimate.credits)} credits · ${formatUsd(estimate.usd)}`}
+                {demo
+                  ? "free: sample data"
+                  : `${formatNumber(estimate.credits)} credits · ${formatUsd(estimate.usd)}`}
               </td>
             </tr>
             {limits && !demo && (
               <tr className={over ? "font-semibold text-fg" : "text-fg-3"}>
                 <td>{over ? "Over the server limit per run" : "Server limit per run"}</td>
                 <td>
-                  {formatCount(limits.run_max_queries, "search", "searches")} · {formatUsd(limits.run_max_usd)}
+                  {formatCount(limits.run_max_queries, "search", "searches")} ·{" "}
+                  {formatUsd(limits.run_max_usd)}
                 </td>
               </tr>
             )}
@@ -149,9 +152,22 @@ export function PlanSkeleton({ title, where }: { title: string; where: string })
   );
 }
 
-export function StartButton({ label, disabled, onStart }: { label: string; disabled: boolean; onStart: () => void }) {
+export function StartButton({
+  label,
+  disabled,
+  onStart,
+}: {
+  label: string;
+  disabled: boolean;
+  onStart: () => void;
+}) {
   return (
-    <Button variant="primary" disabled={disabled} onClick={onStart} aria-keyshortcuts="Meta+Enter Control+Enter">
+    <Button
+      variant="primary"
+      disabled={disabled}
+      onClick={onStart}
+      aria-keyshortcuts="Meta+Enter Control+Enter"
+    >
       {label}
       <Kbd className="ml-1 border-white/30 text-on-action">⌘↵</Kbd>
     </Button>

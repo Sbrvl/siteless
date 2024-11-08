@@ -8,20 +8,16 @@ import { runToastAction } from "@/lib/toast";
 import { CommandPalette } from "./command-palette";
 import { ShortcutSheet } from "./shortcut-sheet";
 import { Toaster } from "./toaster";
-import { TopBar } from "./top-bar";
 
 function focusSearch(push: (href: string) => void) {
-  // The home page keeps a second search box for mobile; focus the one on screen.
-  const input = [...document.querySelectorAll<HTMLInputElement>("[data-search-input]")].find(
-    (element) => element.offsetParent !== null,
-  );
-  if (input) input.focus();
-  else push("/#search");
+  const input = document.querySelector<HTMLInputElement>("[data-search-input]");
+  if (input) input.select();
+  else push("/");
 }
 
 const oppositeTheme = () => (document.documentElement.classList.contains("dark") ? "light" : "dark");
 
-/** The 44 px bar over a full-height main, plus the global keys: ⌘K, /, ?, ⌘Z and ⌘⇧L. */
+/** The global keys (⌘K, /, ?, ⌘Z and ⌘⇧L), the toasts, the palette and the shortcut sheet. */
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { setTheme } = useTheme();
@@ -54,11 +50,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [router, setTheme]);
 
   return (
-    <div className="app">
-      <TopBar onOpenPalette={() => setPaletteOpen(true)} onShowShortcuts={() => setSheetOpen(true)} />
-      <main id="main" tabIndex={-1} className="main outline-none">
-        {children}
-      </main>
+    <>
+      {children}
       <Toaster />
       <CommandPalette
         open={paletteOpen}
@@ -68,6 +61,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         onToggleTheme={() => setTheme(oppositeTheme())}
       />
       <ShortcutSheet open={sheetOpen} onOpenChange={setSheetOpen} />
-    </div>
+    </>
   );
 }

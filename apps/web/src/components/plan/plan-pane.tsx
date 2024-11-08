@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
+import { MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { useHealth } from "@/lib/api/queries";
 import { formatNumber } from "@/lib/format";
 import { isTyping } from "@/lib/keyboard";
@@ -18,7 +20,11 @@ export function PlanPane({ title, where, planning }: PlanPaneProps) {
   const demo = health.data?.mode === "demo";
   const stored = plan.data;
   const ready =
-    settled && stored !== undefined && !start.isPending && !start.isSuccess && !overLimit(stored, demo, health.data?.limits);
+    settled &&
+    stored !== undefined &&
+    !start.isPending &&
+    !start.isSuccess &&
+    !overLimit(stored, demo, health.data?.limits);
   const startRun = () => {
     if (ready && stored) start.mutate(stored.id);
   };
@@ -36,6 +42,16 @@ export function PlanPane({ title, where, planning }: PlanPaneProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
+  // A trade with no place and no area is not a search yet.
+  if (plan.isPending && plan.fetchStatus === "idle") {
+    return (
+      <EmptyState
+        icon={MapPin}
+        title={`Where should ${title.split(" in ")[0]} be searched?`}
+        description="Add a place, like “plumbers in Lisbon”, or zoom the map to a town and pick a trade."
+      />
+    );
+  }
   if (plan.isError && !plan.isFetching) {
     return (
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
@@ -47,9 +63,10 @@ export function PlanPane({ title, where, planning }: PlanPaneProps) {
       </div>
     );
   }
-  const label = start.isPending || start.isSuccess
-    ? "Starting…"
-    : `Start run · ${demo ? "free" : stored ? `${formatNumber(stored.estimate.credits)} credits` : ""}`;
+  const label =
+    start.isPending || start.isSuccess
+      ? "Starting…"
+      : `Start run · ${demo ? "free" : stored ? `${formatNumber(stored.estimate.credits)} credits` : ""}`;
   return (
     <>
       <div className="min-h-0 flex-1 overflow-y-auto" aria-busy={!settled}>
