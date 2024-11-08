@@ -18,24 +18,36 @@ async function firstRun(page, niche) {
   return runs.find((run) => run.niche.toLowerCase() === niche && run.leads > 0) ?? runs[0];
 }
 
+async function runPage(page, query = "") {
+  await page.goto(`/?run=${(await firstRun(page, "plumber")).id}${query}`);
+  // Keys only work once the page has hydrated and the results are in.
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("list", { name: "Results" }).waitFor();
+}
+const firstRow = (page) => page.getByRole("list", { name: "Results" }).getByRole("listitem").first();
+const EMPTY_PAGE = { places: [], next_cursor: null, counts: { total: 0, presence: {}, status: {} } };
+
 /** name, then a function that takes the page to the state to capture. */
 const SHOTS = [
   [
-    "home-empty",
+    "explore-empty",
     async (page) => {
-      await page.route("**/api/runs?**", (route) => route.fulfill(json([])));
+      await page.route("**/api/places?**", (route) => route.fulfill(json(EMPTY_PAGE)));
       await page.goto("/");
     },
   ],
-  ["home", async (page) => page.goto("/")],
+  ["explore", async (page) => page.goto("/")],
   [
-    "home-error-key",
+    "explore-loading",
     async (page) => {
-      await page.route("**/api/health", (route) =>
-        route.fulfill(
-          json({ mode: "live", keys: { serper: true, llm: false }, limits: LIMITS, version: "0.1.0" }),
-        ),
-      );
+      await page.route("**/api/places?**", hang);
+      await page.goto("/");
+    },
+  ],
+  [
+    "explore-error",
+    async (page) => {
+      await page.route("**/api/places?**", (route) => route.fulfill({ status: 503, body: "{}" }));
       await page.goto("/");
     },
   ],
@@ -43,29 +55,38 @@ const SHOTS = [
     "plan-loading",
     async (page) => {
       await page.route("**/api/plans", hang);
-      await page.goto("/plan?niche=plumber&where=Montreal");
+      await page.goto("/?niche=plumber&where=Montreal");
       await page.waitForTimeout(1600);
     },
   ],
-  ["plan", async (page) => page.goto("/plan?niche=plumber&where=Montreal")],
-  ["plan-error", async (page) => page.goto("/plan?niche=astronaut&where=Mars")],
-  ["run-map", async (page) => page.goto(`/runs/${(await firstRun(page, "plumber")).id}?view=map`)],
-  ["run-table", async (page) => page.goto(`/runs/${(await firstRun(page, "plumber")).id}?view=table`)],
+  ["plan", async (page) => page.goto("/?niche=plumber&where=Montreal")],
+  ["plan-error", async (page) => page.goto("/?niche=astronaut&where=Mars")],
+  ["run", async (page) => runPage(page)],
+  ["run-sorted", async (page) => runPage(page, "&f=all,rated&sort=reviews")],
   [
-    "run-table-selected",
+    "run-selected",
     async (page) => {
-      await page.goto(`/runs/${(await firstRun(page, "plumber")).id}?view=table`);
-      const boxes = page.locator("tbody").getByRole("checkbox");
-      await boxes.nth(0).click();
-      await boxes.nth(1).click();
-      await boxes.nth(3).click();
+      await runPage(page);
+      await page.keyboard.press("j");
+      await page.keyboard.press("x");
+      await page.keyboard.press("j");
+      await page.keyboard.press("x");
     },
   ],
   [
     "place-card",
     async (page) => {
-      await page.goto(`/runs/${(await firstRun(page, "plumber")).id}?view=map`);
-      await page.getByRole("list", { name: "Leads" }).getByRole("button").first().click();
+      await runPage(page);
+      await firstRow(page).getByRole("heading").getByRole("button").click();
+      await page.getByRole("tab", { name: "Overview" }).waitFor();
+    },
+  ],
+  [
+    "place-card-activity",
+    async (page) => {
+      await runPage(page);
+      await firstRow(page).getByRole("heading").getByRole("button").click();
+      await page.getByRole("tab", { name: "Activity" }).click();
     },
   ],
   [
@@ -73,10 +94,17 @@ const SHOTS = [
     async (page) => {
       const runs = await (await page.request.get(`${BASE}/api/runs`)).json();
       const empty = runs.find((run) => run.leads === 0 && run.status === "done");
-      await page.goto(`/runs/${empty?.id ?? runs[0].id}`);
+      await page.goto(`/?run=${empty?.id ?? runs[0].id}`);
     },
   ],
-  ["runs", async (page) => page.goto("/runs")],
+  [
+    "runs",
+    async (page) => {
+      await page.goto("/");
+      await page.getByRole("button", { name: "Runs" }).click();
+      await page.getByRole("dialog", { name: "Runs" }).waitFor();
+    },
+  ],
   ["settings", async (page) => page.goto("/settings")],
   [
     "palette",
