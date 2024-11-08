@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-import { RunHistory } from "@/components/runs/run-history";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Runs" };
-
+/** The runs history is a drawer over the map now. */
 export default function RunsPage() {
-  return <RunHistory />;
+  redirect("/");
 }
