@@ -59,10 +59,9 @@ export function BulkBar({ count, onStatus, onSave, exportHref, onClear }: BulkBa
         </MenuTrigger>
         <MenuContent align="end" side="top" className="max-w-64">
           {(Object.keys(EXPORT_LABELS) as ExportFormat[]).map((format) => (
-            <MenuItem key={format} asChild>
-              <a href={exportHref(format)} download>
-                {EXPORT_LABELS[format]}
-              </a>
+            // The API answers with an attachment, so the page stays where it is.
+            <MenuItem key={format} onSelect={() => window.location.assign(exportHref(format))}>
+              {EXPORT_LABELS[format]}
             </MenuItem>
           ))}
           <MenuSeparator />

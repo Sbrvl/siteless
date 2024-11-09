@@ -62,7 +62,7 @@ export function ExplorePane({ list, rows, query, inView, status, onStatus, demoS
   } else if (status && counts && counts.total > 0) {
     empty = (
       <EmptyState
-        title={`No ${STATUS_WORDS[status]} places here`}
+        title={`No ${STATUS_WORDS[status].toLowerCase()} places here`}
         description="Pick another stage, or move the map."
       >
         <Button size="sm" onClick={() => onStatus(null)}>
