@@ -32,7 +32,7 @@ export function BulkBar({ count, onStatus, onSave, exportHref, onClear }: BulkBa
       <Menu>
         <MenuTrigger className={ON_INK}>
           <ListChecks aria-hidden="true" />
-          Stage
+          <span className="max-[420px]:sr-only">Stage</span>
           <ChevronDown aria-hidden="true" />
         </MenuTrigger>
         <MenuContent align="end" side="top">
@@ -50,12 +50,12 @@ export function BulkBar({ count, onStatus, onSave, exportHref, onClear }: BulkBa
       </Menu>
       <button type="button" className={ON_INK} onClick={onSave} aria-keyshortcuts="s">
         <Bookmark aria-hidden="true" />
-        Save
+        <span className="max-[420px]:sr-only">Save</span>
       </button>
       <Menu>
         <MenuTrigger className={ON_INK} aria-keyshortcuts="e">
           <Download aria-hidden="true" />
-          Export
+          <span className="max-[420px]:sr-only">Export</span>
         </MenuTrigger>
         <MenuContent align="end" side="top" className="max-w-64">
           {(Object.keys(EXPORT_LABELS) as ExportFormat[]).map((format) => (

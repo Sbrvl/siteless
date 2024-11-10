@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -11,10 +12,16 @@ import { PlanError } from "./plan-error";
 import { overLimit, PlanBody, PlanHeader, PlanSkeleton, StartButton } from "./plan-panel";
 import type { usePlan } from "./use-plan";
 
-type PlanPaneProps = { title: string; where: string; planning: ReturnType<typeof usePlan> };
+type PlanPaneProps = {
+  title: string;
+  where: string;
+  planning: ReturnType<typeof usePlan>;
+  /** On a phone the sheet can hide its foot, so Start run sits on the screen's bottom edge. */
+  mobile: boolean;
+};
 
 /** The plan step in the panel: what will be searched, what it costs, and the one button that spends. */
-export function PlanPane({ title, where, planning }: PlanPaneProps) {
+export function PlanPane({ title, where, planning, mobile }: PlanPaneProps) {
   const { plan, start, settled } = planning;
   const health = useHealth();
   const demo = health.data?.mode === "demo";
@@ -67,6 +74,14 @@ export function PlanPane({ title, where, planning }: PlanPaneProps) {
     start.isPending || start.isSuccess
       ? "Starting…"
       : `Start run · ${demo ? "free" : stored ? `${formatNumber(stored.estimate.credits)} credits` : ""}`;
+  const footer = (
+    <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-4 py-3">
+      <Button onClick={() => plan.refetch()} disabled={!settled}>
+        Plan again
+      </Button>
+      <StartButton label={label} disabled={!ready} onStart={startRun} />
+    </footer>
+  );
   return (
     <>
       <div className="min-h-0 flex-1 overflow-y-auto" aria-busy={!settled}>
@@ -84,12 +99,12 @@ export function PlanPane({ title, where, planning }: PlanPaneProps) {
           </p>
         )}
       </div>
-      <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-border px-4 py-3">
-        <Button onClick={() => plan.refetch()} disabled={!settled}>
-          Plan again
-        </Button>
-        <StartButton label={label} disabled={!ready} onStart={startRun} />
-      </footer>
+      {mobile
+        ? createPortal(
+            <div className="fixed inset-x-0 bottom-0 z-40 bg-surface shadow-3">{footer}</div>,
+            document.body,
+          )
+        : footer}
     </>
   );
 }

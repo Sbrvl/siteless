@@ -170,9 +170,26 @@ export function MapScreen({ children }: { children?: ReactNode }) {
   };
   const position = state.place !== null ? rows.findIndex((place) => place.id === state.place) : -1;
 
+  const bulkBar = state.place === null && (
+    <BulkBar
+      count={pickedIds.length}
+      onStatus={(status) => void mark(pickedIds, status)}
+      onSave={() => save(pickedIds)}
+      exportHref={(format) => exportLink(format, pickedIds)}
+      onClear={clearSelection}
+    />
+  );
+
   let pane: ReactNode;
   if (mode === "plan")
-    pane = <PlanPane title={searchText} where={state.where || "the area"} planning={data.planning} />;
+    pane = (
+      <PlanPane
+        title={searchText}
+        where={state.where || "the area"}
+        planning={data.planning}
+        mobile={mobile}
+      />
+    );
   else if (mode === "run")
     pane = (
       <RunPane
@@ -245,15 +262,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
             />
           </div>
         )}
-        {state.place === null && (
-          <BulkBar
-            count={pickedIds.length}
-            onStatus={(status) => void mark(pickedIds, status)}
-            onSave={() => save(pickedIds)}
-            exportHref={(format) => exportLink(format, pickedIds)}
-            onClear={clearSelection}
-          />
-        )}
+        {!mobile && bulkBar}
       </SidePanel>
       <div className="pointer-events-none absolute top-3 right-3 left-3 z-[35] flex flex-col gap-2 min-[761px]:right-auto min-[761px]:left-4 min-[761px]:w-[376px]">
         <SearchCard text={searchText} onSearch={search.onSearch} />
@@ -281,6 +290,8 @@ export function MapScreen({ children }: { children?: ReactNode }) {
           />
         </div>
       )}
+      {/* The sheet moves with a transform, so on a phone the bar sits on the screen instead. */}
+      {mobile && <div className="absolute inset-x-0 bottom-0 z-40">{bulkBar}</div>}
       {children}
       <RunsDrawer open={runsOpen} onOpenChange={setRunsOpen} />
       <SaveDialog target={saveTarget} onClose={() => setSaveTarget(null)} />
