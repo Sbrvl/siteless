@@ -13,7 +13,9 @@ async function finishedRun(page: Page) {
   await page.goto("/?niche=plumber&where=Montreal");
   await page.getByRole("button", { name: /^Start run · free/ }).click();
   await expect(page).toHaveURL(/\/\?run=[0-9a-f-]{36}$/);
-  await expect(page.getByRole("region", { name: "Search in progress" })).toBeHidden({ timeout: 30_000 });
+  // The run header is in once the run has loaded; its progress bar goes when the run ends.
+  await expect(page.getByRole("heading", { level: 1, name: "Plumber in Montreal" })).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: "Search progress" })).toBeHidden({ timeout: 30_000 });
   await expect(results(page).first()).toBeVisible();
 }
 
