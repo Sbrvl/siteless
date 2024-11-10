@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { MapShell } from "@/components/map/map-shell";
 import { SearchBox } from "@/components/search/search-box";
-import { ErrorState } from "@/components/states/error-state";
+import { ErrorState } from "@/components/ui/error-state";
 import { SkeletonRows } from "@/components/states/skeleton-rows";
 import { Button } from "@/components/ui/button";
 import { useRuns } from "@/lib/api/queries";

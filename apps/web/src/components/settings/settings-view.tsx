@@ -3,7 +3,7 @@
 import { useTheme } from "next-themes";
 import type { ReactNode } from "react";
 import { EXPORT_LABELS } from "@/components/runs/export-menu";
-import { ErrorState } from "@/components/states/error-state";
+import { ErrorState } from "@/components/ui/error-state";
 import { Button } from "@/components/ui/button";
 import { AlertIcon, CheckIcon, MapIcon, TableIcon } from "@/components/ui/icons";
 import { useHealth } from "@/lib/api/queries";

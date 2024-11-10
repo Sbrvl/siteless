@@ -11,7 +11,7 @@ import { PlaceCard } from "@/components/leads/place-card";
 import { PRESENCE } from "@/components/leads/presence-badge";
 import { ResultsList, type Hover } from "@/components/leads/results-list";
 import { MapShell, useIsMobile } from "@/components/map/map-shell";
-import { ErrorState } from "@/components/states/error-state";
+import { ErrorState } from "@/components/ui/error-state";
 import { SkeletonRows } from "@/components/states/skeleton-rows";
 import { Button } from "@/components/ui/button";
 import { DemoBadge } from "@/components/ui/demo-badge";
