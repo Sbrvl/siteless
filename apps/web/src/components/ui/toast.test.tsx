@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Toaster } from "@/components/shell/toaster";
@@ -30,5 +30,59 @@ describe("Toaster", () => {
     await userEvent.click(screen.getByRole("button", { name: "Undo" }));
     expect(undo).toHaveBeenCalledOnce();
     expect(region).toBeEmptyDOMElement();
+  });
+
+  it("holds the toast while the pointer is on it and counts down again after", () => {
+    vi.useFakeTimers();
+    try {
+      render(<Toaster />);
+      act(() => showToast({ message: "Saved", action: { label: "Undo", run: () => {} } }, 6000));
+      const region = screen.getByRole("status");
+      act(() => vi.advanceTimersByTime(2000));
+      fireEvent.pointerEnter(region);
+      act(() => vi.advanceTimersByTime(30_000));
+      expect(region).toHaveTextContent("Saved");
+      fireEvent.pointerLeave(region);
+      act(() => vi.advanceTimersByTime(3900));
+      expect(region).toHaveTextContent("Saved");
+      act(() => vi.advanceTimersByTime(200));
+      expect(region).toBeEmptyDOMElement();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("holds the toast while focus is in it, and gives focus back when it closes", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      render(
+        <>
+          <button type="button">Contacted</button>
+          <Toaster />
+        </>,
+      );
+      const opener = screen.getByRole("button", { name: "Contacted" });
+      opener.focus();
+      act(() => showToast({ message: "Moved", action: { label: "Undo", run: () => {} } }, 6000));
+      await user.tab();
+      expect(screen.getByRole("button", { name: "Undo" })).toHaveFocus();
+      act(() => vi.advanceTimersByTime(30_000));
+      expect(screen.getByRole("status")).toHaveTextContent("Moved");
+      await user.keyboard("{Enter}");
+      expect(screen.getByRole("status")).toBeEmptyDOMElement();
+      expect(opener).toHaveFocus();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("draws its focus ring in the on-ink colour, not the action blue", () => {
+    render(<Toast message="Saved" action={{ label: "Undo", onAction: () => {} }} onDismiss={() => {}} />);
+    for (const name of ["Undo", "Dismiss"]) {
+      const button = screen.getByRole("button", { name });
+      expect(button).toHaveClass("focus-visible:outline-action-on-ink");
+      expect(button).not.toHaveClass("focus-visible:outline-focus");
+    }
   });
 });

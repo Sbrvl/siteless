@@ -35,10 +35,11 @@ export function CircleAction({
       aria-hidden="true"
       className={cx(
         "grid size-10 place-items-center rounded-full border transition-colors duration-(--duration-fast) ease-out [&_svg]:size-5",
-        primary
-          ? "border-action bg-action text-on-action group-hover:bg-action-hover"
-          : "border-border-control bg-surface group-hover:bg-action-soft",
-        disabled && "border-border bg-surface text-fg-disabled",
+        disabled
+          ? "border-border bg-surface-3 text-fg-disabled"
+          : primary
+            ? "border-action bg-action text-on-action group-hover:bg-action-hover"
+            : "border-border-control bg-surface group-hover:bg-action-soft",
       )}
     >
       <Icon />

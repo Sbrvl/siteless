@@ -120,3 +120,30 @@ test("the design gallery renders every section and its controls work from the ke
   await expect(view.getByRole("radio", { name: "Pipeline" })).toBeChecked();
   await expect(view.getByRole("radio", { name: "Pipeline" })).toBeFocused();
 });
+
+test("the sheet handle answers a real drag, then Enter, then a tap", async ({ page }) => {
+  await page.goto("/design#sheet");
+  const sheet = page.getByRole("region", { name: "Results" });
+  const handle = sheet.getByRole("button", { name: /^Results: .* Resize$/ });
+  await expect(sheet).toHaveAttribute("data-snap", "half");
+  await handle.scrollIntoViewIfNeeded();
+  // Pointer handlers attach on hydration, so retry the drag until the page answers it.
+  await expect(async () => {
+    const box = await handle.boundingBox();
+    if (!box) throw new Error("The sheet handle has no box");
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y - 150, { steps: 10 });
+    await page.mouse.up();
+    await expect(sheet).toHaveAttribute("data-snap", "full", { timeout: 500 });
+  }).toPass();
+  // After a drag the handle still answers the keyboard (full cycles to peek)...
+  await handle.focus();
+  await page.keyboard.press("Enter");
+  await expect(sheet).toHaveAttribute("data-snap", "peek");
+  // ...and a real tap, whose click pointer capture must not swallow.
+  await handle.click();
+  await expect(sheet).toHaveAttribute("data-snap", "half");
+});

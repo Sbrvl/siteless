@@ -98,6 +98,13 @@ def test_hubspot_country_is_the_english_name_so_earlier_imports_still_match() ->
     assert read_csv(to_hubspot_csv([berlin]))[0]["Country/Region"] == "Germany"
 
 
+def test_csv_carries_the_source_and_osm_id() -> None:
+    osm = make_lead(place_id=None, source="osm", osm_id="node/123")
+    row = read_csv(to_csv([osm]))[0]
+    assert (row["source"], row["osm_id"], row["google_place_id"]) == ("osm", "node/123", "")
+    assert read_csv(to_csv([make_lead()]))[0]["source"] == "serper"
+
+
 def test_csv_carries_the_country_of_each_lead() -> None:
     berlin = make_lead(city="Berlin", region="", country="DE", phone_e164="+493023125101")
     row = read_csv(to_csv([berlin]))[0]

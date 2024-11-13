@@ -73,4 +73,4 @@ async def client(api: ClientFactory, conn: Conn) -> AsyncIterator[httpx2.AsyncCl
 async def worker(pool: AsyncConnectionPool[Conn], conninfo: str) -> AsyncIterator[RunDeps]:
     settings = Settings(database_url=conninfo, serper_api_key=None)
     async with serper_client(settings, pool) as serper:
-        yield RunDeps(pool=pool, serper=serper, settings=settings, worker_id="w1", paid=False)
+        yield RunDeps(pool=pool, source=serper, settings=settings, worker_id="w1", paid=False)

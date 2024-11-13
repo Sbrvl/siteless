@@ -62,3 +62,12 @@ describe("Stepper", () => {
     expect(screen.getByRole("radio", { name: "Lost" })).toHaveFocus();
   });
 });
+
+describe("Stepper with a stage outside its steps", () => {
+  it("stays reachable with Tab through its first step", async () => {
+    render(<Stepper label="Stage" steps={STAGES.slice(0, 4)} value="lost" onValueChange={() => {}} />);
+    await userEvent.tab();
+    expect(screen.getByRole("radio", { name: "New" })).toHaveFocus();
+    expect(screen.getByRole("radio", { name: "New" })).not.toBeChecked();
+  });
+});

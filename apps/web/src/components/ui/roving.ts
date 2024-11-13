@@ -7,10 +7,16 @@ const PREVIOUS = new Set(["ArrowLeft", "ArrowUp"]);
 export function rovingTarget<T>(values: readonly T[], current: T, key: string): T | null {
   const index = values.indexOf(current);
   if (NEXT.has(key)) return values[(index + 1) % values.length];
-  if (PREVIOUS.has(key)) return values[(index - 1 + values.length) % values.length];
+  if (PREVIOUS.has(key))
+    return values[index === -1 ? values.length - 1 : (index - 1 + values.length) % values.length];
   if (key === "Home") return values[0];
   if (key === "End") return values[values.length - 1];
   return null;
+}
+
+/** The radio that takes the tab stop: the checked one, or the first when none is (WAI-ARIA radio). */
+export function isTabStop<T>(values: readonly T[], current: T, value: T): boolean {
+  return values.includes(current) ? value === current : value === values[0];
 }
 
 /**

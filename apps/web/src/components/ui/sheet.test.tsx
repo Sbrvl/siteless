@@ -70,4 +70,21 @@ describe("Sheet", () => {
     fireEvent.pointerUp(grip, { pointerId: 1, clientY: 600, timeStamp: 60 });
     expect(region()).toHaveAttribute("data-snap", "half");
   });
+
+  it("still answers Enter on the handle after a drag", async () => {
+    render(
+      <Sheet label="Results" defaultSnap="peek">
+        List
+      </Sheet>,
+    );
+    const grip = handle().parentElement as HTMLElement;
+    fireEvent.pointerDown(grip, { pointerId: 1, clientY: 700, timeStamp: 0 });
+    fireEvent.pointerMove(grip, { pointerId: 1, clientY: 600, timeStamp: 50 });
+    fireEvent.pointerUp(grip, { pointerId: 1, clientY: 600, timeStamp: 60 });
+    expect(region()).toHaveAttribute("data-snap", "half");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    handle().focus();
+    await userEvent.keyboard("{Enter}");
+    expect(region()).toHaveAttribute("data-snap", "full");
+  });
 });
