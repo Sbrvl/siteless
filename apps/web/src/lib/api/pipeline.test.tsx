@@ -81,19 +81,17 @@ describe("usePipeline", () => {
   it("pages one column after its cursor and appends the cards", async () => {
     const first = makeBoard([makePlace({ id: 1, name: "Alpha", score: 90 })], { new: "cursor-1" });
     first.columns[0].count = 2;
-    const get = vi
-      .spyOn(api, "GET")
-      .mockImplementation(((path: string) =>
-        Promise.resolve(
-          path === "/pipeline"
-            ? ok(first)
-            : ok({
-                status: "new",
-                count: 2,
-                next_cursor: null,
-                cards: [makePlace({ id: 2, name: "Bravo" })],
-              }),
-        )) as never);
+    const get = vi.spyOn(api, "GET").mockImplementation(((path: string) =>
+      Promise.resolve(
+        path === "/pipeline"
+          ? ok(first)
+          : ok({
+              status: "new",
+              count: 2,
+              next_cursor: null,
+              cards: [makePlace({ id: 2, name: "Bravo" })],
+            }),
+      )) as never);
     const { wrapper, board } = setup(first);
     const { result } = renderHook(() => usePipeline(filters), { wrapper });
     await waitFor(() => expect(result.current.isFetching).toBe(false));
