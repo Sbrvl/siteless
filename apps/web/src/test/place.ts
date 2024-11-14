@@ -29,6 +29,9 @@ export const makePlace = (overrides: Partial<Card>): Card => ({
   last_seen_at: "2026-12-19T12:00:00Z",
   has_photo: false,
   maps_url: null,
+  osm_url: null,
+  osm_id: null,
+  source: "serper",
   ...overrides,
 });
 

@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/lib/api/client";
 import { dismissToast, useToast } from "@/lib/toast";
+import { renderInApp } from "@/test/render";
 import { ListPicker } from "./list-picker";
 
 const list = (id: number, name: string, place_count = 0) => ({
@@ -25,7 +26,7 @@ function ToastText() {
 
 function renderPicker(onAdded = vi.fn()) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(
+  renderInApp(
     <QueryClientProvider client={client}>
       <ListPicker placeIds={[7, 8]} onAdded={onAdded} />
       <ToastText />

@@ -1,7 +1,8 @@
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeBoard, makePlace } from "@/test/place";
+import { renderInApp } from "@/test/render";
 import { Board } from "./board";
 
 const alpha = makePlace({ id: 1, name: "Alpha", score: 90 });
@@ -26,7 +27,7 @@ function renderBoard() {
   const onMove = vi.fn();
   const onToggleSelect = vi.fn();
   const onLoadMore = vi.fn();
-  render(
+  renderInApp(
     <Board
       board={board}
       today="2026-12-19"
