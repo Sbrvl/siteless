@@ -3,7 +3,7 @@
 import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { showToast } from "@/lib/toast";
-import { api, unwrap } from "./client";
+import { api, ApiError, apiErrorMessage, unwrap } from "./client";
 import type { components } from "./schema";
 
 type Schemas = components["schemas"];
@@ -80,7 +80,9 @@ export function useListActions() {
   );
   const remove = useCallback(
     async (id: number) => {
-      unwrap(await api.DELETE("/lists/{list_id}", { params: { path: { list_id: id } } }));
+      const { error, response } = await api.DELETE("/lists/{list_id}", { params: { path: { list_id: id } } });
+      // 204 has no body, so unwrap (which wants data) does not apply.
+      if (!response.ok) throw new ApiError(apiErrorMessage(error, response.status), response.status);
       client.removeQueries({ queryKey: listKeys.one(id) });
       client.removeQueries({ queryKey: listKeys.places(id) });
       await refresh();
