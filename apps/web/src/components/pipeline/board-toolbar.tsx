@@ -46,7 +46,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (q: string) =
         type="search"
         value={text}
         maxLength={100}
-        placeholder="Search places"
+        placeholder="Search"
         onChange={(event) => setText(event.target.value)}
         className={cx(
           "h-(--pill-height) w-full rounded-full border border-border-strong bg-surface pr-3 pl-9 text-sm text-fg placeholder:text-fg-3",
