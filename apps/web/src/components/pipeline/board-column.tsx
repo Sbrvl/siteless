@@ -87,7 +87,10 @@ export function BoardColumn({ column, today, selected, loading, onLoadMore, ...a
           {column.count}
         </span>
       </h2>
-      <div data-column-body className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-2 overflow-y-auto px-2 pb-3">
+      <div
+        data-column-body
+        className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-start gap-2 overflow-y-auto px-2 pb-3"
+      >
         {column.cards.length === 0 && (
           <p className="rounded-lg border border-dashed border-border-control px-3 py-6 text-center text-sm text-fg-3">
             {EMPTY[column.status]}
