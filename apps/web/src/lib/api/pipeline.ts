@@ -94,9 +94,22 @@ export function markPlacesStale(client: QueryClient) {
     void client.invalidateQueries({ queryKey: key, refetchType: "none" });
 }
 
+/** Board writes in flight, per query client: they reach the server one after another, in order. */
+type WriteQueue = { tail: Promise<unknown>; writes: number; stale: boolean };
+const queues = new WeakMap<QueryClient, WriteQueue>();
+
+function queueOf(client: QueryClient): WriteQueue {
+  let queue = queues.get(client);
+  if (!queue) queues.set(client, (queue = { tail: Promise.resolve(), writes: 0, stale: false }));
+  return queue;
+}
+
 /**
- * Moves cards between stages on the board in view: at once, then one bulk request per stage; a
- * failure moves them back. The toast offers Undo (⌘Z), which puts each card back in its own stage.
+ * Moves cards between stages on the board in view: at once, then one bulk request per stage, queued
+ * behind any earlier move so the server sees them in order (2 then 3 ends on 3; Undo waits for the
+ * move it undoes). A failure moves the cards back when nothing else changed since; otherwise the
+ * board is refetched once the queue is empty, so a stale snapshot is never replayed. The toast offers
+ * Undo (⌘Z), which puts each card back in its own stage.
  */
 export function useMoveCards(filters: BoardFilters) {
   const client = useQueryClient();
@@ -104,22 +117,35 @@ export function useMoveCards(filters: BoardFilters) {
   const save = useCallback(
     async (moves: Map<number, Stage>): Promise<string | null> => {
       const queryKey = boardKeys.board(filters);
+      const queue = queueOf(client);
+      queue.writes += 1;
       await client.cancelQueries({ queryKey });
       const before = stagesOf(client.getQueryData<Board>(queryKey), [...moves.keys()]);
       client.setQueryData<Board>(queryKey, (board) => board && moveCards(board, moves));
       const groups = new Map<Stage, number[]>();
       for (const [id, stage] of moves) groups.set(stage, [...(groups.get(stage) ?? []), id]);
-      try {
-        await Promise.all(
+      const send = () =>
+        Promise.all(
           [...groups].map(async ([status, ids]) =>
             unwrap(await api.PATCH("/places", { body: { ids, status } })),
           ),
         );
+      const sent = queue.tail.then(send);
+      queue.tail = sent.catch(() => undefined);
+      try {
+        await sent;
         return null;
       } catch (error) {
-        client.setQueryData<Board>(queryKey, (board) => board && moveCards(board, before));
+        if (queue.writes === 1)
+          client.setQueryData<Board>(queryKey, (board) => board && moveCards(board, before));
+        else queue.stale = true;
         return error instanceof Error ? error.message : String(error);
       } finally {
+        queue.writes -= 1;
+        if (queue.writes === 0 && queue.stale) {
+          queue.stale = false;
+          void client.invalidateQueries({ queryKey });
+        }
         // Other filters' boards are now stale; the board in view is already right.
         void client.invalidateQueries({
           queryKey: boardKeys.all,

@@ -77,6 +77,92 @@ describe("useMoveCards", () => {
   });
 });
 
+describe("useMoveCards with overlapping moves", () => {
+  const alpha = makePlace({ id: 1, name: "Alpha" });
+  const bravo = makePlace({ id: 2, name: "Bravo" });
+  const start = makeBoard([alpha, bravo]);
+
+  /** PATCH answers held until the test settles them, in the order they were sent. */
+  function heldPatches() {
+    const held: { body: unknown; settle: (ok: boolean) => void }[] = [];
+    const patch = vi.spyOn(api, "PATCH").mockImplementation(
+      ((_path: string, init: { body: unknown }) =>
+        new Promise((resolve) =>
+          held.push({
+            body: init.body,
+            settle: (fine) => resolve((fine ? ok([]) : fail("Database is down")) as never),
+          }),
+        )) as never,
+    );
+    return { held, patch };
+  }
+
+  it("sends a fast 2 then 3 one after the other, so the server ends on the last", async () => {
+    const { held } = heldPatches();
+    const { wrapper, board } = setup(start);
+    const { result } = renderHook(() => useMoveCards(filters), { wrapper });
+
+    act(() => void result.current([alpha], "contacted"));
+    await waitFor(() => expect(held).toHaveLength(1));
+    act(() => void result.current([{ ...alpha, status: "contacted" }], "meeting"));
+    await waitFor(() => expect(stageOf(board(), 1)).toBe("meeting"));
+    expect(held).toHaveLength(1);
+    await act(async () => held[0].settle(true));
+    await waitFor(() => expect(held).toHaveLength(2));
+    expect(held.map((entry) => entry.body)).toEqual([
+      { ids: [1], status: "contacted" },
+      { ids: [1], status: "meeting" },
+    ]);
+    await act(async () => held[1].settle(true));
+    expect(stageOf(board(), 1)).toBe("meeting");
+  });
+
+  it("refetches the board when an earlier move fails after a later one, instead of replaying a stale snapshot", async () => {
+    const { held } = heldPatches();
+    const server = makeBoard([{ ...alpha, status: "meeting" }, bravo]);
+    const get = vi.spyOn(api, "GET").mockResolvedValue(ok(start) as never);
+    const { wrapper, board } = setup(start);
+    // The board on screen observes the query, so invalidating it refetches.
+    const { result } = renderHook(() => ({ move: useMoveCards(filters), view: usePipeline(filters) }), {
+      wrapper,
+    });
+    await waitFor(() => expect(result.current.view.isFetching).toBe(false));
+    get.mockClear().mockResolvedValue(ok(server) as never);
+
+    act(() => void result.current.move([alpha], "contacted"));
+    act(() => void result.current.move([{ ...alpha, status: "contacted" }], "meeting"));
+    await waitFor(() => expect(held).toHaveLength(1));
+    await act(async () => held[0].settle(false));
+    await waitFor(() => expect(held).toHaveLength(2));
+    expect(stageOf(board(), 1)).toBe("meeting");
+    await act(async () => held[1].settle(true));
+    await waitFor(() => expect(get).toHaveBeenCalledWith("/pipeline", expect.anything()));
+    expect(stageOf(board(), 1)).toBe("meeting");
+  });
+
+  it("queues an Undo behind a move that is still saving", async () => {
+    const { held } = heldPatches();
+    const { wrapper, board } = setup(start);
+    const { result } = renderHook(() => useMoveCards(filters), { wrapper });
+
+    let first!: Promise<boolean>;
+    act(() => void (first = result.current([alpha], "won")));
+    await waitFor(() => expect(held).toHaveLength(1));
+    await act(async () => {
+      held[0].settle(true);
+      await first;
+    });
+    act(() => void result.current([bravo], "lost"));
+    await waitFor(() => expect(held).toHaveLength(2));
+    await act(async () => void runToastAction());
+    await waitFor(() => expect(stageOf(board(), 1)).toBe("new"));
+    expect(held).toHaveLength(2);
+    await act(async () => held[1].settle(true));
+    await waitFor(() => expect(held).toHaveLength(3));
+    expect(held[2].body).toEqual({ ids: [1], status: "new" });
+  });
+});
+
 describe("usePipeline", () => {
   it("pages one column after its cursor and appends the cards", async () => {
     const first = makeBoard([makePlace({ id: 1, name: "Alpha", score: 90 })], { new: "cursor-1" });
