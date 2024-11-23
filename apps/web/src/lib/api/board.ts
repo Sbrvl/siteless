@@ -43,7 +43,10 @@ export function moveCards(board: Board, moves: ReadonlyMap<number, Stage>): Boar
   };
 }
 
-/** Adds a column's next page; a card already shown (one moved in by hand) is not shown twice. */
+/**
+ * Adds a column's next page in board order; a card already shown (one moved in by hand) is not shown
+ * twice, and one that ranks after the new cards moves below them.
+ */
 export function appendPage(board: Board, page: BoardColumn): Board {
   return {
     columns: board.columns.map((column) => {
@@ -51,7 +54,7 @@ export function appendPage(board: Board, page: BoardColumn): Board {
       const shown = new Set(column.cards.map((card) => card.id));
       return {
         ...page,
-        cards: [...column.cards, ...page.cards.filter((card) => !shown.has(card.id))],
+        cards: [...column.cards, ...page.cards.filter((card) => !shown.has(card.id))].sort(compareCards),
       };
     }),
   };

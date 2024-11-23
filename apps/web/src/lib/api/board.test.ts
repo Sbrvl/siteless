@@ -56,6 +56,24 @@ describe("appendPage", () => {
   });
 });
 
+describe("appendPage after a move", () => {
+  it("keeps board order when a card moved in by hand ranks after cards still to load", () => {
+    const board = makeBoard(
+      [makePlace({ id: 1, name: "Alpha", score: 90 }), makePlace({ id: 9, name: "Moved", score: 10 })],
+      {
+        new: "c1",
+      },
+    );
+    const page = {
+      status: "new" as const,
+      count: 3,
+      next_cursor: null,
+      cards: [makePlace({ id: 2, name: "Bravo", score: 50 })],
+    };
+    expect(names(appendPage(board, page), "new")).toEqual(["Alpha", "Bravo", "Moved"]);
+  });
+});
+
 describe("patchCard", () => {
   it("changes the card and re-sorts its column", () => {
     const board = makeBoard([
