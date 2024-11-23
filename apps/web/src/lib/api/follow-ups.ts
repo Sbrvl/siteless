@@ -38,7 +38,8 @@ export function dueState(
 
 /**
  * Sets or clears (marks done) a place's follow-up date. It leaves the due lists at once, the board's
- * card shows the new date, and a failure puts both back; the server logs the change as activity.
+ * card shows the new date, and a failure puts this place's date back and refetches the due lists; the
+ * server logs the change as activity.
  */
 export function useSetFollowUp() {
   const client = useQueryClient();
@@ -46,8 +47,6 @@ export function useSetFollowUp() {
   const save = useCallback(
     async (place: Card, date: string | null): Promise<string | null> => {
       await client.cancelQueries({ queryKey: followUpKeys.all });
-      const lists = client.getQueriesData<FollowUps>({ queryKey: followUpKeys.all });
-      const boards = client.getQueriesData<Board>({ queryKey: ["pipeline"] });
       client.setQueriesData<FollowUps>({ queryKey: followUpKeys.all }, (list) =>
         list && list.places.some((entry) => entry.id === place.id)
           ? { ...list, count: list.count - 1, places: list.places.filter((entry) => entry.id !== place.id) }
@@ -66,7 +65,11 @@ export function useSetFollowUp() {
         );
         return null;
       } catch (error) {
-        for (const [key, value] of [...lists, ...boards]) client.setQueryData(key, value);
+        // Only this place goes back; the due lists are refetched below, so other changes survive.
+        client.setQueriesData<Board>(
+          { queryKey: ["pipeline"] },
+          (board) => board && patchCard(board, place.id, { follow_up_at: place.follow_up_at ?? null }),
+        );
         return error instanceof Error ? error.message : String(error);
       } finally {
         markPlacesStale(client);
