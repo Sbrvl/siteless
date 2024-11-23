@@ -22,6 +22,8 @@ export function useFollowUps(due: Due, today: string) {
   return useQuery({
     queryKey: followUpKeys.due(due, today),
     queryFn: async () => unwrap(await api.GET("/follow-ups", { params: { query: { due, today } } })),
+    // The server render has no date; ask once the browser's is known.
+    enabled: today !== "",
   });
 }
 
