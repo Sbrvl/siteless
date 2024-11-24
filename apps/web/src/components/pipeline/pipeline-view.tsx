@@ -20,8 +20,6 @@ import { BulkBar } from "./bulk-bar";
 import { PipelineHeader } from "./pipeline-header";
 import { useBoardParams, type BoardView } from "./use-board-params";
 
-const focusedCardId = () => document.activeElement?.closest("[data-card]")?.getAttribute("data-card");
-
 function BoardSkeleton() {
   return (
     <div
@@ -61,20 +59,15 @@ export function PipelineView() {
       }),
     [],
   );
-  const onMove = useCallback(
-    (card: Card, stage: Stage) => {
-      const hadFocus = focusedCardId() === String(card.id);
-      void move([card], stage);
-      if (hadFocus) refocusCard(card.id, stage);
-    },
-    [move],
-  );
+  const onMove = useCallback((card: Card, stage: Stage) => void move([card], stage), [move]);
   const moveSelected = (stage: Stage) => {
     const cards = board.data?.columns.flatMap((column) =>
       column.cards.filter((card) => selected.has(card.id)),
     );
     void move(cards ?? [], stage);
     clear();
+    // The bulk bar goes away with the selection; focus goes to the first moved card.
+    if (cards?.length) refocusCard(cards[0].id, stage);
   };
 
   useEffect(() => {

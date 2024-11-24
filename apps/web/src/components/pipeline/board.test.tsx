@@ -1,6 +1,8 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import { useState } from "react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { moveCards, type Card, type Stage } from "@/lib/api/board";
 import { makeBoard, makePlace } from "@/test/place";
 import { renderInApp } from "@/test/render";
 import { Board } from "./board";
@@ -81,5 +83,50 @@ describe("Board", () => {
     const { onLoadMore, user } = renderBoard();
     await user.click(screen.getByRole("button", { name: "Show 3 more of 3" }));
     expect(onLoadMore).toHaveBeenCalledWith("won");
+  });
+});
+
+/** A board whose moves land, as on the page, so focus can be checked after the card remounts. */
+function LiveBoard() {
+  const [board, setBoard] = useState(makeBoard([alpha, bravo, charlie]));
+  return (
+    <Board
+      board={board}
+      today="2026-12-19"
+      selected={new Set()}
+      loading={new Set()}
+      onLoadMore={() => {}}
+      onMove={(card: Card, stage: Stage) =>
+        setBoard((current) => moveCards(current, new Map([[card.id, stage]])))
+      }
+      onToggleSelect={() => {}}
+    />
+  );
+}
+
+describe("Board focus after a move", () => {
+  it("follows the card to its new column after a Move to menu move", async () => {
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    renderInApp(<LiveBoard />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Move Bravo" }));
+    await user.click(within(screen.getByRole("menu")).getByRole("menuitem", { name: /Won/ }));
+    const won = screen.getByRole("region", { name: /^Won/ });
+    await waitFor(() => expect(within(won).getByRole("link", { name: "Bravo" })).toHaveFocus());
+  });
+
+  it("follows the card after keys 1 to 5", async () => {
+    renderInApp(<LiveBoard />);
+    const user = userEvent.setup();
+    screen.getByRole("link", { name: "Alpha" }).focus();
+    await user.keyboard("5");
+    const lost = screen.getByRole("region", { name: /^Lost/ });
+    await waitFor(() => expect(within(lost).getByRole("link", { name: "Alpha" })).toHaveFocus());
   });
 });

@@ -16,6 +16,7 @@ import { STAGES } from "@/components/ui/status-tag";
 import type { Board as BoardData, Card, Stage } from "@/lib/api/board";
 import { STAGE_WORDS } from "@/lib/api/pipeline";
 import { CardFace, type CardActions } from "./board-card";
+import { refocusCard } from "./board-keys";
 import { BoardColumn } from "./board-column";
 
 type BoardProps = CardActions & {
@@ -43,6 +44,12 @@ export function Board({ board, today, selected, loading, onLoadMore, onMove, onT
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
   );
+
+  // Keys and the Move to menu leave focus on the card, so it follows the card to its new column.
+  const moveAndFollow = (card: Card, stage: Stage) => {
+    onMove(card, stage);
+    refocusCard(card.id, stage);
+  };
 
   const onDragStart = ({ active }: DragStartEvent) => setDragged((active.data.current?.card as Card) ?? null);
   const onDragEnd = ({ active, over }: DragEndEvent) => {
@@ -97,7 +104,7 @@ export function Board({ board, today, selected, loading, onLoadMore, onMove, onT
             selected={selected}
             loading={loading.has(column.status)}
             onLoadMore={() => onLoadMore(column.status)}
-            onMove={onMove}
+            onMove={moveAndFollow}
             onToggleSelect={onToggleSelect}
           />
         ))}

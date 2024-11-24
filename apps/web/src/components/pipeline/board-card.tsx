@@ -3,7 +3,7 @@
 import { useDraggable } from "@dnd-kit/core";
 import { Ellipsis, Star } from "lucide-react";
 import Link from "next/link";
-import type { KeyboardEvent } from "react";
+import { useRef, type KeyboardEvent } from "react";
 import { FollowUpChip } from "@/components/followups/follow-up-chip";
 import { cx, focusRing } from "@/components/ui/class-names";
 import { IconButton } from "@/components/ui/icon-button";
@@ -67,6 +67,8 @@ function MoveMenu({
   onToggleSelect,
   selected,
 }: CardActions & { card: Card; selected: boolean }) {
+  // After a move the card remounts in another column; focus goes there, not back to this trigger.
+  const moved = useRef(false);
   return (
     <Menu>
       <MenuTrigger asChild>
@@ -77,7 +79,13 @@ function MoveMenu({
           className="relative z-10 -mt-1 -mr-1.5 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100"
         />
       </MenuTrigger>
-      <MenuContent align="end">
+      <MenuContent
+        align="end"
+        onCloseAutoFocus={(event) => {
+          if (moved.current) event.preventDefault();
+          moved.current = false;
+        }}
+      >
         <MenuLabel>Move to</MenuLabel>
         {STAGES.map(({ value, label, icon }, index) => (
           <MenuItem
@@ -85,7 +93,10 @@ function MoveMenu({
             icon={icon}
             shortcut={String(index + 1)}
             disabled={value === card.status}
-            onSelect={() => onMove(card, value)}
+            onSelect={() => {
+              moved.current = true;
+              onMove(card, value);
+            }}
           >
             {label}
           </MenuItem>
