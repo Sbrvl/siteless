@@ -7,11 +7,11 @@ import { usePrefs, type Prefs } from "@/lib/prefs";
 
 type Format = Prefs["exportFormat"];
 
-const FORMATS: Record<Format, string> = { csv: "CSV", hubspot: "HubSpot CSV", json: "JSON" };
+export const EXPORT_FORMATS: Record<Format, string> = { csv: "CSV", hubspot: "HubSpot CSV", json: "JSON" };
 const LAW = "Check the anti-spam law where your leads are before any cold outreach.";
 
 /** Starts a download the API answers with Content-Disposition: attachment, so the page stays. */
-function download(href: string) {
+export function download(href: string) {
   const link = document.createElement("a");
   link.href = href;
   link.download = "";
@@ -23,7 +23,10 @@ type ExportMenuProps = { href: (format: Format) => string; label?: string; disab
 /** "Export" with the saved default format first; the file comes straight from the API. */
 export function ExportMenu({ href, label = "Export", disabled }: ExportMenuProps) {
   const { exportFormat } = usePrefs();
-  const formats = [exportFormat, ...(Object.keys(FORMATS) as Format[]).filter((f) => f !== exportFormat)];
+  const formats = [
+    exportFormat,
+    ...(Object.keys(EXPORT_FORMATS) as Format[]).filter((f) => f !== exportFormat),
+  ];
   return (
     <Menu>
       <MenuTrigger asChild>
@@ -35,7 +38,7 @@ export function ExportMenu({ href, label = "Export", disabled }: ExportMenuProps
         <MenuLabel>Download as</MenuLabel>
         {formats.map((format) => (
           <MenuItem key={format} onSelect={() => download(href(format))}>
-            {FORMATS[format]}
+            {EXPORT_FORMATS[format]}
           </MenuItem>
         ))}
         <MenuSeparator />

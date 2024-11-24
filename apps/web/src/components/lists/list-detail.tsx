@@ -103,7 +103,7 @@ export function ListDetail({ id }: { id: number }) {
       </span>
       <div className="ml-auto flex items-center gap-1">
         <ExportMenu href={(format) => listExportHref(id, format)} disabled={list.data.place_count === 0} />
-        <ListActionsMenu list={list.data} afterDelete="/lists" />
+        <ListActionsMenu list={list.data} afterDelete="/lists" withExport={false} />
       </div>
     </div>
   );

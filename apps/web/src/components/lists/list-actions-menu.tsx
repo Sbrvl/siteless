@@ -7,23 +7,19 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { listExportHref, useListActions, type PlaceList } from "@/lib/api/lists";
 import { showToast } from "@/lib/toast";
+import { download, EXPORT_FORMATS } from "@/components/pipeline/export-menu";
 import { ConfirmDialog, ListNameDialog } from "./list-dialogs";
 
-const FORMATS = [
-  ["csv", "CSV"],
-  ["hubspot", "HubSpot CSV"],
-  ["json", "JSON"],
-] as const;
-
-function download(href: string) {
-  const link = document.createElement("a");
-  link.href = href;
-  link.download = "";
-  link.click();
-}
+type ListActionsMenuProps = {
+  list: PlaceList;
+  /** Where to go once the list is deleted. */
+  afterDelete?: string;
+  /** Off where the page already has its own Export button. */
+  withExport?: boolean;
+};
 
 /** A list's menu: rename, export in each format, delete after a confirmation. */
-export function ListActionsMenu({ list, afterDelete }: { list: PlaceList; afterDelete?: string }) {
+export function ListActionsMenu({ list, afterDelete, withExport = true }: ListActionsMenuProps) {
   const { rename, remove } = useListActions();
   const router = useRouter();
   const [renaming, setRenaming] = useState(false);
@@ -38,13 +34,21 @@ export function ListActionsMenu({ list, afterDelete }: { list: PlaceList; afterD
           <MenuItem icon={Pencil} onSelect={() => setRenaming(true)}>
             Rename
           </MenuItem>
-          <MenuSeparator />
-          <MenuLabel>Export</MenuLabel>
-          {FORMATS.map(([format, label]) => (
-            <MenuItem key={format} icon={Download} onSelect={() => download(listExportHref(list.id, format))}>
-              {label}
-            </MenuItem>
-          ))}
+          {withExport && (
+            <>
+              <MenuSeparator />
+              <MenuLabel>Export</MenuLabel>
+              {(Object.keys(EXPORT_FORMATS) as (keyof typeof EXPORT_FORMATS)[]).map((format) => (
+                <MenuItem
+                  key={format}
+                  icon={Download}
+                  onSelect={() => download(listExportHref(list.id, format))}
+                >
+                  {EXPORT_FORMATS[format]}
+                </MenuItem>
+              ))}
+            </>
+          )}
           <MenuSeparator />
           <MenuItem icon={Trash2} onSelect={() => setDeleting(true)}>
             Delete list
