@@ -2,6 +2,7 @@
 
 import { Check, CalendarCheck } from "lucide-react";
 import Link from "next/link";
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -12,10 +13,30 @@ import type { Card } from "@/lib/api/board";
 import { useFollowUps, useSetFollowUp } from "@/lib/api/follow-ups";
 import { useToday } from "./use-today";
 
+/**
+ * The link of the row after this one (or before it, for the last), focused once this row has gone,
+ * so a keyboard user carries on from where they were instead of from the top of the page.
+ */
+function focusNeighbour(row: HTMLElement | null) {
+  const rows = [...document.querySelectorAll<HTMLElement>("[data-follow-up-row]")];
+  const index = row ? rows.indexOf(row) : -1;
+  const target = (rows[index + 1] ?? rows[index - 1])?.querySelector<HTMLElement>("a");
+  if (target) setTimeout(() => target.focus(), 0);
+}
+
 function FollowUpRow({ place, today }: { place: Card; today: string }) {
   const setFollowUp = useSetFollowUp();
+  const row = useRef<HTMLLIElement>(null);
+  const change = (date: string | null) => {
+    focusNeighbour(row.current);
+    void setFollowUp(place, date);
+  };
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-5 py-3 last:border-b-0">
+    <li
+      ref={row}
+      data-follow-up-row
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-5 py-3 last:border-b-0"
+    >
       <div className="min-w-0 flex-1 basis-56">
         <Link
           href={`/?place=${place.id}`}
@@ -36,9 +57,9 @@ function FollowUpRow({ place, today }: { place: Card; today: string }) {
           value={place.follow_up_at ?? null}
           today={today}
           placeholder="Reschedule"
-          onChange={(date) => void setFollowUp(place, date)}
+          onChange={change}
         />
-        <Button size="sm" variant="quiet" icon={Check} onClick={() => void setFollowUp(place, null)}>
+        <Button size="sm" variant="quiet" icon={Check} onClick={() => change(null)}>
           Done
         </Button>
       </div>
