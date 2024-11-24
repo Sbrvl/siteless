@@ -15,6 +15,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { STAGES } from "@/components/ui/status-tag";
 import type { Board as BoardData, Card, Stage } from "@/lib/api/board";
 import { STAGE_WORDS } from "@/lib/api/pipeline";
+import { BOARD_ANNOUNCEMENTS } from "./board-announcements";
 import { CardFace, type CardActions } from "./board-card";
 import { refocusCard } from "./board-keys";
 import { BoardColumn } from "./board-column";
@@ -77,7 +78,7 @@ export function Board({ board, today, selected, loading, onLoadMore, onMove, onT
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       onDragCancel={() => setDragged(null)}
-      accessibility={{ screenReaderInstructions: ANNOUNCE }}
+      accessibility={{ screenReaderInstructions: ANNOUNCE, announcements: BOARD_ANNOUNCEMENTS }}
     >
       {/* Labels only, tighter, so the five stages fit a phone; each column shows its count. */}
       <div className="flex justify-center px-4 pt-3 pb-1 md:hidden [&_[role=radio]]:px-2.5">

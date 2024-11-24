@@ -115,7 +115,9 @@ function MoveMenu({
  * x selects it, the arrows move between cards, Enter opens the place.
  */
 export function BoardCard({ card, today, selected, selecting, onMove, onToggleSelect }: BoardCardProps) {
-  const { setNodeRef, listeners, isDragging } = useDraggable({ id: card.id, data: { card } });
+  // Not all of dnd-kit's attributes: its role="button" and tab stop would hide the link inside. The
+  // drag instructions describe the link, which is what takes focus.
+  const { setNodeRef, listeners, attributes, isDragging } = useDraggable({ id: card.id, data: { card } });
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     // Keys pressed inside the card's menu bubble here through the portal; they are the menu's.
@@ -165,6 +167,7 @@ export function BoardCard({ card, today, selected, selecting, onMove, onToggleSe
         <Link
           href={placeHref(card.id)}
           draggable={false}
+          aria-describedby={attributes["aria-describedby"]}
           className="min-w-0 flex-1 truncate text-base font-semibold text-fg no-underline outline-none after:absolute after:inset-0"
         >
           {card.name}
