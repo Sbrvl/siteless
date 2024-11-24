@@ -59,6 +59,15 @@ describe("Board", () => {
     expect(onToggleSelect).toHaveBeenCalledWith(alpha);
   });
 
+  it("walks a column with j and k too, as on the map", async () => {
+    const { user } = renderBoard();
+    screen.getByRole("link", { name: "Alpha" }).focus();
+    await user.keyboard("j");
+    expect(screen.getByRole("link", { name: "Bravo" })).toHaveFocus();
+    await user.keyboard("k");
+    expect(screen.getByRole("link", { name: "Alpha" })).toHaveFocus();
+  });
+
   it("describes each card's link with how to move it", () => {
     renderBoard();
     expect(screen.getByRole("link", { name: "Alpha" })).toHaveAccessibleDescription(/press 1 to 5/);

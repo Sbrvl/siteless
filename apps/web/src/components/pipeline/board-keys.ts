@@ -10,7 +10,7 @@ export function stageForKey(key: string): Stage | null {
 const link = (card: Element | null | undefined) => card?.querySelector<HTMLElement>("a[href]") ?? null;
 
 /**
- * Moves focus from a card with the arrows: up and down within its column, left and right to the
+ * Moves focus from a card with the arrows (or j and k): up and down within its column, left and right to the
  * first card of the next column that has one. Returns whether the key was an arrow it handled.
  */
 export function focusCard(card: HTMLElement, key: string): boolean {
@@ -18,8 +18,8 @@ export function focusCard(card: HTMLElement, key: string): boolean {
   const cards = [...(column?.querySelectorAll<HTMLElement>("[data-card]") ?? [])];
   const index = cards.indexOf(card);
   let target: HTMLElement | null = null;
-  if (key === "ArrowDown") target = link(cards[index + 1]);
-  else if (key === "ArrowUp") target = link(cards[index - 1]);
+  if (key === "ArrowDown" || key === "j") target = link(cards[index + 1]);
+  else if (key === "ArrowUp" || key === "k") target = link(cards[index - 1]);
   else if (key === "ArrowRight" || key === "ArrowLeft") {
     const columns = [...document.querySelectorAll("[data-column]")];
     const step = key === "ArrowRight" ? 1 : -1;

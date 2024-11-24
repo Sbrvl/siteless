@@ -112,7 +112,7 @@ function MoveMenu({
 
 /**
  * A pipeline card. Drag it to another column, or focus it and press 1–5, or use its "Move to" menu.
- * x selects it, the arrows move between cards, Enter opens the place.
+ * x selects it, the arrows (or j and k) move between cards, Enter opens the place.
  */
 export function BoardCard({ card, today, selected, selecting, onMove, onToggleSelect }: BoardCardProps) {
   // Not all of dnd-kit's attributes: its role="button" and tab stop would hide the link inside. The
