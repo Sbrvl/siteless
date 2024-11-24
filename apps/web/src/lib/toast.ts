@@ -54,9 +54,9 @@ export function dismissToast() {
   emit();
 }
 
-/** The action of the toast on screen, for ⌘Z: it runs Undo if the toast offers one. */
+/** The action of the toast on screen, for ⌘Z: it runs Undo if the toast offers one, never Retry or another action. */
 export function runToastAction(): boolean {
-  if (!current?.action) return false;
+  if (current?.action?.label !== "Undo") return false;
   const { run } = current.action;
   dismissToast();
   run();
