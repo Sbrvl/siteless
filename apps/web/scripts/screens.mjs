@@ -92,9 +92,8 @@ const SHOTS = [
   [
     "run-empty",
     async (page) => {
-      const runs = await (await page.request.get(`${BASE}/api/runs`)).json();
-      const empty = runs.find((run) => run.leads === 0 && run.status === "done");
-      await page.goto(`/?run=${empty?.id ?? runs[0].id}`);
+      await page.route("**/api/runs/*/leads**", (route) => route.fulfill(json([])));
+      await runPage(page).catch(() => {});
     },
   ],
   [
