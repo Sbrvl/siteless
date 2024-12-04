@@ -17,7 +17,7 @@ export const viewOf = (pathname: string): View =>
   pathname.startsWith("/pipeline") ? "/pipeline" : pathname.startsWith("/lists") ? "/lists" : "/";
 
 /** Top right over the map: the view switch, the runs history and settings. */
-export function TopControls({ onRuns }: { onRuns: () => void }) {
+export function TopControls({ onRuns, tight = false }: { onRuns: () => void; tight?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   return (
@@ -28,7 +28,10 @@ export function TopControls({ onRuns }: { onRuns: () => void }) {
         value={viewOf(pathname)}
         onValueChange={(view) => router.push(view)}
       />
-      <IconButton label="Runs" icon={History} variant="floating" onClick={onRuns} />
+      {/* On a narrow page bar the run history gives way to the switch; the map screen keeps it. */}
+      <span className={tight ? "contents max-[480px]:hidden" : "contents"}>
+        <IconButton label="Runs" icon={History} variant="floating" onClick={onRuns} />
+      </span>
       <IconButton
         label="Settings"
         icon={Settings}

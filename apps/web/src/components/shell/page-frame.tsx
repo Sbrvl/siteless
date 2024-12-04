@@ -39,7 +39,7 @@ export function PageFrame({ children }: { children: ReactNode }) {
   const [runsOpen, setRunsOpen] = useState(false);
   useGoKeys();
   return (
-    <div className="grid h-dvh grid-rows-[64px_minmax(0,1fr)] bg-bg">
+    <div className="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[64px_minmax(0,1fr)] bg-bg">
       <header className="flex items-center justify-between gap-3 border-b border-border bg-surface px-3 md:px-4">
         <Link
           href="/"
@@ -48,7 +48,7 @@ export function PageFrame({ children }: { children: ReactNode }) {
           <LogoMark />
           <span className="max-[480px]:sr-only">siteless</span>
         </Link>
-        <TopControls onRuns={() => setRunsOpen(true)} />
+        <TopControls tight onRuns={() => setRunsOpen(true)} />
       </header>
       <main id="main" tabIndex={-1} className="relative min-h-0 overflow-hidden outline-none">
         {children}
