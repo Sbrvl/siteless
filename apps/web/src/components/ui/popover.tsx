@@ -22,7 +22,8 @@ export function PopoverContent({
         align={align}
         collisionPadding={8}
         className={cx(
-          "z-(--z-popover) animate-enter rounded-lg bg-surface p-3 shadow-3 outline-none",
+          // Never taller than the room the side it opens on has, so it cannot push the page into scrolling.
+          "z-(--z-popover) max-h-(--radix-popover-content-available-height) animate-enter overflow-y-auto rounded-lg bg-surface p-3 shadow-3 outline-none",
           className,
         )}
         {...props}
