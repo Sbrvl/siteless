@@ -23,7 +23,6 @@ export const keys = {
   places: (bbox: string | null) => ["places", bbox] as const,
   place: (id: number) => ["place", id] as const,
   activity: (id: number) => ["activity", id] as const,
-  lists: ["lists"] as const,
 };
 
 /** Demo or live mode, and which keys the server has. */
@@ -117,25 +116,5 @@ export function useLogCall(id: number) {
         }),
       ),
     onSuccess: () => client.invalidateQueries({ queryKey: keys.activity(id) }),
-  });
-}
-
-export function useLists() {
-  return useQuery({ queryKey: keys.lists, queryFn: async () => unwrap(await api.GET("/lists")) });
-}
-
-/** Adds places to a list, or to a new list made with the given name first. */
-export function useAddToList() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ ids, list }: { ids: number[]; list: number | { name: string } }) => {
-      const listId = typeof list === "number" ? list : unwrap(await api.POST("/lists", { body: list })).id;
-      const path = { list_id: listId };
-      return unwrap(await api.POST("/lists/{list_id}/places", { params: { path }, body: { ids } }));
-    },
-    onSettled: () => {
-      void client.invalidateQueries({ queryKey: keys.lists });
-      void client.invalidateQueries({ queryKey: ["activity"] });
-    },
   });
 }

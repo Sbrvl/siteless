@@ -22,7 +22,6 @@ export type ResultListProps = {
   selecting: boolean;
   onPick: (id: number, picked: boolean) => void;
   onOpen: (id: number) => void;
-  onSave: (id: number) => void;
   onHover: (id: number | null) => void;
 };
 
@@ -81,7 +80,6 @@ export function ResultList(props: ResultListProps) {
               picked={props.picked.has(place.id)}
               onPick={(picked) => props.onPick(place.id, picked)}
               onOpen={() => props.onOpen(place.id)}
-              onSave={() => props.onSave(place.id)}
               onHover={(hovered) => props.onHover(hovered ? place.id : null)}
             />
           );

@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { makeLead } from "@/test/lead";
 import { renderInApp } from "@/test/render";
 import { describeEntry } from "./activity-tab";
@@ -10,7 +10,6 @@ describe("PlaceOverview", () => {
     renderInApp(
       <PlaceOverview
         place={makeLead({ reasons: ["No real website, the strongest sign the business needs one."] })}
-        onSave={vi.fn()}
       />,
     );
     expect(screen.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+14505550100");
@@ -35,7 +34,6 @@ describe("PlaceOverview", () => {
           phone_display: null,
           maps_url: "https://maps.google.com/?cid=1",
         })}
-        onSave={vi.fn()}
       />,
     );
     expect(screen.getByRole("button", { name: "Call" })).toBeDisabled();

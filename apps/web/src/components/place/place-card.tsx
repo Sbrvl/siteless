@@ -26,7 +26,6 @@ type PlaceCardProps = {
   position: { index: number; total: number } | null;
   onBack: () => void;
   onStep: (by: 1 | -1) => void;
-  onSave: () => void;
 };
 
 function CardSkeleton() {
@@ -40,7 +39,7 @@ function CardSkeleton() {
 }
 
 /** The place card: hero, name, rating and presence, then Overview · Pitch · Activity. */
-export function PlaceCard({ id, row, position, onBack, onStep, onSave }: PlaceCardProps) {
+export function PlaceCard({ id, row, position, onBack, onStep }: PlaceCardProps) {
   const detail = usePlace(id);
   const heading = useRef<HTMLHeadingElement>(null);
   const place: Place | undefined = detail.data
@@ -119,7 +118,7 @@ export function PlaceCard({ id, row, position, onBack, onStep, onSave }: PlaceCa
                 <Tab value="activity">Activity</Tab>
               </TabList>
               <TabPanel value="overview">
-                <PlaceOverview place={place} onSave={onSave} />
+                <PlaceOverview place={place} />
                 <PipelineSection key={place.id} place={place} />
               </TabPanel>
               <TabPanel value="pitch">

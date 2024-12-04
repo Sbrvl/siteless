@@ -1,17 +1,14 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Bbox } from "@/components/map/lead-map";
 import { PlaceCard } from "@/components/place/place-card";
-import { SaveDialog } from "@/components/place/save-dialog";
 import { PlanPane } from "@/components/plan/plan-pane";
 import { BulkBar } from "@/components/results/bulk-bar";
 import { exportHref } from "@/components/results/export";
 import { snapHeights, type Snap } from "@/components/ui/sheet-snap";
-import { cachedPlace } from "@/lib/api/place-cache";
 import { useHealth } from "@/lib/api/queries";
 import { useStatusChange } from "@/lib/api/status";
 import { isTerminal, runLabel } from "@/lib/format";
@@ -44,7 +41,6 @@ const PANEL_WIDTH = 408;
 export function MapScreen({ children }: { children?: ReactNode }) {
   const params = useSearchParams();
   const router = useRouter();
-  const client = useQueryClient();
   const state = readShell(params);
   const data = useScreenData(state);
   const { mode, rows, results } = data;
@@ -59,7 +55,6 @@ export function MapScreen({ children }: { children?: ReactNode }) {
   const [cursor, setCursor] = useState<number | null>(null);
   const [picked, setPicked] = useState<ReadonlySet<number>>(new Set());
   const [selecting, setSelecting] = useState(false);
-  const [saveTarget, setSaveTarget] = useState<{ ids: number[]; name: string } | null>(null);
   const [runsOpen, setRunsOpen] = useState(false);
   const [initialBounds] = useState(() => state.bbox ?? undefined);
   const view = useRef<Bbox | null>(state.bbox);
@@ -78,16 +73,22 @@ export function MapScreen({ children }: { children?: ReactNode }) {
     },
     [mobile, snap, navigate, state.place],
   );
+  const returnTo = useRef<number | null>(null);
   const closeCard = () => {
-    const id = state.place;
+    returnTo.current = state.place;
+    if (state.place !== null) setCursor(state.place);
     navigate({ place: null });
-    // Focus goes back to the row the card was opened from, once the list has scrolled to it.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() =>
-        document.querySelector<HTMLElement>(`[data-place="${id}"] h3 button`)?.focus(),
-      ),
-    );
   };
+  // Focus goes back to the row the card was opened from, once the URL has closed the card and the
+  // list is no longer inert.
+  useEffect(() => {
+    const id = returnTo.current;
+    if (state.place !== null || id === null) return;
+    returnTo.current = null;
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>(`[data-place="${id}"] h3 button`)?.focus(),
+    );
+  }, [state.place]);
   const step = (by: 1 | -1) => {
     const next = stepId(
       rows.map((place) => place.id),
@@ -98,9 +99,15 @@ export function MapScreen({ children }: { children?: ReactNode }) {
     if (state.place !== null) navigate({ place: String(next) }, "replace");
     else setCursor(next);
   };
-  const nameOf = (ids: number[]) =>
-    ids.length === 1 ? (cachedPlace(client, ids[0])?.name ?? "1 place") : `${ids.length} places`;
-  const save = (ids: number[]) => ids.length > 0 && setSaveTarget({ ids, name: nameOf(ids) });
+  // `s` opens the list picker the user would click: the bulk bar's, the card's or the row's.
+  const save = (ids: number[]) => {
+    const scope = pickedIds.length
+      ? "[data-bulk]"
+      : state.place !== null
+        ? "[data-card]"
+        : `[data-place="${ids[0]}"]`;
+    document.querySelector<HTMLElement>(`${scope} [data-save]`)?.click();
+  };
   const pickedIds = rows.filter((place) => picked.has(place.id)).map((place) => place.id);
   const clearSelection = () => {
     setPicked(new Set());
@@ -165,16 +172,14 @@ export function MapScreen({ children }: { children?: ReactNode }) {
     onPick: (id: number, on: boolean) =>
       setPicked((current) => new Set(on ? [...current, id] : [...current].filter((each) => each !== id))),
     onOpen: openPlace,
-    onSave: (id: number) => save([id]),
     onHover: setHovered,
   };
   const position = state.place !== null ? rows.findIndex((place) => place.id === state.place) : -1;
 
   const bulkBar = state.place === null && (
     <BulkBar
-      count={pickedIds.length}
+      ids={pickedIds}
       onStatus={(status) => void mark(pickedIds, status)}
-      onSave={() => save(pickedIds)}
       exportHref={(format) => exportLink(format, pickedIds)}
       onClear={clearSelection}
     />
@@ -250,7 +255,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
           {pane}
         </div>
         {state.place !== null && (
-          <div className="absolute inset-0 z-10 animate-enter bg-surface">
+          <div data-card className="absolute inset-0 z-10 animate-enter bg-surface">
             <PlaceCard
               key={state.place}
               id={state.place}
@@ -258,7 +263,6 @@ export function MapScreen({ children }: { children?: ReactNode }) {
               position={position >= 0 ? { index: position, total: rows.length } : null}
               onBack={closeCard}
               onStep={step}
-              onSave={() => state.place !== null && save([state.place])}
             />
           </div>
         )}
@@ -294,7 +298,6 @@ export function MapScreen({ children }: { children?: ReactNode }) {
       {mobile && <div className="absolute inset-x-0 bottom-0 z-40">{bulkBar}</div>}
       {children}
       <RunsDrawer open={runsOpen} onOpenChange={setRunsOpen} />
-      <SaveDialog target={saveTarget} onClose={() => setSaveTarget(null)} />
     </main>
   );
 }

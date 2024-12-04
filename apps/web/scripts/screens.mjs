@@ -11,7 +11,6 @@ const SIZES = { 1440: { width: 1440, height: 900 }, 390: { width: 390, height: 8
 
 const json = (body) => ({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 const hang = () => new Promise(() => {});
-const LIMITS = { run_max_usd: 1, run_max_queries: 150, serper_rps: 5 };
 
 async function firstRun(page, niche) {
   const runs = await (await page.request.get(`${BASE}/api/runs`)).json();

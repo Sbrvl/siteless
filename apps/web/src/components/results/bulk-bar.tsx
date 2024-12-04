@@ -1,5 +1,6 @@
 "use client";
 
+import { ListPicker } from "@/components/lists/list-picker";
 import { Bookmark, ChevronDown, Download, ListChecks, X } from "lucide-react";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { STAGES } from "@/components/ui/status-tag";
@@ -10,9 +11,8 @@ const ON_INK =
   "inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-action-on-ink hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-action-on-ink [&_svg]:size-4";
 
 type BulkBarProps = {
-  count: number;
+  ids: number[];
   onStatus: (status: PlaceStatus) => void;
-  onSave: () => void;
   exportHref: (format: ExportFormat) => string;
   onClear: () => void;
 };
@@ -20,11 +20,13 @@ type BulkBarProps = {
 const LAW = "Check the anti-spam law where your leads are before any cold outreach.";
 
 /** What to do with the selected places: set a stage, save them to a list, export them. */
-export function BulkBar({ count, onStatus, onSave, exportHref, onClear }: BulkBarProps) {
+export function BulkBar({ ids, onStatus, exportHref, onClear }: BulkBarProps) {
+  const count = ids.length;
   if (count === 0) return null;
   return (
     <div
       role="toolbar"
+      data-bulk
       aria-label="Selected places"
       className="absolute inset-x-3 bottom-3 z-10 flex animate-rise items-center gap-1 rounded-xl bg-ink py-1.5 pr-1.5 pl-4 text-sm text-on-ink shadow-3"
     >
@@ -48,10 +50,12 @@ export function BulkBar({ count, onStatus, onSave, exportHref, onClear }: BulkBa
           ))}
         </MenuContent>
       </Menu>
-      <button type="button" className={ON_INK} onClick={onSave} aria-keyshortcuts="s">
-        <Bookmark aria-hidden="true" />
-        <span className="max-[420px]:sr-only">Save</span>
-      </button>
+      <ListPicker placeIds={ids} side="top" align="end">
+        <button type="button" data-save className={ON_INK} aria-keyshortcuts="s">
+          <Bookmark aria-hidden="true" />
+          <span className="max-[420px]:sr-only">Save</span>
+        </button>
+      </ListPicker>
       <Menu>
         <MenuTrigger className={ON_INK} aria-keyshortcuts="e">
           <Download aria-hidden="true" />

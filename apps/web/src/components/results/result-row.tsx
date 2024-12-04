@@ -1,5 +1,6 @@
 "use client";
 
+import { ListPicker } from "@/components/lists/list-picker";
 import { Bookmark, Navigation, Phone } from "lucide-react";
 import type { CSSProperties, Ref } from "react";
 import { directionsUrl, shortAddress } from "@/components/place/place-links";
@@ -21,7 +22,6 @@ type ResultRowProps = {
   picked: boolean;
   onPick: (picked: boolean) => void;
   onOpen: () => void;
-  onSave: () => void;
   onHover: (hovered: boolean) => void;
   style?: CSSProperties;
   index: number;
@@ -36,7 +36,6 @@ export function ResultRow({
   picked,
   onPick,
   onOpen,
-  onSave,
   onHover,
   style,
   index,
@@ -88,10 +87,12 @@ export function ResultRow({
               Call
             </a>
           )}
-          <button type="button" onClick={onSave} className={buttonClasses("secondary", "sm")}>
-            <Bookmark aria-hidden="true" />
-            Save
-          </button>
+          <ListPicker placeIds={[place.id]}>
+            <button type="button" data-save className={buttonClasses("secondary", "sm")}>
+              <Bookmark aria-hidden="true" />
+              Save
+            </button>
+          </ListPicker>
           <a
             href={directionsUrl(place)}
             target="_blank"
