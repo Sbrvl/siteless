@@ -71,12 +71,12 @@ test("search, plan, run, open a place, change its stage, undo, note, save to a l
   await expect(card.getByText("Saved", { exact: true })).toBeVisible();
 
   await card.getByRole("button", { name: "Save" }).click();
-  const dialog = page.getByRole("dialog", { name: `Save ${name} to a list` });
+  const picker = page.getByRole("dialog", { name: "Add to a list" });
   const list = `Montreal calls ${Date.now()}`;
-  await dialog.getByRole("textbox", { name: "New list name" }).fill(list);
-  await dialog.getByRole("button", { name: "Create" }).click();
-  await expect(page.getByText(`${name} saved to ${list}`)).toBeVisible();
-  await expect(dialog).toBeHidden();
+  await picker.getByRole("textbox", { name: "New list" }).fill(list);
+  await picker.getByRole("button", { name: "Create" }).click();
+  await expect(page.getByText(`Added 1 place to ${list}`)).toBeVisible();
+  await expect(picker).toBeHidden();
 
   // The note, stage and activity survive a reload of the card's URL.
   await page.reload();
@@ -128,9 +128,10 @@ test("keyboard only: step, open, set a stage, undo, close and select", async ({ 
   await expect(page.getByText(`${name} marked Lost`)).toBeHidden();
   await page.keyboard.press("j");
   await expect(page.getByRole("heading", { level: 2 }).first()).not.toHaveText(name);
+  const second = (await page.getByRole("heading", { level: 2 }).first().textContent()) ?? "";
   await page.keyboard.press("Escape");
   await expect(page).not.toHaveURL(/place=/);
-  await expect(page.locator(":focus")).toHaveText(/./);
+  await expect(results(page).getByRole("button", { name: second, exact: true })).toBeFocused();
   await page.keyboard.press("x");
   await expect(page.getByRole("toolbar", { name: "Selected places" })).toContainText("1 selected");
   await page.keyboard.press("Escape");
@@ -175,6 +176,18 @@ test("a run that does not exist explains itself", async ({ page }) => {
   const alert = page.getByRole("alert").filter({ hasText: "does not exist" });
   await expect(alert.getByRole("heading", { name: "This run does not exist" })).toBeVisible();
   await expect(alert.getByRole("link", { name: "Back to your places" })).toHaveAttribute("href", "/");
+});
+
+test("Pipeline and Lists keep the view switch, and g m goes back to the map", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("radiogroup", { name: "View" }).getByRole("radio", { name: "Pipeline" }).click();
+  await expect(page).toHaveURL(/\/pipeline$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Pipeline" })).toBeVisible();
+  await page.getByRole("radiogroup", { name: "View" }).getByRole("radio", { name: "Lists" }).click();
+  await expect(page).toHaveURL(/\/lists$/);
+  await page.keyboard.press("g");
+  await page.keyboard.press("m");
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("the layers menu changes the basemap, and the choice survives a reload", async ({ page }) => {
