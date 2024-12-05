@@ -104,6 +104,8 @@ const SHOTS = [
     },
   ],
   ["settings", async (page) => page.goto("/settings")],
+  ["pipeline", async (page) => page.goto("/pipeline")],
+  ["lists", async (page) => page.goto("/lists")],
   [
     "palette",
     async (page) => {
