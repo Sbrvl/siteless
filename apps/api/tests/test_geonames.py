@@ -41,7 +41,8 @@ def test_a_city_without_alternate_names_has_none() -> None:
 
 
 def test_parse_cities_names_the_line_of_a_malformed_row() -> None:
-    row = "1\tNowhere\tNowhere\t\tnot-a-latitude\t0\tP\tPPL\tCA\t\t10\t\t\t\t100\t\t\tUTC\t2026-01-01"
+    columns = ["1", "Nowhere", "Nowhere", "", "north", "0", "P", "PPL", "CA", "", "10"]
+    row = "\t".join([*columns, "", "", "", "100", "", "", "UTC", "2026-01-01"])
 
     with pytest.raises(GeoNamesFormatError, match="line 2"):
         list(parse_cities([lines("cities15000.txt")[0], row]))
@@ -65,9 +66,7 @@ def test_parse_countries_skips_comments_and_keeps_primary_language_subtags_in_or
 def test_parse_admin_regions_splits_the_country_from_the_code() -> None:
     regions = list(parse_admin_regions(lines("admin1CodesASCII.txt")))
 
-    assert regions[0] == AdminRegion(
-        country="CA", code="10", name="Quebec", ascii_name="Quebec"
-    )
+    assert regions[0] == AdminRegion(country="CA", code="10", name="Quebec", ascii_name="Quebec")
     assert AdminRegion("FR", "11", "Île-de-France", "Ile-de-France") in regions
 
 

@@ -10,7 +10,8 @@ from dataclasses import dataclass
 from siteless.planner import term_key
 
 CITY_COLUMNS = 19
-_PUNCTUATION = re.compile(r"[-'’.]")
+# Hyphens, straight and curly apostrophes, full stops.
+_PUNCTUATION = re.compile("[-'\u2019.]")
 
 
 class GeoNamesFormatError(ValueError):
@@ -115,6 +116,6 @@ def parse_admin_regions(lines: Iterable[str]) -> Iterator[AdminRegion]:
 
 
 def _primary_languages(field: str) -> tuple[str, ...]:
-    """"en-CA,fr-CA,iu" -> ("en", "fr", "iu"), without repeats."""
+    """Turn "en-CA,fr-CA,iu" into ("en", "fr", "iu"), without repeats."""
     subtags = (tag.split("-")[0].strip().lower() for tag in field.split(","))
     return tuple(dict.fromkeys(tag for tag in subtags if tag))
