@@ -1,0 +1,19 @@
+CA.10	Quebec	Quebec	8000
+CA.08	Ontario	Ontario	8001
+US.TX	Texas	Texas	8002
+US.IL	Illinois	Illinois	8003
+US.MO	Missouri	Missouri	8004
+US.MA	Massachusetts	Massachusetts	8005
+US.CA	California	California	8006
+FR.11	Île-de-France	Ile-de-France	8007
+FR.52	Pays de la Loire	Pays de la Loire	8008
+JP.32	Osaka	Osaka	8009
+PT.14	Lisbon	Lisbon	8010
+DE.16	Berlin	Berlin	8011
+DE.11	Brandenburg	Brandenburg	8012
+ES.56	Catalonia	Catalonia	8013
+ES.29	Madrid	Madrid	8014
+GB.ENG	England	England	8015
+SA.10	Riyadh Region	Riyadh Region	8016
+MX.09	Mexico City	Mexico City	8017
+MX.15	México	Mexico	8018
