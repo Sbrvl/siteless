@@ -1,21 +1,27 @@
-"""`siteless api | worker | migrate | mcp`: the entry points of the service."""
+"""`siteless api | worker | migrate | mcp | gazetteer load`: the entry points of the service."""
 
 import argparse
 import asyncio
+import tempfile
 from collections.abc import Sequence
+from pathlib import Path
 
+import httpx2
 import structlog
 import uvicorn
 from psycopg import AsyncConnection
 
 from siteless.api import create_app
 from siteless.db.migrate import apply_migrations
+from siteless.gazetteer.load import GazetteerDownloadError, fetch_geonames, load_folder
+from siteless.gazetteer.pg import SourceFile, loaded_sources
 from siteless.logging import configure_logging
 from siteless.mcp_server import run_http, run_stdio
 from siteless.settings import Settings, get_settings
 from siteless.worker import serve
 
 MCP_PORT = 8001
+DOWNLOAD_TIMEOUT_S = 120.0
 log = structlog.get_logger(__name__)
 
 
@@ -35,6 +41,35 @@ def run_migrate(settings: Settings) -> None:
             return await apply_migrations(conn)
 
     log.info("migrations.applied", names=asyncio.run(migrate()))
+
+
+def run_gazetteer_load(settings: Settings, *, force: bool) -> None:
+    """Download GeoNames and load it, once: a loaded gazetteer is kept unless force is set."""
+    if not force and asyncio.run(_gazetteer_loaded(settings.database_url)):
+        log.info("gazetteer.already_loaded", hint="pass --force to download it again")
+        return
+    with (
+        tempfile.TemporaryDirectory(prefix="siteless-geonames-") as folder,
+        httpx2.Client(timeout=DOWNLOAD_TIMEOUT_S, follow_redirects=True) as client,
+    ):
+        try:
+            sources = fetch_geonames(client, Path(folder))
+            counts = asyncio.run(_load_gazetteer(settings.database_url, Path(folder), sources))
+        except GazetteerDownloadError as exc:
+            raise SystemExit(str(exc)) from exc
+    log.info("gazetteer.loaded", cities=counts[0], countries=counts[1], regions=counts[2])
+
+
+async def _gazetteer_loaded(database_url: str) -> bool:
+    async with await AsyncConnection.connect(database_url, autocommit=True) as conn:
+        return bool(await loaded_sources(conn))
+
+
+async def _load_gazetteer(
+    database_url: str, folder: Path, sources: tuple[SourceFile, SourceFile, SourceFile]
+) -> tuple[int, int, int]:
+    async with await AsyncConnection.connect(database_url, autocommit=True) as conn:
+        return await load_folder(conn, folder, sources)
 
 
 def run_mcp(settings: Settings, *, http: bool, port: int) -> None:
@@ -59,10 +94,16 @@ def main(argv: Sequence[str] | None = None) -> None:
     mcp = commands.add_parser("mcp", help="serve the MCP tools over stdio (or HTTP with --http)")
     mcp.add_argument("--http", action="store_true", help="Streamable HTTP at /mcp; needs API_TOKEN")
     mcp.add_argument("--port", type=int, default=MCP_PORT, help=f"HTTP port (default {MCP_PORT})")
+    gazetteer = commands.add_parser("gazetteer", help="manage the GeoNames place gazetteer")
+    actions = gazetteer.add_subparsers(dest="action", required=True)
+    load = actions.add_parser("load", help="download GeoNames and load it (skipped once loaded)")
+    load.add_argument("--force", action="store_true", help="download and load it again")
     args = parser.parse_args(argv)
     settings = get_settings()
     configure_logging(json=settings.log_json)
     if args.command == "mcp":
         run_mcp(settings, http=args.http, port=args.port)
+    elif args.command == "gazetteer":
+        run_gazetteer_load(settings, force=args.force)
     else:
         COMMANDS[args.command][0](settings)
