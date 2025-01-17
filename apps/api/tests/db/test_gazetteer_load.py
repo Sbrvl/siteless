@@ -19,6 +19,6 @@ async def test_load_folder_loads_the_downloaded_files(conn: Conn, tmp_path: Path
         SourceFile("admin1CodesASCII.txt", "3" * 64),
     )
 
-    assert await load_folder(conn, tmp_path, sources) == (30, 12, 19)
+    assert await load_folder(conn, tmp_path, sources) == (33, 13, 20)
     assert len(await loaded_sources(conn)) == 3
     assert [c.name for c in await PgGazetteer(conn).cities_named("lisboa")] == ["Lisbon"]

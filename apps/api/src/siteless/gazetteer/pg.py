@@ -25,6 +25,7 @@ _CITY_FIELDS = (
     "lat",
     "lng",
     "population",
+    "feature_code",
 )
 _COLUMNS = sql.SQL(", ").join(sql.Identifier("c", field) for field in _CITY_FIELDS)
 _KM_PER_DEGREE = math.pi * EARTH_RADIUS_KM / 180
@@ -115,9 +116,9 @@ class PgGazetteer:
 
 
 def _city(row: tuple[Any, ...]) -> GeoCity:
-    geoname_id, name, ascii_name, alternates, country, admin1, lat, lng, population = row
+    geoname_id, name, ascii_name, alternates, country, admin1, lat, lng, population, code = row
     return GeoCity(
-        geoname_id, name, ascii_name, tuple(alternates), country, admin1, lat, lng, population
+        geoname_id, name, ascii_name, tuple(alternates), country, admin1, lat, lng, population, code
     )
 
 
@@ -179,12 +180,13 @@ async def _copy_cities(conn: Conn, cities: Iterable[GeoCity]) -> int:
                 c.lat,
                 c.lng,
                 c.population,
+                c.feature_code,
             )
 
     count = await _copy(
         conn,
         "COPY gazetteer_cities (geoname_id, name, ascii_name, alternate_names, country, admin1, "
-        "lat, lng, population) FROM STDIN",
+        "lat, lng, population, feature_code) FROM STDIN",
         rows(),
     )
     await _copy(conn, "COPY gazetteer_names (key, geoname_id) FROM STDIN", names)

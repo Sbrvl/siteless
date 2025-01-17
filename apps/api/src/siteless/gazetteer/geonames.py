@@ -30,6 +30,8 @@ class GeoCity:
     lat: float
     lng: float
     population: int
+    # PPL a populated place, PPLA a seat of a division, PPLC a capital, PPLX a part of a city.
+    feature_code: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,6 +81,7 @@ def parse_cities(lines: Iterable[str]) -> Iterator[GeoCity]:
                 lat=float(columns[4]),
                 lng=float(columns[5]),
                 population=int(columns[14] or 0),
+                feature_code=columns[7],
             )
         except ValueError as exc:
             msg = f"line {number}: {exc}"

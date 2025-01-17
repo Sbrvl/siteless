@@ -17,3 +17,4 @@ GB.ENG	England	England	8015
 SA.10	Riyadh Region	Riyadh Region	8016
 MX.09	Mexico City	Mexico City	8017
 MX.15	México	Mexico	8018
+JM.04	Manchester	Manchester	8100

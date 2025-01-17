@@ -13,3 +13,4 @@ SA	SAU	8	SA	Saudi Arabia		1	1	EU	.sa						ar-SA	9008
 MX	MEX	9	MX	Mexico		1	1	EU	.mx						es-MX	9009		
 BE	BEL	10	BE	Belgium		1	1	EU	.be						nl-BE,fr-BE,de-BE	9010		
 CN	CHN	11	CN	China		1	1	EU	.cn						zh-CN,yue,wuu,dta,ug,za	9011		
+JM	JAM	388	JM	Jamaica		1	1	NA	.jm						en-JM	9100		

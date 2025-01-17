@@ -28,3 +28,6 @@
 901	Riyadh	Riyadh	Ar Riyad,الرياض,Riad	24.6877	46.7219	P	PPLC	SA		10				4205961			UTC	2026-01-01
 1001	Mexico City	Mexico City	CDMX,Ciudad de Mexico,Ciudad de México,Mexico	19.4285	-99.1277	P	PPLC	MX		09				12294193			UTC	2026-01-01
 1002	Ecatepec de Morelos	Ecatepec de Morelos	Ecatepec	19.6018	-99.0507	P	PPLA2	MX		15				1806226			UTC	2026-01-01
+111	Le Plateau-Mont-Royal	Le Plateau-Mont-Royal	Plateau	45.5236	-73.5827	P	PPLX	CA		10				104000			UTC	2026-01-01
+802	Manchester	Manchester		53.4809	-2.2374	P	PPLA2	GB		ENG				568996			UTC	2026-01-01
+1101	Mandeville	Mandeville		18.0417	-77.5071	P	PPLA	JM		04				47115			UTC	2026-01-01

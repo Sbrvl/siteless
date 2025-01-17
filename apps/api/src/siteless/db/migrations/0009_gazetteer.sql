@@ -27,7 +27,8 @@ CREATE TABLE gazetteer_cities (
     admin1          text NOT NULL,
     lat             double precision NOT NULL,
     lng             double precision NOT NULL,
-    population      bigint NOT NULL
+    population      bigint NOT NULL,
+    feature_code    text NOT NULL
 );
 
 CREATE INDEX gazetteer_cities_by_country ON gazetteer_cities (country, admin1, population DESC);
