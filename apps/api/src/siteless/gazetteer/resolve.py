@@ -36,6 +36,10 @@ MIN_REACH_KM, MAX_REACH_KM = 15.0, 40.0
 # An area with no town inside is named after the nearest one up to this far away.
 AREA_NAMING_KM = 100.0
 FUZZY_CANDIDATES = 10
+# A city holding this share of its region's largest cities' people is a city-state (Berlin,
+# Mexico City), whose suburbs lie in the next region; other cities keep to their own region,
+# so Gatineau (Quebec) does not take Ottawa's suburbs (Ontario).
+CITY_STATE_SHARE = 0.6
 # A district such as "Lyon 03" or Kreuzberg: found by name, but a city's search already covers it.
 PART_OF_A_CITY = "PPLX"
 _DIGIT = re.compile(r"\d")
@@ -103,7 +107,10 @@ async def resolve_where(text: str, gazetteer: Gazetteer) -> Resolved:
         )
         raise PlanningError(msg)
     city = _city_meant(text, cities)
-    return Resolved(countries[city.country], city.admin1, await _with_neighbours(gazetteer, city))
+    largest = await gazetteer.largest_cities(city.country, city.admin1, limit=MAX_CITIES)
+    city_state = city.population >= CITY_STATE_SHARE * sum(c.population for c in largest)
+    neighbours = await _with_neighbours(gazetteer, city, cross_region=city_state)
+    return Resolved(countries[city.country], city.admin1, neighbours)
 
 
 def _split(text: str) -> tuple[str, list[str]]:
@@ -251,9 +258,12 @@ def _label(city: GeoCity) -> str:
     return f"{city.name}, {region}, {city.country}" if region else f"{city.name}, {city.country}"
 
 
-async def _with_neighbours(gazetteer: Gazetteer, city: GeoCity) -> tuple[GeoCity, ...]:
-    """The city and the smaller towns of its country whose nearest larger place it is.
+async def _with_neighbours(
+    gazetteer: Gazetteer, city: GeoCity, *, cross_region: bool
+) -> tuple[GeoCity, ...]:
+    """The city and the smaller towns of its region whose nearest larger place it is.
 
+    A city that is its own region (Berlin, Mexico City) takes towns from the next one too.
     Districts of a city are left out: searching the city covers them."""
     reach = min(max(3 * city_radius_km(city.population), MIN_REACH_KM), MAX_REACH_KM)
     around = await gazetteer.cities_near((city.lat, city.lng), reach, limit=200)
@@ -262,6 +272,7 @@ async def _with_neighbours(gazetteer: Gazetteer, city: GeoCity) -> tuple[GeoCity
         c
         for c in around
         if c.country == city.country
+        and (cross_region or c.admin1 == city.admin1)
         and c.feature_code != PART_OF_A_CITY
         and c.population < city.population
         and _nearest(c, anchors).geoname_id == city.geoname_id
