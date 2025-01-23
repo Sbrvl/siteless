@@ -10,7 +10,7 @@ from typing import Any, Protocol
 import httpx2
 from pydantic import BaseModel, ConfigDict
 
-from siteless.models import Place, SearchQuery
+from siteless.models import Area, Place, SearchQuery
 
 MAPS_URL = "https://google.serper.dev/maps"
 # Sources disagree (1 vs 3); 3 per page per https://apiserpent.com/blog/serper-pricing-credits-explained.
@@ -22,6 +22,14 @@ RETRY_AFTER_MAX_SECONDS = 30.0
 # Interface language of every request (decision D17): Google then labels place categories in
 # English whatever the country, so one keyword table classifies them. The term keeps its language.
 RESULT_LANGUAGE = "en"
+# Area searches (decision D22): Web Mercator metres per pixel at zoom 0 on the equator, and the
+# half-width in pixels the area's radius should span. Zoom = round(log2(M * cos(lat) * 256 / r)),
+# the zoom at which the radius covers half of a 512 px map. A 0.5 km radius gives at most 16z;
+# very wide areas near the poles are kept at a zoom maps still render.
+METRES_PER_PIXEL_AT_ZOOM_0 = 156543.03392
+RADIUS_PIXELS = 256
+MIN_ZOOM = 3
+MAX_DESCRIPTION_CHARS = 1000
 
 Clock = Callable[[], float]
 Sleep = Callable[[float], Awaitable[None]]
@@ -86,9 +94,18 @@ class _RateLimiter:
 
 
 def cache_key(query: SearchQuery) -> str:
-    """One entry per distinct request: country, interface language, page and query text."""
+    """One entry per distinct request: country, interface language, page, position and text."""
     country = query.country.lower()
-    return f"maps:{country}:{RESULT_LANGUAGE}:{query.page}:{query.q.strip().lower()}"
+    position = f"{map_position(query.area)}:" if query.area else ""
+    return f"maps:{country}:{RESULT_LANGUAGE}:{query.page}:{position}{query.q.strip().lower()}"
+
+
+def map_position(area: Area) -> str:
+    """Serper's `ll` for a circle: its centre, at the zoom where the radius spans half the map."""
+    scale = METRES_PER_PIXEL_AT_ZOOM_0 * math.cos(math.radians(area.lat)) * RADIUS_PIXELS
+    zoom = round(math.log2(max(scale, 1.0) / (area.radius_km * 1000)))
+    zoom = max(zoom, MIN_ZOOM)
+    return f"@{area.lat:.6f},{area.lng:.6f},{zoom}z"
 
 
 def _float(value: Any) -> float | None:
@@ -109,6 +126,36 @@ def _count(value: Any) -> int:
 def _text(value: Any) -> str | None:
     text = str(value).strip() if value is not None else ""
     return text or None
+
+
+def _web_url(value: Any) -> str | None:
+    """An absolute http(s) URL, the only kind a page may load as an image."""
+    url = _text(value)
+    return url if url is not None and url.startswith(("https://", "http://")) else None
+
+
+def _opening_hours(value: Any) -> dict[str, str] | None:
+    """Day name to hours text; days with no readable text are left out."""
+    if not isinstance(value, dict):
+        return None
+    hours = {
+        str(day).strip(): text.strip()
+        for day, text in value.items()
+        if str(day).strip() and isinstance(text, str) and text.strip()
+    }
+    return hours or None
+
+
+def _price_level(value: Any) -> str | None:
+    # Google shows a band of currency signs; a bare count of them is read the same way.
+    if isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= 4:
+        return "$" * value
+    return _text(value) if isinstance(value, str) else None
+
+
+def _description(value: Any) -> str | None:
+    text = _text(value) if isinstance(value, str) else None
+    return text[:MAX_DESCRIPTION_CHARS].rstrip() if text else None
 
 
 def _types(raw: RawPlace) -> tuple[str, ...]:
@@ -137,6 +184,10 @@ def parse_place(raw: RawPlace, query: SearchQuery) -> Place | None:
         types=_types(raw),
         rating=_float(raw.get("rating")),
         review_count=_count(raw.get("ratingCount")),
+        thumbnail_url=_web_url(raw.get("thumbnailUrl")),
+        opening_hours=_opening_hours(raw.get("openingHours")),
+        price_level=_price_level(raw.get("priceLevel")),
+        description=_description(raw.get("description")),
         source_query=query,
     )
 
@@ -241,12 +292,14 @@ class SerperClient:
 
     async def _post(self, query: SearchQuery) -> dict[str, Any]:
         await self._limiter.wait()
-        payload = {
+        payload: dict[str, str | int] = {
             "q": query.q,
             "gl": query.country.lower(),
             "hl": RESULT_LANGUAGE,
             "page": query.page,
         }
+        if query.area is not None:
+            payload["ll"] = map_position(query.area)
         try:
             response = await self._http.post(
                 MAPS_URL, json=payload, headers={"X-API-KEY": self._api_key}

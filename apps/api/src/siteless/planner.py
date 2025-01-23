@@ -1,5 +1,7 @@
 """Turn a niche and a place into a capped search plan: a planner agent proposes, a critic prunes.
 
+The place is a region typed by name, or an area on the map (a circle, decision D22).
+
 The plan is validated and capped here, before any paid search runs (decision D4).
 """
 
@@ -16,7 +18,8 @@ from openai import AsyncOpenAI, OpenAIError
 from pydantic import BaseModel, Field
 
 from siteless.countries import country_code
-from siteless.models import Country, SearchQuery
+from siteless.geo import distance_km
+from siteless.models import Area, Country, SearchQuery
 from siteless.settings import Settings
 
 PLANS_DIR = Path(__file__).resolve().parents[2] / "fixtures" / "plans"
@@ -26,9 +29,12 @@ MIN_RADIUS_KM, MAX_RADIUS_KM = 1.0, 50.0
 # misplaced (decision D18).
 OUTLIER_MIN_KM = 150.0
 OUTLIER_FACTOR = 3.0
-EARTH_RADIUS_KM = 6371.0
 _NO_COORDINATES = {"lat": None, "lng": None, "radius_km": None}
 _LANGUAGE_CODE = re.compile(r"[a-z]{2,3}")
+# Demo mode answers an area near a recorded plan's city: within this distance of its centre.
+DEMO_AREA_REACH_KM = 30.0
+
+type Where = str | Area
 
 PLANNER_INSTRUCTIONS = """\
 You plan Google Maps searches that find local businesses of one kind, anywhere in the world.
@@ -58,6 +64,13 @@ written in local addresses, as a short code where one is standard (such as QC, N
 otherwise its name; leave it empty for a city that is its own region. Give each its lat and lng:
 the latitude and longitude of its centre in decimal degrees, and radius_km: the radius in
 kilometres, from 1 to 50, of a circle around that centre that covers its built-up area.
+
+When the request gives an area instead of a region (a centre lat and lng and a radius_km, a
+circle the user drew or the part of the map they are looking at), plan for that circle: return
+the country the centre is in (an empty country if it is at sea or you cannot tell), the languages
+people search in there, and exactly one city: the area itself, named the way locals name that
+part of the map, such as a district, ward, suburb or town ("Kreuzberg", "Setagaya", "Byron
+Bay"), with its region as above. Its lat, lng and radius_km are the request's.
 
 Never include brands, chains, store names, other trades, or categories so broad that they mostly
 return other kinds of businesses.
@@ -118,6 +131,11 @@ class SearchPlan(BaseModel):
     cities: list[City]
     dropped: list[Dropped]
     usage: TokenUsage = Field(default_factory=TokenUsage, description="LLM tokens spent planning")
+    area: Area | None = Field(
+        default=None,
+        description="Set for a plan of an area on the map: its one city is the area, and its "
+        "queries search around the circle instead of by name",
+    )
 
     def queries(self) -> list[SearchQuery]:
         return [
@@ -127,6 +145,7 @@ class SearchPlan(BaseModel):
                 region=city.region,
                 country=self.country,
                 language=term.language,
+                area=self.area,
             )
             for term in self.sub_niches
             for city in self.cities
@@ -149,10 +168,16 @@ class PlanningError(RuntimeError):
     """The plan could not be made; the message says what to change."""
 
 
-async def plan_search(niche: str, region: str, *, settings: Settings) -> SearchPlan:
-    """Plan a search with the configured LLM, or replay a recorded plan in demo mode."""
+async def plan_search(niche: str, where: Where, *, settings: Settings) -> SearchPlan:
+    """Plan a search of a named region or a map area with the configured LLM, or replay a
+    recorded plan in demo mode."""
     if settings.demo_mode:
-        return cap_plan(recorded_plan(niche, region), settings.run_max_queries)
+        recorded = (
+            recorded_area_plan(niche, where)
+            if isinstance(where, Area)
+            else recorded_plan(niche, where)
+        )
+        return cap_plan(recorded, settings.run_max_queries)
     if settings.llm_api_key is None:
         # A live run never guesses a plan (decision D13).
         msg = (
@@ -162,7 +187,7 @@ async def plan_search(niche: str, region: str, *, settings: Settings) -> SearchP
         )
         raise PlanningError(msg)
     return await plan_with_model(
-        niche, region, model=build_model(settings), max_queries=settings.run_max_queries
+        niche, where, model=build_model(settings), max_queries=settings.run_max_queries
     )
 
 
@@ -177,18 +202,30 @@ def build_model(settings: Settings) -> Model:
     return OpenAIChatCompletionsModel(model=settings.llm_model, openai_client=client)
 
 
-async def plan_with_model(niche: str, region: str, *, model: Model, max_queries: int) -> SearchPlan:
-    draft, verdict, usage = await run_agents(niche, region, model=model)
+async def plan_with_model(
+    niche: str, where: Where, *, model: Model, max_queries: int
+) -> SearchPlan:
+    draft, verdict, usage = await run_agents(niche, where, model=model)
     terms, off_language = _within_languages(_kept_terms(draft.sub_niches, verdict.kept))
+    if isinstance(where, Area):
+        cities = [_area_city(draft.cities, where)]
+        region, country = cities[0].name, _area_country(draft.country, where)
+    else:
+        cities, region, country = (
+            _usable_cities(draft.cities),
+            where,
+            _country(draft.country, where),
+        )
     plan = SearchPlan(
         niche=niche,
         niche_en=draft.niche_en.strip(),
         region=region,
-        country=_country(draft.country, region),
+        country=country,
         sub_niches=terms,
-        cities=_usable_cities(draft.cities),
+        cities=cities,
         dropped=[*verdict.dropped, *off_language],
         usage=usage,
+        area=where if isinstance(where, Area) else None,
     )
     if not plan.sub_niches or not plan.cities:
         msg = f"The planner found no usable search terms or cities for {niche!r} in {region!r}"
@@ -196,20 +233,26 @@ async def plan_with_model(niche: str, region: str, *, model: Model, max_queries:
     return cap_plan(plan, max_queries)
 
 
+def _request(niche: str, where: Where) -> dict[str, object]:
+    if isinstance(where, Area):
+        return {"niche": niche, "area": where.model_dump()}
+    return {"niche": niche, "region": where}
+
+
 async def run_agents(
-    niche: str, region: str, *, model: Model
+    niche: str, where: Where, *, model: Model
 ) -> tuple[PlannerDraft, CriticVerdict, TokenUsage]:
     """The planner's raw draft, the critic's raw verdict on it, and the tokens both spent."""
     # Traces would carry search terms to a third party; export stays off (decision D5).
     run_config = RunConfig(model=model, tracing_disabled=True)
     planner = Agent(name="planner", instructions=PLANNER_INSTRUCTIONS, output_type=PlannerDraft)
     critic = Agent(name="critic", instructions=CRITIC_INSTRUCTIONS, output_type=CriticVerdict)
-    request = json.dumps({"niche": niche, "region": region}, ensure_ascii=False)
+    request = json.dumps(_request(niche, where), ensure_ascii=False)
     try:
         draft_run = await Runner.run(planner, request, run_config=run_config)
         draft = draft_run.final_output_as(PlannerDraft, raise_if_incorrect_type=True)
         review = json.dumps(
-            {"niche": niche, "region": region, "terms": draft.model_dump()["sub_niches"]},
+            {**_request(niche, where), "terms": draft.model_dump()["sub_niches"]},
             ensure_ascii=False,
         )
         verdict_run = await Runner.run(critic, review, run_config=run_config)
@@ -260,6 +303,28 @@ def _country(code: str, region: str) -> str:
         )
         raise PlanningError(msg)
     return country
+
+
+def _area_country(code: str, area: Area) -> str:
+    """The country of an area's centre, or a refusal that says how to fix the area."""
+    country = country_code(code)
+    if country is None:
+        msg = (
+            f"The planner could not tell which country the area around {area.lat:.4f}, "
+            f"{area.lng:.4f} is in (it answered {code!r}); move the area over land, or search "
+            "by place name"
+        )
+        raise PlanningError(msg)
+    return country
+
+
+def _area_city(cities: list[City], area: Area) -> City:
+    """The area as the plan's one city: the planner's name for it, the request's circle."""
+    named = next((city for city in cities if city.name.strip()), None)
+    # A model that names nothing still gets a plan; the area is then named by its centre.
+    name = named.name.strip() if named else f"Area around {area.lat:.3f}, {area.lng:.3f}"
+    region = _region(named.region) if named else ""
+    return City(name=name, region=region, lat=area.lat, lng=area.lng, radius_km=area.radius_km)
 
 
 def _within_languages(terms: list[Term]) -> tuple[list[Term], list[Dropped]]:
@@ -315,26 +380,16 @@ def _without_outliers(cities: list[City]) -> list[City]:
     # shortcut: a plain median of longitudes breaks across the antimeridian (Fiji), which no
     # plan has needed yet; use a circular mean if one does.
     middle = (statistics.median(p[0] for p in points), statistics.median(p[1] for p in points))
-    typical = statistics.median(_km(p, middle) for p in points)
+    typical = statistics.median(distance_km(p, middle) for p in points)
     limit = max(OUTLIER_MIN_KM, OUTLIER_FACTOR * typical)
     return [
         city.model_copy(update=_NO_COORDINATES)
         if city.lat is not None
         and city.lng is not None
-        and _km((city.lat, city.lng), middle) > limit
+        and distance_km((city.lat, city.lng), middle) > limit
         else city
         for city in cities
     ]
-
-
-def _km(a: tuple[float, float], b: tuple[float, float]) -> float:
-    """Great-circle (haversine) distance between two (lat, lng) points."""
-    lat1, lng1, lat2, lng2 = map(math.radians, (*a, *b))
-    h = (
-        math.sin((lat2 - lat1) / 2) ** 2
-        + math.cos(lat1) * math.cos(lat2) * math.sin((lng2 - lng1) / 2) ** 2
-    )
-    return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(h))
 
 
 def _region(text: str) -> str:
@@ -356,24 +411,59 @@ def cap_plan(plan: SearchPlan, max_queries: int) -> SearchPlan:
     return plan.model_copy(update={"sub_niches": terms, "cities": cities, "dropped": dropped})
 
 
-def recorded_searches() -> list[tuple[str, str]]:
-    """The (niche, region) pairs demo mode has recorded plans for, as a person types them."""
-    plans = [
+def _recorded_plans() -> list[SearchPlan]:
+    return [
         SearchPlan.model_validate_json(path.read_text(encoding="utf-8"))
         for path in sorted(PLANS_DIR.glob("*.json"))
     ]
-    return [(plan.niche, plan.region) for plan in plans]
+
+
+def recorded_searches() -> list[tuple[str, str]]:
+    """The (niche, region) pairs demo mode has recorded plans for, as a person types them."""
+    return [(plan.niche, plan.region) for plan in _recorded_plans()]
+
+
+def _demo_refusal(niche: str, where: str) -> PlanningError:
+    known = ", ".join(f"{known_niche} in {place}" for known_niche, place in recorded_searches())
+    msg = (
+        f"Demo mode has no recorded plan for {niche!r} in {where}. "
+        f"Try one of: {known}. Set LLM_API_KEY and SERPER_API_KEY to plan new searches."
+    )
+    return PlanningError(msg)
+
+
+def recorded_area_plan(niche: str, area: Area) -> SearchPlan:
+    """The recorded plan of this niche with a city near the area, cut to the area's cities.
+
+    Recorded searches are by city name, so the demo plan keeps searching the recorded cities
+    whose centres are inside the area, or the nearest one when none is.
+    """
+    centre = (area.lat, area.lng)
+    located = [
+        (distance_km(centre, (city.lat, city.lng)), city, plan)
+        for plan in _recorded_plans()
+        if term_key(plan.niche) == term_key(niche)
+        for city in plan.cities
+        if city.lat is not None and city.lng is not None
+    ]
+    near = [entry for entry in located if entry[0] <= DEMO_AREA_REACH_KM]
+    if not near:
+        raise _demo_refusal(niche, f"the area around {area.lat:.4f}, {area.lng:.4f}")
+    _, nearest, plan = min(near, key=lambda entry: entry[0])
+    inside = [city for km, city, of in located if of is plan and km <= area.radius_km]
+    cities = inside or [nearest]
+    reason = "outside the searched area"
+    outside = [Dropped(text=city.name, reason=reason) for city in plan.cities if city not in cities]
+    region = ", ".join(city.name for city in cities)
+    return plan.model_copy(
+        update={"region": region, "cities": cities, "dropped": [*plan.dropped, *outside]}
+    )
 
 
 def recorded_plan(niche: str, region: str) -> SearchPlan:
     path = PLANS_DIR / f"{_slug(niche)}--{_slug(region)}.json"
     if not path.is_file():
-        known = ", ".join(f"{known_niche} in {place}" for known_niche, place in recorded_searches())
-        msg = (
-            f"Demo mode has no recorded plan for {niche!r} in {region!r}. "
-            f"Try one of: {known}. Set LLM_API_KEY and SERPER_API_KEY to plan new searches."
-        )
-        raise PlanningError(msg)
+        raise _demo_refusal(niche, repr(region))
     return SearchPlan.model_validate_json(path.read_text(encoding="utf-8"))
 
 

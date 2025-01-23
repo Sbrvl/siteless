@@ -8,7 +8,7 @@ import httpx2
 import pytest
 
 from siteless.fixtures import replay_transport
-from siteless.models import SearchQuery
+from siteless.models import Area, SearchQuery
 from siteless.serper import (
     MAPS_CREDITS_PER_REQUEST,
     MAX_ATTEMPTS,
@@ -18,11 +18,19 @@ from siteless.serper import (
     SerperClient,
     SerperError,
     cache_key,
+    map_position,
     parse_place,
 )
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "serper"
 PLUMBER = SearchQuery(term="plumber", city="Laval", region="QC", country="CA")
+AREA = SearchQuery(
+    term="plumber",
+    city="Laval",
+    region="QC",
+    country="CA",
+    area=Area(lat=45.6, lng=-73.7, radius_km=5),
+)
 Handler = Callable[[httpx2.Request], httpx2.Response]
 
 
@@ -468,3 +476,101 @@ async def test_fixtures_contain_a_cross_language_duplicate() -> None:
     )
     shared = {p.place_id for p in english.places} & {p.place_id for p in french.places}
     assert "ChIJsynthetic0000000001" in shared
+
+
+def test_parse_place_keeps_the_details_a_place_card_shows() -> None:
+    place = parse_place(
+        {
+            "title": "Robinet Royal",
+            "thumbnailUrl": "https://lh3.example.com/p/robinet.jpg",
+            "openingHours": {"Monday": "8 AM-5 PM", "Sunday": " Closed "},
+            "priceLevel": "$$",
+            "description": "  Family plumbing shop.  ",
+        },
+        PLUMBER,
+    )
+    assert place is not None
+    assert place.thumbnail_url == "https://lh3.example.com/p/robinet.jpg"
+    assert place.opening_hours == {"Monday": "8 AM-5 PM", "Sunday": "Closed"}
+    assert place.price_level == "$$"
+    assert place.description == "Family plumbing shop."
+
+
+@pytest.mark.parametrize(
+    "thumbnail", ["javascript:alert(1)", "data:image/png;base64,AAAA", "//cdn.example.com/a", 7]
+)
+def test_parse_place_drops_a_thumbnail_that_is_not_a_web_url(thumbnail: object) -> None:
+    place = parse_place({"title": "A", "thumbnailUrl": thumbnail}, PLUMBER)
+    assert place is not None
+    assert place.thumbnail_url is None
+
+
+@pytest.mark.parametrize(
+    "hours",
+    [["Monday 8-5"], "Mon-Fri 8-5", {}, {"Monday": 8}, {"": "8-5"}, {"Monday": " "}],
+)
+def test_parse_place_drops_opening_hours_it_cannot_read(hours: object) -> None:
+    place = parse_place({"title": "A", "openingHours": hours}, PLUMBER)
+    assert place is not None
+    assert place.opening_hours is None
+
+
+def test_parse_place_keeps_the_readable_days_of_partly_messy_hours() -> None:
+    place = parse_place(
+        {"title": "A", "openingHours": {"Monday": "9-5", "Tuesday": None, "7": "x"}}, PLUMBER
+    )
+    assert place is not None
+    assert place.opening_hours == {"Monday": "9-5", "7": "x"}
+
+
+def test_parse_place_caps_a_long_description() -> None:
+    place = parse_place({"title": "A", "description": "word " * 1000}, PLUMBER)
+    assert place is not None
+    assert place.description is not None
+    assert len(place.description) <= 1000
+
+
+def test_parse_place_reads_a_numeric_price_level_as_currency_signs() -> None:
+    place = parse_place({"title": "A", "priceLevel": 3}, PLUMBER)
+    assert place is not None
+    assert place.price_level == "$$$"
+
+
+async def test_an_area_search_sends_the_map_position_and_no_city_name() -> None:
+    seen: list[dict[str, Any]] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        seen.append(json.loads(request.content))
+        return places_response()
+
+    await make_client(handler).search_maps(AREA)
+
+    position = "@45.600000,-73.700000,12z"
+    assert seen == [{"q": "plumber", "gl": "ca", "hl": "en", "page": 1, "ll": position}]
+
+
+def test_cache_key_of_an_area_search_carries_its_position() -> None:
+    assert cache_key(AREA) == "maps:ca:en:1:@45.600000,-73.700000,12z:plumber"
+    wider = AREA.model_copy(update={"area": Area(lat=45.6, lng=-73.7, radius_km=40)})
+    assert cache_key(AREA) != cache_key(wider)
+
+
+@pytest.mark.parametrize("radius_km", [0.4, 50.1])
+def test_an_area_radius_is_half_a_km_to_50_km(radius_km: float) -> None:
+    with pytest.raises(ValueError, match="radius_km"):
+        Area(lat=0, lng=0, radius_km=radius_km)
+
+
+@pytest.mark.parametrize(
+    ("lat", "radius_km", "zoom"),
+    [(0.0, 0.5, 16), (0.0, 5.0, 13), (0.0, 50.0, 10), (45.5, 5.0, 12), (60.0, 2.0, 13)],
+)
+def test_map_position_zooms_so_the_radius_spans_half_the_map(
+    lat: float, radius_km: float, zoom: int
+) -> None:
+    area = Area(lat=lat, lng=10.0, radius_km=radius_km)
+    assert map_position(area) == f"@{lat:.6f},10.000000,{zoom}z"
+
+
+def test_map_position_zoom_stays_within_what_maps_render() -> None:
+    assert map_position(Area(lat=89.9, lng=0.0, radius_km=50.0)).endswith(",3z")

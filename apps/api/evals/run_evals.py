@@ -16,14 +16,16 @@ import yaml
 from agents import Model, ModelResponse, Usage
 from agents.items import TResponseStreamEvent
 from openai.types.responses import ResponseOutputMessage, ResponseOutputText
-from pydantic import BaseModel, TypeAdapter
+from pydantic import BaseModel, TypeAdapter, model_validator
 
 from siteless.categories import normalise_category
+from siteless.models import Area
 from siteless.planner import (
     CriticVerdict,
     PlannerDraft,
     PlanningError,
     SearchPlan,
+    Where,
     build_model,
     plan_with_model,
     run_agents,
@@ -53,7 +55,9 @@ MIN_CATEGORY_ACCURACY = 1.0
 class Case(BaseModel):
     id: str
     niche: str
-    region: str
+    # Exactly one: a region typed by name, or an area on the map (a circle, decision D22).
+    region: str = ""
+    area: Area | None = None
     # A place in several countries must be refused with a request for the country, not planned.
     refuses: bool = False
     country: str = ""
@@ -64,6 +68,17 @@ class Case(BaseModel):
     must_include: list[list[str]] = []
     must_exclude: list[str] = []
     category: str | None = None
+
+    @model_validator(mode="after")
+    def _one_place(self) -> "Case":
+        if bool(self.region) == (self.area is not None):
+            msg = f"case {self.id} needs exactly one of region and area"
+            raise ValueError(msg)
+        return self
+
+    @property
+    def where(self) -> Where:
+        return self.area if self.area is not None else self.region
 
 
 class Scores(BaseModel):
@@ -203,14 +218,14 @@ async def replay(case: Case, recording: Recording) -> SearchPlan | None:
     outputs = [recording.draft.model_dump_json(), recording.verdict.model_dump_json()]
     try:
         plan = await plan_with_model(
-            case.niche, case.region, model=ReplayModel(outputs), max_queries=MAX_QUERIES
+            case.niche, case.where, model=ReplayModel(outputs), max_queries=MAX_QUERIES
         )
     except PlanningError:
         if case.refuses:
             return None
         raise
     if case.refuses:
-        msg = f"planned {case.region!r} in {plan.country} instead of asking for the country"
+        msg = f"planned {plan.region!r} in {plan.country} instead of refusing it"
         raise PlanningError(msg)
     return plan
 
@@ -224,7 +239,7 @@ async def record(cases: list[Case]) -> list[Recording]:
     model = build_model(get_settings())
     recordings = []
     for case in cases:
-        draft, verdict, _ = await run_agents(case.niche, case.region, model=model)
+        draft, verdict, _ = await run_agents(case.niche, case.where, model=model)
         recording = Recording(draft=draft, verdict=verdict)
         await replay(case, recording)
         recordings.append(recording)

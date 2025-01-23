@@ -1,0 +1,79 @@
+{
+  "draft": {
+    "country": "AU",
+    "niche_en": "cafe",
+    "sub_niches": [
+      {
+        "text": "cafe",
+        "language": "en"
+      },
+      {
+        "text": "coffee shop",
+        "language": "en"
+      },
+      {
+        "text": "brunch",
+        "language": "en"
+      },
+      {
+        "text": "breakfast cafe",
+        "language": "en"
+      },
+      {
+        "text": "specialty coffee",
+        "language": "en"
+      },
+      {
+        "text": "cafes",
+        "language": "en"
+      },
+      {
+        "text": "pub",
+        "language": "en"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Byron Bay",
+        "region": "NSW",
+        "lat": -28.6474,
+        "lng": 153.602,
+        "radius_km": 3
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "cafe",
+        "language": "en"
+      },
+      {
+        "text": "coffee shop",
+        "language": "en"
+      },
+      {
+        "text": "brunch",
+        "language": "en"
+      },
+      {
+        "text": "breakfast cafe",
+        "language": "en"
+      },
+      {
+        "text": "specialty coffee",
+        "language": "en"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "cafes",
+        "reason": "Plural of \"cafe\"; returns the same places."
+      },
+      {
+        "text": "pub",
+        "reason": "A pub is a bar, not a cafe."
+      }
+    ]
+  }
+}
