@@ -1,0 +1,165 @@
+from pathlib import Path
+
+import pytest
+
+from siteless.categories import normalise_category
+from siteless.deterministic_planner import (
+    DeterministicPlanner,
+    local_name,
+    plan_languages,
+    plan_terms,
+)
+from siteless.gazetteer.geonames import CountryInfo
+from siteless.gazetteer.store import MemoryGazetteer
+from siteless.models import Area
+from siteless.planner import PlanningError, SearchPlan
+
+GAZETTEER = MemoryGazetteer.from_folder(Path(__file__).parent / "fixtures" / "gazetteer")
+PLANNER = DeterministicPlanner(GAZETTEER)
+
+
+async def plan(niche: str, where: str | Area, max_queries: int = 150) -> SearchPlan:
+    return await PLANNER.plan(niche, where, max_queries=max_queries)
+
+
+def texts(plan: SearchPlan) -> list[tuple[str, str]]:
+    return [(term.text, term.language) for term in plan.sub_niches]
+
+
+async def test_quebec_searches_in_french_then_english_across_the_metro() -> None:
+    result = await plan("plombier", "Montréal")
+
+    assert result.country == "CA"
+    assert result.niche_en == "plumber"
+    assert texts(result)[:3] == [("plombier", "fr"), ("plomberie", "fr"), ("débouchage", "fr")]
+    assert {language for _, language in texts(result)} == {"fr", "en"}
+    assert [(c.name, c.region) for c in result.cities] == [
+        ("Montréal", "QC"),
+        ("Laval", "QC"),
+        ("Longueuil", "QC"),
+    ]
+    assert result.usage.input_tokens == 0
+
+
+async def test_a_niche_in_another_language_is_searched_in_the_local_one() -> None:
+    result = await plan("Klempner", "Berlin")
+
+    assert result.country == "DE"
+    assert texts(result) == [
+        ("Klempner", "de"),
+        ("Sanitärinstallateur", "de"),
+        ("Rohrreinigung", "de"),
+    ]
+    assert normalise_category([result.niche_en]) == "plumber"
+
+
+async def test_japan_gets_japanese_terms_and_city_names() -> None:
+    result = await plan("plumber", "Osaka")
+
+    assert {language for _, language in texts(result)} == {"ja"}
+    assert [c.name for c in result.cities] == ["大阪市", "堺市"]
+    assert all(c.region == "" for c in result.cities)
+
+
+async def test_saudi_arabia_gets_arabic_terms_and_names() -> None:
+    result = await plan("electrician", "Riyadh")
+
+    assert texts(result)[0] == ("كهربائي", "ar")
+    assert result.cities[0].name == "الرياض"
+
+
+async def test_catalonia_searches_in_spanish_and_catalan_without_repeats() -> None:
+    result = await plan("electricista", "Barcelona")
+
+    assert texts(result) == [
+        ("electricista", "es"),
+        ("instalador eléctrico", "es"),
+        ("electricista urgente", "es"),
+        ("instal·lador elèctric", "ca"),
+        ("electricista urgent", "ca"),
+    ]
+
+
+async def test_cities_carry_gazetteer_coordinates_and_a_radius_from_population() -> None:
+    city = (await plan("roofer", "Paris, Texas")).cities[0]
+
+    assert (city.name, city.region, city.lat, city.lng) == ("Paris", "TX", 33.6609, -95.5555)
+    assert city.radius_km is not None
+    assert 1.0 <= city.radius_km <= 50.0
+
+
+async def test_an_unknown_trade_is_searched_as_typed() -> None:
+    result = await plan("quantum consultant", "Lisbon")
+
+    assert texts(result) == [("quantum consultant", "pt")]
+    assert result.niche_en == "quantum consultant"
+
+
+async def test_a_narrower_trade_is_searched_as_typed_and_as_its_trade() -> None:
+    result = await plan("emergency plumber", "Paris, Texas")
+
+    assert texts(result) == [
+        ("emergency plumber", "en"),
+        ("plumber", "en"),
+        ("drain cleaning", "en"),
+        ("water heater repair", "en"),
+    ]
+    assert result.niche_en == "plumber"
+
+
+async def test_the_query_cap_applies() -> None:
+    result = await plan("plombier", "Montréal", max_queries=4)
+
+    assert len(result.queries()) <= 4
+    assert result.dropped
+
+
+async def test_an_ambiguous_place_is_refused() -> None:
+    with pytest.raises(PlanningError, match="Springfield"):
+        await plan("plumber", "Springfield")
+
+
+async def test_an_area_is_one_city_named_after_its_largest_town() -> None:
+    area = Area(lat=45.48, lng=-75.70, radius_km=12)
+
+    result = await plan("couvreur", area)
+
+    assert result.area == area
+    assert result.country == "CA"
+    assert [(c.name, c.region, c.lat, c.lng, c.radius_km) for c in result.cities] == [
+        ("Ottawa", "ON", 45.48, -75.70, 12.0)
+    ]
+    assert result.region == "Ottawa"
+    # Languages come from the town nearest the centre: Gatineau, in Quebec.
+    assert {language for _, language in texts(result)} == {"fr", "en"}
+    assert {q.area for q in result.queries()} == {area}
+
+
+async def test_an_area_at_sea_is_refused() -> None:
+    with pytest.raises(PlanningError, match="search by place name"):
+        await plan("plumber", Area(lat=0.0, lng=-30.0, radius_km=10))
+
+
+def test_plan_languages_fall_back_to_english_without_a_dictionary_language() -> None:
+    china = CountryInfo("CN", "CHN", "China", ("zh", "yue"))
+    norway = CountryInfo("NO", "NOR", "Norway", ("nb", "nn", "se"))
+    belgium = CountryInfo("BE", "BEL", "Belgium", ("nl", "fr", "de"))
+
+    assert plan_languages(china, None) == ["en"]
+    assert plan_languages(norway, "12") == ["no"]
+    assert plan_languages(belgium, "VLG") == ["nl"]
+    assert plan_languages(belgium, "BRU") == ["fr", "nl"]
+
+
+def test_plan_terms_tag_an_unknown_niche_with_the_first_language() -> None:
+    terms, niche_en = plan_terms("  zorbing  ", ["fr", "en"])
+
+    assert [(t.text, t.language) for t in terms] == [("zorbing", "fr")]
+    assert niche_en == "zorbing"
+
+
+async def test_local_name_keeps_the_gazetteer_name_in_latin_scripts() -> None:
+    lisbon = (await GAZETTEER.cities_named("lisbon"))[0]
+
+    assert local_name(lisbon, "pt") == "Lisbon"
+    assert local_name(lisbon, "ja") == "Lisbon"
