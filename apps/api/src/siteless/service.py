@@ -8,7 +8,9 @@ from siteless.db import queue
 from siteless.db.plans import StoredPlan, get_plan, save_plan
 from siteless.db.pool import Conn
 from siteless.db.queue import Run
-from siteless.planner import Where, plan_search
+from siteless.deterministic_planner import DeterministicPlanner
+from siteless.gazetteer.pg import PgGazetteer
+from siteless.planner import SearchPlan, Where, plan_search
 from siteless.serper import MAPS_CREDITS_PER_REQUEST
 from siteless.settings import Settings
 
@@ -28,11 +30,19 @@ class OverBudgetError(ValueError):
 async def make_plan(conn: Conn, settings: Settings, niche: str, where: Where) -> StoredPlan:
     """Plan and price a search of a region or a map area, then store it; spends no Serper
     credits. May raise PlanningError."""
-    plan = await plan_search(niche, where, settings=settings)
+    plan = await _plan(conn, settings, niche, where)
     estimate = estimate_cost(
         plan, credits_per_query=MAPS_CREDITS_PER_REQUEST, usd_per_credit=SERPER_USD_PER_CREDIT
     )
     return await save_plan(conn, plan, estimate)
+
+
+async def _plan(conn: Conn, settings: Settings, niche: str, where: Where) -> SearchPlan:
+    """Demo mode replays, then the configured planner: the model, or the free one (D24)."""
+    if settings.demo_mode or settings.planner_kind == "llm":
+        return await plan_search(niche, where, settings=settings)
+    planner = DeterministicPlanner(PgGazetteer(conn))
+    return await planner.plan(niche, where, max_queries=settings.run_max_queries)
 
 
 async def start_run(

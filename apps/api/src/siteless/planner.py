@@ -178,14 +178,6 @@ async def plan_search(niche: str, where: Where, *, settings: Settings) -> Search
             else recorded_plan(niche, where)
         )
         return cap_plan(recorded, settings.run_max_queries)
-    if settings.llm_api_key is None:
-        # A live run never guesses a plan (decision D13).
-        msg = (
-            "SERPER_API_KEY is set, so runs are live and need a planning model: set LLM_API_KEY "
-            "(and LLM_BASE_URL and LLM_MODEL for a provider other than OpenAI), "
-            "or unset SERPER_API_KEY to use demo mode."
-        )
-        raise PlanningError(msg)
     return await plan_with_model(
         niche, where, model=build_model(settings), max_queries=settings.run_max_queries
     )
@@ -194,7 +186,10 @@ async def plan_search(niche: str, where: Where, *, settings: Settings) -> Search
 def build_model(settings: Settings) -> Model:
     """Any OpenAI-compatible chat completions endpoint that supports structured outputs."""
     if settings.llm_api_key is None:
-        msg = "LLM_API_KEY is not set; set it to plan searches with a model"
+        msg = (
+            "LLM_API_KEY is not set; set it (and LLM_BASE_URL and LLM_MODEL for a provider other "
+            "than OpenAI) to plan with a model, or use PLANNER=auto to plan for free"
+        )
         raise PlanningError(msg)
     client = AsyncOpenAI(
         base_url=settings.llm_base_url, api_key=settings.llm_api_key.get_secret_value()

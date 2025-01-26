@@ -1,7 +1,7 @@
 """Runtime configuration, validated once at startup."""
 
 from functools import cache
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import (
     AnyHttpUrl,
@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr | None = None
     llm_base_url: str = "https://api.openai.com/v1"
     llm_model: str = "gpt-5-mini"
+    # llm plans with the model, deterministic with the bundled gazetteer and trade dictionary
+    # (free, decision D24); auto picks llm when LLM_API_KEY is set.
+    planner: Literal["auto", "llm", "deterministic"] = "auto"
 
     database_url: str = "postgresql://siteless:siteless@localhost:5432/siteless"
 
@@ -53,6 +56,13 @@ class Settings(BaseSettings):
         """Without a Serper key, runs replay recorded fixtures and spend nothing."""
         return self.serper_api_key is None
 
+    @property
+    def planner_kind(self) -> Literal["llm", "deterministic"]:
+        """The planner live runs use."""
+        if self.planner == "auto":
+            return "llm" if self.llm_api_key is not None else "deterministic"
+        return self.planner
+
     @field_validator(*SECRET_FIELDS, mode="before")
     @classmethod
     def _blank_secret_is_absent(cls, value: object) -> object:
@@ -72,6 +82,13 @@ class Settings(BaseSettings):
             msg = f"API_TOKEN must be at least {MIN_TOKEN_LENGTH} characters"
             raise ValueError(msg)
         return token
+
+    @model_validator(mode="after")
+    def _llm_planner_needs_key(self) -> Self:
+        if self.planner == "llm" and self.llm_api_key is None:
+            msg = "PLANNER=llm needs LLM_API_KEY; set it, or use PLANNER=auto to plan for free"
+            raise ValueError(msg)
+        return self
 
     @model_validator(mode="after")
     def _exposed_api_needs_token(self) -> Self:

@@ -348,10 +348,10 @@ async def test_demo_mode_refuses_unknown_niches_with_a_way_out() -> None:
     assert "Klempner in Berlin, landscaper in Quebec City, plumber in Montreal" in str(error.value)
 
 
-async def test_a_serper_key_without_an_llm_key_refuses_instead_of_replaying() -> None:
+async def test_the_model_planner_without_a_key_says_how_to_plan_for_free() -> None:
     settings = Settings(serper_api_key="serper-test-key", llm_api_key=None)
 
-    with pytest.raises(PlanningError, match="set LLM_API_KEY") as error:
+    with pytest.raises(PlanningError, match=r"LLM_API_KEY is not set.*PLANNER=auto") as error:
         await plan_search("plumber", "Montreal", settings=settings)
 
     assert "Demo mode" not in str(error.value)

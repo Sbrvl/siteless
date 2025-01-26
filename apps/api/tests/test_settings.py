@@ -82,3 +82,23 @@ def test_local_host_spellings_need_no_token(host: str) -> None:
 
 def test_private_network_allows_tokenless_bind() -> None:
     assert make(api_host="0.0.0.0", api_private_network=True).api_token is None
+
+
+@pytest.mark.parametrize(
+    ("overrides", "kind"),
+    [
+        ({}, "deterministic"),
+        ({"llm_api_key": "sk"}, "llm"),
+        ({"llm_api_key": "sk", "planner": "deterministic"}, "deterministic"),
+        ({"llm_api_key": "sk", "planner": "llm"}, "llm"),
+    ],
+)
+def test_auto_plans_with_the_model_only_when_it_has_a_key(
+    overrides: dict[str, Any], kind: str
+) -> None:
+    assert make(**overrides).planner_kind == kind
+
+
+def test_the_llm_planner_needs_its_key() -> None:
+    with pytest.raises(ValidationError, match="PLANNER=llm needs LLM_API_KEY"):
+        make(planner="llm")
