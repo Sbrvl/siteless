@@ -100,7 +100,10 @@ export function SettingsView() {
               {health.isFetching ? "Checking…" : "Check again"}
             </Button>
           </Row>
-          <Row label="Planner" hint="Writes the terms and picks the cities. Needed to plan live.">
+          <Row
+            label="Planner"
+            hint="Writes the terms and picks the cities. Optional: without it, siteless plans for free with GeoNames place data (CC BY 4.0) and a built-in trade dictionary."
+          >
             <Key set={health.data?.keys.llm} name="LLM_API_KEY" />
           </Row>
           <Row label="Mode">

@@ -67,6 +67,7 @@ router = APIRouter()
 async def health(settings: SettingsDep) -> Health:
     return Health(
         mode="demo" if settings.demo_mode else "live",
+        planner="demo" if settings.demo_mode else settings.planner_kind,
         keys=Keys(serper=settings.serper_api_key is not None, llm=settings.llm_api_key is not None),
         version=version("siteless"),
         limits=Limits(

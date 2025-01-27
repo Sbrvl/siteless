@@ -332,6 +332,12 @@ export interface components {
              * @enum {string}
              */
             mode: "demo" | "live";
+            /**
+             * Planner
+             * @description What plans searches: recorded demo plans, the LLM, or the free planner (GeoNames gazetteer, CC BY 4.0, and the bundled trade dictionary)
+             * @enum {string}
+             */
+            planner: "demo" | "llm" | "deterministic";
             /** @description Which keys the server has; never their values */
             keys: components["schemas"]["Keys"];
             limits: components["schemas"]["Limits"];

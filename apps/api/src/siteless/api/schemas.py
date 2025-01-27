@@ -98,6 +98,10 @@ class DemoSearch(BaseModel):
 
 class Health(BaseModel):
     mode: Literal["demo", "live"]
+    planner: Literal["demo", "llm", "deterministic"] = Field(
+        description="What plans searches: recorded demo plans, the LLM, or the free planner "
+        "(GeoNames gazetteer, CC BY 4.0, and the bundled trade dictionary)"
+    )
     keys: Keys = Field(description="Which keys the server has; never their values")
     limits: Limits
     version: str
