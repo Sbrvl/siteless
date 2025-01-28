@@ -262,7 +262,7 @@ async def test_rerun_keeps_the_budget_checks(api: ClientFactory, conn: Conn) -> 
     async with api() as demo:
         plan = (await demo.post("/plans", json={"niche": "plumber", "region": "Montreal"})).json()
         run = (await demo.post("/runs", json={"plan_id": plan["id"]})).json()
-    async with api(serper_api_key="k" * 40, run_max_usd=0.001) as live:
+    async with api(demo_mode=False, serper_api_key="k" * 40, run_max_usd=0.001) as live:
         again = await live.post(f"/runs/{run['id']}/rerun")
     assert again.status_code == 422
     assert "RUN_MAX_USD" in again.json()["detail"]

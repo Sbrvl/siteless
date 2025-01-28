@@ -7,7 +7,7 @@ It is stored and priced before any search runs (D4).
 ```mermaid
 flowchart LR
     request["POST /plans<br/>niche + region or area"] --> select{"service._plan"}
-    select -- "no Serper key" --> demo["recorded plan<br/>(demo mode, D1)"]
+    select -- "DEMO_MODE=true" --> demo["recorded plan<br/>(demo mode, D1)"]
     select -- "PLANNER=llm<br/>or auto with LLM_API_KEY" --> llm["planner + critic agents<br/>planner.py"]
     select -- "PLANNER=deterministic<br/>or auto without a key" --> free["DeterministicPlanner<br/>deterministic_planner.py"]
     free --> resolve["gazetteer/resolve.py<br/>place → country, division, cities"]

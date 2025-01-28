@@ -156,6 +156,10 @@ compose up` does it on first start. How it works: [docs/planning.md](docs/planni
 | `PLANNER` | `auto` | `auto` plans with the LLM when `LLM_API_KEY` is set, otherwise for free; `llm` always uses the LLM (and needs the key); `deterministic` always plans for free |
 | `LLM_API_KEY` | empty | Optional. Any OpenAI-compatible provider; reads postal codes and writes more tailored terms |
 | `LLM_BASE_URL`, `LLM_MODEL` | OpenAI, `gpt-5-mini` | The LLM's endpoint and model |
+| `DEMO_MODE` | `false` | `true` replays recorded sample plans and listings instead of searching |
+
+With no keys at all, a fresh install plans with the gazetteer and searches OpenStreetMap: real
+leads, nothing paid.
 
 Place data from [GeoNames](https://www.geonames.org/), licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

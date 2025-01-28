@@ -53,7 +53,7 @@ def api(conninfo: str) -> ClientFactory:
     async def open_client(
         photo_transport: httpx2.AsyncBaseTransport | None = None, **overrides: Any
     ) -> AsyncIterator[httpx2.AsyncClient]:
-        settings = {"database_url": conninfo, "serper_api_key": None, **overrides}
+        settings = {"database_url": conninfo, "demo_mode": True, **overrides}
         app = create_app(Settings(**settings), photo_transport=photo_transport)
         async with app.router.lifespan_context(app):
             transport = httpx2.ASGITransport(app=app)
@@ -71,6 +71,6 @@ async def client(api: ClientFactory, conn: Conn) -> AsyncIterator[httpx2.AsyncCl
 
 @pytest.fixture
 async def worker(pool: AsyncConnectionPool[Conn], conninfo: str) -> AsyncIterator[RunDeps]:
-    settings = Settings(database_url=conninfo, serper_api_key=None)
+    settings = Settings(database_url=conninfo, demo_mode=True)
     async with serper_client(settings, pool) as serper:
         yield RunDeps(pool=pool, source=serper, settings=settings, worker_id="w1", paid=False)

@@ -122,7 +122,7 @@ async def test_the_selection_point_picks_the_source_settings_name(
     free = Settings(database_url=conninfo, place_source="osm")
     async with place_source(free, pool) as source:
         assert isinstance(source, OverpassSource)
-    demo = Settings(database_url=conninfo)
+    demo = Settings(database_url=conninfo, demo_mode=True)
     async with place_source(demo, pool) as source:
         assert isinstance(source, SerperClient)
         assert demo.demo_mode

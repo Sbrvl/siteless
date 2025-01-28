@@ -422,7 +422,7 @@ def _demo_refusal(niche: str, where: str) -> PlanningError:
     known = ", ".join(f"{known_niche} in {place}" for known_niche, place in recorded_searches())
     msg = (
         f"Demo mode has no recorded plan for {niche!r} in {where}. "
-        f"Try one of: {known}. Set LLM_API_KEY and SERPER_API_KEY to plan new searches."
+        f"Try one of: {known}. Set DEMO_MODE=false to plan any search for free."
     )
     return PlanningError(msg)
 

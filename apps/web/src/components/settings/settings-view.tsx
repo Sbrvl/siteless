@@ -94,7 +94,10 @@ export function SettingsView() {
               </Button>
             </ErrorState>
           )}
-          <Row label="Serper" hint="Map listings. Needed to run live; without it runs replay sample data.">
+          <Row
+            label="Serper"
+            hint="Google Maps listings, with reviews. Optional: without it, runs search OpenStreetMap for free."
+          >
             <Key set={health.data?.keys.serper} name="SERPER_API_KEY" />
             <Button size="sm" onClick={() => health.refetch()} disabled={health.isFetching}>
               {health.isFetching ? "Checking…" : "Check again"}
@@ -109,7 +112,9 @@ export function SettingsView() {
           <Row label="Mode">
             <span>
               {health.data ? (health.data.mode === "live" ? "Live" : "Demo") : "…"}{" "}
-              <span className="text-2 text-fg-3">· demo mode turns on when no Serper key is set</span>
+              <span className="text-2 text-fg-3">
+                · demo mode replays sample data; set DEMO_MODE=true to turn it on
+              </span>
             </span>
           </Row>
         </section>

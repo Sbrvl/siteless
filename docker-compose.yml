@@ -1,4 +1,5 @@
-# One command: `docker compose up`. With no .env, siteless runs in demo mode on recorded data.
+# One command: `docker compose up`. With no .env, siteless searches for free (GeoNames and
+# OpenStreetMap); set DEMO_MODE=true to replay recorded sample data instead.
 # Ports are published on the host's loopback address only.
 
 x-api-env: &api-env

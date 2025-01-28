@@ -20,9 +20,9 @@ test and eval fixtures.
 **Constraint from security review:** fixtures are synthetic (invented names and 555 numbers),
 never real businesses.
 
-**Amended by D25:** keys no longer decide between demo and real planning. Demo mode still
-replays recordings when no Serper key is set; with one, plans come from the LLM when
-`LLM_API_KEY` is set and from the free planner otherwise.
+**Amended by D25:** keys no longer decide whether siteless runs for real. With no keys at all it
+plans with the free planner and searches OpenStreetMap. Demo mode is a choice
+(`DEMO_MODE=true`) for trying siteless without network access; it still replays the recordings.
 
 ## D2. Job queue: Postgres, hand-rolled, no Redis
 

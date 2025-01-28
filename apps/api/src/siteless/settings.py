@@ -63,21 +63,17 @@ class Settings(BaseSettings):
     # Comma-separated in the environment; later ones take over when one fails.
     overpass_url: Annotated[tuple[AnyHttpUrl, ...], NoDecode] = DEFAULT_OVERPASS_URLS
 
+    # Replay recorded plans and listings instead of searching; never on unless chosen (D25).
+    demo_mode: bool = False
+
     log_json: bool = False
 
     @property
-    def demo_mode(self) -> bool:
-        """With nothing configured, plans and runs replay recorded fixtures and spend nothing.
-
-        Any key, or an explicit PLACE_SOURCE, makes runs live (decision D24).
-        """
-        return (
-            self.place_source == "auto" and self.serper_api_key is None and self.llm_api_key is None
-        )
-
-    @property
     def active_place_source(self) -> SourceName:
-        """Where runs get places; demo mode replays recorded Serper responses."""
+        """Where runs get places: OpenStreetMap unless Serper is chosen or keyed.
+
+        Demo mode replays recorded Serper responses, so it reports serper.
+        """
         if self.place_source == "osm":
             return "osm"
         if self.place_source == "serper" or self.serper_api_key is not None or self.demo_mode:
