@@ -19,7 +19,7 @@ from siteless.db.activity import CallOutcome
 from siteless.db.leads import Center, LeadCounts, normalise_status
 from siteless.db.lists import ListName
 from siteless.db.queue import RunStatus
-from siteless.models import Area, PlaceStatus
+from siteless.models import Area, PlaceStatus, SourceName
 from siteless.planner import SearchPlan, Where
 from siteless.runner import RunCost
 
@@ -175,6 +175,9 @@ class Health(BaseModel):
     planner: Literal["demo", "llm", "deterministic"] = Field(
         description="What plans searches: recorded demo plans, the LLM, or the free planner "
         "(GeoNames gazetteer, CC BY 4.0, and the bundled trade dictionary)"
+    )
+    place_source: SourceName = Field(
+        description="Where runs get places: serper (Google Maps, paid) or osm (OpenStreetMap, free)"
     )
     keys: Keys = Field(description="Which keys the server has; never their values")
     limits: Limits

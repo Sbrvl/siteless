@@ -578,6 +578,14 @@ export interface components {
             credits: number;
             /** Usd */
             usd: number;
+            /**
+             * Source
+             * @default serper
+             * @enum {string}
+             */
+            source: "serper" | "osm";
+            /** Label */
+            readonly label: string;
         };
         /** DemoSearch */
         DemoSearch: {
@@ -661,6 +669,12 @@ export interface components {
              * @enum {string}
              */
             planner: "demo" | "llm" | "deterministic";
+            /**
+             * Place Source
+             * @description Where runs get places: serper (Google Maps, paid) or osm (OpenStreetMap, free)
+             * @enum {string}
+             */
+            place_source: "serper" | "osm";
             /** @description Which keys the server has; never their values */
             keys: components["schemas"]["Keys"];
             limits: components["schemas"]["Limits"];
@@ -728,6 +742,18 @@ export interface components {
             phone_e164: string | null;
             /** Website */
             website: string | null;
+            /**
+             * Source
+             * @description Where the place was found: serper, or osm when only there
+             * @default serper
+             * @enum {string}
+             */
+            source: "serper" | "osm";
+            /**
+             * Osm Id
+             * @description OpenStreetMap element, e.g. node/123
+             */
+            osm_id?: string | null;
             presence: components["schemas"]["Presence"];
             /** Signals */
             signals: string[];
@@ -781,6 +807,11 @@ export interface components {
              * @description Whether GET /places/{id}/photo may have an image to serve.
              */
             readonly has_photo: boolean;
+            /**
+             * Osm Url
+             * @description The place on openstreetmap.org, for places found there.
+             */
+            readonly osm_url: string | null;
             /**
              * Maps Url
              * @description The place on Google Maps, built from its numeric Google id (cid).
@@ -963,6 +994,18 @@ export interface components {
             phone_e164: string | null;
             /** Website */
             website: string | null;
+            /**
+             * Source
+             * @description Where the place was found: serper, or osm when only there
+             * @default serper
+             * @enum {string}
+             */
+            source: "serper" | "osm";
+            /**
+             * Osm Id
+             * @description OpenStreetMap element, e.g. node/123
+             */
+            osm_id?: string | null;
             presence: components["schemas"]["Presence"];
             /** Signals */
             signals: string[];
@@ -1019,6 +1062,11 @@ export interface components {
              * @description Whether GET /places/{id}/photo may have an image to serve.
              */
             readonly has_photo: boolean;
+            /**
+             * Osm Url
+             * @description The place on openstreetmap.org, for places found there.
+             */
+            readonly osm_url: string | null;
             /**
              * Maps Url
              * @description The place on Google Maps, built from its numeric Google id (cid).
@@ -1080,6 +1128,18 @@ export interface components {
             phone_e164: string | null;
             /** Website */
             website: string | null;
+            /**
+             * Source
+             * @description Where the place was found: serper, or osm when only there
+             * @default serper
+             * @enum {string}
+             */
+            source: "serper" | "osm";
+            /**
+             * Osm Id
+             * @description OpenStreetMap element, e.g. node/123
+             */
+            osm_id?: string | null;
             presence: components["schemas"]["Presence"];
             /** Signals */
             signals: string[];
@@ -1131,6 +1191,11 @@ export interface components {
              * @description Whether GET /places/{id}/photo may have an image to serve.
              */
             readonly has_photo: boolean;
+            /**
+             * Osm Url
+             * @description The place on openstreetmap.org, for places found there.
+             */
+            readonly osm_url: string | null;
             /**
              * Maps Url
              * @description The place on Google Maps, built from its numeric Google id (cid).
@@ -1253,6 +1318,14 @@ export interface components {
              * @default 0
              */
             usd: number;
+            /**
+             * Source
+             * @default serper
+             * @enum {string}
+             */
+            source: "serper" | "osm";
+            /** Label */
+            readonly label: string;
         };
         /** RunOut */
         RunOut: {

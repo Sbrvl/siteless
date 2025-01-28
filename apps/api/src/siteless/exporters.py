@@ -39,6 +39,8 @@ CSV_COLUMNS: tuple[Column, ...] = (
     ("latitude", lambda lead: lead.lat),
     ("longitude", lambda lead: lead.lng),
     ("google_place_id", lambda lead: lead.place_id),
+    ("source", lambda lead: lead.source),
+    ("osm_id", lambda lead: lead.osm_id),
 )
 
 # Labels of HubSpot's default company properties, which its importer maps automatically.

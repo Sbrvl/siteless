@@ -102,3 +102,53 @@ def test_auto_plans_with_the_model_only_when_it_has_a_key(
 def test_the_llm_planner_needs_its_key() -> None:
     with pytest.raises(ValidationError, match="PLANNER=llm needs LLM_API_KEY"):
         make(planner="llm")
+
+
+@pytest.mark.parametrize(
+    ("overrides", "source", "paid"),
+    [
+        ({}, "serper", False),  # demo mode replays recorded Serper responses
+        ({"llm_api_key": "lk"}, "osm", False),
+        ({"llm_api_key": "lk", "serper_api_key": "sk"}, "serper", True),
+        ({"serper_api_key": "sk"}, "serper", True),
+        ({"place_source": "osm"}, "osm", False),
+        ({"place_source": "osm", "serper_api_key": "sk"}, "osm", False),
+        ({"place_source": "serper", "serper_api_key": "sk"}, "serper", True),
+    ],
+)
+def test_place_source_selection(overrides: dict[str, Any], source: str, paid: bool) -> None:
+    settings = make(**overrides)
+    assert (settings.active_place_source, settings.paid_search) == (source, paid)
+
+
+def test_demo_mode_only_when_nothing_is_configured() -> None:
+    assert make().demo_mode is True
+    assert make(llm_api_key="lk").demo_mode is False
+    assert make(place_source="osm").demo_mode is False
+
+
+def test_serper_source_needs_its_key() -> None:
+    with pytest.raises(ValidationError, match="SERPER_API_KEY"):
+        make(place_source="serper")
+
+
+def test_unknown_place_source_is_refused() -> None:
+    with pytest.raises(ValidationError):
+        make(place_source="bing")
+
+
+def test_overpass_url_is_an_ordered_list_of_http_endpoints() -> None:
+    assert len(make().overpass_url) >= 2
+    assert all(str(url).startswith("https://") for url in make().overpass_url)
+    urls = make(overpass_url=" https://a.test/api/interpreter , https://b.test/api/interpreter")
+    assert [str(url) for url in urls.overpass_url] == [
+        "https://a.test/api/interpreter",
+        "https://b.test/api/interpreter",
+    ]
+    with pytest.raises(ValidationError):
+        make(overpass_url="https://a.test/api/interpreter,ftp://example.org/api/interpreter")
+
+
+def test_overpass_url_list_is_read_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("OVERPASS_URL", "https://a.test/api/interpreter,https://b.test/x")
+    assert len(make().overpass_url) == 2

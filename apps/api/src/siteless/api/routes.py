@@ -69,6 +69,7 @@ async def health(settings: SettingsDep) -> Health:
     return Health(
         mode="demo" if settings.demo_mode else "live",
         planner="demo" if settings.demo_mode else settings.planner_kind,
+        place_source=settings.active_place_source,
         keys=Keys(serper=settings.serper_api_key is not None, llm=settings.llm_api_key is not None),
         version=version("siteless"),
         limits=Limits(

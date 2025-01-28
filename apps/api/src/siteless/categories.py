@@ -49,6 +49,8 @@ _CATEGORY_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("retail", ("store", "shop", "boutique", "magasin", "fleuriste", "florist")),
 )
 
+CATEGORIES = tuple(category for category, _ in _CATEGORY_KEYWORDS)
+
 
 def normalise_category(types: Iterable[str]) -> str:
     """Return the category of the first type that matches the table, or "other"."""
