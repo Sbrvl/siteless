@@ -29,6 +29,8 @@ jobs:
       - run: uv sync --locked
       - name: Replay recorded model outputs through the planner and score them
         run: uv run python evals/run_evals.py
+      - name: Score the free planner on the bundled GeoNames extract
+        run: uv run python evals/run_evals.py --planner deterministic
 
   live:
     if: github.event_name == 'workflow_dispatch'

@@ -163,3 +163,9 @@ async def test_local_name_keeps_the_gazetteer_name_in_latin_scripts() -> None:
 
     assert local_name(lisbon, "pt") == "Lisbon"
     assert local_name(lisbon, "ja") == "Lisbon"
+
+
+async def test_an_area_without_a_town_inside_says_which_town_it_is_near() -> None:
+    result = await plan("plombier", Area(lat=45.70, lng=-73.80, radius_km=2))
+
+    assert result.cities[0].name == "Near Laval"

@@ -1,0 +1,1062 @@
+2142457	Yarraville	Yarraville		-37.81667	144.9	P	PPLX	AU		07	24330			15636		15	Australia/Melbourne	2024-11-04
+2143255	Wollert	Wollert	Wollert,Woolert	-37.58333	145.03333	P	PPLX	AU		07	27070			24407		199	Australia/Melbourne	2022-08-22
+2143887	Wheelers Hill	Wheelers Hill		-37.9	145.18333	P	PPLX	AU		07	24970			20652		120	Australia/Melbourne	2022-08-01
+2144095	Werribee	Werribee	Werribee,wei lei bi,威勒比	-37.9	144.66667	P	PPLX	AU		07	27260			50027		27	Australia/Melbourne	2022-07-31
+2144728	Wantirna South	Wantirna South		-37.88333	145.21667	P	PPLX	AU		07	23670			20754		71	Australia/Melbourne	2022-08-01
+2145461	Upper Coomera	Upper Coomera	Upper Coomera	-27.87683	153.28572	P	PPLX	AU		04	33430			24956		59	Australia/Brisbane	2019-07-18
+2145990	Truganina	Truganina	Truganina	-37.81667	144.75	P	PPLX	AU		07	27260			36305		41	Australia/Melbourne	2022-08-01
+2146793	Thornbury	Thornbury		-37.75819	145.00583	P	PPLX	AU		07	21890			19005		68	Australia/Melbourne	2022-08-01
+2146827	Thomastown	Thomastown	Germantown,Neu Mecklenburg,Westgarthtown	-37.68333	145.01667	P	PPLX	AU		07	27070			20234		113	Australia/Melbourne	2025-09-05
+2147140	Templestowe	Templestowe	Templestowe	-37.75405	145.14864	P	PPLX	AU		07	24210			16966		74	Australia/Melbourne	2026-02-22
+2147357	Tarneit	Tarneit		-37.83634	144.65952	P	PPLX	AU		07	27260			56370		50	Australia/Melbourne	2023-02-16
+2147849	Surfers Paradise	Surfers Paradise	SFP,Sjorfers Paradajz,Surfers Paradise,srfrz paradayz  kwyynzlnd,srprz prdyyz,Сёрферс Парадайз,Сөрферс Парадайс,סרפרז פרדייז,سرفرز پارادایز، کوئینزلند	-28.00274	153.42999	P	PPLX	AU		04	33430			31073		13	Australia/Brisbane	2019-07-18
+2147914	Sunbury	Sunbury	Sanberi,Sunbury,sunburi,Санбери,სუნბური	-37.57742	144.72607	P	PPLX	AU		07	23270			38851		220	Australia/Melbourne	2022-07-31
+2148591	Springvale	Springvale	Springvale	-37.94853	145.15274	P	PPLX	AU		07	22670			22174		55	Australia/Melbourne	2022-08-01
+2148876	South Yarra	South Yarra	South Yarra	-37.83834	144.99149	P	PPLX	AU		07	26350			25237		18	Australia/Melbourne	2026-02-22
+2148928	Southport	Southport	SHQ,Southport,nan gang,南港	-27.96724	153.39796	P	PPLX	AU		04	33430			32965		7	Australia/Brisbane	2019-07-18
+2149975	Seaford	Seaford	Seaford	-38.1	145.13333	P	PPLX	AU		07	22170			17215		7	Australia/Melbourne	2022-08-01
+2150660	Saint Kilda	Saint Kilda	Saint Kilda,St Kilda	-37.8676	144.98099	P	PPLX	AU		07	25900			19490		11	Australia/Melbourne	2022-08-01
+2150717	Saint Albans	Saint Albans	Saint Albans	-37.73333	144.8	P	PPLX	AU		07	21180			35091		81	Australia/Melbourne	2015-01-20
+2150894	Rowville	Rowville		-37.93333	145.23333	P	PPLX	AU		07	23670			33571		73	Australia/Melbourne	2022-07-31
+2151576	Ringwood	Ringwood	Ringwood	-37.81667	145.23333	P	PPLX	AU		07	24410			19144		137	Australia/Melbourne	2023-12-11
+2151649	Richmond	Richmond	Richmond	-37.81819	145.00176	P	PPLX	AU		07	27350			28587		20	Australia/Melbourne	2022-07-31
+2151716	Reservoir	Reservoir	Reservoir	-37.71667	145	P	PPLX	AU		07	21890			51096		89	Australia/Melbourne	2022-07-31
+2152558	Preston	Preston	Preston	-37.75	145.01667	P	PPLX	AU		07	21890			33790		61	Australia/Melbourne	2022-07-31
+2152658	Port Melbourne	Port Melbourne	Sandridge	-37.83961	144.94228	P	PPLX	AU		07	25900			17633		7	Australia/Melbourne	2022-08-01
+2152819	Point Cook	Point Cook		-37.91482	144.75088	P	PPLX	AU		07	27260			66781		10	Australia/Melbourne	2022-07-31
+2153720	Pascoe Vale	Pascoe Vale		-37.73333	144.93333	P	PPLX	AU		07	25250			18171		74	Australia/Melbourne	2022-08-02
+2153925	Palm Beach	Palm Beach		-28.11694	153.46584	P	PPLX	AU		04	33430			15205		0	Australia/Brisbane	2019-07-18
+2154912	North Melbourne	North Melbourne	Hotham,North Melbourne,Parkside	-37.79798	144.94512	P	PPLX	AU		07	24600			15395		18	Australia/Melbourne	2022-08-02
+2155001	Northcote	Northcote	Northcote	-37.76667	145	P	PPLX	AU		07	21890			25276		52	Australia/Melbourne	2022-08-01
+2155204	Noble Park	Noble Park	Noble Park	-37.96667	145.16667	P	PPLX	AU		07	22670			30921		46	Australia/Melbourne	2019-07-18
+2155542	Nerang	Nerang	Nerang	-27.98941	153.33633	P	PPLX	AU		04	33430			16739		13	Australia/Brisbane	2019-07-18
+2155718	Narre Warren	Narre Warren		-38.03333	145.3	P	PPLX	AU		07	21610			27689		19	Australia/Melbourne	2022-07-31
+2156340	Mulgrave	Mulgrave	Mulgrave	-37.92845	145.17708	P	PPLX	AU		07	24970			19889		81	Australia/Melbourne	2022-08-01
+2156492	Mount Waverley	Mount Waverley	Mount Waverley,Mt. Waverley	-37.87709	145.12939	P	PPLX	AU		07	24970			35340		121	Australia/Melbourne	2022-07-31
+2156942	South Morang	South Morang	Morang,Morang South,South Morang	-37.65	145.1	P	PPLX	AU		07	27070			24989		145	Australia/Melbourne	2022-08-02
+2156977	Mooroolbark	Mooroolbark		-37.78247	145.31682	P	PPLX	AU		07	27450			23059		125	Australia/Melbourne	2026-02-22
+2157056	Moonee Ponds	Moonee Ponds	Moni Pontz,Moonee Ponds,Μόνι Ποντζ	-37.76667	144.91667	P	PPLX	AU		07	25060			16224		47	Australia/Melbourne	2022-08-02
+2157410	Mitcham	Mitcham		-37.81667	145.2	P	PPLX	AU		07	26980			16795		142	Australia/Melbourne	2022-08-01
+2157635	Mill Park	Mill Park		-37.66667	145.06667	P	PPLX	AU		07	27070			28712		133	Australia/Melbourne	2022-07-31
+2158051	Mernda	Mernda	Mernda	-37.60075	145.09555	P	PPLX	AU		07	27070			23369		167	Australia/Melbourne	2022-08-01
+2158177	Melbourne	Melbourne	Greater Melbourne,MEL,Mel'burn,Melben,Melborns,Melbourne,Melbourne City,Melbournum,Melburn,Melburna,Melburnas,Melburno,Melpurn,Melvourni,mailabarana,mel beirn,melaborna,melbeoleun,melbeon,melporn,meruborun,meልberini,mlbwrn,mo er ben,mylbrn,xin jin shan,Μελβούρνη,Мелбурн,Мелбърн,Мельбурн,Մելբուռն,Մելպուռն,מלבורן,ملبورن,میلبرن,مېلبۇرن,मेलबोर्न,মেলবোর্ন,ਮੈਲਬਰਨ,மெல்போர்ன்,เมลเบิร์น,མེར་བུན,መልበርን,メルボルン,墨尔本,墨爾本,新金山,멜버른,멜번	-37.814	144.96332	P	PPLA	AU		07	24600			5435590		25	Australia/Melbourne	2026-06-24
+2160188	Lilydale	Lilydale	Lilydale	-37.75	145.35	P	PPLX	AU		07	27450			17348		99	Australia/Melbourne	2022-08-02
+2160706	Lalor	Lalor		-37.66667	145.01667	P	PPLX	AU		07	27070			23219		123	Australia/Melbourne	2022-08-01
+2161532	Keysborough	Keysborough	ji si bao,khiy s bx ro,kizuboro,คีย์ส์บอโร,キーズボロ,基斯堡	-37.99116	145.17385	P	PPLX	AU		07	22670			30018		25	Australia/Melbourne	2024-01-02
+2161540	Kew	Kew	Kju,Кю	-37.80639	145.03086	P	PPLX	AU		07	21110			24499		64	Australia/Melbourne	2022-08-01
+2163776	Hawthorn South	Hawthorn South	Hawthorn South,Hawthorne South	-37.8329	145.0367	P	PPLX	AU		07	21110			21177		48	Australia/Melbourne	2017-01-31
+2163782	Hawthorn	Hawthorn		-37.81992	145.0358	P	PPLX	AU		07	21110			22322		30	Australia/Melbourne	2022-08-01
+2163990	Hampton Park	Hampton Park		-38.03333	145.25	P	PPLX	AU		07	21610			26082		27	Australia/Melbourne	2022-07-31
+2164495	Greenvale	Greenvale	Greenvale	-37.63333	144.86667	P	PPLX	AU		07	23270			21274		155	Australia/Melbourne	2022-08-01
+2164515	Greensborough	Greensborough		-37.70462	145.10302	P	PPLX	AU		07	20660			21070		75	Australia/Melbourne	2022-08-01
+2165087	Gold Coast	Gold Coast	City of Gold Coast,Costa Dorada,Gold,Gold Coast,Gold Koust,OOL,gorudokosuto,huang jin hai an,Голд Коуст,ゴールドコースト,ゴールド・コースト,黃金海岸,黄金海岸	-28.00029	153.43088	P	PPL	AU		04	33430			640778		12	Australia/Brisbane	2022-07-15
+2165171	Glen Waverley	Glen Waverley	Glen Waverley,ge lian wei hua li,搿连威华利	-37.87811	145.16476	P	PPLX	AU		07	24970			42642		121	Australia/Melbourne	2022-07-31
+2165200	Glenroy	Glenroy		-37.7	144.93333	P	PPLX	AU		07	25250			23792		102	Australia/Melbourne	2022-08-01
+2165290	Glen Iris	Glen Iris	Glen Iris	-37.86667	145.06667	P	PPLX	AU		07	21110			26131		30	Australia/Melbourne	2022-08-01
+2165329	Glenferrie	Glenferrie		-37.83333	145.05	P	PPLX	AU		07	21110			21177		53	Australia/Melbourne	2022-08-01
+2165798	Geelong	Geelong	Dzhelong,Dzhilong,Dzilong,Dzilongas,Džilongas,GEX,Geelong,Jelongo,Zhelon,ghylwngh,gilonga,gylang,gylwng,jeollong,ji lang,jilongi,jirongu,jylang,jylanq,Ĵelongo,Џилонг,Джелонг,Джилонг,Желон,גילונג,جیلانق,جیلانگ,جیڵانگ,غيلونغ,گیلانگ,गीलोंग,गीलोङ्ग,ჯილონგი,ジーロング,吉朗,절롱	-38.14711	144.36069	P	PPL	AU		07	22750			282809		23	Australia/Melbourne	2025-11-10
+2166143	Frankston East	Frankston East	Frankston East,Frenkston,Френкстон	-38.13333	145.13333	P	PPL	AU		07	22170			34457		10	Australia/Melbourne	2012-01-18
+2166144	Frankston	Frankston	Frankston,fu lan ke si dun,furankusuton,peulaengkeuseuteon,فرینکسٹان,فرینکسٹن، وکٹوریہ,ფრანკსტონი,フランクストン,弗兰克斯顿,프랭크스턴	-38.14458	145.12291	P	PPLX	AU		07	22170			37331		15	Australia/Melbourne	2022-07-31
+2166370	Footscray	Footscray	Footscray	-37.8	144.9	P	PPLX	AU		07	24330			17131		27	Australia/Melbourne	2022-08-01
+2167208	Essendon	Essendon	Essendon	-37.74981	144.9109	P	PPLX	AU		07	25060			21240		49	Australia/Melbourne	2022-08-02
+2167279	Epping	Epping		-37.65	145.03333	P	PPLX	AU		07	27070			33489		131	Australia/Melbourne	2022-07-31
+2167445	Eltham	Eltham	Eltham	-37.73333	145.15	P	PPLX	AU		07	25710			18847		66	Australia/Melbourne	2022-08-02
+2168537	Doreen	Doreen		-37.6	145.15	P	PPLX	AU		07	25710			27122		159	Australia/Melbourne	2022-08-02
+2168605	Doncaster East	Doncaster East		-37.78761	145.14888	P	PPLX	AU		07	24210			30926		117	Australia/Melbourne	2022-07-31
+2168607	Doncaster	Doncaster	Doncaster	-37.78828	145.12373	P	PPLX	AU		07	24210			25020		108	Australia/Melbourne	2022-08-01
+2169145	Deer Park	Deer Park		-37.76722	144.76657	P	PPLX	AU		07	21180			18145		62	Australia/Melbourne	2022-08-02
+2169460	Dandenong	Dandenong	Dandenong,Dandenong South,dandenongi,dandenongu,Данденонг,ڈینڈینانگ,ڈینڈینونگ، وکٹوریہ,დანდენონგი,ダンデノング	-37.98333	145.2	P	PPLX	AU		07	22670			30127		34	Australia/Melbourne	2026-08-30
+2169867	Croydon	Croydon	Croydon	-37.8	145.28333	P	PPLX	AU		07	24410			26502		109	Australia/Melbourne	2024-01-11
+2170089	Craigieburn	Craigieburn	Craigieburn	-37.6	144.95	P	PPLX	AU		07	23270			65178		186	Australia/Melbourne	2022-07-31
+2171168	Coburg	Coburg	Coburg	-37.75	144.96667	P	PPLX	AU		07	25250			26574		61	Australia/Melbourne	2022-07-31
+2171400	Clayton	Clayton		-37.91667	145.11667	P	PPLX	AU		07	24970			18988		70	Australia/Melbourne	2022-08-01
+2171945	Caulfield North	Caulfield North		-37.8739	145.02485	P	PPLX	AU		07	22310			16903		47	Australia/Melbourne	2022-08-02
+2172191	Carrum Downs	Carrum Downs	Carrum Downs	-38.09968	145.17248	P	PPLX	AU		07	22170			21976		31	Australia/Melbourne	2022-08-02
+2172264	Carnegie	Carnegie		-37.89359	145.05534	P	PPLX	AU		07	22310			17909		45	Australia/Melbourne	2026-02-22
+2172293	Carlton	Carlton	Carlton,Karlton,Κάρλτον	-37.8	144.96667	P	PPLX	AU		07	24600			16055		53	Australia/Melbourne	2022-08-02
+2172686	Camberwell	Camberwell	Camberwell	-37.84205	145.0694	P	PPLX	AU		07	21110			21965		47	Australia/Melbourne	2022-08-01
+2173741	Brunswick	Brunswick	Brunswick,برنزوک، وکٹوریہ	-37.76667	144.96667	P	PPLX	AU		07	25250			24896		51	Australia/Melbourne	2022-08-02
+2174039	Brighton	Brighton	Brighton,برائٹن، وکٹوریہ	-37.90561	145.00279	P	PPLX	AU		07	20910			23252		20	Australia/Melbourne	2022-08-01
+2174580	Boronia	Boronia	Boronia	-37.86667	145.28333	P	PPLX	AU		07	23670			23607		109	Australia/Melbourne	2023-10-04
+2176122	Bentleigh East	Bentleigh East		-37.91928	145.05301	P	PPLX	AU		07	22310			30159		47	Australia/Melbourne	2022-07-31
+2176123	Bentleigh	Bentleigh		-37.91806	145.03544	P	PPLX	AU		07	22310			17921		31	Australia/Melbourne	2022-08-02
+2176187	Bendigo	Bendigo	BXG,Bendigo,Bentinko,ban de ge,ben di ge,bendigo,benidigo,bndygw,bndyګw,byndyghw,Μπέντιγκο,Бендиго,Бендіго,בנדיגו,بنديګو,بندیگو,بينديغو,بینڈگو,بینڈیگو,بێندیگۆ,बेंडिगो,बेन्डिगो,বেন্ডিগো,ਬੇਂਡਿਗੋ,ბენდიგო,ቤንዲጎ,ベンディゴ,本迪戈,班地戈,벤디고	-36.75818	144.28024	P	PPLA2	AU		07	22620			103034		221	Australia/Melbourne	2026-04-16
+2176934	Banora Point	Banora Point		-28.21298	153.53634	P	PPLX	AU		02	17550			15868		4	Australia/Sydney	2019-07-18
+2177091	Ballarat	Ballarat	Balarat,Balarata,Balaratas,Ballaarat,Ballarat,ba la la te,ba la rui te,ba xia la,baelleolaes,balarat,balart,ballarat,ballarata,bararatto,belarata,bellarata,blrt,byalareta,pallarat,Μπαλαράτ,Баларат,Балларат,Бәлерәт,Բալլարատ,באַלאַראַט,בלאראט,بالارات,بالاراٹ,بالارت,بلرت,بەلێرات,बल्लारत,बेल्लारत,ব্যালারেট,બેલારાત,பல்லரட்,బల్లరాట్,ಬಲ್ಲಾರಟ್,බැලරට්,บาลเลแรท,ბალარატი,バララット,巴拉瑞特,巴拉腊特,巴罅辣,밸러랫	-37.56622	143.84957	P	PPL	AU		07	20570			111973		445	Australia/Melbourne	2025-11-10
+2177576	Ascot Vale	Ascot Vale	Ascot Vale	-37.77988	144.92276	P	PPLX	AU		07	25060			15197		29	Australia/Melbourne	2026-02-22
+2207618	Cheltenham	Cheltenham	Cheltenham	-37.96944	145.04806	P	PPLX	AU		07	20910			23992		41	Australia/Melbourne	2022-08-01
+7281805	Caroline Springs	Caroline Springs		-37.74124	144.73631	P	PPLX	AU		07	24650			24488		82	Australia/Melbourne	2022-08-02
+7281807	Hoppers Crossing	Hoppers Crossing		-37.88264	144.7003	P	PPLX	AU		07	27260			37216		30	Australia/Melbourne	2022-07-31
+7281850	Ferntree Gully	Ferntree Gully	Ferntree Gully,prntry gly,פרנטרי גלי	-37.88461	145.29539	P	PPLX	AU		07	23670			27398		125	Australia/Melbourne	2024-01-07
+7302683	Southbank	Southbank	Sautbenk,Southbank,nan an,Саутбенк,南岸	-37.8228	144.96434	P	PPLX	AU		07	24600			22631		15	Australia/Melbourne	2026-08-30
+7521471	Docklands	Docklands	Doklends,mo er ben bin hai gang qu,Доклендс,墨爾本濱海港區	-37.8149	144.95052	P	PPLX	AU		07	24600			15495		12	Australia/Melbourne	2026-08-30
+7576707	Helensvale	Helensvale		-27.91828	153.33275	P	PPLX	AU		04	33430			16839		26	Australia/Brisbane	2019-07-18
+7932620	Elwood	Elwood		-37.88214	144.98215	P	PPLX	AU		07	25900			15153		9	Australia/Melbourne	2022-08-02
+7932622	Burwood	Burwood		-37.84978	145.11901	P	PPL	AU		07	26980			15147		80	Australia/Melbourne	2025-11-11
+7932629	Balwyn North	Balwyn North	Balwyn North,balwyn shmaly,bo wen bei,بالوین شمالی,バルウィン・ノース,博文北	-37.79086	145.09386	P	PPL	AU		07	21110			21302		59	Australia/Melbourne	2025-11-11
+7932638	Malvern East	Malvern East	East Malvern	-37.87397	145.04253	P	PPLX	AU		07	26350			22296		60	Australia/Melbourne	2022-08-02
+7932646	Brighton East	Brighton East		-37.90232	145.01734	P	PPLX	AU		07	20910			16757		23	Australia/Melbourne	2022-08-02
+8012683	Labrador	Labrador		-27.94402	153.39815	P	PPLX	AU		04	33430			18326		6	Australia/Brisbane	2019-07-18
+8015209	St Albans	St Albans	Saint Albans,St. Albans	-37.74496	144.80049	P	PPL	AU		07	21180			37629		70	Australia/Melbourne	2021-02-20
+8347325	Endeavour Hills	Endeavour Hills		-37.97695	145.25866	P	PPLX	AU		07	21610			24455		92	Australia/Melbourne	2022-08-01
+8347847	Taylors Lakes	Taylors Lakes		-37.69863	144.78631	P	PPLX	AU		07	21180			15174		99	Australia/Melbourne	2022-08-02
+8347896	Roxburgh Park	Roxburgh Park		-37.62581	144.92555	P	PPLX	AU		07	23270			24129		188	Australia/Melbourne	2022-08-02
+8348078	Wyndham Vale	Wyndham Vale		-37.89138	144.62368	P	PPLX	AU		07	27260			20518		32	Australia/Melbourne	2022-08-01
+8348920	Pacific Pines	Pacific Pines		-27.93994	153.31436	P	PPLX	AU		04	33430			16605		77	Australia/Brisbane	2019-07-18
+8348930	Robina	Robina	robina,ロビーナ	-28.07071	153.39329	P	PPLX	AU		04	33430			23140		22	Australia/Brisbane	2019-07-18
+8349243	Hillside	Hillside		-37.69047	144.74172	P	PPLX	AU		07	24650			17331		136	Australia/Melbourne	2022-08-02
+8349381	Bundoora	Bundoora		-37.69825	145.05967	P	PPLX	AU		07	20660			28068		101	Australia/Melbourne	2022-08-01
+9972422	Keilor East	Keilor East		-37.73261	144.86504	P	PPLX	AU		07	25060			15078		68	Australia/Melbourne	2022-08-03
+9972518	Narre Warren South	Narre Warren South		-38.04369	145.2923	P	PPLX	AU		07	21610			30909		48	Australia/Melbourne	2022-08-01
+9972522	Dandenong North	Dandenong North		-37.96649	145.2081	P	PPLX	AU		07	22670			22550		53	Australia/Melbourne	2022-08-03
+9972578	Sunshine West	Sunshine West		-37.79117	144.81637	P	PPLX	AU		07	21180			18552		40	Australia/Melbourne	2022-08-03
+9972579	Altona Meadows	Altona Meadows		-37.88413	144.78367	P	PPLX	AU		07	23110			18479		9	Australia/Melbourne	2022-08-03
+9972586	Taylors Hill	Taylors Hill		-37.70988	144.75483	P	PPLX	AU		07	24650			15419		117	Australia/Melbourne	2022-08-02
+10300648	City of Port Phillip	City of Port Phillip	Port Fillip,Порт Филлип	-37.83382	144.93834	P	PPLX	AU		07	25900			112669		6	Australia/Melbourne	2026-09-14
+11523810	Melbourne City Centre	Melbourne City Centre	Melbourne CBD,Melbourne central business district	-37.81501	144.96657	P	PPLX	AU		07	24600			60057		32	Australia/Melbourne	2023-11-24
+3445061	Vila Mariana	Vila Mariana	VMN,Vila Mariana,Вила Мариана	-23.58833	-46.63464	P	PPLX	BR		27	3550308	12		127286		643	America/Sao_Paulo	2026-09-14
+3445062	Vila Maria	Vila Maria	VMR,Vila Maria,Villa Maria,Вила Мариа	-23.51408	-46.58625	P	PPLX	BR		27	3550308	07		108543		731	America/Sao_Paulo	2026-09-14
+3445968	Tucuruvi	Tucuruvi	Alcobaco,Alcobaço,TUC,Tucuruvi	-23.47544	-46.60609	P	PPLX	BR		27	3550308	05		99559		756	America/Sao_Paulo	2024-08-12
+3447186	Taboão da Serra	Taboao da Serra	Taboao Da Serra,Tabuao da Serra,Tabuão da Serra,Табоао Да Серра	-23.62611	-46.79167	P	PPLA2	BR		27	3552809			273542		795	America/Sao_Paulo	2026-09-14
+3447212	Suzano	Suzano	Susano,Suzano,Suzanu,su zha nuo,sujano,suzano,Сузано,Сузану,সুজানো,スザノ,蘇扎諾	-23.5425	-46.31083	P	PPL	BR		27	3552502			320261		747	America/Sao_Paulo	2026-07-17
+3447399	Sorocaba	Sorocaba	SOD,Sorocaba,Sorokaba,solokaba,sorokaba,suo luo ka ba,Сорокаба,সোরোকাবা,ソロカーバ,索羅卡巴,소로카바	-23.50167	-47.45806	P	PPLA2	BR		27	3552205			762172		602	America/Sao_Paulo	2026-07-13
+3448439	São Paulo	Sao Paulo	SAO,Sampa,San Paolo,San Paul ed Brasil,San Paulas,San Paulo,San Paulu,San Paulu du Brasili,San Paulu dû Brasili,San Pauluw,San Pawlo,San Polo del Braxil,San Poulo,San Poło del Braxil,San Pàul ëd Brasil,San-Paulo,San-Paulu,San-Paŭlo,Sanpaulu,Sao Paolo,Sao Paulo,Sao Paulo capital,Saun Paulu,Sawo Palo,Sawo Pålo,São Paolo,São Paulo,São Paulo capital,Urbs Paulistana,cavo pavulo,sa'o pa'ulo,sa'o paulo,samu pa'ulu,sangpaollo,sangpaollu,sangpaullo,sangpaullu,sankt. paulos,sanpauro,savea pealea,savo palo,saw bawlw,saw palw,saw pawlw,saw pwlw,saywpaywlw,sea pea lu,sheng bao luo,Σάο Πάολο,Сан Пауло,Сан Паулу,Сан-Паулу,Сан-Паўлу,Сао Паоло,Сао Пауло,Սան Պաուլու,סאו פאולא,סאו פאולו,ساؤ پالو,ساؤ پولو,سائوپائولو,ساو باولو,ساو پاولو,ܣܐܘ ܦܐܘܠܘ,ސައޮ ޕައުލޯ,साओ पाउलो,সাঁউ পাউলু,সাও পাউলো,ਸਾਓ ਪਾਉਲੋ,சாவோ பாவுலோ,శఒ పౌలొ,ಸಾವೊ ಪಾಲೊ,സാവോ പോളോ,เซาเปาลู,ဆောပိုလိုမြို့,სან-პაულუ,ሳው ፓውሉ,サンパウロ,圣保罗,聖保羅,상파올로,상파올루,상파울로,상파울루	-23.5475	-46.63611	P	PPLA	BR		27				12400232		769	America/Sao_Paulo	2026-04-13
+3448452	São Miguel	Sao Miguel	Baquirivu,SMI,Sao Miguel,São Miguel	-23.49417	-46.43222	P	PPLX	BR		27	3550308	23		81011		736	America/Sao_Paulo	2024-04-19
+3449324	São Caetano do Sul	Sao Caetano do Sul	QCX,San-Kaehtano-du-Sul,Sao Caetano do Sul,São Caetano do Sul,Сан-Каэтано-ду-Сул	-23.62306	-46.55111	P	PPL	BR		27	3548807			172693		770	America/Sao_Paulo	2026-07-17
+3449344	São Bernardo do Campo	Sao Bernardo do Campo	QSB,SBC,SBCampo,San-Bernardo-du-Kampu,Sao Bernardo,Sao Bernardo do Campo,São Bernardo,São Bernardo do Campo,Сан-Бернардо-ду-Кампу	-23.69389	-46.565	P	PPL	BR		27	3548708			840499		796	America/Sao_Paulo	2026-07-15
+3449701	Santo André	Santo Andre	Santo Andre,Santo Andre (Sao Paulo),Santo André,Santo André (São Paulo),Santu-Andre,Санту-Андре	-23.66389	-46.53833	P	PPL	BR		27	3547809			662373		801	America/Sao_Paulo	2019-09-19
+3449715	Santo Amaro	Santo Amaro	SAM,Santo Amaro	-23.64542	-46.70394	P	PPLX	BR		27	3550308	14		85349		659	America/Sao_Paulo	2024-08-12
+3449948	Santana de Parnaíba	Santana de Parnaiba	Parnahyba,Parnaiba,Parnaíba,Sant'Ana-de-Paranaiba,Sant'Ana-de-Paranaíba,Santana De Parnaiba,Сантана Де Парнаиба	-23.44417	-46.91778	P	PPL	BR		27	3547304			163787		711	America/Sao_Paulo	2026-09-14
+3451134	Rio Grande da Serra	Rio Grande da Serra		-23.74417	-46.39833	P	PPL	BR		27	3544103			44170		777	America/Sao_Paulo	2025-05-31
+3451329	Ribeirão Pires	Ribeirao Pires	Ribeirao Pires,Рибеирао Пирес	-23.71056	-46.41333	P	PPL	BR		27	3543303			115559		760	America/Sao_Paulo	2026-09-14
+3453406	Poá	Poa	Poa,Поа	-23.52806	-46.34472	P	PPL	BR		27	3539806			103765		764	America/Sao_Paulo	2026-09-14
+3453732	Pinheiros	Pinheiros	PIN,Pinheiros	-23.56729	-46.69232	P	PPLX	BR		27	3550308	11		65145		742	America/Sao_Paulo	2024-04-19
+3454054	Perus	Perus	PRS	-23.40472	-46.75472	P	PPLX	BR		27	3550308	01		87823		773	America/Sao_Paulo	2024-04-19
+3454982	Parelheiros	Parelheiros	PLH,Parel'eiros,Парельеирос	-23.8275	-46.72694	P	PPLX	BR		27	3550308	20		153695		778	America/Sao_Paulo	2026-09-14
+3455775	Osasco	Osasco	Osasku,QOC,Осаску	-23.5325	-46.79167	P	PPL	BR		27	3534401			728615		750	America/Sao_Paulo	2026-07-17
+3456225	Freguesia do Ó	Freguesia do O	FRE,Freguesia Do O,Freguesia do O,Freguesia do Ó,Nossa Senhora do O,Nossa Senhora do Ó,Фрегуесиа До О	-23.49877	-46.69983	P	PPLX	BR		27	3550308	03		137240		769	America/Sao_Paulo	2026-09-14
+3457381	Mauá	Maua	Maua,mao a,maraa,Мауа,মাৱা,毛阿	-23.66778	-46.46139	P	PPLA2	BR		27	3529401			418261		773	America/Sao_Paulo	2026-07-13
+3458131	Mairiporã	Mairipora	Mairipora,Mairiporã,Majriporan,QMC,Майрипоран	-23.31861	-46.58667	P	PPLA2	BR		27	3528502			101937		752	America/Sao_Paulo	2026-07-14
+3458611	Liberdade	Liberdade	Eleftheria,LIB,Liberdade,Liberdadi,Liberdadė,alhryh,alhryt,libardade,libeleudade,lybrdad,riberudaji,zi you qu,Ελευθερία,Либердаде,Либердади,Лібердаді,الحرية,الحريه,لیبرداد,लिबर्दादे,リベルダージ,自由区,리베르다데	-23.56338	-46.63228	P	PPLX	BR		27	3550308	09		66056		761	America/Sao_Paulo	2024-04-19
+3458825	Lapa	Lapa	LAP,Lapa	-23.52355	-46.70726	P	PPLX	BR		27	3550308	08		75533		630	America/Sao_Paulo	2024-08-12
+3460103	Jaraguá	Jaragua	JAR,Jaraaua,Jaraauá,Zharagua,Жарагуа	-23.44077	-46.73774	P	PPLX	BR		27	3550308	02		211610		830	America/Sao_Paulo	2026-09-14
+3460170	Jandira	Jandira	Zhandira,Жандира	-23.5275	-46.9025	P	PPL	BR		27	3525003			118045		733	America/Sao_Paulo	2026-09-14
+3460634	Itaquera	Itaquera	ITQ,Itakera,Итакера	-23.53194	-46.44417	P	PPLX	BR		27	3550308	27		210960		802	America/Sao_Paulo	2026-09-14
+3460644	Itaquaquecetuba	Itaquaquecetuba	Itakakeketuba,Itaquaquicetuba,Итакакекетуба	-23.48611	-46.34833	P	PPL	BR		27	3523107			369275		748	America/Sao_Paulo	2026-09-14
+3460718	Itapevi	Itapevi	Itapevi,Itapevy,Итапеви	-23.54889	-46.93417	P	PPLA2	BR		27	3522505			240961		772	America/Sao_Paulo	2026-09-14
+3460748	Itapecerica da Serra	Itapecerica da Serra	Itapecerica,Itapeserika-da-Serra,Итапесерика-да-Серра	-23.71694	-46.84917	P	PPL	BR		27	3522208			163003		901	America/Sao_Paulo	2026-07-18
+3461109	Ipiranga	Ipiranga	IPI,Iparanga,Ipiranga,Ипиранга	-23.59957	-46.61599	P	PPLX	BR		27	3550308	13		116271		787	America/Sao_Paulo	2026-09-14
+3461786	Guarulhos	Guarulhos	GRU,Guarul'jus,Guarulhos,QCV,Гуарульюс	-23.46278	-46.53333	P	PPL	BR		27	3518800			1345364		774	America/Sao_Paulo	2026-07-14
+3462011	Guaianases	Guaianases	GUA,Guaianases,Guaianazes,Guaianeses,Гуаианасес	-23.54333	-46.41083	P	PPLX	BR		27	3550308	28		109316		759	America/Sao_Paulo	2026-09-14
+3462964	Franco da Rocha	Franco da Rocha	Francisco da Rocha,Franko Da Rocha,Франко Да Роча	-23.32167	-46.72694	P	PPL	BR		27	3516408			144849		762	America/Sao_Paulo	2026-09-14
+3462980	Francisco Morato	Francisco Morato	Frankisko Morato,Франкиско Морато	-23.28167	-46.74528	P	PPL	BR		27	3516309			165139		803	America/Sao_Paulo	2026-09-14
+3463422	Ferraz de Vasconcelos	Ferraz de Vasconcelos	Ferraz De Vaskonkelos,Ферраз Де Васконкелос	-23.54083	-46.36861	P	PPL	BR		27	3515707			179198		759	America/Sao_Paulo	2026-09-14
+3464304	Embu-Guaçu	Embu-Guacu	Imbu-Guacu,Imbu-Guaçu	-23.83222	-46.81139	P	PPL	BR		27	3515103			66970		766	America/Sao_Paulo	2025-06-21
+3464305	Embu das Artes	Embu das Artes	Ehmba,Embu Arte,Embu das Artes,Imbu,M'Boy,Эмба	-23.64889	-46.85222	P	PPL	BR		27	3515004			259788		784	America/Sao_Paulo	2026-07-17
+3464739	Diadema	Diadema	Diadema,QDW,Диадема	-23.68611	-46.62278	P	PPL	BR		27	3513801			403579		784	America/Sao_Paulo	2026-07-17
+3465284	Cotia	Cotia	Cutia,Kotia,Котиа	-23.60389	-46.91917	P	PPLA2	BR		27	3513009			253608		801	America/Sao_Paulo	2026-09-14
+3466998	Carapicuíba	Carapicuiba	Karapikuiba,Карапикуиба	-23.52272	-46.835	P	PPLA2	BR		27	3510609			386984		762	America/Sao_Paulo	2026-09-14
+3467722	Campo Limpo	Campo Limpo	CLM,Campo Limpo,Kampo Limpo,Кампо Лимпо	-23.63634	-46.76565	P	PPLX	BR		27	3550308	17		236162		701	America/Sao_Paulo	2026-09-14
+3467865	Campinas	Campinas	CPQ,Campinas,Campinas e Regiao,Campinas e Região,Conceicao de Campinas,Conceição de Campinas,Kampinas,Kampinasas,Kampino,Regiao de Campinas,Região de Campinas,kamapinasa,kambynas,kampinaseu,kan pi na si,kanpinasu,kmpynas,Кампинас,Кампінас,קמפינאס,كامبيناس,کمپیناس,কামপিনাস,კამპინასი,カンピーナス,坎皮纳斯,캄피나스	-22.90556	-47.06083	P	PPL	BR		27	3509502			1031554		686	America/Sao_Paulo	2021-09-19
+3468158	Cajamar	Cajamar	Agua Fria,Água Fria	-23.35611	-46.87694	P	PPLA2	BR		27	3509205			92689		735	America/Sao_Paulo	2025-06-21
+3468215	Caieiras	Caieiras	Kaieiras,Каиеирас	-23.36417	-46.74056	P	PPL	BR		27	3509007			102775		793	America/Sao_Paulo	2026-09-14
+3469066	Brás	Bras	BRS,Bras,Braz,Brás	-23.55	-46.61667	P	PPLX	BR		27	3550308	25		38750		739	America/Sao_Paulo	2024-04-19
+3469399	Bom Retiro	Bom Retiro	BRE,Bom Retiro	-23.52508	-46.63889	P	PPLX	BR		27	3550308	09		33520		733	America/Sao_Paulo	2024-04-19
+3470353	Barueri	Barueri	Baruehri,Barueri,Tambore,Tamboré,ba lu ai li,barueri,baruyeri,Баруери,Баруері,Баруэри,বারুয়েরি,バルエリ,巴魯埃里	-23.51056	-46.87611	P	PPL	BR		27	3505708			316473		729	America/Sao_Paulo	2025-05-31
+3471393	Arujá	Aruja	Aruja,Arujá,Uruja,Urujá,ZFU	-23.39611	-46.32083	P	PPLA2	BR		27	3503901			91157		788	America/Sao_Paulo	2023-02-22
+6317077	Ermelino Matarazzo	Ermelino Matarazzo	ERM,Ermelino Matarazzo,Ермелино Матараззо	-23.49472	-46.47389	P	PPLX	BR		27	3550308	22		112333		768	America/Sao_Paulo	2026-09-14
+6317317	Itaim Paulista	Itaim Paulista	IPA,Itaim Paulista,Итаим Паулиста	-23.50308	-46.38566	P	PPLX	BR		27	3550308	24		205295		771	America/Sao_Paulo	2026-09-14
+6317370	Jardim Presidente Dutra	Jardim Presidente Dutra		-23.43111	-46.42639	P	PPLL	BR		27	3518800			465467		801	America/Sao_Paulo	2026-10-23
+6318546	São Mateus	Sao Mateus	SMT,Sao Mateus,Сао Матеус	-23.60583	-46.47889	P	PPLX	BR		27	3550308	30		155682		824	America/Sao_Paulo	2026-09-14
+6318632	Sapopemba	Sapopemba	SAP,Sapopemba,Сапопемба	-23.59556	-46.52472	P	PPLX	BR		27	3550308	32		266715		809	America/Sao_Paulo	2026-09-14
+7292560	Tatuapé	Tatuape	TAT	-23.53729	-46.5666	P	PPLX	BR		27	3550308	25		98601		746	America/Sao_Paulo	2024-04-19
+7521912	Consolação	Consolacao	CON	-23.55242	-46.65735	P	PPLX	BR		27	3550308	09		53249		819	America/Sao_Paulo	2024-04-19
+7614932	Pirituba	Pirituba	PIR,Pirituba,Пиритуба	-23.48982	-46.7322	P	PPLX	BR		27	3550308	02		179724		785	America/Sao_Paulo	2026-09-14
+7614952	Limão	Limao	LIM,Limao,Limão	-23.49283	-46.66916	P	PPLX	BR		27	3550308	04		82373		768	America/Sao_Paulo	2024-04-19
+7615192	Vila Galvão	Vila Galvao	Vila Galvao,Vila Galvão	-23.4717	-46.57923	P	PPL	BR		27	3550308	06		29968		750	America/Sao_Paulo	2024-04-17
+7615262	Jardim Paulista	Jardim Paulista	JDP,Jardim Paulista	-23.56675	-46.66439	P	PPLX	BR		27	3518800	11		83667		771	America/Sao_Paulo	2018-10-29
+8535094	Santana	Santana	STN,Santana,Сантана	-23.49032	-46.6387	P	PPLX	BR		27	3550308	05		115689		763	America/Sao_Paulo	2026-09-14
+10173001	Itaim Bibi	Itaim Bibi	IBI,Itaim Bibi,Итаим Биби	-23.58581	-46.68241	P	PPLX	BR		27	3550308	11		101452		738	America/Sao_Paulo	2026-09-14
+10227137	Moema	Moema	MOE	-23.59521	-46.66449	P	PPLX	BR		27	3550308	12		81899		760	America/Sao_Paulo	2024-04-19
+11962371	Grajaú	Grajau	GRA,Grajau,Граяу	-23.76979	-46.67112	P	PPLX	BR		27	3550308	19		384873		786	America/Sao_Paulo	2026-09-14
+11962373	Artur Alvim	Artur Alvim	AAL,Artur Alvim,Артур Алвим	-23.54015	-46.48581	P	PPLX	BR		27	3550308	21		104864		792	America/Sao_Paulo	2026-09-14
+11962374	Anhanguera	Anhanguera	ANH	-23.43088	-46.79295	P	PPLX	BR		27	3550308	01		75360		769	America/Sao_Paulo	2024-04-19
+11962375	Cidade Dutra	Cidade Dutra	CDU,Kidade Dutra,Кидаде Дутра	-23.72576	-46.7024	P	PPLX	BR		27	3550308	19		182459		766	America/Sao_Paulo	2026-09-14
+11962376	Capao Redondo	Capao Redondo	CRE,Kapao Redondo,Капао Редондо	-23.66877	-46.78051	P	PPLX	BR		27	3550308	17		270767		801	America/Sao_Paulo	2026-09-14
+11962377	Casa Verde	Casa Verde	CVE	-23.50099	-46.65744	P	PPLX	BR		27	3550308	04		80536		747	America/Sao_Paulo	2024-04-19
+11962378	Iguatemi	Iguatemi	IGU,Iguatemi,Игуатеми	-23.61277	-46.42667	P	PPLX	BR		27	3550308	30		149700		824	America/Sao_Paulo	2026-09-14
+11962379	Sao Lucas	Sao Lucas	SLU,Sao Lukas,Сао Лукас	-23.59468	-46.54359	P	PPLX	BR		27	3550308	29		138038		797	America/Sao_Paulo	2026-09-14
+11962380	Socorro	Socorro	SOC	-23.68528	-46.71372	P	PPLX	BR		27	3550308	19		38051		748	America/Sao_Paulo	2024-04-19
+11962381	Rio Pequeno	Rio Pequeno	RPE,Rio Pekeno,Рио Пекено	-23.57139	-46.75887	P	PPLX	BR		27	3550308	10		131631		753	America/Sao_Paulo	2026-09-14
+11962382	Carrao	Carrao	CAR	-23.55108	-46.53829	P	PPLX	BR		27	3550308	26		84397		767	America/Sao_Paulo	2024-04-19
+11962383	Agua Rasa	Agua Rasa	ARA	-23.56684	-46.57188	P	PPLX	BR		27	3550308	25		85788		777	America/Sao_Paulo	2024-04-19
+11962384	Alto De Pinheiros	Alto De Pinheiros	API	-23.54761	-46.71196	P	PPLX	BR		27	3550308	11		37359		730	America/Sao_Paulo	2026-08-24
+11962385	Cidade Lider	Cidade Lider	CLD,Kidade Lider,Кидаде Лидер	-23.56202	-46.4913	P	PPLX	BR		27	3550308	27		136660		813	America/Sao_Paulo	2026-09-14
+11962386	Aricanduva	Aricanduva	ARI	-23.57381	-46.51561	P	PPLX	BR		27	3550308	26		89574		789	America/Sao_Paulo	2024-04-19
+11962387	Jaçanã	Jacana	JAC	-23.46013	-46.5749	P	PPLX	BR		27	3550308	06		94609		741	America/Sao_Paulo	2025-08-26
+11962388	Jaguara	Jaguara	JAG	-23.51103	-46.74713	P	PPLX	BR		27	3550308	08		24730		740	America/Sao_Paulo	2024-04-19
+11962389	Lajeado	Lajeado	LAJ,Lajeado,Лайеадо	-23.53361	-46.40866	P	PPLX	BR		27	3550308	28		164391		812	America/Sao_Paulo	2026-09-14
+11962390	Jabaquara	Jabaquara	JAB,Zhabakara,Жабакара	-23.65055	-46.64591	P	PPLX	BR		27	3550308	15		214958		773	America/Sao_Paulo	2026-09-14
+11962391	Jose Bonifacio	Jose Bonifacio	JBO,Zhose Bonifakio,Жосе Бонифакио	-23.56742	-46.43264	P	PPLX	BR		27	3550308	27		128243		812	America/Sao_Paulo	2026-09-14
+11962392	Cidade Ademar	Cidade Ademar	CAD,Kidade Ademar,Кидаде Адемар	-23.67379	-46.65681	P	PPLX	BR		27	3550308	16		249218		809	America/Sao_Paulo	2026-09-14
+11962393	Barra Funda	Barra Funda	BFU	-23.5212	-46.67409	P	PPLX	BR		27	3550308	08		33436		730	America/Sao_Paulo	2024-04-19
+11962394	Belem	Belem	BEL	-23.5376	-46.59482	P	PPLX	BR		27	3550308	25		55785		740	America/Sao_Paulo	2024-04-19
+11962395	Brasilandia	Brasilandia	BRL,Brasilandia,Брасиландиа	-23.44859	-46.68839	P	PPLX	BR		27	3550308	03		243273		805	America/Sao_Paulo	2026-09-14
+11962396	Butanta	Butanta	BUT,Butanta,Бутанта	-23.5702	-46.72628	P	PPLX	BR		27	3550308	10		123748		780	America/Sao_Paulo	2026-09-14
+11962397	Campo Grande	Campo Grande	CGR,Kampo Grande,Кампо Гранде	-23.67463	-46.68751	P	PPLX	BR		27	3550308	14		115925		748	America/Sao_Paulo	2026-09-14
+11962398	Cangaiba	Cangaiba	CNG,Kangaiba,Кангаиба	-23.49696	-46.52045	P	PPLX	BR		27	3550308	21		141172		733	America/Sao_Paulo	2026-09-14
+11962399	Cambuci	Cambuci	CMB	-23.56439	-46.61695	P	PPLX	BR		27	3550308	09		45163		738	America/Sao_Paulo	2024-04-19
+11962400	Campo Belo	Campo Belo	CBE	-23.62808	-46.66791	P	PPLX	BR		27	3550308	14		71058		786	America/Sao_Paulo	2024-04-19
+11962401	Cursino	Cursino	CUR,Kursino,Курсино	-23.63143	-46.62072	P	PPLX	BR		27	3550308	13		103171		787	America/Sao_Paulo	2026-09-14
+11962402	Mooca	Mooca	MOO	-23.56135	-46.59641	P	PPLX	BR		27	3550308	25		80880		778	America/Sao_Paulo	2024-04-19
+11962403	Vila Prudente	Vila Prudente	VPR,Vila Prudente,Вила Пруденте	-23.59255	-46.57278	P	PPLX	BR		27	3550308	29		105590		781	America/Sao_Paulo	2026-09-14
+11962404	Morumbi	Morumbi	MOR	-23.59632	-46.70802	P	PPLX	BR		27	3550308	10		51715		807	America/Sao_Paulo	2024-04-19
+11962405	Pedreira	Pedreira	PDR,Pedreira,Педреира	-23.70675	-46.64982	P	PPLX	BR		27	3550308	16		163586		770	America/Sao_Paulo	2026-09-14
+11962406	Mandaqui	Mandaqui	MAN,Mandaki,Мандаки	-23.45947	-46.64086	P	PPLX	BR		27	3550308	05		103665		799	America/Sao_Paulo	2026-09-14
+11962407	Cachoeirinha	Cachoeirinha	CAC,Kachoeirin'ja,Качоеиринья	-23.45442	-46.66209	P	PPLX	BR		27	3550308	04		143366		776	America/Sao_Paulo	2026-09-14
+11962408	Jardim Angela	Jardim Angela	JDA,Zhardim Angela,Жардим Ангела	-23.71636	-46.76872	P	PPLX	BR		27	3550308	18		311432		746	America/Sao_Paulo	2026-09-14
+11962409	Pari	Pari	PRI	-23.52719	-46.61751	P	PPLX	BR		27	3550308	25		17359		735	America/Sao_Paulo	2024-04-16
+11962410	Vila Formosa	Vila Formosa	VFO	-23.56786	-46.54599	P	PPLX	BR		27	3550308	26		92186		789	America/Sao_Paulo	2024-04-19
+11962411	Vila Guilherme	Vila Guilherme	VGL	-23.50918	-46.60577	P	PPLX	BR		27	3550308	07		52587		728	America/Sao_Paulo	2024-04-19
+11962412	Vila Jacui	Vila Jacui	VJA,Vila Zhakui,Вила Жакуи	-23.50262	-46.46156	P	PPLX	BR		27	3550308	23		134189		763	America/Sao_Paulo	2026-09-14
+11962413	Vila Matilde	Vila Matilde	VMT,Vila Matilde,Вила Матилде	-23.53936	-46.51788	P	PPLX	BR		27	3550308	21		103558		752	America/Sao_Paulo	2026-09-14
+11962414	Vila Medeiros	Vila Medeiros	VMD,Vila Medeiros,Вила Медеирос	-23.48874	-46.57762	P	PPLX	BR		27	3550308	07		114839		757	America/Sao_Paulo	2026-09-14
+11962415	Santa Cecilia	Santa Cecilia	SCE	-23.5318	-46.65288	P	PPLX	BR		27	3550308	09		80972		751	America/Sao_Paulo	2024-04-19
+11962416	Parque Do Carmo	Parque Do Carmo	PQC	-23.57595	-46.46298	P	PPLX	BR		27	3550308	27		74677		812	America/Sao_Paulo	2024-04-19
+11962417	Perdizes	Perdizes	PRD,Perdizes,Пердизес	-23.53872	-46.68093	P	PPLX	BR		27	3550308	08		102391		795	America/Sao_Paulo	2026-09-14
+11962418	Ponte Rasa	Ponte Rasa	PRA	-23.51567	-46.49373	P	PPLX	BR		27	3550308	22		89881		805	America/Sao_Paulo	2024-04-19
+11962419	Raposo Tavares	Raposo Tavares	RTA,Raposo Tavares,Рапосо Таварес	-23.59245	-46.78561	P	PPLX	BR		27	3550308	10		117738		792	America/Sao_Paulo	2026-09-14
+11962420	Sao Domingos	Sao Domingos	SDO	-23.49337	-46.74761	P	PPLX	BR		27	3550308	02		88884		768	America/Sao_Paulo	2024-04-19
+11962421	Se	Se	SEE	-23.54771	-46.63145	P	PPLX	BR		27	3550308	09		23832		741	America/Sao_Paulo	2024-04-16
+11962422	Vila Leopoldina	Vila Leopoldina	VLE	-23.52927	-46.73437	P	PPLX	BR		27	3550308	08		46875		730	America/Sao_Paulo	2024-04-19
+11962423	Jaguare	Jaguare	JRE	-23.54382	-46.74871	P	PPLX	BR		27	3550308	08		55382		762	America/Sao_Paulo	2024-04-19
+11962424	Cidade Tiradentes	Cidade Tiradentes	CTI,Kidade Tiradentes,Кидаде Тирадентес	-23.58481	-46.40084	P	PPLX	BR		27	3550308	31		192177		806	America/Sao_Paulo	2026-09-14
+11962425	Bela Vista	Bela Vista	BVI	-23.56086	-46.64758	P	PPLX	BR		27	3550308	09		60024		835	America/Sao_Paulo	2024-04-19
+11962426	Jardim Helena	Jardim Helena	JDH,Zhardim Khelena,Жардим Хелена	-23.4837	-46.41309	P	PPLX	BR		27	3550308	23		129409		736	America/Sao_Paulo	2026-09-14
+11962427	Jardim Sao Luis	Jardim Sao Luis	JDS,Zhardim Sao Luis,Жардим Сао Луис	-23.68073	-46.7394	P	PPLX	BR		27	3550308	18		259377		795	America/Sao_Paulo	2026-09-14
+11962428	Republica	Republica	REP	-23.54476	-46.64105	P	PPLX	BR		27	3550308	09		60720		776	America/Sao_Paulo	2024-04-19
+11962429	Sacomã	Sacoma	SAC,Sakoma,Сакома	-23.63083	-46.59817	P	PPLX	BR		27	3550308	13		261436		784	America/Sao_Paulo	2026-09-14
+11962430	Sao Rafael	Sao Rafael	SRA,Sao Rafael,Сао Рафаел	-23.62821	-46.45395	P	PPLX	BR		27	3550308	30		148145		826	America/Sao_Paulo	2026-09-14
+11962431	Vila Andrade	Vila Andrade	VAN,Vila Andrade,Вила Андраде	-23.62623	-46.72828	P	PPLX	BR		27	3550308	17		168669		772	America/Sao_Paulo	2026-09-14
+11962432	Vila Curuca	Vila Curuca	VCR,Vila Kuruka,Вила Курука	-23.51	-46.41566	P	PPLX	BR		27	3550308	24		140673		768	America/Sao_Paulo	2026-09-14
+12377091	Bosque Saúde	Bosque Saude	Boske Saude,Bosque Saude,Bosque Saúde,Боске Сауде	-23.60926	-46.62304	P	PPLX	BR		27	3550308			128469		673	America/Sao_Paulo	2026-09-14
+12426999	Bairro da Penha	Bairro da Penha	Bairro Da Pen'ja,Bairro da Penha,Баирро Да Пенья	-23.3684	-46.31102	P	PPLX	BR		27	3503901			117691		823	America/Sao_Paulo	2026-09-14
+12427005	Bairro Parque Nossa Senhora do Carmo	Bairro Parque Nossa Senhora do Carmo	Bairro Parque Nossa Senhora do Carmo	-23.40598	-46.31611	P	PPLX	BR		27	3503901			69630		783	America/Sao_Paulo	2024-04-19
+5882600	Agincourt North	Agincourt North		43.80418	-79.27528	P	PPLX	CA		08	3520	6948711		29113		189	America/Toronto	2024-06-15
+5882725	Ahuntsic-Cartierville	Ahuntsic-Cartierville	Ahuntsic,Akhuncik-Kartierville,Cartierville,Ахунцик-Картиервилле	45.56667	-73.66667	P	PPLX	CA		10	06			135336		13	America/Toronto	2026-09-14
+5882799	Airdrie	Airdrie	Erdri,ai er de li,ayrdray,ayrdry,eeodeuli,Ердри,إيردراي,ائرڈرائ,ائیرڈرائی، البرٹا,ایردری,艾尔德里,에어드리	51.30011	-114.03528	P	PPL	CA		01	4806021			90044		1086	America/Edmonton	2026-08-30
+5882873	Ajax	Ajax	Adzhaks,Ehjdzhaks,Ejdzaks,ajaks,ajaks  antaryw,eijaegseu,eijakkusu,ya ji shi,Аджакс,Ејџакс,Эйджакс,أجاكس,اجاکس، انتاریو,エイジャックス,亞積士,에이잭스	43.85012	-79.03288	P	PPL	CA		08	3518	1805		119677		97	America/Toronto	2026-08-02
+5884238	Alta Vista	Alta Vista		45.38639	-75.65806	P	PPLX	CA		08	3506	3506008	18	24726		95	America/Toronto	2026-10-14
+5886586	Arbutus Ridge	Arbutus Ridge	Arbutus Ridge,a biao te si ling,abyutosurijji,albutuseu lisji,アービュートスリッジ,阿標特斯嶺,알부투스 릿지	49.24966	-123.16934	P	PPLX	CA		02	5915	5915022		15295	60	33	America/Vancouver	2025-08-15
+5888377	Aurora	Aurora	Arora,Orora,ao luo la,awrwra,olola,orora,Арора,Орора,أورورا,ارورا، اونٹاریو,オーロラ,奧羅拉,오로라	44.00011	-79.46632	P	PPL	CA		08	3519	1946		55445		266	America/Toronto	2026-08-02
+5895482	Bayview Village	Bayview Village		43.77639	-79.38028	P	PPLX	CA		08	3520	6091104		21396		162	America/Toronto	2024-06-15
+5895650	Beaconsfield	Beaconsfield	Bekonsfild,Bikonsfild,bykwnsfyld,bykwnsfyld  kbk,Беконсфилд,Биконсфилд,بيكونسفيلد,بیکنزفیلڈ,بیکونسفیلد، کبک	45.43341	-73.86586	P	PPL	CA		10	06	66107		19194		33	America/Toronto	2019-03-18
+5898138	Beloeil	Beloeil	Beljoj,Beloeil,Beloej,Belœil,blwy  kbk,blwyl,byl awy  kybk,Белоеј,Белёй,بلوئل,بلوی، کبک,بيل أوي، كيبك	45.56839	-73.20568	P	PPL	CA		10	16	57040		18927		13	America/Toronto	2019-03-18
+5898265	Bendale	Bendale		43.76681	-79.25326	P	PPLX	CA		08	3520	6948711		29960		161	America/Toronto	2024-06-15
+5903510	Blainville	Blainville		45.66678	-73.88249	P	PPL	CA		10	15	73015		46493		73	America/Toronto	2019-02-26
+5905132	Boisbriand	Boisbriand		45.61678	-73.83249	P	PPL	CA		10	15	73005		26483		30	America/Toronto	2016-06-22
+5905308	Bolton	Bolton		43.87952	-79.73791	P	PPL	CA		08	3521	2124		26795		221	America/Toronto	2026-08-02
+5906267	Boucherville	Boucherville	Bushervil,Bushervil',bushavuiru,bwshrwyl,bwshyfyl  kybk,Бушервил,Бушервиль,باؤچرولے,بوشرویل,بوشيفيل، كيبك,ブーシャーヴィル	45.59104	-73.43605	P	PPL	CA		10	16	58033		39062		16	America/Toronto	2016-06-22
+5907364	Brampton	Brampton	Brampton,Bramptonas,Bramptono,Bramptun,XPN,baraimpatana,beulaemteon,braimpatana,brambtwn,bramptan,bramtana,bremptana,brmptwn  antaryw,bu lan pu dun,buranputon,piramptan,Брамптон,Брамптън,برامبتون,برامپٹن، انٹاریو,برمپتون، انتاریو,بریمپٹن,ब्राम्टन,ब्रैंपटन,ਬਰੈਂਪਟਨ,બ્રેમ્પ્ટન,பிராம்ப்டன்,బ్రాంప్టన్,ബ്രംപ്ടൺ,බ්‍රැම්ටන්,ブランプトン,布兰普顿,브램턴	43.68341	-79.76633	P	PPL	CA		08	3521	2110		656480		221	America/Toronto	2026-08-02
+5908809	Brighouse-City Centre	Brighouse-City Centre	Brighouse,Richmond-Brighouse	49.16667	-123.13333	P	PPLX	CA		02	5915	5915015		62855		7	America/Vancouver	2026-01-10
+5909204	Broadmoor	Broadmoor		49.15	-123.13333	P	PPLX	CA		02	5915	5915015		23050		3	America/Vancouver	2025-08-15
+5909629	Brossard	Brossard	Brosar,Brossar,bao le sha,brwsar,burosado,Бросар,Броссар,بروسار,بروسارڈ,ブロサード,寶樂沙	45.45008	-73.46583	P	PPL	CA		10	16	58007		69575		17	America/Toronto	2019-03-18
+5911606	Burnaby	Burnaby	Barnabis,Bernabi,Bernabija,Bjornabi,Burnabi,Burnaby,Bērnabija,banabi,banabi shi,ben na bi,beoneobi,brnaby,brnabے,brnyby,bwrnby,Бернаби,Бернабі,Бърнаби,Бёрнаби,Бөрнаби,برنابی,برنابے,برنیبی,بورنبي,バーナビー,バーナビー市,本拿比,本那比,버너비	49.26636	-122.95263	P	PPLA3	CA		02	5915	5915025		249125		87	America/Vancouver	2025-08-04
+5913490	Calgary	Calgary	Calgaria,Calgary,Kalgari,Kalgario,Kalgaris,Kalgary,Kalnkari,Kalqari,Kelgery,YYC,ka er jia li,ka jia li,kaelgeoli,kailagari,kalgari,kalghary,kalgry,kalkari,karugari,kelgari,klgry,kyalgari,kylgry,qlgry,Κάλγκαρι,Калгари,Калгары,Калгарі,Կալգարի,קלגרי,كالغاري,کالگری,کلگری,کیلگری,कॅल्गारी,कैलगरी,ਕੈਲਗਰੀ,கால்கரி,కాల్గరీ,ಕ್ಯಾಲ್ಗರಿ,แคลกะรี,ကယ်လ်ဂရီမြို့,კალგარი,カルガリー,卡加利,卡尔加里,캘거리	51.05011	-114.08529	P	PPL	CA		01	4806016			1306784	1048	1042	America/Edmonton	2026-01-20
+5914826	Candiac	Candiac	Kandjak,kandyak  kbk,kandyak  kybk,Кандјак,كاندياك، كيبك,کاندیاک، کبک,کینڈیک	45.38338	-73.51587	P	PPL	CA		10	16	67020		15947		25	America/Toronto	2016-06-22
+5916896	Cariboo	Cariboo		49.25	-122.88333	P	PPLX	CA		02	5915	5915034		22780		107	America/Vancouver	2025-09-03
+5917781	Cartierville	Cartierville	Cartierville,YCV,ka ti ya cheng,کارتیه‌ویل,卡提亞城	45.53118	-73.70358	P	PPL	CA		10	06	66023	AC	34667		27	America/Toronto	2025-12-09
+5919248	Centretown	Centretown	Sentertaun,Сентертаун	45.41534	-75.69639	P	PPLX	CA		08	3506	3506008	14	25687		78	America/Toronto	2026-10-14
+5919566	Chambly	Chambly	Chambly,Shambli,chymbly,shambly  kbk,shwmbly  kybk,Шамбли,Шамблі,شامبلی، کبک,شومبلي، كيبك,چیمبلی	45.45008	-73.28246	P	PPL	CA		10	16	57005		22608		4	America/Toronto	2019-02-26
+5920433	Châteauguay	Chateauguay	Chateauguay,Châteauguay,Shatoge,shatwgh  kbk,shatwghyh  kybk,Шатоге,شاتوغيه، كيبك,شاتوگه، کبک,چیتیآگوے	45.38338	-73.74919	P	PPL	CA		10	16	67050		42786		19	America/Toronto	2019-02-26
+5921060	Chestermere	Chestermere	Chestermere Lake,Chestermir,Честермир	51.03341	-113.81867	P	PPL	CA		01	4806017			32255		1022	America/Edmonton	2026-08-31
+5921719	Chomedey	Chomedey		45.53333	-73.75	P	PPLX	CA		10	13	65005		94030		25	America/Toronto	2026-02-22
+5923921	Cliffcrest	Cliffcrest		43.72192	-79.23091	P	PPLX	CA		08	3520	6948711		15935		184	America/Toronto	2024-06-15
+5924618	Cochrane	Cochrane	Kokran,Кокран	51.18341	-114.46871	P	PPL	CA		01	4806019			32199		1143	America/Edmonton	2025-09-29
+5927690	Coquitlam	Coquitlam	Coquitlam,Kokuitlam,Kokvitlam,gao gui lin,kokittoramu,kokwiteulleom,kwkwytlam,kwkytlam,Коквитлам,Коквітлам,Кокуитлам,كوكويتلام,کوکوئٹلم,کوکوٹلام,کوکیتلام,コキットラム,高貴林,코퀴틀럼	49.2846	-122.78217	P	PPLA3	CA		02	5915	5915034		148625		39	America/Vancouver	2025-08-04
+5928488	Côte-Saint-Luc	Cote-Saint-Luc		45.46536	-73.66585	P	PPL	CA		10	06	66058		31395		47	America/Toronto	2023-11-13
+5931006	Coventry Hills	Coventry Hills		51.16869	-114.05903	P	PPLX	CA		01	4806016			17350		1091	America/Edmonton	2026-01-01
+5937615	Delta	Delta	Del'ta,Delta,delta,deruta,dlth,dylta,san jiao zhou,Делта,Дельта,דלתה,ديلتا,デルタ,三角洲,델타	49.08917	-123.05322	P	PPL	CA		02	5915	5915011		101668		4	America/Vancouver	2026-06-19
+5938513	Deux-Montagnes	Deux-Montagnes		45.53455	-73.90168	P	PPL	CA		10	15	72010		17402		29	America/Toronto	2016-06-22
+5939219	Dieppe	Dieppe	D'ep,di ye pu,dieppu,dyyp  nyw brnzwyk,Дьеп,دیئپ، نیو برنزویک,ڈیپی,ディエップ,迪耶普	46.07844	-64.68735	P	PPL	CA		04	1307			27304		42	America/Moncton	2024-02-28
+5940956	Dollard-Des Ormeaux	Dollard-Des Ormeaux	Dolar Dez Ormo,Dolar dez Ormo,Dollard-Des-Ormeaux,Dollard-des-Ormeaux,dwlar dyzwrmw  kybk,dwlar-dh-awrmw,Долар Дез Ормо,Долар дез Ормо,دولار ديزورمو، كيبك,دولار-ده-اورمو,ڈولارڈ ڈس اورمیوکس	45.49452	-73.82419	P	PPL	CA		10	06	66142		48930		34	America/Toronto	2026-08-30
+5941905	Dorset Park	Dorset Park		43.75386	-79.28215	P	PPLX	CA		08	3520	6948711		25003		164	America/Toronto	2024-06-15
+5941925	Dorval	Dorval	Dorval,Dorval',dwrfal  kybk,dwrwal,Дорвал,Дорваль,دورفال، كيبك,دوروال,ڈورول	45.4473	-73.75335	P	PPL	CA		10	06	66087		18980		27	America/Toronto	2021-11-11
+5944526	Duvernay	Duvernay		45.58333	-73.66667	P	PPLX	CA		10	13	65005		37460		38	America/Toronto	2026-02-22
+5946656	Edgemont	Edgemont		51.12561	-114.14881	P	PPLX	CA		01	4806016			15225		1208	America/Edmonton	2026-01-01
+5946768	Edmonton	Edmonton	Edmonton,Edmontona,Edmontonas,Edmontono,Edmundopolis,Edmuntun,Ehdmantan,Ehdmonton,Entmonton,YEA,admwntn,admwntwn,ai de meng dun,aidamatana,edamantana,edamontana,edeumeonteon,edomonton,etmantan,xe dman tan,Édmonton,ʿedimoniteni,Έντμοντον,Едмонтон,Едмънтън,Эдмантан,Эдмонтон,Էդմոնտոն,אדמונטון,إدمونتون,ادمونتن,ادمونتون,ایڈمنٹن,एडमंटन,एडमॉन्टन,এডমন্টন,ਐਡਮੰਟਨ,எட்மன்டன்,เอดมันตัน,ཨེ་ཏི་མོན་ཐོན།,ედმონტონი,ኤድሞንተን,ᐊᒥᐢᑲᐧᒋᐊᐧᐢᑲᐦᐃᑲᐣ,エドモントン,埃德蒙顿,에드먼턴	53.55014	-113.46871	P	PPLA	CA		01	4811061			1010899	668	610	America/Edmonton	2026-04-13
+5948587	Humbermede	Humbermede	Emery	43.7525	-79.54417	P	PPLX	CA		08	3520	6091104		15545		148	America/Toronto	2024-06-15
+5950268	Etobicoke	Etobicoke	Etobikoke,Етобикоке	43.64415	-79.56985	P	PPL	CA		08	3520	5950267		365000		138	America/Toronto	2026-09-14
+5950593	Evergreen	Evergreen	Evergreen Estates	50.92917	-114.1	P	PPLX	CA		01	4806016			20780		1090	America/Edmonton	2026-01-01
+5954556	Fleetwood	Fleetwood		49.16667	-122.8	P	PPL	CA		02	5915	5915004		65565		94	America/Vancouver	2025-09-02
+5954579	Flemingdon Park	Flemingdon Park		43.71806	-79.33222	P	PPLX	CA		08	3520	6091104		21933		128	America/Toronto	2024-06-15
+5957564	Fraser Heights	Fraser Heights		49.2	-122.78333	P	PPLX	CA		02	5915	5915004		25000		83	America/Vancouver	2025-08-17
+5957776	Fredericton	Fredericton	Fredericopolis,Fredericton,Frederikton,Frederiktonas,Frederiktono,Frederiktun,Frehdehryktan,Phrentrikton,YFC,frdryktwn,frydryktn,frydryktwn,fu lei de li ke dun,furederikuton,hpireteriktan,peuledeoligteon,phraidarikatana,phredariktana,phrederiktana,prdryqtwn,Φρέντρικτον,Фредериктон,Фредериктън,Фредеріктон,Фрэдэрыктан,פרדריקטון,فردریکتون,فريدريكتن,فريدريكتون,فریڈرکٹن,فریڈریکٹن,फ्रेडरिक्टन,फ्रेडेरिक्टन,ফ্রেডেরিক্টন,ਫ੍ਰੈਡਰਿਕਟਨ,ஃபிரெடெரிக்டன்,ფრედერიკტონი,ፍrederikiteni,ፍሬደሪክተን,フレデリクトン,弗雷德里克頓,프레더릭턴	45.94541	-66.66558	P	PPLA	CA		04	1310			63116		110	America/Moncton	2026-04-13
+5959974	Gatineau	Gatineau	Gatineau,Gatino,Sablono:TabelKapoLauCarta,gatino,gatynw,ghatynw,gytynw,jia di nuo,jia di nuo shi,kettinov,Ŝablono:TabelKapoLaŭĈarta,Гатино,Гатіно,غاتينو,گاتینو,گیتینؤ,گیٹینیو,கெட்டினோவ்,გატინო,ガティノー,加蒂諾,加蒂诺市,가티노	45.47723	-75.70164	P	PPL	CA		10	07	81017		300045		53	America/Toronto	2025-11-01
+5962204	Gloucester	Gloucester	Gloster,Глостер	45.35	-75.63333	P	PPL	CA		08	3506	3506008	10	150012		93	America/Toronto	2026-10-14
+5964731	Grandview-Woodlands	Grandview-Woodlands		49.27738	-123.07079	P	PPLX	CA		02	5915	5915022		29175	47	20	America/Vancouver	2025-10-16
+5966078	Greenfield Park	Greenfield Park		45.48649	-73.46223	P	PPL	CA		10	16	58227		16733		20	America/Toronto	2025-12-08
+5967687	Guildford	Guildford		49.19167	-122.8	P	PPLX	CA		02	5915	5915004		64985		94	America/Vancouver	2025-09-02
+5969782	Hamilton	Hamilton	Gamil'tan,Gamil'ton,Gamilton,Hamilton,Hamilton i Ontario,Hamiltona,Hamiltonas,Hamiltono,Khamilton,Khamiltun,amiltan,ha mi er dun,haemilteon,hamiruton,hamyltwn,hemiltana,hmyltwn,hmyltwn  antaryw,Гамильтон,Гамільтан,Гамільтон,Хамилтон,Хамилтън,Համիլտոն,המילטון,هاميلتون,همیلتون، انتاریو,ہاملٹن,ہیملٹن، انٹاریو,हॅमिल्टन,ஆமில்டன்,හැමිල්ටන්,ჰამილტონი,ハミルトン,哈密尔顿,해밀턴	43.25011	-79.84963	P	PPL	CA		08	3525	2518		569353		95	America/Toronto	2026-08-02
+5971859	Hastings-Sunrise	Hastings-Sunrise		49.28333	-123.03333	P	PPLX	CA		02	5915	5915022		34575	42	34	America/Vancouver	2025-09-02
+5973973	Henry Farm	Henry Farm		43.76952	-79.3524	P	PPLX	CA		08	3520	6091104		15723		147	America/Toronto	2024-06-15
+5975182	Hillcrest Village	Hillcrest Village		43.80486	-79.35442	P	PPLX	CA		08	3520	6091104		16934		187	America/Toronto	2024-06-15
+5990916	Kennedy Park	Kennedy Park		43.72267	-79.26052	P	PPLX	CA		08	3520	6948711		17123		154	America/Toronto	2024-06-15
+5991085	Kensington-Cedar Cottage	Kensington-Cedar Cottage		49.25	-123.06667	P	PPLX	CA		02	5915	5915022		49235	58	56	America/Vancouver	2025-09-02
+5991909	Killarney	Killarney		49.22594	-123.04282	P	PPLX	CA		02	5915	5915022		29325	73	121	America/Vancouver	2025-09-29
+5992830	Kirkland	Kirkland	Kirkland,krklnd  kbk,kyrkland  kybk,Киркланд,كيركلاند، كيبك,کرکلند، کبک,کرکلینڈ	45.45008	-73.86586	P	PPL	CA		10	06	66102		20491		36	America/Toronto	2026-08-31
+5993123	Kitsilano	Kitsilano	Kicilano,Kitsilano,ji si lan nu,kichillano,kittsurano,kytsylanw,Кицилано,کیتسیلانو,キッツラーノ,基斯兰奴,基斯蘭奴,키칠라노	49.26667	-123.16667	P	PPLX	CA		02	5915	5915022		43045	24	21	America/Vancouver	2026-08-31
+6047861	Laflèche	Lafleche		45.50008	-73.46587	P	PPL	CA		10	16	58227		17499		24	America/Toronto	2025-12-08
+6049863	La Prairie	La Prairie	La Preri,la bryry,la prry  kbk,Ла Прери,لا بريري,لا پرری، کبک	45.41678	-73.49917	P	PPL	CA		10	16	67015		23357		8	America/Toronto	2026-08-31
+6050263	L'Assomption	L'Assomption		45.82318	-73.4294	P	PPL	CA		10	14	60028		15906		13	America/Toronto	2019-08-08
+6050610	Laval	Laval	Laval,Laval',Lavalis,Lavalo,la wa lei,lafal,lawal  kbk,lawl,ravuaru,Λαβάλ,Лавал,Лаваль,לאוואל,لافال,لاوال، کبک,لاول,ラヴァル,拉瓦勒	45.56995	-73.692	P	PPL	CA		10	13	65005		438366		34	America/Toronto	2025-08-04
+6050619	Laval-des-Rapides	Laval-des-Rapides	Laval-des-Rapides	45.55642	-73.70007	P	PPL	CA		10	13	65005		36933		24	America/Toronto	2026-02-22
+6053154	Lethbridge	Lethbridge	Letbric,Letbridz,Letbridzas,Letbridzh,Letbridžas,Lethbridge,YQL,lai si bu li qi,leseubeuliji,ltbrydg,lythbrydj,resuburijji,Летбридж,Летбриџ,לתברידג,لث‌بریج,ليثبريدج,لیتھ برج,لیتھبریج,レスブリッジ,萊斯布里奇,레스브리지	49.69999	-112.81856	P	PPL	CA		01	4802012			103197		907	America/Edmonton	2026-02-16
+6058560	London	London	Landona,London,Londonas,Londono,YXU,leondeon,lndn,lndn  antaryw,londoni,lun dui,lun dun,lwndwn,rondon,Лондон,לונדון,لندن,لندن، انتاریو,لندن، اونٹاریو,ლონდონი,ロンドン,伦敦,런던	42.98339	-81.23304	P	PPL	CA		08	3539	3936		422324		252	America/Toronto	2026-08-02
+6059891	Longueuil	Longueuil	Langjoj,Long'oj,Longej,Longejlo,Longjoj,Longueuil,lang ji er,long-goei,lwnghwy,lwngwl,lwngwy,rongeru,Лангёй,Лонгеј,Лонгьой,Лонгёй,لونغوي,لونگؤل,لونگوی,ロンゲール,朗基爾,롱괴이	45.5152	-73.46818	P	PPLA2	CA		10	16	58227		229330		29	America/Toronto	2024-02-13
+6061334	Lower Lonsdale	Lower Lonsdale		49.31406	-123.0725	P	PPLX	CA		02	5915	5915051		19718		62	America/Vancouver	2025-08-16
+6062163	Lutes Mountain	Lutes Mountain	Ljut Mauntin,Лют Маунтин	46.146	-64.908	P	PPL	CA		04	1307			16311		158	America/Moncton	2026-09-29
+6064365	Maillardville	Maillardville		49.23839	-122.86676	P	PPLX	CA		02				15837		29	America/Vancouver	2025-08-16
+6064969	Malvern	Malvern		43.80938	-79.22344	P	PPLX	CA		08	3520	6948711		43794		167	America/Toronto	2024-06-15
+6066513	Markham	Markham	Markam,Markem,Markhamo,Markum,makamu,markam,markam  antaryw,wan jin shi,Маркам,Маркем,Маркъм,ماركام,مارکام، انتاریو,مارکھم، انٹاریو,マーカム,萬錦市	43.86682	-79.2663	P	PPL	CA		08	3519	1936		338503		168	America/Toronto	2026-08-02
+6067494	Mascouche	Mascouche	Maskush,maskwch,maskwsh,maskwsh  kybk,Маскуш,ماسكوش، كيبك,ماسکوش,ماسکوچ	45.74965	-73.59956	P	PPL	CA		10	14	64015		34626		17	America/Toronto	2016-06-22
+6070250	McKenzie Towne	McKenzie Towne		50.91342	-113.96736	P	PPLX	CA		01	4806016			17505		1035	America/Edmonton	2026-01-01
+6072539	Metrotown	Metrotown		49.225	-123	P	PPLX	CA		02	5915	5915025		52355		138	America/Vancouver	2025-09-02
+6074143	Milliken	Milliken		43.82499	-79.29872	P	PPLX	CA		08	3520	6948711		26572		197	America/Toronto	2024-06-15
+6074409	Mimico	Mimico		43.61616	-79.51269	P	PPLX	CA		08	3520	5950267		33964		101	America/Toronto	2024-06-15
+6075357	Mississauga	Mississauga	Misisaga,Misisoga,Misisogo,Missisoga,Mississauga,Mississoga,mi xi sha jia,mishisaga,misisaga,misisogeo,mss saga,mssaga,mysysaga,mysysagha,mysyswgh,mysyswja,Мисисага,Мисисога,Миссиссога,Міссісога,מיסיסוגה,مسس ساگا,مسساگا,ميسيساغا,ميسيسوجا,میسیساگا,मिसिसागा,ਮਿਸੀਸਾਗਾ,මිසිසාගා,ミシサガ,密西沙加,미시소거	43.5789	-79.6583	P	PPL	CA		08	3521	2105		717961		159	America/Toronto	2026-08-02
+6076211	Moncton	Moncton	Mon'kton,Moncton,Monkton,Monktonas,Monktono,YQM,meng ke dun,meongkeuteon,monkuton,mwnktwn,mwnqtwn,mx ngk tan,Μόνκτον,Монктон,מונקטון,مانکٹن,مونكتون,مونکتون,مونکٹون,มองก์ตัน,モンクトン,蒙克顿,멍크턴	46.09454	-64.7965	P	PPL	CA		04	1307			86106		30	America/Moncton	2025-08-04
+6077243	Montréal	Montreal	Lungsod ng Montreal,Lungsod ng Montréal,Manrehal',Monreal,Monreal',Monreala,Monrealis,Monreyal,Monreāla,Mons Regius,Mont-real,Montreal,Montreal - Montreal,Montreal City,Montreali,Montrealo,Montréal,Montʻreal,YMQ,meng te li er,monreali,monteuliol,montorioru,mwntral,mwntryal,Μοντρεαλ,Μόντρεαλ,Манрэаль,Монреал,Монреаль,Монтреал,Մոնթրէալ,Մոնրեալ,מונטריאול,مونترآل,مونتريال,مونتریال,مونترېئال,მონრეალი,ᒧᕆᐊᓪ,モントリオール,蒙特利尔,몬트리올	45.50884	-73.58781	P	PPLA2	CA		10	06	66023		1762949		216	America/Toronto	2026-02-23
+6077315	Mont-Royal	Mont-Royal	Mon Roajal,Mount Royal,mwn rwyal  kbk,mwnt rwyal,Мон Роајал,مون رویال، کبک,مونت رويال	45.51675	-73.64918	P	PPL	CA		10	06	66072		18933		47	America/Toronto	2016-06-22
+6077340	Mont-Saint-Hilaire	Mont-Saint-Hilaire	Mon Sent Iler,mwn-sn-aylr  kbk,mwnt san hylyr,Мон Сент Илер,مون-سن-ایلر، کبک,مونت سان هيلير	45.56515	-73.1868	P	PPL	CA		10	16	57035		15720		39	America/Toronto	2026-08-31
+6082322	Mount Pleasant	Mount Pleasant	Mt. Pleasant	49.26667	-123.1	P	PPLX	CA		02	5915	5915022		33000		26	America/Vancouver	2026-01-25
+6087029	Nepean	Nepean	Nepean,Nepin,Непин	45.33619	-75.7225	P	PPL	CA		08	3506	3506008	9	180000		87	America/Toronto	2026-10-14
+6087790	Newton	Newton	N'juton,Surrey Newton,Ньютон	49.13333	-122.85	P	PPLX	CA		02	5915	5915004		159390		78	America/Vancouver	2026-09-14
+6087844	New Westminster	New Westminster	N'ju-Uehstminster,New West,New Westminister,New Westminster,Nju Vestminster,YBD,nyuuesutominsuta,nyuweseuteuminseuteo,nyw wstmynstr,nyw wystmynystr,xin wei si min si te,xin xi min,Њу Вестминстер,Нью-Уэстминстер,ניו וסטמינסטר,نيو ويستمينيستر,نیو وسٹمنسٹر,نیو ویسٹ منسٹر,ニューウエストミンスター,新威斯敏斯特,新西敏,뉴웨스트민스터	49.20678	-122.91092	P	PPL	CA		02	5915	5915029		78916	60	64	America/Vancouver	2026-08-15
+6089692	North Delta	North Delta	Nord Delta,North Delta,bei san jiao zhou,北三角洲	49.16667	-122.91667	P	PPLX	CA		02	5915	5915011		60769		60	America/Vancouver	2025-08-16
+6090785	North Vancouver	North Vancouver	Nort Vankuver,Nort-Vankuver,Vancouver Utara,bei wen ge hua shi,noseubaenkubeo,nosubankuba,wnkwwr shmaly,Норт Ванкувер,Норт-Ванкувер,نارتھ وینکوور,ونکوور شمالی,ノースバンクーバー,北溫哥華市,노스밴쿠버	49.31636	-123.06934	P	PPL	CA		02	5915	5915051		88168	68	89	America/Vancouver	2025-08-16
+6091314	Notre-Dame-de-Grâce	Notre-Dame-de-Grace	NDG	45.47675	-73.61432	P	PPLX	CA		10	06	66023	CN	68152		84	America/Toronto	2025-11-07
+6092122	Oakville	Oakville	Okvil,Okvill,XOK,ao ke wei er,awkfyl,okeubil,okubiru,Оквил,Оквилл,Оквілл,أوكفيل,اوک‌ویل,オークビル,奥克维尔,오크빌	43.45011	-79.68292	P	PPL	CA		08	3524	2401		213759		99	America/Toronto	2026-08-02
+6092125	Oakwood Village	Oakwood Village		43.68278	-79.43833	P	PPLX	CA		08	3520	12719291		21210		153	America/Toronto	2024-06-15
+6093010	Okotoks	Okotoks	Okotoks,ao ke tuo ke si,okotogseu,Окотокс,奥克托克斯,오코톡스	50.72885	-113.98281	P	PPL	CA		01	4806012			30214		1071	America/Edmonton	2026-08-31
+6094817	Ottawa	Ottawa	Atava,Otava,Otavo,Otawa,Ottaba,Ottahua,Ottava,Ottavae,Ottawa,YOW,atawa,atoya,attava,awtawa,otava,otawa,ottava,wo tai hua,xxttawa,AA¬²±,Οττάβα,Οτταβα,Атава,Отава,Оттавæ,Оттава,Օտտավա,אוטווה,אטאווא,أوتاوا,ئۆتاوا,اتاوا,اوتآوآ,اوٹاوا,اٹاوہ,ओटावा,অটোয়া,ਓਟਾਵਾ,ଓଟାୱା,ஒட்டாவா,ಆಟ್ಟಾವಾ,ഓട്ടവ,ออตตาวา,ཨོ་ཏ་ཝ།,အော့တဝမြို့,ოტავა,ኦታዋ,ᎠᏔᏩ,ᐊᑐᕚ/atavaa,オタワ,渥太華,오타와	45.41117	-75.69812	P	PPLC	CA		08	3506	3506008		1017449		71	America/Toronto	2025-08-04
+6094835	Ottawa South	Ottawa South	Ottaua Saut,Оттауа Саут	45.3921	-75.68725	P	PPL	CA		08	3506	3506008	17	125090		62	America/Toronto	2026-10-14
+6096582	Panorama Hills	Panorama Hills	Panorama Hills	51.15286	-114.081	P	PPLX	CA		01	4806016			25535		1117	America/Edmonton	2026-01-01
+6104111	Pickering	Pickering	Pikering,bykryngh,pi ke ling,pikaringu,pikeoling,pkrng,pykryng  antaryw,Пикеринг,Пікерінг,بيكرينغ,پکرنگ,پیکرینگ، انتاریو,ピカリング,皮克靈,피커링	43.90012	-79.13289	P	PPL	CA		08	3518	1801		91771		214	America/Toronto	2026-08-02
+6104319	Pierrefonds	Pierrefonds		45.45989	-73.89284	P	PPL	CA		10	06	66023	PR	59093		31	America/Toronto	2025-12-08
+6107325	Pointe-Claire	Pointe-Claire	Poent Kler,bu wan ka li,bwynt klyr,pwynt-klr,Поент Клер,بوينت كلير,پوئنت-کلر,布彎卡利	45.44868	-73.81669	P	PPL	CA		10	06	66097		30161		45	America/Toronto	2019-02-26
+6111706	Port Coquitlam	Port Coquitlam	PoCo,Port Kokvitlam,bwrt kwkwytlam,gao gui lin gang,poteukokwiteulleom,potokokittoramu,Порт Коквитлам,بورت كوكويتلام,پورٹ کوکوٹلام,ポートコキットラム,高貴林港,포트코퀴틀럼	49.26637	-122.76932	P	PPLA3	CA		02	5915	5915039		58000		16	America/Vancouver	2026-08-30
+6111962	Port Moody	Port Moody	Port Mudi,bwrt mwdy,man de bao,poteumudi,potomudi,Порт Муди,بورت مودي,پورٹ موڈی,ポートムーディ,滿地寶,포트무디	49.28124	-122.82457	P	PPLA3	CA		02	5915	5915043		27512		44	America/Vancouver	2026-08-31
+6118158	Red Deer	Red Deer	Red Deer,Red Dir,Red Diur,Red Dyras,Red-Dir,Reddira,Reddīra,Rent Ntir,YQF,hong lu shi,ledeudieo,rd dyr,red deiyr,red dir,reda di'ara,reda diyara,reddodia,ret tir,ryڈ ڈyyr  albrٹa,Ρεντ Ντιρ,Ред Дир,Ред Диър,Ред-Дир,Ред-Дір,רד דיר,رد دير,رد دیر,ریڈ ڈئر,ریڈ ڈئیر، البرٹا,रेड डिअर,रेड डियर,রেড ডিয়ার,રેડ ડિઅર,ரெட் டீர்,రెడ్ డీర్,ರೆಡ್ ಡೀರ್,റെഡ് ഡീർ,රෙඩ් දියර,เรดเดียร์,レッドディア,紅鹿市,红鹿市,레드디어	52.26682	-113.802	P	PPL	CA		01	4808011			100844		856	America/Edmonton	2025-08-04
+6119451	Renfrew-Collingwood	Renfrew-Collingwood		49.245	-123.03758	P	PPLX	CA		02	5915	5915022		51530	72	66	America/Vancouver	2025-08-30
+6119518	Repentigny	Repentigny	Repantin'i,Repantini,Repentigny,rpantyny  kbk,rybntynyy,Репантиньи,Репантињи,ريبنتينيي,رپانتینی، کبک	45.74222	-73.45008	P	PPL	CA		10	14	60013		84965		10	America/Toronto	2021-11-11
+6122085	Richmond	Richmond	Richmond,Richmund,Ricmondas,Ričmondas,lichimeondeu,lie zhi wen,ricamada,ritchimondo,rytshmwnd,Ричмонд,Ричмънд,Річмонд,ريتشموند,رچمنڈ، برٹش کولمبیا,رچمونڈ,ਰਿਚਮੰਡ,リッチモンド,列治文,리치먼드	49.17003	-123.13683	P	PPL	CA		02	5915	5915015		209937		9	America/Vancouver	2025-08-04
+6122091	Richmond Hill	Richmond Hill	Richmond Khil,Richmond-Gill,Richmond-Khill,lichimeondeuhil,lie zhi wen shan,ritchimondohiru,rychmwnd hyl  antaryw,rytshmwnd hyl,Ричмонд Хил,Ричмонд-Гілл,Ричмонд-Хилл,ريتشموند هيل,ریچموند هیل، انتاریو,リッチモンドヒル,列治文山,烈治文山,리치먼드힐	43.87111	-79.43725	P	PPL	CA		08	3519	1938		202022		232	America/Toronto	2026-08-02
+6122758	Riverview	Riverview	Riverv'ju,rywrwyw  nyw brnzwyk,Ривервью,ریورویو، نیو برنزویک	46.05455	-64.81597	P	PPL	CA		04	1306			20584		41	America/Moncton	2025-07-05
+6126305	Rock Forest	Rock Forest	Rock Forest	45.35699	-71.99676	P	PPLX	CA		10	05	43027		35500		240	America/Toronto	2016-06-22
+6128081	Rouge	Rouge		43.80406	-79.16571	P	PPLX	CA		08	3520	6948711		46496		124	America/Toronto	2024-06-15
+6137146	Saddle Ridge	Saddle Ridge		51.13262	-113.94676	P	PPLX	CA		01	4806016			24365		1094	America/Edmonton	2026-01-01
+6137270	Saguenay	Saguenay	Sagene,Sagenej,Sagenė,Sagne,Saguenay,YBG,sa ge nai,sageune,saghynyh,sagune,sagwnh  kbk,Сагеней,Сагне,סאגנה,ساغينيه,ساگونه، کبک,سگینے، کیوبک,サグネ,薩格奈,사그네	48.41675	-71.06573	P	PPL	CA		10	02	94068		148886		84	America/Toronto	2025-11-01
+6137489	Saint-Basile-le-Grand	Saint-Basile-le-Grand	Saint-Basile-le-Grand,Sen Bazil Le Gran,Sen Bazil le Gran,san basyly ly jrand,sn-bazyl-lw-grand  kbk,Сен Базил Ле Гран,Сен Базил ле Гран,سان باسيلي لي جراند,سن-بازیل-لو-گراند، کبک,سینٹ-بسلے-لے-گرینڈ، کیوبک	45.53338	-73.28246	P	PPL	CA		10	16	57020		15605		13	America/Toronto	2026-08-31
+6137540	Saint-Bruno-de-Montarville	Saint-Bruno-de-Montarville	Sen Brino De Montarvil,Sen Brino de Montarvil,san brwnw dy mwntrafly,sn-brwnw-dw-mwntarwyl,Сен Брино Де Монтарвил,Сен Брино де Монтарвил,سان برونو دي مونترافلي,سن-برونو-دو-مونتارویل,سینٹ-برونو-دے-مونترولے	45.53341	-73.34916	P	PPL	CA		10	16	58037		24388		41	America/Toronto	2026-08-31
+6137633	Saint-Constant	Saint-Constant	Saint-Constant,Sen Konstan,san kwnstant,sn-kwnstan  kbk,Сен Констан,سان كونستانت,سن-کونستان، کبک,سینٹ-کانسٹنٹ، کیوبک	45.36678	-73.56588	P	PPL	CA		10	16	67035		27359		26	America/Toronto	2026-08-31
+6137780	Sainte-Catherine	Sainte-Catherine	Sainte-Catherine,Sent Katrin,sant kathryn,sheng ka te lin na,snt-katryn  kbk,Сент Катрин,سانت كاثرين,سنت-کاترین، کبک,سین-کیتھرین، کیوبک,圣卡特琳娜	45.40008	-73.58248	P	PPL	CA		10	16	67030		16762		25	America/Toronto	2017-02-01
+6137941	Sainte-Julie	Sainte-Julie	Sent Zhili,sant jwly,snt-zhwly  kbk,Сент Жили,سانت جولي,سنت-ژولی، کبک,سین-جلے، کیوبک	45.58338	-73.33246	P	PPL	CA		10	16	59010		29019		37	America/Toronto	2021-11-11
+6138121	Sainte-Thérèse	Sainte-Therese		45.63922	-73.82757	P	PPL	CA		10	15	73010		25224		36	America/Toronto	2016-06-22
+6138175	Saint-Eustache	Saint-Eustache	Fanum Sancti Eustachii,Saint-Eustache,Sent Estash,Sent-Ehstash,sant awstash,sn-awstash  kbk,Сент Есташ,Сент-Эсташ,سانت أوستاش,سن-اوستاش، کبک	45.565	-73.90554	P	PPL	CA		10	15	72005		42062		42	America/Toronto	2016-06-22
+6138369	Saint-Hubert	Saint-Hubert	sheng yu bai,سینٹ-ہوبرٹ، کیوبک,聖宇拜	45.50008	-73.41583	P	PPLX	CA		10	16	58227		82548		23	America/Toronto	2026-08-02
+6138495	Saint-Jean-sur-Richelieu	Saint-Jean-sur-Richelieu	Saint-Jean-sur-Richelieu,Sen Zhan sir Rishele,Sen-Zhan-sjur-Rishel'e,Sen-Zhan-sjur-Rishel'jo,YJN,san jan swr ryshlyw,sn-zhan-swr-ryshwlyw,Сен Жан сир Ришеље,Сен-Жан-сюр-Ришелье,Сен-Жан-сюр-Рішельйо,سان جان سور ريشليو,سن-ژان-سور-ریشولیو,سینٹ-ژاں -سر-ریچلیو	45.30713	-73.26259	P	PPL	CA		10	16	56083		98036		32	America/Toronto	2021-12-21
+6138517	Saint John	Saint John	Saint John,Saint-Jean,Sejnt Dzhon,Sent DZon,Sent-Dzhon,Urbs Sancti Ioannis Canadensis,YSJ,seinteujon,senta jona,sentcxhn,sentojon,sheng yue han,snt gwn,snt jan,Сейнт Джон,Сент Џон,Сент-Джон,סנט גון,سنت جان,سینٹ جان,سینٹ جان، نیو برنسوک,सेंट जॉन,เซนต์จอห์น,სენტ-ჯონი,セントジョン,セント・ジョン,圣约翰,세인트존	45.27076	-66.05616	P	PPL	CA		04	1301			71808		30	America/Moncton	2025-08-04
+6138610	Saint-Laurent	Saint-Laurent	Saint-Laurent,Sen Loran,Sen-Loran,St Laurent,Ville Saint-Laurent,Ville St Laurent,Сен Лоран,Сен-Лоран,سینٹ-لارنٹ، کیوبک	45.50008	-73.66585	P	PPLX	CA		10	06	66072		98828		41	America/Toronto	2025-11-07
+6138625	Saint-Léonard	Saint-Leonard	Saint-Leonard,Saint-Léonard	45.58773	-73.59501	P	PPLX	CA		10	06	66023	LN	79495		43	America/Toronto	2026-02-18
+6138671	Saint-Louis-de-Terrebonne	Saint-Louis-de-Terrebonne	Saint-Lauis-De-Terrebonne,Саинт-Лауис-Де-Терребонне	45.70198	-73.78669	P	PPL	CA		10	14	64008		119944		64	America/Toronto	2026-09-14
+6138791	Saint-Michel	Saint-Michel		45.56758	-73.62168	P	PPL	CA		10	06	66023	VS	56420		37	America/Toronto	2025-05-20
+6139184	Saint-Vincent-de-Paul	Saint-Vincent-de-Paul		45.61678	-73.64918	P	PPL	CA		10	13	65005		15194		34	America/Toronto	2026-02-22
+6141900	Scarborough Village	Scarborough Village		43.73899	-79.22124	P	PPLX	CA		08	3520	6948711		16724		159	America/Toronto	2024-06-15
+6142912	Seafair	Seafair		49.15	-123.18333	P	PPLX	CA		02	5915	5915015		16070		3	America/Vancouver	2025-08-15
+6146143	Sherbrooke	Sherbrooke	Serbrukas,Shehrbruk,Sherbrooke,Sherbruk,YSC,she bu lu,she bu lu ke,sheruburukku,shrbrwk,shyrbrwk,syeleubeulukeu,Šerbrukas,Шербрук,Шэрбрук,شربروک,شيربروك,شیربروک,შერბრუკი,シェルブルック,舍布碌,舍布魯克,셰르브루크	45.40008	-71.89908	P	PPL	CA		10	05	43027		129447		175	America/Toronto	2019-09-05
+6146279	Sherwood Park	Sherwood Park	Sergount Park,Servudo Parkas,Servudparka,Shervud Park,Shervud-Park,Sherwood Park,Sherwoos Park,chex r wud phar k,sera'uda parka,seravuda parka,seravut park,servud park,shauddopaku,she wu de gong yuan,shyrwwd bark,shyrwwd park,sieoudeu pakeu,Šervudo Parkas,Šervudparka,Σέργουντ Παρκ,Шервуд Парк,Шервуд-Парк,شيروود بارك,شیروود پارک,शेरवुड पार्क,শেরউড পার্ক,શેરવુડ પાર્ક,ஷெரவுட் பார்க்,షేర్వుడ్ పార్క్,ಶೇರ್ವುಡ್ ಪಾರ್ಕ್,ෂර්වුඩ් පාර්ක්,เชอร์วุดพาร์ก,シャーウッドパーク,舍伍德公园,舍伍德公園,시어우드 파크	53.51684	-113.3187	P	PPL	CA		01	4811052			70618	729	722	America/Edmonton	2024-02-28
+6155708	St. Boniface	St. Boniface		49.86095	-97.06249	P	PPLX	CA		03				63775		231	America/Winnipeg	2026-12-05
+6155938	Steeles	Steeles		43.81205	-79.33082	P	PPLX	CA		08	3520	6948711		24623		193	America/Toronto	2024-06-15
+6157718	Stouffville	Stouffville	Stouffville,Stoufvile,wei te zu zhi-si duo fu wei er,Стоуфвиле,維特祖治-斯多夫維爾	43.96682	-79.2496	P	PPL	CA		08	3519	1944		36753		268	America/Toronto	2026-08-31
+6158070	Strawberry Hill	Strawberry Hill		49.13333	-122.88333	P	PPL	CA		02	5915	5915004		41000		82	America/Vancouver	2025-12-23
+6159905	Surrey	Surrey	Sari,Suri,Surrej,sare,seoli,su li,swry,swry  kwlwmbya albrytanyt,Сари,Суррей,Съри,סארי,سوري، كولومبيا البريطانية,سوری,サレー,素里,서리	49.10635	-122.82509	P	PPL	CA		02	5915	5915004		568322		82	America/Vancouver	2025-09-17
+6161443	Tam O'Shanter-Sullivan	Tam O'Shanter-Sullivan		43.77977	-79.29502	P	PPLX	CA		08	3520	6948711		27446		173	America/Toronto	2024-06-15
+6161637	Taradale	Taradale		51.11829	-113.93681	P	PPLX	CA		01	4806016			17630		1099	America/Edmonton	2026-01-01
+6162703	Templeton-Est	Templeton-Est		45.49389	-75.58833	P	PPLX	CA		10	07	81017		20000		55	America/Toronto	2024-12-29
+6163012	Terrebonne	Terrebonne	Terbon,trbwn  kbk,tyrbwn,Тербон,تربون، کبک,تيربون	45.70004	-73.64732	P	PPL	CA		10	14	64008		111575		18	America/Toronto	2021-11-11
+6163363	The Beaches	The Beaches		43.67372	-79.29539	P	PPLX	CA		08	3520	12719290		21567		93	America/Toronto	2024-06-15
+6165683	Thornhill	Thornhill	Tornkhill,Торнхилл	43.815	-79.4242	P	PPL	CA		08	3519	1936		115292	175	168	America/Toronto	2026-09-14
+6167865	Toronto	Toronto	Taronta,Torontas,Toronto,Torontu,Torontum,Torontó,Tʻorontʻo,YTO,YYZ,duo lun duo,roranro,taronto,teareantea,tho rxn to,tolonto,toramto,toranto,toronito,toronto,twrntw,twrwntw,Τορόντο,Таронта,Торонто,Թորոնթօ,Տորոնտո,טאראנטא,טורונטו,تورنتو,تورونتو,ٹورانٹو,ٹورنٹو,टोरण्टो,टोरन्टो,टोराँटो,तोरन्तो,টরোন্টো,ਟੋਰਾਂਟੋ,ரொறன்ரோ,టొరంటో,ಟೊರಾಂಟೋ,ടോറോണ്ടോ,โทรอนโต,တိုရွန်တိုမြို့,ტორონტო,ቶሮንቶ,トロント,多伦多,多倫多,토론토	43.65333	-79.38389	P	PPLA	CA		08				2794356		92	America/Toronto	2026-11-28
+6168420	Transcona	Transcona		49.8956	-97.00593	P	PPLX	CA		03				43025		233	America/Winnipeg	2026-12-05
+6169661	Tsawwassen	Tsawwassen		49.01667	-123.08333	P	PPLX	CA		02	5915	5915011		21588		35	America/Vancouver	2025-06-12
+6170682	Tuscany	Tuscany		51.12432	-114.24494	P	PPLX	CA		01	4806016			19700		1177	America/Edmonton	2026-01-01
+6173004	Val-des-Arbres	Val-des-Arbres		45.59837	-73.67542	P	PPL	CA		10	13	65005		40974		39	America/Toronto	2026-02-22
+6173331	Vancouver	Vancouver	Ban'kouber,Fankuver,Fankûver,Vancouver,Vancover,Vancuverium,Vancôver,Vanguve,Vangúve,Vankuver,Vankuvera,Vankuveris,Vankuvero,Vankuvur,Vankūvera,Venkuver,Venkûver,Wankuwer,Wankuwér,YVR,baenkubeo,bankuba,bankuba shi,bhyanakubhara,fankwfr,vainakuvara,vainkuvara,vankuvar,vhamkuvhara,wen ge hua,wnkwwr,wnkwwr  brytysh klmbya,wnqwbr,wynkwwr,Βανκούβερ,Ванкувер,Ванкувър,Վանկուվեր,ונקובר,فانكوفر,ونکوور,ونکوور، بریتیش کلمبیا,وینکوور,वैंकूवर,व्हँकूव्हर,ভ্যানকুভার,ਵੈਨਕੂਵਰ,வான்கூவர்,แวนคูเวอร์,ཝན་ཁུ་ཝེར།,ဗန်ကူးဗားမြို့,ვანკუვერი,ቫንኩቨር,バンクーバー,バンクーバー市,溫哥華,밴쿠버	49.24966	-123.11934	P	PPL	CA		02	5915			662248		70	America/Vancouver	2025-08-04
+6173404	Vanier	Vanier	Van'e,Vanier,fanyr,vuanie,wa ni er,wnyr  antaryw,Ванье,فانير,ونیر، انتاریو,ヴァニエ,瓦尼爾	45.4399	-75.66498	P	PPL	CA		08	3506	3506008	12	17000		57	America/Toronto	2026-10-14
+6173508	Varennes	Varennes	Varen,Varennes,warn  kbk,Варен,وارن، کبک	45.68338	-73.43246	P	PPL	CA		10	16	59020		20994		15	America/Toronto	2026-08-31
+6173570	Vaudreuil-Dorion	Vaudreuil-Dorion	Vodrej Dorion,Vodrej-Dorion,fwdrwydwrywn,wwdrwy-dwrywn,Водрей-Доріон,Водреј Дорион,فودرويدوريون,وودروی-دوریون	45.40008	-74.03251	P	PPL	CA		10	16	71083		25789		22	America/Toronto	2016-06-22
+6173577	Vaughan	Vaughan	Vauno,Vaŭno,Von,bon,fawjan,vuon,wan,wang shi,Вон,فاوجان,وان,وان، انٹاریو,واگھن,ヴォーン,旺市,본	43.8361	-79.49827	P	PPL	CA		08	3519	1928		323103		218	America/Toronto	2026-08-02
+6173767	Verdun	Verdun	Verden,Verdun,Verdún,wrdn  kbk,Верден,وردن، کبک	45.46005	-73.57058	P	PPLX	CA		10	06	66023	VD	69229		15	America/Toronto	2026-08-30
+6174041	Victoria	Victoria	Victoria,Victòria,Viktori,Viktoria,Viktoria Vretanikis Kolomvias,Viktorija,Viktorijo,Viktoriya,Wiktoriye,YYJ,bhiktoriya,bigtolia,bikutoria,fktwrya,vhiktoriya,vikatori'a,vikitoriya,viktoriya,vuikutoria,wei duo li ya,wiktxreiy,wyktwrya,wyktwrya  brytysh klmbya,wyqtwryh,Βικτώρια Βρετανικής Κολομβίας,Виктори,Виктория,Викторија,Вікторія,Վիկտորիա,ויקטוריה,فكتوريا,ويکتوريا,وکٹوریا,وکٹوریا، برٹش کولمبیا,ویکتوریا، بریتیش کلمبیا,विक्टोरिया,व्हिक्टोरिया,ভিক্টোরিয়া,ਵਿਕਟੋਰੀਆ,விக்டோரியா,วิกตอเรีย,ვიქტორია,ቪክቶሪያ,ビクトリア,ヴィクトリア,維多利亞,빅토리아	48.4359	-123.35155	P	PPLA	CA		02	5917	5917034		289625		18	America/Vancouver	2026-04-13
+6174068	Victoria-Fraserview	Victoria-Fraserview		49.21667	-123.06667	P	PPL	CA		02	5915	5915022		31065	67	82	America/Vancouver	2025-09-02
+6178582	West End	West End	Gouest Ent,Vancouver West End,West End,uesutoendo,weseuteu endeu,wst and  wnkwwr,xi duan qu,Γουέστ Εντ,ונקובר/סטנלי פארק וווסט אנד,وست اند، ونکوور,ウエストエンド,西端区,西端區,웨스트 엔드	49.28333	-123.13333	P	PPLX	CA		02	5915	5915022		47200		49	America/Vancouver	2025-08-15
+6178999	West Hill	West Hill		43.76737	-79.1795	P	PPLX	CA		08	3520	6948711		27392		121	America/Toronto	2024-06-15
+6179226	Westmount	Westmount	Uehstmaunt,Uestmaunt,Vestmaunt,uesutomaunto,wstmwnt  kbk,wysmawnt,Вестмаунт,Уестмаунт,Уэстмаунт,وستمونت، کبک,ويسماونت,ウエストマウント	45.48341	-73.59918	P	PPL	CA		10	06	66032		20494		52	America/Toronto	2019-02-26
+6179268	Weston	Weston		43.70359	-79.51513	P	PPLX	CA		08	3520	12719291		17992		133	America/Toronto	2024-06-15
+6179830	Whalley	Whalley	Ukhallei,Ухаллеи	49.17917	-122.86667	P	PPLX	CA		02	5915	5915004		102555		88	America/Vancouver	2026-09-14
+6180176	Whitchurch-Stouffville	Whitchurch-Stouffville	Ist-Gvillimberi,Vitcherch-Stovil,Whitchurch–Stouffville,Іст-Гвіллімбері,Витчерч-Стовил	44.00012	-79.3163	P	PPL	CA		08	3519	1944		49864		338	America/Toronto	2026-08-30
+6183235	Winnipeg	Winnipeg	Gouinipenk,Uinipeg,Uinnipeg,Vinipeg,Vinipega,Vinipegas,Vinipego,Vinnipeg,Vinnipega,Vinnipeq,WPG,Winnipeg,Winnipeg City,Winnipég,YWG,u'inipega,uinipegu,vinipaiga,vinipega,vinippek,wen ni bo,win ni phek,winipeg,winiፔግ,wny pyg,wny pyګ,wnypg,wynybygh,wynypg,Γουίνιπεγκ,Винипег,Виннипег,Вінніпег,Вінніпеґ,Вініпег,Уинипег,Уиннипег,Վիննիպեգ,ויניפג,ونی پيګ,ونی پیگ,ونیپگ,وينيبيغ,وینیپگ,विनिपेग,উইনিপেগ,ਵਿਨੀਪੈਗ,வினிப்பெக்,วินนิเพก,ဝင်နီပက်မြို့,უინიპეგი,ዊኒፔግ,ᐄᐧᓂᐯᐠ,ウィニペグ,温尼伯,위니펙	49.8844	-97.14704	P	PPLA	CA		03				749607		245	America/Winnipeg	2026-04-13
+6183590	Woburn	Woburn		43.76657	-79.22773	P	PPLX	CA		08	3520	6948711		53485		157	America/Toronto	2024-06-15
+6325478	Beauport	Beauport	Beauport,Bopor,Montmorency,Бопор	46.85884	-71.19201	P	PPLX	CA		10	03	23027	BEA	81425		39	America/Toronto	2026-10-14
+6325485	Charlesbourg	Charlesbourg	Sharl'bur,sharl sbwrgh,Шарльбур,شارل سبورغ	46.899	-71.305	P	PPLX	CA		10	03	23027	CHA	82870		163	America/Toronto	2026-10-14
+6325488	Sainte-Foy	Sainte-Foy	BQC,Sainte-Foy,Sent-Fua,Сент-Фуа	46.78139	-71.29217	P	PPLX	CA		10	03	23027	SSC	111300		85	America/Toronto	2026-10-14
+6325494	Québec	Quebec	Altepetl Quebec,Bandaraya Quebec,Cathair Quebec,Cathair Québec,Ciutat de Quebec,Jiji la Quebec,Kebec Vile,Kebek,Kebeko,Kebeku,Kebekurbo,Kempek,Kevek tava,Kota Quebec,Kuehbehk,Kvebek,Kvebeka,Kvebekas,Kwebek,Kwebek Shehiri,Kwébék,Kwébék Shehiri,Kébéc Vile,Kévek táva,Lungsod ng Quebec,Lungsod ng Québec,QC,Quebec,Quebec Ceety,Quebec City,Quebec Hiria,Quebec llaqta,Quebec-chhi,Quebec-su,Quebecborg,Quebecceaster,Quebecstad,Quebecum urbs,Québec,Québec-chhī,Québec-sṳ,Québecborg,Siudad ti Quebec,Tchubec,Thanh pho Quebec,Thành phố Québec,Vila de Quebec,Vila de Quebèc,Ville de Quebec,Ville de Québec,YQB,kbk,kebaika sahira,kh wibek,ki'ubeka,kiyupek nakaram,kui bei ke shi,kvebeka siti,kwebeg,kwibeki,kybk,kyubeka nagara,mdynt kybk,qwwybq syty,Κεμπέκ,Квебек,Куэбэк,Քվեբեկ,קוויבק סיטי,مدينة كيبك,کبک,کيبک,کیوبک شہر,क्यूबेक नगर,क्वेबेक सिटी,কিউবেক,ਕੇਬੈਕ ਸ਼ਹਿਰ,கியூபெக் நகரம்,ควิเบก,კვებეკი,ኵቤክ,ケベック・シティー,魁北克市,퀘벡	46.81228	-71.21454	P	PPLA	CA		10	03	23027		531902		54	America/Toronto	2026-04-13
+6325521	Lévis	Levis	Levi,li wei,lwy  kbk,lyfys,lyws,revui,Леви,Леві,لوی، کبک,ليفيس,لیوس,レヴィ,利维	46.80326	-71.17793	P	PPLA3	CA		10	12	25213		143414		87	America/Toronto	2026-10-12
+6354934	Aylmer	Aylmer	Ehjlmer,Эйлмер	45.4002	-75.80644	P	PPL	CA		10	07	81017		56542		90	America/Toronto	2025-10-20
+6534203	L'Ancienne-Lorette	L'Ancienne-Lorette		46.79392	-71.35191	P	PPL	CA		10	03	23057		16516		27	America/Toronto	2019-02-26
+6942644	Hull	Hull		45.42761	-75.71056	P	PPLX	CA		10	07	81017		63702		59	America/Toronto	2026-05-07
+7535681	Saint-Augustin-de-Desmaures	Saint-Augustin-de-Desmaures	Sent Ogisten de Demor,san awghwstn dy dymarws,sn-awgwstn-dw-dmwr  kbk,Сент Огистен де Демор,سان أوغوستن دي ديماروس,سن-اوگوستن-دو-دمور، کبک,سینٹ-اوگسٹن-دے-دسمرس	46.74064	-71.45131	P	PPL	CA		10	03	23072		17281		78	America/Toronto	2019-02-26
+7602078	Ladner	Ladner		49.08938	-123.08241	P	PPLX	CA		02	5915	5915011		23016	1	3	America/Vancouver	2025-06-12
+7602285	Steveston	Steveston		49.12714	-123.18137	P	PPLX	CA		02	5915	5915015		25220		1	America/Vancouver	2025-08-15
+7839094	Evanston	Evanston		51.16398	-114.12297	P	PPLX	CA		01	4806016			18710		1095	America/Edmonton	2026-01-01
+7870782	Moss Park	Moss Park		43.65498	-79.37153	P	PPLX	CA		08	3520	12719290		20506		87	America/Toronto	2024-06-15
+7870882	High Park North	High Park North		43.65626	-79.47454	P	PPLX	CA		08	3520	12719290		22162		111	America/Toronto	2024-06-15
+7870883	Cranston	Cranston		50.88852	-113.98144	P	PPLX	CA		01	4806016			20850		1043	America/Edmonton	2026-01-01
+7870884	Auburn Bay	Auburn Bay		50.88787	-113.95929	P	PPLX	CA		01	4806016			18090		1050	America/Edmonton	2025-04-22
+7870890	Beltline	Beltline		51.03951	-114.07087	P	PPLX	CA		01	4806016			25880		1052	America/Edmonton	2025-04-22
+7870917	Little Portugal	Little Portugal		43.64663	-79.42956	P	PPLX	CA		08	3520	12719290		15559		97	America/Toronto	2024-06-15
+7870919	Niagara	Niagara		43.64455	-79.40712	P	PPLX	CA		08	3520	12719290		31180		89	America/Toronto	2024-06-15
+7870920	Trinity-Bellwoods	Trinity-Bellwoods		43.64791	-79.40849	P	PPLX	CA		08	3520	12719290		16556		94	America/Toronto	2024-06-15
+7871306	Morningside	Morningside		43.78727	-79.20636	P	PPLX	CA		08	3520	6948711		17455		153	America/Toronto	2024-06-15
+7871311	Eglinton East	Eglinton East		43.73917	-79.24576	P	PPLX	CA		08	3520	6948711		22776		160	America/Toronto	2024-06-15
+7871317	Pleasant View	Pleasant View		43.78609	-79.33502	P	PPLX	CA		08	3520	6091104		15818		182	America/Toronto	2024-06-15
+8533869	West Vancouver	West Vancouver	Vancouver Barat,West Vancouver,West Vankuver,Zapaden Vankuvur,fankwfr alghrbyt,uesutobankuba,weseuteubaenkubeo,wnkwwr ghrby,xi wen ge hua,Западен Ванкувър,فانكوفر الغربية,ونکوور غربی,ウェストバンクーバー,西溫哥華,웨스트밴쿠버	49.3286	-123.16019	P	PPL	CA		02	5915	5915055		45487		26	America/Vancouver	2025-08-16
+8556295	Orléans	Orleans	Orlean,Орлеан	45.45732	-75.50433	P	PPL	CA		08	3506	3506008	19	125937		89	America/Toronto	2026-10-14
+8558534	Willowdale	Willowdale	Willowdale	43.76672	-79.39909	P	PPLL	CA		08	3520	6091104		79440		176	America/Toronto	2024-06-15
+11838435	La Haute-Saint-Charles	La Haute-Saint-Charles		46.89028	-71.37222	P	PPLX	CA		10	03	23027	HSC	88460		156	America/Toronto	2026-10-14
+11838437	Neufchâtel-Est–Lebourgneuf	Neufchatel-Est-Lebourgneuf		46.85436	-71.34191	P	PPL	CA		10	03	23027	RIV	37540		101	America/Toronto	2026-10-14
+12022702	Downtown Vancouver	Downtown Vancouver		49.28277	-123.11935	P	PPLX	CA		02	5915	5915022		62030	14	30	America/Vancouver	2026-06-28
+12032531	Chinatown	Chinatown		49.27997	-123.10556	P	PPLX	CA		02	5915	5915022		24000		8	America/Vancouver	2025-09-02
+12070742	Fallingbrook	Fallingbrook		45.47558	-75.48401	P	PPL	CA		08	3506	3506008	1	25000		89	America/Toronto	2020-08-03
+12156817	York University Heights	York University Heights		43.76574	-79.48888	P	PPLX	CA		08	3520	6091104		27593		197	America/Toronto	2024-06-15
+12156818	Parkwoods-Donalda	Parkwoods-Donalda		43.75503	-79.33018	P	PPLX	CA		08	3520	6091104		34805		162	America/Toronto	2024-06-15
+12156819	South Parkdale	South Parkdale		43.6367	-79.43934	P	PPLX	CA		08	3520	12719290		21849		95	America/Toronto	2024-06-15
+12156820	South Riverdale	South Riverdale		43.64929	-79.33565	P	PPLX	CA		08	3520	12719290		27876		73	America/Toronto	2024-06-15
+12156821	North St.James Town	North St.James Town		43.66962	-79.37525	P	PPLX	CA		08	3520	12719290		18615		129	America/Toronto	2024-06-15
+12156822	Waterfront Communities-The Island	Waterfront Communities-The Island		43.63388	-79.3772	P	PPLX	CA		08	3520	12719290		65913		73	America/Toronto	2024-06-15
+12156823	West Humber-Clairville	West Humber-Clairville		43.71619	-79.59636	P	PPLX	CA		08	3520	5950267		33312		166	America/Toronto	2024-06-15
+12156824	Banbury-Don Mills	Banbury-Don Mills		43.73766	-79.34972	P	PPLX	CA		08	3520	6091104		27695		144	America/Toronto	2024-06-15
+12156825	Birchcliffe-Cliffside	Birchcliffe-Cliffside		43.69468	-79.26509	P	PPLX	CA		08	3520	6948711		22291		132	America/Toronto	2024-06-15
+12156826	Islington-City Centre West	Islington-City Centre West		43.63347	-79.54332	P	PPLX	CA		08	3520	5950267		43965		128	America/Toronto	2024-06-15
+12156828	Mount Pleasant West	Mount Pleasant West		43.70444	-79.39336	P	PPLX	CA		08	3520	12719290		29658		167	America/Toronto	2024-06-15
+12156835	Eringate-Centennial-West Deane	Eringate-Centennial-West Deane		43.65802	-79.58044	P	PPLX	CA		08	3520	5950267		18588		150	America/Toronto	2024-06-15
+12156838	Dovercourt-Wallace Emerson-Junction	Dovercourt-Wallace Emerson-Junction		43.66568	-79.43854	P	PPLX	CA		08	3520	12719290		36625		118	America/Toronto	2024-06-15
+12156839	Edenbridge-Humber Valley	Edenbridge-Humber Valley		43.67089	-79.52246	P	PPLX	CA		08	3520	5950267		15535		131	America/Toronto	2024-06-15
+12156840	Newtonbrook East	Newtonbrook East		43.79154	-79.40594	P	PPLX	CA		08	3520	6091104		16097		189	America/Toronto	2024-06-15
+12156842	Newtonbrook West	Newtonbrook West		43.78583	-79.43142	P	PPLX	CA		08	3520	6091104		23831		190	America/Toronto	2024-06-15
+12156843	L'Amoreaux	L'Amoreaux		43.79572	-79.31408	P	PPLX	CA		08	3520	6948711		43993		181	America/Toronto	2024-06-15
+12156845	Taylor-Massey	Taylor-Massey		43.695	-79.2959	P	PPLX	CA		08	3520	7870925		15683		129	America/Toronto	2024-06-15
+12156849	Lansing-Westgate	Lansing-Westgate		43.75427	-79.42475	P	PPLX	CA		08	3520	6091104		16164		172	America/Toronto	2024-06-15
+12156850	Lawrence Park South	Lawrence Park South		43.71721	-79.40604	P	PPLX	CA		08	3520	12719290		15179		174	America/Toronto	2024-06-15
+12156851	Leaside-Bennington	Leaside-Bennington		43.7038	-79.36607	P	PPLX	CA		08	3520	7870925		16828		135	America/Toronto	2024-06-15
+12156853	Mount Olive-Silverstone-Jamestown	Mount Olive-Silverstone-Jamestown		43.74687	-79.58726	P	PPLX	CA		08	3520	5950267		32954		160	America/Toronto	2024-06-15
+12156854	Mount Pleasant East	Mount Pleasant East		43.70485	-79.38492	P	PPLX	CA		08	3520	12719290		16775		157	America/Toronto	2024-06-15
+12156857	Willowdale West	Willowdale West		43.77121	-79.42756	P	PPLX	CA		08	3520	6091104		16936		188	America/Toronto	2024-06-15
+12156858	Black Creek	Black Creek		43.76489	-79.52198	P	PPLX	CA		08	3520	6091104		21737		188	America/Toronto	2024-06-15
+12156859	Rockcliffe-Smythe	Rockcliffe-Smythe		43.67479	-79.49442	P	PPLX	CA		08	3520	12719291		22246		109	America/Toronto	2024-06-15
+12156862	Rosedale-Moore Park	Rosedale-Moore Park		43.68282	-79.37967	P	PPLX	CA		08	3520	12719290		20923		123	America/Toronto	2024-06-15
+12156865	Stonegate-Queensway	Stonegate-Queensway		43.63552	-79.50113	P	PPLX	CA		08	3520	5950267		25051		110	America/Toronto	2024-06-15
+12156867	Danforth East York	Danforth East York		43.68947	-79.3314	P	PPLX	CA		08	3520	7870925		17180		123	America/Toronto	2024-06-15
+12156868	St. Andrew-Windfields	St. Andrew-Windfields		43.75625	-79.37904	P	PPLX	CA		08	3520	6091104		17812		173	America/Toronto	2024-06-15
+12156871	Annex	Annex		43.67159	-79.404	P	PPLX	CA		08	3520	12719290		30526		123	America/Toronto	2024-06-15
+12156872	Thorncliffe Park	Thorncliffe Park		43.70775	-79.34998	P	PPLX	CA		08	3520	7870925		21108		128	America/Toronto	2024-06-15
+12156873	Victoria Village	Victoria Village		43.72849	-79.31487	P	PPLX	CA		08	3520	6091104		17510		140	America/Toronto	2024-06-15
+12156875	Wexford/Maryvale	Wexford/Maryvale		43.74857	-79.29864	P	PPLX	CA		08	3520	6948711		27917		167	America/Toronto	2024-06-15
+12156877	Westminster-Branson	Westminster-Branson		43.77881	-79.45242	P	PPLX	CA		08	3520	6091104		26274		189	America/Toronto	2024-06-15
+12156878	Willowdale East	Willowdale East		43.7706	-79.40148	P	PPLX	CA		08	3520	6091104		50434		182	America/Toronto	2024-06-15
+12156881	Willowridge-Martingrove-Richview	Willowridge-Martingrove-Richview		43.68364	-79.55422	P	PPLX	CA		08	3520	5950267		22156		158	America/Toronto	2024-06-15
+12156882	Church-Yonge Corridor	Church-Yonge Corridor		43.65965	-79.37902	P	PPLX	CA		08	3520	12719290		31340		100	America/Toronto	2024-06-15
+12156883	Brookhaven-Amesbury	Brookhaven-Amesbury		43.70133	-79.48559	P	PPLX	CA		08	3520	6091104		17757		128	America/Toronto	2024-06-15
+12156884	O'Connor-Parkview	O'Connor-Parkview		43.7068	-79.31223	P	PPLX	CA		08	3520	7870925		18675		125	America/Toronto	2024-06-15
+12156886	Kensington-Chinatown	Kensington-Chinatown		43.65355	-79.39724	P	PPLX	CA		08	3520	12719290		17945		98	America/Toronto	2024-06-15
+12156887	Bay Street Corridor	Bay Street Corridor		43.65751	-79.38572	P	PPLX	CA		08	3520	12719290		25797		106	America/Toronto	2024-06-15
+12156888	Agincourt South-Malvern West	Agincourt South-Malvern West		43.78866	-79.26561	P	PPLX	CA		08	3520	6948711		23757		168	America/Toronto	2024-06-15
+12156890	East End-Danforth	East End-Danforth		43.68417	-79.29936	P	PPLX	CA		08	3520	12719290		21381		131	America/Toronto	2024-06-15
+12156893	Englemount-Lawrence	Englemount-Lawrence		43.72035	-79.43741	P	PPLX	CA		08	3520	6091104		22372		184	America/Toronto	2024-06-15
+12156896	Bedford Park-Nortown	Bedford Park-Nortown		43.73149	-79.42023	P	PPLX	CA		08	3520	6091104		23236		182	America/Toronto	2024-06-15
+12156897	Bathurst Manor	Bathurst Manor		43.76481	-79.45606	P	PPLX	CA		08	3520	6091104		15873		192	America/Toronto	2024-06-15
+12156898	Clanton Park	Clanton Park		43.74198	-79.4463	P	PPLX	CA		08	3520	6091104		16472		189	America/Toronto	2024-06-15
+12156899	Clairlea-Birchmount	Clairlea-Birchmount		43.71359	-79.28138	P	PPLX	CA		08	3520	6948711		26984		143	America/Toronto	2024-06-15
+12156901	Don Valley Village	Don Valley Village		43.78329	-79.35364	P	PPLX	CA		08	3520	6091104		27051		181	America/Toronto	2024-06-15
+12156903	Downsview-Roding-CFB	Downsview-Roding-CFB		43.73329	-79.49049	P	PPLX	CA		08	3520	6091104		35052		173	America/Toronto	2024-06-15
+12156904	Glenfield-Jane Heights	Glenfield-Jane Heights		43.74564	-79.51347	P	PPLX	CA		08	3520	6091104		30491		170	America/Toronto	2024-06-15
+12156905	High Park-Swansea	High Park-Swansea		43.64506	-79.46787	P	PPLX	CA		08	3520	12719290		23925		97	America/Toronto	2024-06-15
+12156906	Kingsview Village-The Westway	Kingsview Village-The Westway		43.69899	-79.54786	P	PPLX	CA		08	3520	5950267		22000		154	America/Toronto	2024-06-15
+12626120	L'Île-Bizard–Sainte-Geneviève	L'Ile-Bizard-Sainte-Genevieve		45.49391	-73.8956	P	PPLA4	CA		10	06	66023	IS	19857		46	America/Toronto	2025-12-08
+12626134	Ville-Émard	Ville-Emard		45.44979	-73.6015	P	PPLX	CA		10	06	66023	SO	30440		25	America/Toronto	2025-05-20
+12626140	Snowdon	Snowdon		45.4859	-73.63103	P	PPLX	CA		10	06	66023	CN	32160		70	America/Toronto	2025-05-20
+12626141	Saint-Henri	Saint-Henri		45.46761	-73.60064	P	PPLX	CA		10	06	66023	SO	15800		22	America/Toronto	2025-05-20
+12626156	Mile End	Mile End		45.5237	-73.59631	P	PPLX	CA		10	06	66023	PM	23977		70	America/Toronto	2025-05-20
+12626157	Parc-Extension	Parc-Extension		45.52951	-73.63176	P	PPLX	CA		10	06	66023	VS	33800		54	America/Toronto	2025-05-20
+12626165	Outremont	Outremont		45.51564	-73.60865	P	PPLX	CA		10	06	66023	OM	23954		79	America/Toronto	2025-05-20
+12626175	Desmarchais-Crawford	Desmarchais-Crawford		45.44554	-73.58163	P	PPLX	CA		10	06	66023	VD	29688		17	America/Toronto	2025-05-20
+12626176	Ile-des-Soeurs	Ile-des-Soeurs		45.46033	-73.54817	P	PPLX	CA		10	06	66023	VD	20461		16	America/Toronto	2025-05-20
+13495376	Fairview	Fairview		49.26305	-123.13212	P	PPLX	CA		02	5915	5915022		33620	31	30	America/Vancouver	2025-09-02
+13495377	Dunbar-Southlands	Dunbar-Southlands		49.24217	-123.1884	P	PPLX	CA		02	5915	5915022		21245	43	82	America/Vancouver	2025-09-02
+13495378	Marpole	Marpole		49.21359	-123.12979	P	PPLX	CA		02	5915	5915022		27843	28	33	America/Vancouver	2025-09-02
+13495379	Sunset	Sunset		49.22104	-123.09546	P	PPLX	CA		02	5915	5915022		36500	67	39	America/Vancouver	2025-09-02
+13495380	Riley Park	Riley Park		49.24303	-123.09319	P	PPL	CA		02	5915	5915022		22555	75	60	America/Vancouver	2025-09-02
+13495388	Edmonds	Edmonds		49.21392	-122.93992	P	PPLX	CA		02	5915	5915025		22318		91	America/Vancouver	2025-09-02
+13495394	Blundell	Blundell		49.15531	-123.15706	P	PPLX	CA		02	5915	5915015		18065		4	America/Vancouver	2025-08-15
+13512353	Surrey City Centre	Surrey City Centre		49.18542	-122.84659	P	PPLX	CA		02	5915	5915004		33520		91	America/Vancouver	2025-08-16
+13512355	Westwood Plateau	Westwood Plateau		49.30461	-122.79338	P	PPLX	CA		02	5915	5915034		19776		211	America/Vancouver	2025-08-16
+13512377	Lougheed	Lougheed		49.2481	-122.89236	P	PPLX	CA		02	5915	5915034		15300		30	America/Vancouver	2025-08-16
+13512383	Central Lonsdale	Central Lonsdale		49.32574	-123.07234	P	PPLX	CA		02	5915	5915051		18485		120	America/Vancouver	2025-08-16
+13512545	South Granville	South Granville		49.2602	-123.13946	P	PPLX	CA		02	5915	5915022		24820		31	America/Vancouver	2025-09-02
+13512546	Downtown Eastside	Downtown Eastside	DTES	49.2818	-123.09351	P	PPLX	CA		02	5915	5915022		18477		7	America/Vancouver	2026-01-25
+13512547	University Endowment Lands	University Endowment Lands	UBC,University of British Columbia	49.26418	-123.239	P	PPLX	CA		02	5915			16920		60	America/Vancouver	2025-12-27
+13512548	Maywood	Maywood		49.22219	-123.00588	P	PPLX	CA		02	5915	5915025		19650		122	America/Vancouver	2025-09-02
+13512549	East Hastings	East Hastings		49.27169	-123.06186	P	PPLX	CA		02	5915	5915022		80740		32	America/Vancouver	2025-08-21
+13512769	Central Coquitlam	Central Coquitlam		49.26028	-122.83815	P	PPLX	CA		02	5915	5915034		15480		87	America/Vancouver	2025-09-03
+13512932	Coquitlam Town Centre	Coquitlam Town Centre		49.27697	-122.79669	P	PPLX	CA		02	5915	5915034		24282		30	America/Vancouver	2025-09-04
+13512933	Coquitlam West	Coquitlam West		49.25702	-122.87883	P	PPLX	CA		02	5915	5915034		25656		75	America/Vancouver	2025-09-04
+13513180	Renfrew Heights	Renfrew Heights		49.25448	-123.03159	P	PPLX	CA		02	5915	5915022		20570		42	America/Vancouver	2025-09-11
+13546316	Le Plateau-Mont-Royal	Le Plateau-Mont-Royal	Le Plateau-Mont-Rojal,Ле Платеау-Монт-Роял	45.52833	-73.58081	P	PPLA4	CA		10	06	66023	PM	105813		53	America/Toronto	2026-09-14
+13546317	Ville-Marie	Ville-Marie	Ville-Marie,Вилле-Марие	45.49899	-73.57046	P	PPLA4	CA		10	06	66023	VM	104944		36	America/Toronto	2026-09-14
+13546318	Le Sud-Ouest	Le Sud-Ouest		45.47187	-73.58986	P	PPLA4	CA		10	06	66023	SO	86347		15	America/Toronto	2025-12-08
+13546319	Mercier–Hochelaga-Maisonneuve	Mercier-Hochelaga-Maisonneuve	Mersier-Khokkhelaga-Maisonneuve,Мерсиер-Хокхелага-Маисоннеуве	45.57194	-73.54626	P	PPLA4	CA		10	06	66023	MH	142753		26	America/Toronto	2026-09-14
+13546320	Montréal-Nord	Montreal-Nord		45.6016	-73.63063	P	PPLA4	CA		10	06	66023	MN	86857		24	America/Toronto	2025-12-08
+13546321	Pierrefonds-Roxboro	Pierrefonds-Roxboro		45.5019	-73.8417	P	PPLA4	CA		10	06	66023	PR	73194		30	America/Toronto	2025-12-08
+13546322	Rivière-des-Prairies–Pointe-aux-Trembles	Riviere-des-Prairies-Pointe-aux-Trembles	Riviere-Des-Prairies-Pointe-Auks-Trembles,Ривиере-Дес-Праириес-Поинте-Аукс-Тремблес	45.64064	-73.58463	P	PPLA4	CA		10	06	66023	RP	113868		31	America/Toronto	2026-09-14
+13546323	Rosemont–La Petite-Patrie	Rosemont-La Petite-Patrie	Rosemont-La Petite-Patrie,Росемонт-Ла Петите-Патрие	45.53661	-73.60686	P	PPLA4	CA		10	06	66023	RO	146501		57	America/Toronto	2026-09-14
+13546324	Villeray–Saint-Michel–Parc-Extension	Villeray-Saint-Michel-Parc-Extension	Villerai-Saint-Mikkhel-Park-Ekstension,Виллераи-Саинт-Микхел-Парк-Екстенсион	45.55869	-73.60535	P	PPLA4	CA		10	06	66023	VS	144814		53	America/Toronto	2026-09-14
+13546325	Le Vieux-Longueuil	Le Vieux-Longueuil	Le Vieuks-Longueuil,Ле Виеукс-Лонгуеуил	45.53721	-73.50773	P	PPLX	CA		10	16	58227		135218		15	America/Toronto	2026-09-14
+13562300	Mt Pleasant	Mt Pleasant		49.26239	-123.10019	P	PPLX	CA		02	5915	5915022		32955		25	America/Vancouver	2026-01-10
+13589045	La Cité-Limoilou	La Cite-Limoilou	La Site-Limoilau,Limoilou,Ла Сите-Лимоилау	46.82894	-71.22641	P	PPLX	CA		10	03	23027	CIL	108415		11	America/Toronto	2026-10-14
+13589046	Les Rivières	Les Rivieres		46.81847	-71.272	P	PPLX	CA		10	03	23027	RIV	77000		16	America/Toronto	2026-10-14
+13607919	Fredericton Northside	Fredericton Northside	Northside Fredericton	45.97594	-66.64117	P	PPLX	CA		04	1310			28167		39	America/Moncton	2026-03-28
+13665232	Fort Garry	Fort Garry		49.81341	-97.17605	P	PPLX	CA		03				99715		234	America/Winnipeg	2026-10-28
+13665233	St. James-Assiniboia East	St. James-Assiniboia East		49.88986	-97.22653	P	PPLX	CA		03				27755		231	America/Winnipeg	2026-07-06
+13680114	Centre City	Centre City		51.04512	-114.07431	P	PPLX	CA		01	4806016			41000		1053	America/Edmonton	2026-07-22
+13712912	Sainte-Foy–Sillery–Cap-Rouge	Sainte-Foy-Sillery-Cap-Rouge		46.75756	-71.3491	P	PPLX	CA		10	03	23027	SSC	111300		9	America/Toronto	2026-10-14
+13712913	Cap-Rouge	Cap-Rouge		46.74804	-71.3524	P	PPLX	CA		10	03	23027	SSC	17290		49	America/Toronto	2026-10-14
+13731807	Assiniboine South	Assiniboine South		49.85897	-97.26739	P	PPLX	CA		03				35750		234	America/Winnipeg	2026-10-28
+13733220	Seven Oaks	Seven Oaks		49.9544	-97.13644	P	PPLX	CA		03				74240		231	America/Winnipeg	2026-12-05
+13733221	Inkster	Inkster		49.9521	-97.19584	P	PPLX	CA		03				36160		234	America/Winnipeg	2026-12-05
+13733222	Point Douglas	Point Douglas		49.91281	-97.14541	P	PPLX	CA		03				41275		231	America/Winnipeg	2026-12-05
+13733223	River East	River East		49.93647	-97.06675	P	PPLX	CA		03				87890		231	America/Winnipeg	2026-12-05
+13733224	St. Vital	St. Vital		49.83101	-97.09891	P	PPLX	CA		03				69640		231	America/Winnipeg	2026-12-05
+13733225	River Heights	River Heights		49.86737	-97.15953	P	PPLX	CA		03				57565		230	America/Winnipeg	2026-12-05
+13733226	Downtown Winnipeg	Downtown Winnipeg		49.89201	-97.14887	P	PPLX	CA		03				68445		231	America/Winnipeg	2026-12-05
+2803870	Zossen	Zossen	Cosen,Cossen,Sosny,Zossen,cuo sen,swzh,Цосен,Цоссен,Ցոսեն,سوزه,措森	52.216	13.44909	P	PPLA4	DE		11	00	12072	12072477	17138		41	Europe/Berlin	2024-11-15
+2805059	Zehlendorf	Zehlendorf	Celendorf,Zehlendorf,zlndwrp,Целендорф,צלנדורף	52.43333	13.25	P	PPLX	DE		16	00	11000	11000000	54328		46	Europe/Berlin	2024-04-11
+2807360	Wittenau	Wittenau	Berlin-Wittenau	52.59319	13.32127	P	PPLX	DE		16	00	11000	11000000	24726		41	Europe/Berlin	2022-08-04
+2808473	Wilmersdorf	Wilmersdorf	Vil'mersdorf,Wilmersdorf,wylmrsdrf,wylmrsdwrp,Вильмерсдорф,וילמרסדורף,ویلمرسدرف	52.48333	13.31667	P	PPLX	DE		16	00	11000	11000000	101877		39	Europe/Berlin	2024-04-11
+2808662	Wilhelmstadt	Wilhelmstadt	Berlin-Wilhelmstadt,Wilhelmstadt	52.52379	13.18916	P	PPLX	DE		16	00	11000	11000000	40463		30	Europe/Berlin	2023-11-08
+2810538	Westend	Westend	Berlin-Westend	52.51708	13.27636	P	PPLX	DE		16	00	11000	11000000	41328		60	Europe/Berlin	2022-08-04
+2810945	Werder	Werder	Verder,Verderis,fyrdr,wrda,Вердер,Վերդեր,فيردر,وردا	52.37874	12.934	P	PPL	DE		11	00	12069	12069656	22384		33	Europe/Berlin	2015-09-05
+2813187	Weißensee	Weissensee	Vajsenze,Weissensee,wyysnzh,Вайсензе,וייסנזה	52.55632	13.46649	P	PPLX	DE		16	00	11000	11000000	47693		53	Europe/Berlin	2024-04-11
+2813472	Wedding	Wedding	Berlin-Wedding,Vedding,Veding,Wedding,wdyng,wei ding,Веддинг,Вединг,ודינג,威丁	52.54734	13.35594	P	PPLX	DE		16	00	11000	11000000	85275		41	Europe/Berlin	2024-04-11
+2814305	Wandlitz	Wandlitz	Vandlic,wan de li ci,Вандлиц,Вандліц,Վանդլից,万德利茨	52.74196	13.45799	P	PPLA4	DE		11	00	12060	12060269	19888		66	Europe/Berlin	2011-04-25
+2823538	Tempelhof	Tempelhof	Berlin-Tempelhof,Tempel'gof,Tempel'khof,Tempelhof,Templinum,tmplhwp,Темпельгоф,Темпельхоф,טמפלהוף,ٹیمپلہوف-شونبرگ	52.46667	13.4	P	PPLX	DE		16	00	11000	11000000	61769		47	Europe/Berlin	2024-04-11
+2823567	Teltow	Teltow	Dolnjow,Tel'tov,Teltov,Teltow,te er tuo,tltw,Телтов,Тельтов,Տելթով,تلتو,特尔托	52.39719	13.2762	P	PPLA4	DE		11	00	12069	12069616	19530		40	Europe/Berlin	2026-10-22
+2823708	Tegel	Tegel	Berlin-Tegel,Tegel',brlyn tyghl,tyghl,Тегель,برلين تيغل,تيغل	52.57601	13.29389	P	PPLX	DE		16	00	11000	11000000	36764		36	Europe/Berlin	2022-08-04
+2826082	Strausberg	Strausberg	QPK,Shtrausberg,Straousmpernk,Strausberg,Strausbergum,ashtrawsbrg,satarasabaraga,shi te lao si bei ge,shtrawsbrgh,shutorausuberuku,Στράουσμπεργκ,Штраусберг,Շտրաուսբերգ,اشتراوسبرگ,شتراوسبرغ,ਸਟਰਾਸਬਰਗ,シュトラウスベルク,施特劳斯贝格	52.57859	13.88741	P	PPL	DE		11	00	12064	12064472	26649		67	Europe/Berlin	2015-09-05
+2829109	Steglitz	Steglitz Bezirk	Berlin-Steglitz,Shteglic,Steglitz,Штеглиц	52.45606	13.332	P	PPLX	DE		16	00	11000	11000000	72464		51	Europe/Berlin	2024-04-11
+2829962	Staaken	Staaken	Berlin-Staaken,Staaken	52.53661	13.15057	P	PPLX	DE		16	00	11000	11000000	46369		31	Europe/Berlin	2022-08-04
+2836788	Schöneberg	Schoeneberg	Schoeneberg,Schöneberg,Shoeneberg,Шоенеберг	52.49801	13.3443	P	PPLX	DE		16	00	11000	11000000	122658		39	Europe/Berlin	2026-09-14
+2838009	Schmargendorf	Schmargendorf	Berlin-Schmargendorf	52.47517	13.29071	P	PPLX	DE		16	00	11000	11000000	22733		47	Europe/Berlin	2022-08-05
+2843106	Rummelsburg	Rummelsburg	Berlin-Rummelsburg	52.50146	13.4934	P	PPLX	DE		16	00	11000	11000000	25697		40	Europe/Berlin	2022-08-05
+2843350	Rudow	Rudow	Berlin-Rudow	52.42407	13.48529	P	PPLX	DE		16	00	11000	11000000	42631		38	Europe/Berlin	2022-08-05
+2848756	Reinickendorf	Reinickendorf	Berlin-Reinickendorf,Reinickendorf,ryynyqndwrp,רייניקנדורף,رائینکنڈورف	52.56395	13.33552	P	PPLX	DE		16	00	11000	11000000	83972		38	Europe/Berlin	2024-04-11
+2852217	Prenzlauer Berg	Prenzlauer Berg Bezirk	Prenclauehr-Berg,Prenclauer-Berg,pu lun ci lao bei ge,Пренцлауер-Берґ,Пренцлауэр-Берг,פרנצלאואר ברג,プレンツラウアー・ベルク,普伦茨劳贝格	52.53878	13.42443	P	PPLX	DE		16	00	11000	11000000	148878		54	Europe/Berlin	2024-04-11
+2852458	Potsdam	Potsdam	Poczdam,Podstupim,Postupim,Potsdam,Potsdamo,Poztupimi,bo ci tan,bwtsdam,patasadama,pocheudam,potasadama,potsadaima,potsudamu,ptsdam,pwtsdam,pwtsdm,pwٹsڈam,Πότσδαμ,Потсдам,פוטסדאם,פוטסדם,بوتسدام,پتسدام,پوتسدام,پوٹسڈام,पॉट्सडैम,পটসডাম,ਪੋਟਸਡਾਮ,ፖtisidaም,ፖትስዳም,ポツダム,波茨坦,포츠담	52.39886	13.06566	P	PPLA	DE		11	00	12054	12054000	184754		34	Europe/Berlin	2026-05-06
+2855598	Pankow	Pankow	Pankov,Pankow,pankw,pnqw,Панков,פנקו,پانکو	52.56926	13.40186	P	PPLX	DE		16	00	11000	11000000	65375		47	Europe/Berlin	2024-04-11
+2857129	Oranienburg	Oranienburg	Aranienburg,Arausionis castrum,Oranienburg,Oraninburg,ao la ning bao,aranynbrg,awranynbwrgh,olanienbuleukeu,oranienburuku,Араніенбург,Ораниенбург,Оранинбург,Оранієнбурґ,Օրանիենբուրգ,אורניינבורג,أورانينبورغ,ارانینبرگ,オラニエンブルク,奥拉宁堡,오라니엔부르크	52.748	13.25194	P	PPLA3	DE		11	00	12065	12065256	40793		34	Europe/Berlin	2026-07-13
+2859103	Oberschöneweide	Oberschoeneweide	Berlin-Oberschoneweide,Berlin-Oberschöneweide	52.46106	13.52108	P	PPLX	DE		16	00	11000	11000000	23638		36	Europe/Berlin	2022-08-06
+2862888	Niederschönhausen	Niederschoenhausen	Berlin-Niederschonhausen,Berlin-Niederschönhausen,Nidershjonkhauzen,Нидершёнхаузен	52.58483	13.40272	P	PPLX	DE		16	00	11000	11000000	32037		48	Europe/Berlin	2022-08-05
+2864695	Neukölln	Neukoelln	Berlin-Neukoelln,Berlin-Neukölln,Neukoelln,Neukölln,Nojkjol'n,Нойкёльн	52.47719	13.43126	P	PPLX	DE		16	00	11000	11000000	164636		55	Europe/Berlin	2026-09-14
+2865716	Neuenhagen	Neuenhagen		52.52985	13.68914	P	PPL	DE		11	00	12064	12064336	16170		58	Europe/Berlin	2015-09-05
+2866930	Nauen	Nauen	Nauehn,Nauen,nao en,Науен,Науэн,Նաուեն,瑙恩	52.60701	12.87374	P	PPL	DE		11	00	12063	12063208	16600		37	Europe/Berlin	2015-09-05
+2870310	Moabit	Moabit	Berlin-Moabit,Maabit,Moabit,Маабіт,Моабит	52.52635	13.33903	P	PPLX	DE		16	00	11000	11000000	81021		40	Europe/Berlin	2022-08-04
+2873074	Marzahn	Marzahn	Berlin-Marzahn,Marcan,Marzahn,marzaہn-ہylrzڈwrf,mrzʼn,Марцан,מרצאן,مارزاہن-ہیلرزڈورف	52.54525	13.56983	P	PPLX	DE		16	00	11000	11000000	111508		62	Europe/Berlin	2026-09-14
+2873356	Märkisches Viertel	Maerkisches Viertel	Berlin-Maerkisches Viertel,Berlin-Märkisches Viertel,Markisches Viertel,Märkisches Viertel	52.59841	13.35766	P	PPLX	DE		16	00	11000	11000000	40119		52	Europe/Berlin	2022-08-04
+2873589	Marienfelde	Marienfelde	Berlin-Marienfelde,Marienfel'de,Мариенфельде	52.41868	13.36723	P	PPLX	DE		16	00	11000	11000000	32270		44	Europe/Berlin	2022-08-04
+2873606	Mariendorf	Mariendorf	Berlin-Mariendorf,Mariendorf,Мариендорф	52.4378	13.38109	P	PPLX	DE		16	00	11000	11000000	52734		49	Europe/Berlin	2022-08-04
+2874455	Mahlsdorf	Mahlsdorf	Berlin-Mahlsdorf	52.50935	13.61373	P	PPLX	DE		16	00	11000	11000000	29757		53	Europe/Berlin	2022-08-04
+2875379	Ludwigsfelde	Ludwigsfelde	Ljudvigsfel'de,Ludvigsfelde,Ludwigsfelde,Lyudvigsfelde,lu de wei xi fei er de,lwdfyghsfyldh,lwdwygzfldh,Лудвигсфелде,Людвигсфельде,Людвігсфельде,Լյուդվիգսֆելդե,لودفيغسفيلده,لودویگزفلده,路德维希费尔德	52.30322	13.25405	P	PPL	DE		11	00	12072	12072240	24164		47	Europe/Berlin	2026-10-16
+2878018	Lichterfelde	Lichterfelde	Gross Lichterfelde,Groß Lichterfelde	52.4333	13.30762	P	PPLX	DE		16	00	11000	11000000	85885		47	Europe/Berlin	2022-08-04
+2878044	Lichtenrade	Lichtenrade	Berlin-Lichtenrade,Likhtenrade,Лихтенраде	52.39844	13.40637	P	PPLX	DE		16	00	11000	11000000	52110		45	Europe/Berlin	2022-08-04
+2878102	Lichtenberg	Lichtenberg	Berlin-Lichtenberg,Lichtenberg,lkhtnbrg,lyktnbrg,ליכטנברג,لختنبرگ	52.51395	13.49975	P	PPLX	DE		16	00	11000	11000000	41359		52	Europe/Berlin	2022-08-04
+2880498	Lankwitz	Lankwitz	Berlin-Lankwitz,Lankvic,Ланквиц	52.43623	13.3459	P	PPLX	DE		16	00	11000	11000000	43558		43	Europe/Berlin	2022-08-04
+2884161	Kreuzberg	Kreuzberg	Berlin-Kreuzberg,Kreizberg,Kreuzberg,Krojcberg,Mons Crucis,ke luo yi ci bei ge,krayetsaberga,qrwyzbrg,Кройцберг,קרויצברג,ক্রয়েৎসবের্গ,克罗伊茨贝格	52.49973	13.40338	P	PPLX	DE		16	00	11000	11000000	153135	80	40	Europe/Berlin	2024-04-11
+2885656	Köpenick	Koepenick	Berlin-Koepenick,Berlin-Köpenick,Copenicum,Kjopenik,Kopenik,Verwaltungsbezirk Kopenick,Verwaltungsbezirk Köpenick,Копенік,Кёпеник	52.4455	13.57455	P	PPLX	DE		16	00	11000	11000000	67148		32	Europe/Berlin	2022-08-04
+2885657	Berlin Köpenick	Berlin Koepenick	Berlin-Kopenick,Berlin-Köpenick,Koepenick,Köpenick	52.44254	13.58228	P	PPLX	DE		16	00	11000	11000000	59561		35	Europe/Berlin	2024-04-11
+2885732	Königs Wusterhausen	Koenigs Wusterhausen	Kenigs Vusterkhauzen,Kenigs-Vusterkhauzen,Kenigsvusterhauzene,Kjonigs-Vusterkhauzen,Koenigs Wusterhausen,Konigs Wusterhausen,Königs Wusterhausen,Kēnigsvusterhauzene,Parsk,ke ni xi si wu si te hao sen,kwnyghz fwstrhawzn,kwnygz wwstrhawzn,Кенигс Вустерхаузен,Кенігс-Вустерхаузен,Кёнигс-Вустерхаузен,Քյոնիգս Վուստերհաուզեն,קניגס ווסטרהאוזן,كونيغز فوسترهاوزن,کونیگز ووسترهاوزن,柯尼希斯武斯特豪森	52.30141	13.633	P	PPL	DE		11	00	12061	12061260	32513		32	Europe/Berlin	2020-11-12
+2888523	Kleinmachnow	Kleinmachnow	Klajnmakhnov,Klajnmanov,Klaynmaxnov,Kljajnmakhnov,xiao ma he nuo,Клайнмахнов,Клајнманов,Клајнмахнов,Кляйнмахнов,Կլայնմախնով,小马赫诺	52.40786	13.22514	P	PPLA4	DE		11	00	12069	12069304	17892		47	Europe/Berlin	2011-07-31
+2890136	Kladow	Kladow	Berlin-Kladow,Cladow	52.45423	13.14445	P	PPLX	DE		16	00	11000	11000000	16368		50	Europe/Berlin	2022-08-05
+2892051	Kaulsdorf	Kaulsdorf	Berlin-Kaulsdorf	52.511	13.58	P	PPLX	DE		16	00	11000	11000000	19408		55	Europe/Berlin	2026-12-09
+2892705	Karow	Karow	Berlin-Karow,Karov,Каров	52.60904	13.48117	P	PPLX	DE		16	00	11000	11000000	18817		55	Europe/Berlin	2012-06-09
+2892811	Karlshorst	Karlshorst	Berlin-Karlshorst,Karlskhorst,Карлсхорст,კარლსჰორსტი	52.48419	13.53185	P	PPLX	DE		16	00	11000	11000000	28206		36	Europe/Berlin	2022-08-04
+2894755	Johannisthal	Johannisthal	Berlin-Johannisthal,Jokhannistal',Йоханнисталь	52.44653	13.5066	P	PPLX	DE		16	00	11000	11000000	19960		37	Europe/Berlin	2022-08-05
+2901588	Hohen Neuendorf	Hohen Neuendorf	Goen-Noendorf,Hohen Neuendorf,Hohen Noyendorf,Khoehn-Nojendorf,Khoen Nojendorf,huo heng nuo yi en duo fu,hwhn nwyndwrf,hwyn nwyndwrf,Гоен-Ноєндорф,Хоен Нојендорф,Хоэн-Нойендорф,Հոհեն Նոյենդորֆ,هوهن نویندورف,هوين نويندورف,霍亨诺伊恩多夫	52.67737	13.27887	P	PPLA4	DE		11	00	12065	12065144	21893		51	Europe/Berlin	2026-07-13
+2905904	Hermsdorf	Hermsdorf	Berlin-Hermsdorf	52.61421	13.30587	P	PPLX	DE		16	00	11000	11000000	16726		40	Europe/Berlin	2022-08-04
+2906331	Hennigsdorf	Hennigsdorf	Henigsdorf,Khenigsdorf,Khennigsdorf,Stadt Hennigsdorf,hei ni ge si duo fu,hnynghsdwrf,hnyngzdwrf,Хенигсдорф,Хеннигсдорф,Хеннігсдорф,Հենիգսդորֆ,هنينغسدورف,هنینگزدورف,黑尼格斯多夫	52.63598	13.20419	P	PPL	DE		11	00	12065	12065136	26122		33	Europe/Berlin	2015-09-05
+2906809	Hellersdorf	Hellersdorf	Berlin-Hellersdorf,Hellersdorf,hlrsdwrp,הלרסדורף	52.53319	13.6088	P	PPLX	DE		16	00	11000	11000000	84103		60	Europe/Berlin	2024-04-11
+2907551	Heiligensee	Heiligensee	Berlin-Heiligensee,Kolonie Neu-Heiligensee	52.61449	13.24501	P	PPLX	DE		16	00	11000	11000000	18099		39	Europe/Berlin	2022-08-05
+2909794	Haselhorst	Haselhorst	Berlin-Haselhorst,Haselhorst	52.54409	13.23743	P	PPLX	DE		16	00	11000	11000000	16471		34	Europe/Berlin	2022-08-05
+2911710	Hakenfelde	Hakenfelde	Berlin-Hakenfelde	52.55877	13.20831	P	PPLX	DE		16	00	11000	11000000	31327		37	Europe/Berlin	2022-08-04
+2920789	Gesundbrunnen	Gesundbrunnen	Berlin-Gesundbrunnen,Gezundbrunnen,Гезундбруннен	52.55035	13.39139	P	PPLX	DE		16	00	11000	11000000	93862		53	Europe/Berlin	2022-08-04
+2924302	Frohnau	Frohnau	Berlin-Frohnau	52.63336	13.29024	P	PPLX	DE		16	00	11000	11000000	16689		55	Europe/Berlin	2022-08-04
+2924573	Friedrichshain	Friedrichshain Bezirk	Berlin-Friedrichshain,Fridrikhskhajn,Friedrichshain,Verwaltungsbezirk Friedrichshain,fei te lie si hai yin,prydrykshyyn,Фридрихсхайн,פרידריכסהיין,فریڈرشہائین-کریوزبرگ,腓特烈斯海因	52.51559	13.45482	P	PPLX	DE		16	00	11000	11000000	117829		41	Europe/Berlin	2024-04-11
+2924577	Friedrichshagen	Friedrichshagen	Berlin-Friedrichshagen	52.45052	13.62463	P	PPLX	DE		16	00	11000	11000000	19009		38	Europe/Berlin	2022-08-05
+2924599	Friedrichsfelde	Friedrichsfelde	Berlin-Friedrichsfelde	52.50575	13.50812	P	PPLX	DE		16	00	11000	11000000	55423		39	Europe/Berlin	2022-08-05
+2924770	Friedenau	Friedenau	Berlin-Friedenau,Fridenau,Фриденау	52.47133	13.32813	P	PPLX	DE		16	00	11000	11000000	27998		44	Europe/Berlin	2022-08-04
+2927930	Falkensee	Falkensee	Fal'kenze,Falkensee,Falkenze,fa er ken sai,falknzy,falknzyh,falkynsy,Фалкензе,Фалькензе,Ֆալկենզե,פאלקנזה,فالكنزيه,فالکنزی,فالکینسی,法尔肯塞	52.56261	13.08718	P	PPLA4	DE		11	00	12063	12063080	37468		33	Europe/Berlin	2026-10-22
+2939440	Dahlem	Dahlem	Berlin-Dahlem,Dalem,Далем,דאהלם	52.4581	13.28702	P	PPLX	DE		16	00	11000	11000000	16916		54	Europe/Berlin	2022-08-04
+2940187	Charlottenburg	Charlottenburg	Berlin-Charlottenburg,Charlottenburg,Sharlottenburg,sharlٹnbrg-wlmrzڈwrf,xia luo teng bao,Шарлоттенбург,شارلٹنبرگ-ولمرزڈورف,夏洛滕堡	52.51667	13.28333	P	PPLX	DE		16	00	11000	11000000	129359		46	Europe/Berlin	2024-04-11
+2942122	Buckow	Buckow	Berlin-Buckow	52.42162	13.43613	P	PPLX	DE		16	00	11000	11000000	40146		43	Europe/Berlin	2023-11-16
+2942341	Französisch Buchholz	Franzoesisch Buchholz	Berlin-Buchholz,Berlin-Franzoesisch Buchholz,Berlin-Französisch Buchholz,Buchholz,Francjozish-Bukhkhol'c,Францёзиш-Буххольц	52.60242	13.43019	P	PPLX	DE		16	00	11000	11000000	21449		46	Europe/Berlin	2022-08-05
+2944027	Britz	Britz	Berlin-Britz,beulicheu,bu li ci,布里茨,브리츠	52.44293	13.43388	P	PPLX	DE		16	00	11000	11000000	42846		44	Europe/Berlin	2022-08-05
+2949073	Biesdorf	Biesdorf	Berlin-Biesdorf	52.50906	13.5534	P	PPLX	DE		16	00	11000	11000000	28955		44	Europe/Berlin	2022-08-05
+2950096	Bernau bei Berlin	Bernau bei Berlin	Bernau,Bernau baj Berlin,Bernau kaj Berlin,Bernava pie Berlines,Bernava pie Berlīnes,Bernoa,bai lin fu jin bei er nao,brna bay brlyn,Бернау,Бернау бај Берлин,Бернау кај Берлин,Բերնաու,ברנאו שליד ברלין,برنا بای برلین,柏林附近贝尔瑙	52.67982	13.58708	P	PPL	DE		11	00	12060	12060020	34866		72	Europe/Berlin	2015-09-05
+2950159	Berlin	Berlin	BER,Beirlin,Beirlín,Belin,Berleno,Berlien,Berliin,Berliini,Berlijn,Berlim,Berlin,Berline,Berlini,Berlino,Berlyn,Berlynas,Berlëno,Berlín,Berlîn,Berlīne,Berolino,Berolinum,Birlinu,Bèrlîn,Estat de Berlin,Estat de Berlín,Perlin,bai lin,barlina,beleullin,berlini,berurin,bexrlin,brlyn,perlin,Βερολίνο,Берлин,Берлін,Бэрлін,Բեռլին,Պերլին,בערלין,ברלין,برلين,برلین,بېرلىن,ܒܪܠܝܢ,बर्लिन,বার্লিন,பெர்லின்,เบอร์ลิน,ბერლინი,ベルリン,柏林,베를린	52.52437	13.41053	P	PPLC	DE		16	00	11000	11000000	3426354	74	43	Europe/Berlin	2025-07-22
+2951935	Baumschulenweg	Baumschulenweg	Baumschulenweg,Berlin-Baumschulenweg	52.46583	13.48523	P	PPLX	DE		16	00	11000	11000000	18894		37	Europe/Berlin	2022-08-05
+2953775	Babelsberg	Babelsberg	Babel'sberg,Babelsberg,Neubabelsberg,babelseubeleukeu,baberusuberuku,Бабелсберг,Бабельсберг,バーベルスベルク,바벨스베르크	52.39248	13.10647	P	PPLX	DE		11	00	12054	12054000	25680		34	Europe/Berlin	2026-11-27
+2957185	Altglienicke	Altglienicke	Al'tglinike,Berlin-Altglienicke,altglynyk,Альтглинике,التگلینیک	52.41116	13.5355	P	PPLX	DE		16	00	11000	11000000	29595		45	Europe/Berlin	2022-08-05
+2959441	Adlershof	Adlershof	Adlerskhof,Aldershof,Berlin-Adlershof,adlrshaf,Адлерсхоф,ادلرشاف	52.43548	13.54825	P	PPLX	DE		16	00	11000	11000000	20210		37	Europe/Berlin	2022-08-04
+3337408	Gropiusstadt	Gropiusstadt	Berlin-Gropiusstadt,Gropiusstadt	52.42686	13.46053	P	PPLX	DE		16	00	11000	11000000	37686		40	Europe/Berlin	2023-11-08
+6545288	Charlottenburg-Nord	Charlottenburg-Nord		52.533	13.295	P	PPLX	DE		16	00	11000	11000000	19422		35	Europe/Berlin	2026-09-25
+6545310	Mitte	Mitte	Berlin-Mitte,Mite,Mitte,Митте	52.52003	13.40489	P	PPLX	DE		16	00	11000	11000000	102338		48	Europe/Berlin	2026-09-14
+7290252	Spandau	Spandau	Spandau,Spandava,Špandava,שפנדאו,سپانڈو	52.5511	13.19921	P	PPLX	DE		16	00	11000	11000000	39653		35	Europe/Berlin	2024-04-11
+7290255	Treptow	Treptow	Treptow	52.49376	13.44469	P	PPLX	DE		16	00	11000	11000000	50000		32	Europe/Berlin	2024-04-11
+8334621	Falkenhagener Feld	Falkenhagener Feld	Berlin-Falkenhagener Feld,فالکینہاگینیر فیلڈ	52.55191	13.16802	P	PPLX	DE		16	00	11000	11000000	38667		33	Europe/Berlin	2022-08-04
+8334622	Neu-Hohenschönhausen	Neu-Hohenschoenhausen	Berlin-Neu-Hohenschoenhausen,Berlin-Neu-Hohenschönhausen	52.56681	13.51255	P	PPLX	DE		16	00	11000	11000000	56921		55	Europe/Berlin	2022-08-04
+8334624	Alt-Hohenschönhausen	Alt-Hohenschoenhausen	Berlin-Alt-Hohenschoenhausen,Berlin-Alt-Hohenschönhausen,Wilhelmsberg,alt-shwhynzn,الت-شوهینزن	52.54608	13.5013	P	PPLX	DE		16	00	11000	11000000	50070		55	Europe/Berlin	2022-08-05
+8334625	Fennpfuhl	Fennpfuhl	Berlin-Fennpfuhl	52.52921	13.47267	P	PPLX	DE		16	00	11000	11000000	33751		64	Europe/Berlin	2022-08-05
+12123488	Stern	Stern		52.38342	13.13866	P	PPLX	DE		11	00	12054	12054000	16179		37	Europe/Berlin	2026-11-27
+13526830	Blankenfelde-Mahlow	Blankenfelde-Mahlow		52.33645	13.41316	P	PPLA4	DE		11	00	12072	12072017	29129	43	38	Europe/Berlin	2025-09-26
+3105600	Vilafranca del Penedès	Vilafranca del Penedes	Vil'jafranka-del'-Penedes,Vilafranca Penedes,Vilafranca del Penedes,Vilafranca del Penedès,Vilafranca do Penedes - Vilafranca del Penedes,Vilafranca do Penedés,Villafranca del Panades,Villafranca del Panadés,Вильяфранка-дель-Пенедес	41.34618	1.69713	P	PPLA3	ES		56	B	08305		38425		229	Europe/Madrid	2024-09-05
+3105935	Viladecans	Viladecans	Biladakans,Viladekans,bi la de kan si,fyladykans,Біладаканс,Виладеканс,فيلاديكانس,比拉德坎斯	41.31405	2.01427	P	PPL	ES		56	B	08301		66168		20	Europe/Madrid	2022-12-13
+3108286	Terrassa	Terrassa	Terasa,Terrassa,telasa,terrasa,Τεράσα,Террасса,テッラーサ,테라사	41.56667	2.01667	P	PPL	ES		56	B	08279		218535		302	Europe/Madrid	2021-11-02
+3108877	Sitges	Sitges	Sitges,Sitzhes,Ситжес	41.23506	1.81193	P	PPLA3	ES		56	B	08270		27668		18	Europe/Madrid	2019-10-21
+3109402	Cerdanyola del Vallès	Cerdanyola del Valles	Cerdanyola,Cerdanyola del Valles,Cerdanyola del Vallès	41.49109	2.14079	P	PPL	ES		56	B	08266		58747		88	Europe/Madrid	2010-04-22
+3109442	Sant Vicenç dels Horts	Sant Vicenc dels Horts	Sant Vicenc dels Horts,Sant Vicenç dels Horts	41.39317	2.00689	P	PPLA3	ES		56	B	08263		27901		61	Europe/Madrid	2025-07-28
+3109493	Sants	Sants	Sants	41.37426	2.13826	P	PPLX	ES		56	B	08019	03	40831		45	Europe/Madrid	2025-07-30
+3109546	Sant Just Desvern	Sant Just Desvern	Sant Just Desvern	41.38389	2.06758	P	PPLA3	ES		56	B	08221		15811	109	91	Europe/Madrid	2017-06-28
+3109689	Santa Perpètua de Mogoda	Santa Perpetua de Mogoda	Santa Perpetua de Mogoda,Santa Perpetua de Moguda,Santa Perpètua de Mogoda	41.53333	2.18333	P	PPLA3	ES		56	B	08260		25048		70	Europe/Madrid	2012-03-04
+3109804	Barberà del Vallès	Barbera del Valles	Barbera Del Valles,Barbera del Valles,Barberà del Vallès,Santa Maria de Barbera,Santa María de Barberà	41.5159	2.12457	P	PPL	ES		56	B	08252		31144		144	Europe/Madrid	2018-06-08
+3109981	Santa Coloma de Gramenet	Santa Coloma de Gramenet	Santa Coloma,Santa Coloma de Gramenet,Santa-Koloma-de-Gramanet,Санта-Колома-де-Граманет	41.45152	2.2081	P	PPL	ES		56	B	08245		118821		39	Europe/Madrid	2022-12-13
+3110101	Sant Quirze del Vallès	Sant Quirze del Valles	San Quirico de Tarrasa,San Quírico de Tarrasa,Sant Quirze del Valles,Sant Quirze del Vallès	41.53333	2.08333	P	PPLA3	ES		56	B	08238		18462		178	Europe/Madrid	2012-03-04
+3110143	Sant Pere de Ribes	Sant Pere de Ribes	San Pedro de Ribas,Sant Pere de Ribes	41.26045	1.77391	P	PPL	ES		56	B	08231		28353		50	Europe/Madrid	2022-11-28
+3110516	Vilassar de Mar	Vilassar de Mar	Vilassar de Mar,Vilassar del Mar	41.50507	2.39227	P	PPL	ES		56	B	08219		20764		19	Europe/Madrid	2021-11-07
+3110519	Sant Joan Despí	Sant Joan Despi	Sant Joan Despi,Sant Joan Despí	41.36718	2.0574	P	PPL	ES		56	B	08217		32030		22	Europe/Madrid	2022-11-28
+3110642	Sant Feliu de Llobregat	Sant Feliu de Llobregat	Feliu-de-L'obregat,San Feliu de Llobregat,San Feliú de Llobregat,Sant Feliu,Sant Feliu de Llobregat,Фелиу-де-Льобрегат	41.38333	2.05	P	PPLA3	ES		56	B	08211		42919	81	48	Europe/Madrid	2012-03-04
+3110718	Sant Cugat del Vallès	Sant Cugat del Valles	Sant Cugat,Sant Cugat del Valles,Sant Cugat del Vallès	41.47063	2.08611	P	PPLA3	ES		56	B	08205		79253		121	Europe/Madrid	2015-06-14
+3110834	Sant Boi de Llobregat	Sant Boi de Llobregat	Sant Boi de Llobregat	41.34357	2.03659	P	PPL	ES		56	B	08200		82428		45	Europe/Madrid	2010-07-27
+3110876	Sant Andreu	Sant Andreu	Distrito Sant Andreu,Sant Andreu,Sant Andreu de Palomar,Сант Андреу	41.43541	2.18982	P	PPLX	ES		56	B	08019	09	142598		34	Europe/Madrid	2026-09-14
+3110885	Sant Andreu de la Barca	Sant Andreu de la Barca	San Andres de la Barca,San Andrés de la Barca,Sant Andreu de la Barca	41.44659	1.97187	P	PPL	ES		56	B	08196		26401		61	Europe/Madrid	2022-11-28
+3110921	Sant Adrià de Besòs	Sant Adria de Besos	San Adrian de Besos,San Adrián de Besós,Sant Adria,Sant Adria de Besos,Sant Adrià,Sant Adrià de Besòs,Sant Adrià de Besós,Sant-Adria-da-Bazos,san adryan dy byzws,sang ta de li ya de wei suo si,Сант-Адріа-да-Базос,سان أدريان دي بيزوس,サント・アドリアー・ダ・バゾス,桑塔德里亚德韦索斯	41.43073	2.21855	P	PPL	ES		56	B	08194		36669		17	Europe/Madrid	2022-12-13
+3111199	Sabadell	Sabadell	QSA,Sabadel',Sabadell,Сабадель	41.54329	2.10942	P	PPLA3	ES		56	B	08187		211734		187	Europe/Madrid	2026-09-14
+3111294	Rubí	Rubi	Rubi,Rubí,Руби	41.49226	2.03305	P	PPLA3	ES		56	B	08184		72987		145	Europe/Madrid	2012-03-04
+3111605	Ripollet	Ripollet	Ripol'et,Ripollet,Ripolyet,Ripul'et,li bo lie te,rybwlyt,rypyt,Рипольет,Ріпульєт,Ռիպոլյետ,ريبوليت,ریپیت,里波列特	41.49686	2.15739	P	PPLA3	ES		56	B	08180		38347		79	Europe/Madrid	2025-07-29
+3112866	Premià de Mar	Premia de Mar	Premia de Mar,Premija-de-Mar,Premià de Mar,Премия-де-Мар	41.49206	2.36524	P	PPLA3	ES		56	B	08172		27399		6	Europe/Madrid	2012-03-04
+3113576	Piera	Piera	Piera	41.52232	1.75076	P	PPL	ES		56	B	08161		15362		313	Europe/Madrid	2022-12-13
+3114267	Parets del Vallès	Parets del Valles	Parets del Valles,Parets del Vallès,Sant Esteve de Parets	41.57481	2.23306	P	PPL	ES		56	B	08159		17632		99	Europe/Madrid	2022-11-28
+3115171	Olesa de Montserrat	Olesa de Montserrat	Olesa,Olesa de Montserrat	41.54372	1.89407	P	PPL	ES		56	B	08147		23301		116	Europe/Madrid	2022-11-28
+3116262	Montornès del Vallès	Montornes del Valles	Montornes del Valles,Montornès del Vallès	41.54206	2.26748	P	PPLA3	ES		56	B	08136		15509		100	Europe/Madrid	2015-06-01
+3116527	Montcada i Reixac	Montcada i Reixac	Moncada i Reixac,Montcada,Montcada i Reixac	41.48333	2.18333	P	PPL	ES		56	B	08125		33453		66	Europe/Madrid	2010-04-22
+3116553	Mollet del Vallès	Mollet del Valles	Mollet del Valles,Mollet del Vallès,Mollet del Vallés	41.54026	2.21306	P	PPL	ES		56	B	08124		52484		73	Europe/Madrid	2022-11-28
+3116562	Molins de Rei	Molins de Rei	Molins,Molins de Rei	41.41667	2.01667	P	PPL	ES		56	B	08123		24067		44	Europe/Madrid	2022-11-28
+3117164	Mataró	Mataro	Iluro,Mataro,Mataró,ma ta luo,matalo,mataro,matarw  brshlwnt,Матаро,ماتارو، برشلونة,मातारो,マタロー,马塔罗,마타로	41.54211	2.4445	P	PPLA3	ES		56	B	08121		126988		43	Europe/Madrid	2025-07-25
+3117232	El Masnou	El Masnou	el Masnou	41.47978	2.3188	P	PPL	ES		56	B	08118		23340	27	12	Europe/Madrid	2021-11-03
+3117331	Martorell	Martorell	Martorel',Martorell,Martorelle,Marturel',ma er tuo lei li,martwrl,martwryl,Марторелле,Марторель,Мартурель,مارتورل,مارتوريل,马尔托雷利	41.47402	1.93062	P	PPLA3	ES		56	B	08114		27850		71	Europe/Madrid	2025-07-28
+3119045	La Sagrera	La Sagrera	Barrio La Sagrera	41.42271	2.18589	P	PPLX	ES		56	B	08019	09	28710		41	Europe/Madrid	2025-07-30
+3119123	Sant Pere, Santa Caterina i La Ribera	Sant Pere, Santa Caterina i La Ribera	Barrio la Ribera,Born,borne,el Born,la Ribera	41.3845	2.18152	P	PPLX	ES		56	B	08019	01	22856		22	Europe/Madrid	2017-05-26
+3120619	L'Hospitalet de Llobregat	L'Hospitalet de Llobregat	Hospitalet de Llobregat,Ospitalet-de-L'obregat,l'Hospitalet,l'Hospitalet de Llobregat,Оспиталет-де-Льобрегат	41.35967	2.10028	P	PPL	ES		56	B	08101		257038		18	Europe/Madrid	2023-02-19
+3120637	Horta	Horta	Horta	41.43628	2.15725	P	PPLX	ES		56	B	08019	07	26597		117	Europe/Madrid	2025-07-30
+3121145	Granollers	Granollers	Granollers	41.60797	2.28773	P	PPL	ES		56	B	08096		60981		154	Europe/Madrid	2022-12-13
+3121245	Gràcia	Gracia	Districte de Gracia,Districte de Gràcia,Distrikt Gracia,Distrikt Gràcia,Distrito de Gracia,Gracia,Gracia distritu,Grasija,Gràcia,Gràcia distritu,Vila de Gracia,Vila de Gràcia,en dian qu,Грасия,恩典区	41.40237	2.15641	P	PPLX	ES		56	B	08019	06	121502		76	Europe/Madrid	2026-09-14
+3121519	Gavà	Gava	Gava,Gavà,Гава	41.30605	2.00123	P	PPLA3	ES		56	B	08089		45994		22	Europe/Madrid	2012-03-04
+3122826	Esplugues de Llobregat	Esplugues de Llobregat	Esplugues de Llobregat	41.37732	2.08809	P	PPL	ES		56	B	08077		46355		102	Europe/Madrid	2022-12-13
+3122912	Esparreguera	Esparreguera	Esparreguera	41.53809	1.87025	P	PPLA3	ES		56	B	08076		21855		184	Europe/Madrid	2019-02-22
+3123329	El Prat de Llobregat	El Prat de Llobregat	Al-Prat-da-Ljubragat,Ehl' Prat,Ehl'-Prat-de-L'obregat,El Prat de Llobregat,Prat de LJobregat,Prat de Llobregat,Prat del Llobregat,ai er pu la te de e fu lei jia te,al bart dy ywbryghat,el Prat,el Prat de Llobregat,Ал-Прат-да-Любрагат,Прат де Љобрегат,Эль Прат,Эль-Прат-де-Льобрегат,إل بارت دي يوبريغات,アル・プラ・ダ・リョブレガート,埃尔普拉特德略夫雷加特	41.32784	2.09472	P	PPL	ES		56	B	08169		63418		9	Europe/Madrid	2017-09-22
+3123673	el Raval	el Raval	Barrio el Raval,Raval,The Raval,el Raval	41.38042	2.1686	P	PPLX	ES		56	B	08019	01	45671		21	Europe/Madrid	2025-07-30
+3124569	Cornellà de Llobregat	Cornella de Llobregat	Cornella de Llobregat,Cornellà de Llobregat,Cornellá de Llobregat	41.35	2.08333	P	PPL	ES		56	B	08073		87173		12	Europe/Madrid	2022-12-12
+3124932	el Clot	el Clot	Barrio El Clot,Clot,El Clot	41.40986	2.19053	P	PPLX	ES		56	B	08019	10	26928		18	Europe/Madrid	2025-07-30
+3125897	Castelldefels	Castelldefels	Castelldefels	41.27794	1.97033	P	PPLA3	ES		56	B	08056		66375		14	Europe/Madrid	2025-07-29
+3125915	Castellar del Vallès	Castellar del Valles		41.61667	2.08333	P	PPL	ES		56	B	08051		24036		299	Europe/Madrid	2021-11-08
+3126317	Cardedeu	Cardedeu	Cardedeu	41.63976	2.35739	P	PPL	ES		56	B	08046		16596		199	Europe/Madrid	2022-11-28
+3126534	Canovelles	Canovelles	Canovellas,Canovelles	41.61667	2.28333	P	PPL	ES		56	B	08041		16023		153	Europe/Madrid	2022-11-28
+3127035	Caldes de Montbui	Caldes de Montbui	Caldes de Montbui,Caldes de Montbuy	41.63333	2.16667	P	PPLA3	ES		56	B	08033		16885		232	Europe/Madrid	2012-03-04
+3128757	la Barceloneta	la Barceloneta	Barceloneta,Barrio la Barceloneta,la Barceloneta	41.3799	2.18971	P	PPLX	ES		56	B	08019	01	15212	10	13	Europe/Madrid	2017-05-26
+3128760	Barcelona	Barcelona	BCN,Barcellona,Barcellonn-a,Barcelona,Barcelone,Barcelono,Barceluna,Barcelůna,Barcełona,Barcillona,Barcino,Barkelone,Barseloana,Barselon,Barselona,Barselonae,Barselono,Barseluna,Barseluona,Barselóna,Barslon-a,Barsélona,Bartzellona,Bartzelona,Barzelona,Barçellonn-a,Barċellona,Baselona,Lungsod ng Barcelona,Parcʻhelona,Parselona,ba sa long na,ba sai long na,ba sai luo na,baleusellona,balsaleana,bar se lon a,barasilona,barselona,barsilona,barslwn,barslwna,barsylwna,barsێlۆna,baruserona,brshlwnt,brshlwnہ,brzlwnh,la Ciudad Condal,parcelona,Βαρκελώνη,Барселон,Барселонæ,Барселона,Барселоно,Բարսելոնա,Պարսելոնա,Պարցհելոնա,בארצעלאנע,ברצלונה,بارسلون,بارسلونا,بارسیلونا,بارسێلۆنا,برشلونة,برشلونہ,बार्सिलोना,बार्सेलोना,বার্সেলোনা,ਬਾਰਸੀਲੋਨਾ,பார்செலோனா,ബാഴ്സലോണ,บาร์เซโลนา,ບາກເຊໂລນ,བྷར་སེ་ལོ་ནཱ།,ဘာစီလိုနာမြို့,ბარსელონა,ባርሴሎና,バルセロナ,巴塞罗那,巴塞隆納,巴薩隆拿,바르셀로나	41.38879	2.15899	P	PPLA	ES		56	B	08019		1686208	15	47	Europe/Madrid	2026-05-20
+3129028	Badalona	Badalona	Badalona,ba da lon a,ba da luo na,badallona,badalona,badalwna,badarona,Μπαδαλόνα,Бадалона,Բադալոնա,بادالونا,बाडालोना,บาดาโลนา,ბადალონა,バダロナ,巴达洛纳,바달로나	41.45004	2.24741	P	PPLA3	ES		56	B	08015		217741		16	Europe/Madrid	2025-07-25
+3129661	Arenys de Mar	Arenys de Mar	Aren's-de-Mar,Aren'sh-da-Mar,Arenis de Mar,Arenys de Mar,aleniseudemaleu,arnys d mar,arynys dy mar,bin hai a lei ni si,Ареньс-де-Мар,Ареньш-да-Мар,Արենիս դե Մար,آرنیس د مار,أرينيس دي مار,滨海阿雷尼斯,아레니스데마르	41.5819	2.54936	P	PPL	ES		56	B	08006		15307		25	Europe/Madrid	2016-10-13
+6252065	Nou Barris	Nou Barris	Distrikt Nou Barris,Distrito Nou Barris,Distrito de Nou Barris,Nou Barris,Nou Barris distritu,Ноу Баррис	41.44163	2.17727	P	PPLX	ES		56	B	08019	08	166310	85	85	Europe/Madrid	2026-09-14
+6544100	Eixample	Eixample	Ashjampla,Districte de lEixample,Distrikt Ensanche,Distrito Eixample,Distrito del Ensanche,Ehshample,Eixample,Eixample de Barcelona,Eixample distritu,Esample,L'Eixample,ashanpura,kuo zhan qu,Εσάμπλε,Ашямпла,Эшампле,אישמפלה,アシャンプラ,扩展区	41.38896	2.16179	P	PPLX	ES		56	B	08019	02	266477		44	Europe/Madrid	2018-11-13
+6544101	Les Corts	Les Corts	Distrito Les Corts,Les Corts	41.38712	2.13007	P	PPLX	ES		56	B	08019	04	82270		73	Europe/Madrid	2017-05-26
+6544102	Sarrià-Sant Gervasi	Sarria-Sant Gervasi	Distrito Sarria-Sant Gervasi,Distrito Sarrià-Sant Gervasi,Sarria,Sarria-Sant Gervasi,Sarria-Sant-Zhervasi,Sarrià,Sarrià-Sant Gervasi,sant gervasi,Сарриа-Сант-Жерваси	41.40104	2.1394	P	PPLX	ES		56	B	08019	05	147912		124	Europe/Madrid	2026-09-14
+6544103	Horta-Guinardó	Horta-Guinardo	Distrikt Horta-Guinardo,Distrikt Horta-Guinardó,Distrito Horta-Guinardo,Distrito Horta-Guinardó,Distrito de Horta-Guinardo,Distrito de Horta-Guinardó,Horta-Guinardo,Horta-Guinardo distritu,Horta-Guinardó,Horta-Guinardó distritu,Khorta-Ginardo,Хорта-Гинардо	41.41849	2.1677	P	PPLX	ES		56	B	08019	07	168092		166	Europe/Madrid	2026-09-14
+6544104	Sants-Montjuïc	Sants-Montjuic	District de Sants-Montjuic,District de Sants-Montjuïc,Distrikt Sants-Montjuic,Distrikt Sants-Montjuïc,Distrito Sants-Montjuic,Distrito Sants-Montjuïc,Distrito de Sants-Montjuic,Distrito de Sants-Montjuïc,Sants-Montjuic,Sants-Montjuic distritu,Sants-Montjuïc,Sants-Montjuïc distritu,Sants-Montjuїc,Sants-Montzhuik,sheng tu-meng te hui qi,Сантс-Монтжуик,サンツ・ムンジュイック,圣徒-蒙特惠奇	41.37263	2.1546	P	PPLX	ES		56	B	08019	03	183120		44	Europe/Madrid	2026-09-14
+6544105	Sant Martí	Sant Marti	Districte de Sant Marti,Districte de Sant Martí,Distrikt Sant Marti,Distrikt Sant Martí,Distrito de Sant Marti,Distrito de Sant Martí,Sant Marti,Sant Marti distritu,Sant Martí,Sant Martí distritu	41.41814	2.19933	P	PPLQ	ES		56	B	08019	10	235719		21	Europe/Madrid	2020-01-18
+6544106	Ciutat Vella	Ciutat Vella	Ciutat Vella,Ciutat Vella de Barcelona,Distrikt Ciutat Vella,Distrito Ciutat Vella,Distrito de Ciutat Vella,Staryj gorod,Vieille ville de Barcelone,jiu cheng qu,Старый город,シウタ・ベリャ,旧城区	41.38022	2.17319	P	PPLX	ES		56	B	08019	01	102347		28	Europe/Madrid	2017-05-26
+6544577	Barri Gòtic	Barri Gotic	Barri Gotic,Barri Gòtic,Barrio Gotico,Barrio Gotico de Barcelona,Barrio Gótico,Barrio Gótico de Barcelona,El Gotic,El Gòtic,Gothic Quarter,Gotic,Goticheskij kvartal,Gotichnij kvartal,Gotico,Gòtic,Gótico,Quartier gothique,ge te qu,goshikku,gothische Viertel,gwtyk kwartr barslwn,Готический квартал,Готичний квартал,הרובע הגותי,گوتیک کوآرتر بارسلون,ゴシック,哥特区	41.38364	2.17628	P	PPLX	ES		56	B	08019	01	24460		29	Europe/Madrid	2025-07-30
+6545103	Poble Sec	Poble Sec		41.37452	2.16326	P	PPLX	ES		56	B	08019	03	40906		31	Europe/Madrid	2017-05-26
+6545104	Hostafrancs	Hostafrancs		41.37694	2.14306	P	PPLX	ES		56	B	08019	03	15954		38	Europe/Madrid	2017-05-26
+6545105	La Bordeta	La Bordeta		41.369	2.137	P	PPLX	ES		56	B	08019	03	18505		50	Europe/Madrid	2026-09-22
+6545107	La Bonanova	La Bonanova	Bonanova	41.40585	2.13243	P	PPLX	ES		56	B	08019	05	25761		133	Europe/Madrid	2025-07-30
+6545108	Las Tres Torres	Las Tres Torres		41.39989	2.12931	P	PPLX	ES		56	B	08019	05	16532		113	Europe/Madrid	2017-05-26
+6545114	el Poblenou	el Poblenou		41.40392	2.20413	P	PPLX	ES		56	B	08019	10	34151		13	Europe/Madrid	2025-07-30
+6545261	El Carmel	El Carmel	El Carmelo	41.41758	2.15914	P	PPLX	ES		56	B	08019	07	31377		196	Europe/Madrid	2025-07-30
+6690784	Fort Pienc	Fort Pienc		41.39458	2.17946	P	PPLX	ES		56	B	08019	02	31693		30	Europe/Madrid	2025-07-30
+6690786	Dreta de l'Eixample	Dreta de l'Eixample		41.39606	2.16688	P	PPLX	ES		56	B	08019	02	43715		48	Europe/Madrid	2025-07-30
+6690791	Vallcarca	Vallcarca	Vallcarca,Vallcarca i els Penitents	41.41209	2.14394	P	PPLX	ES		56	B	08019	06	15571		120	Europe/Madrid	2017-05-26
+6690794	Sagrada Família	Sagrada Familia		41.40408	2.17332	P	PPLX	ES		56	B	08019	02	51623		50	Europe/Madrid	2017-05-26
+6690839	Sant Martí de Provençals	Sant Marti de Provencals	Provencals,Provençals	41.4202	2.19632	P	PPLX	ES		56	B	08019	10	26169		11	Europe/Madrid	2025-07-30
+6943537	Llefià	Llefia		41.43806	2.2195	P	PPL	ES		56	B	08015		43827		23	Europe/Madrid	2011-09-11
+11549772	Sarrià	Sarria		41.40269	2.1162	P	PPLX	ES		56	B	08019	05	24819		153	Europe/Madrid	2017-05-24
+11549773	l'Antiga Esquerra de l'Eixample	l'Antiga Esquerra de l'Eixample		41.38939	2.15517	P	PPLX	ES		56	B	08019	02	41872		48	Europe/Madrid	2025-07-30
+11549774	el Baix Guinardó	el Baix Guinardo		41.41175	2.16784	P	PPLX	ES		56	B	08019	07	25563		96	Europe/Madrid	2025-07-30
+11549776	la Prosperitat	la Prosperitat		41.44269	2.182	P	PPLX	ES		56	B	08019	08	26166		69	Europe/Madrid	2025-07-30
+11549777	el Putxet i el Farró	el Putxet i el Farro		41.40693	2.14392	P	PPLX	ES		56	B	08019	05	29278		111	Europe/Madrid	2017-05-24
+11549778	Provenals del Poblenou	Provenals del Poblenou		41.41109	2.2026	P	PPLX	ES		56	B	08019	10	20306		13	Europe/Madrid	2017-05-24
+11549779	Sant Antoni	Sant Antoni		41.37857	2.15937	P	PPLX	ES		56	B	08019	02	38182		35	Europe/Madrid	2025-07-30
+11549783	la Vila de Gràcia	la Vila de Gracia		41.40315	2.15687	P	PPLX	ES		56	B	08019	06	50928		75	Europe/Madrid	2017-05-24
+11549784	la Nova Esquerra de l'Eixample	la Nova Esquerra de l'Eixample		41.38309	2.149	P	PPLX	ES		56	B	08019	02	57676		45	Europe/Madrid	2025-07-30
+11549785	Porta	Porta	Porta,Порта	41.4349	2.17883	P	PPLX	ES		56	B	08019	08	24604		54	Europe/Madrid	2026-09-02
+11549787	Sants - Badal	Sants - Badal		41.37471	2.12775	P	PPLX	ES		56	B	08019	03	24344		41	Europe/Madrid	2017-05-24
+11549788	la Maternitat i Sant Ramon	la Maternitat i Sant Ramon		41.38125	2.11744	P	PPLX	ES		56	B	08019	04	24058		56	Europe/Madrid	2017-05-24
+11549789	Sant Gervasi - Galvany	Sant Gervasi - Galvany		41.3975	2.14301	P	PPLX	ES		56	B	08019	05	47043		85	Europe/Madrid	2017-05-24
+11549791	el Camp d'en Grassot i Gràcia Nova	el Camp d'en Grassot i Gracia Nova		41.40634	2.16503	P	PPLX	ES		56	B	08019	06	34356		73	Europe/Madrid	2017-05-24
+11549793	la Marina de Port	la Marina de Port		41.36	2.13986	P	PPLX	ES		56	B	08019	03	30397		20	Europe/Madrid	2025-07-30
+11549794	Vilapicina i la Torre Llobeta	Vilapicina i la Torre Llobeta		41.42861	2.1741	P	PPLX	ES		56	B	08019	08	25522		66	Europe/Madrid	2025-07-30
+11549795	el Camp de l'Arpa del Clot	el Camp de l'Arpa del Clot		41.41204	2.18247	P	PPLX	ES		56	B	08019	10	38343		44	Europe/Madrid	2025-07-30
+11549805	Navas	Navas	Navas,Навас	41.41803	2.18596	P	PPLX	ES		56	B	08019	09	22059		42	Europe/Madrid	2026-09-02
+11549806	la Guineueta	la Guineueta		41.43884	2.16893	P	PPLX	ES		56	B	08019	08	15147		95	Europe/Madrid	2017-05-24
+11549807	les Roquetes	les Roquetes		41.44809	2.17519	P	PPLX	ES		56	B	08019	08	15633		146	Europe/Madrid	2017-05-24
+11549811	la Verneda i la Pau	la Verneda i la Pau		41.42399	2.20304	P	PPLX	ES		56	B	08019	10	29250		26	Europe/Madrid	2025-07-30
+11549813	el Turó de la Peira	el Turo de la Peira		41.43232	2.16895	P	PPLX	ES		56	B	08019	08	15554		94	Europe/Madrid	2017-05-24
+11549814	el Besòs i el Maresme	el Besos i el Maresme		41.41309	2.21736	P	PPLX	ES		56	B	08019	10	23254		10	Europe/Madrid	2017-05-24
+11549815	el Guinardó	el Guinardo		41.41885	2.17364	P	PPLX	ES		56	B	08019	07	36176		102	Europe/Madrid	2025-07-30
+11549820	Barri de Sant Andreu	Barri de Sant Andreu		41.43693	2.19022	P	PPLX	ES		56	B	08019	09	56818		38	Europe/Madrid	2017-05-24
+11549821	Barri de les Corts	Barri de les Corts		41.38697	2.13472	P	PPLX	ES		56	B	08019	04	46412		68	Europe/Madrid	2017-05-24
+2968254	Villeurbanne	Villeurbanne	Vijjorban,Vijorban,Vilerban,Vilerbana,Vilerbanas,Vilerbāna,Viljurban,Villerbann,Villeurbanne,billoeleuban,fylwrban,vilerbani,vuiruruban'nu,wei lei ban,wei lei he peng na,wywrbn,Вийёрбан,Вилербан,Вилюрбан,Віллербанн,Віёрбан,וילרבאן,فيلوربان,ولےاربین,ویوربن,ვილერბანი,ヴィルールバンヌ,维勒班,维嘞合朋纳,빌뢰르반	45.76601	4.8795	P	PPL	FR		84	69	691	69266	131445		177	Europe/Paris	2019-09-05
+2969284	Vienne	Vienne	V'enn,VYN,Viana,Viena,Viena del Delfinat,Vienne,Vienne-la-Patriote,Vièna,XVI,Вьенн	45.52569	4.87484	P	PPLA3	FR		84	38	383	38544	32293		175	Europe/Paris	2019-04-10
+2970072	Vénissieux	Venissieux	Venis'e,Venis'jo,Venisje,Venissieux,Venissioex,Vènissiœx,Vénissieux,benisioe,vuenishu,wei ni xi e,wnysyw,Венисье,Венисьё,Венисје,Венісьє,ونیسیو,ヴェニシュー,維尼西厄,베니시외	45.69706	4.88593	P	PPL	FR		84	69	691	69259	57584		194	Europe/Paris	2019-06-05
+2970456	Vaulx-en-Velin	Vaulx-en-Velin	Vaulx,Vaulx-en-Velin,Vo-an-Velen,Vol an Velen,boangbellaeng,vuo=an=vuran,ww an wwln,Во-ан-Велен,Вол ан Велен,وو آن وولن,ヴォー＝アン＝ヴラン,보앙벨랭	45.78693	4.9251	P	PPL	FR		84	69	691	69256	37489		175	Europe/Paris	2019-06-05
+2973317	Tassin-la-Demi-Lune	Tassin-la-Demi-Lune	Tassen-la-Demi-Ljun,Tassin,Tassin la Demi Lena,Tassin-la-Demi-Lune,Tassin-la-Lune,Tassin-la-Lûne,Тассен-ла-Демі-Люн	45.75499	4.78812	P	PPL	FR		84	69	691	69123	16920		262	Europe/Paris	2016-02-18
+2977356	Saint-Priest	Saint-Priest	Beau-Priest,Saint-Priest,Zele-Patriote,Zélé-Patriote	45.69651	4.94385	P	PPL	FR		84	69	691	69290	41641		226	Europe/Paris	2019-06-05
+2979985	Saint-Genis-Laval	Saint-Genis-Laval	Genis-le-Patriote,Saint Genis,Saint-Genis-Laval,Sen Zheni Laval,Sen-Zheni-Laval',St. Genis Laval,Сен Жени Лавал,Сен-Жени-Лаваль,Сен-Жені-Лаваль,سینٹ-گینس-لاول	45.69542	4.79316	P	PPL	FR		84	69	691	69204	20883		240	Europe/Paris	2019-06-05
+2980097	Saint-Fons	Saint-Fons	Saint-Fons,Sen-Fon,sheng-feng,Сен-Фон,سینٹ-فونس,生-丰	45.70875	4.85325	P	PPL	FR		84	69	691	69199	16053		175	Europe/Paris	2026-08-30
+2980291	Saint-Étienne	Saint-Etienne	Armes-Ville,Canton-d'Armes,Commune-d'Armes,EBU,Libre-Ville,Lungsod ng Saint-Etienne,Lungsod ng Saint-Étienne,Saint-Etien,Saint-Etienne,Saint-Étienne,Sainte,Sainté,Sanctus Stephanus de Furano,Sankta-Etjeno,Sankta-Stefano,Sant Esteve,Sant Estève,Sant-Etieve,Sant-Etiève,Sent Etien,Sent Etjen,Sent Etjenas,Sent-Ehc'en,Sent-Eht'en,Sent-Et'en,Sent-Etyen,Sentetjena,Sentetjēna,St Etienne,St Étienne,saengtetien,san=techien'nu,san=tetien'nu,sant atyan,senta-etyena,sheng ai di an,sn-atyn,snt atyn,Σαιντ-Ετιέν,Сент Етиен,Сент Етјен,Сент-Етьєн,Сент-Этьен,Сент-Эцьен,Սենտ Էտիեն,סנט אטיין,سانت إتيان,ساں اتین,سن-اتین,سنت اتین,سینٹ-ایٹیینے,सेंत-एत्येन,แซ็งเตเตียน,სენტ-ეტიენი,サン＝テチエンヌ,サン＝テティエンヌ,圣艾蒂安,생테티엔	45.43389	4.39	P	PPLA2	FR		84	42	423	42218	176280		529	Europe/Paris	2021-08-08
+2980586	Sainte-Foy-lès-Lyon	Sainte-Foy-les-Lyon	Beauvais-l'Isle-Barbe,Bonnefey,Canton-Chalier,Canton-Egalite,Canton-Egalité,Canton-de-Marat,Canton-de-la-Convention,Canton-de-la-Federation,Canton-de-la-Fédération,Canton-de-la-Liberte,Canton-de-la-Liberté,Canton-de-la-Montagne,Canton-de-la-Raison,Canton-le-Peletier,Canton-sans-Culotte,Commune-Affranchie,Commune-Chalier,Mont-Chalier,Quartier-de-la-Montagne,Saint-Foy,Sainte-Foy,Sainte-Foy-les-Lyon,Sainte-Foy-lez-Lyon,Sainte-Foy-lès-Lyon,Sent Foa le Lion,Sent-Fua-le-Lion,saengteupualeliong,santo=fowa=re=riyon,snt fwa llywn,Сент Фоа ле Лион,Сент-Фуа-ле-Лион,Сент-Фуа-ле-Ліон,سنت فوآ للیون,سین-فوے-لیس-لیوں,サント＝フォワ＝レ＝リヨン,생트푸아레리옹	45.73375	4.80259	P	PPL	FR		84	69	691	69202	21893		296	Europe/Paris	2020-06-10
+2983536	Rillieux-la-Pape	Rillieux-la-Pape	Rije le Pap,Rije-la-Pap,Rilliehuks-la-Pap,lillioelapapeu,riryu=ra=papu,ryw lpp,Риллиэукс-ла-Пап,Рије ле Пап,Рійє-ла-Пап,ریو لپپ,リリュー＝ラ＝パプ,릴리외라파프	45.81667	4.9	P	PPL	FR		84	69	691	69286	28076		287	Europe/Paris	2016-02-18
+2988507	Paris	Paris	Baariis,Bahliz,Baris,Bariz,Lungsod ng Paris,Lutece,Lutetia,Lutetia Parisorum,Lutèce,PAR,Pa-ri,Paarys,Palika,Paname,Pantruche,Paraeis,Paras,Pari,Paries,Parigge,Pariggi,Parighji,Parigi,Pariis,Pariisi,Pariizu,Pariižu,Parij,Parijs,Paris,Parisi,Parixe,Pariz,Parize,Parizh,Parizh osh,Parizh',Parizo,Parizs,Pariž,Parys,Paryz,Paryzh,Paryzius,Paryż,Paryžius,Paräis,París,Paríž,Parîs,Parĩ,Parī,Parīze,Paříž,Páras,Párizs,Pʻariz,Ville-Lumiere,Ville-Lumière,ba li,barys,pairisa,pali,pari,paris,parys,paryzh,perisa,pryz,pyaris,pyarisa,pyrs,Παρίσι,Париж,Париж ош,Парижь,Париз,Парис,Парыж,Паріж,Բարիզ,Փարիզ,פאריז,פריז,باريس,پارىژ,پاريس,پاریس,پیرس,ܦܐܪܝܣ,पॅरिस,पेरिस,पैरिस,প্যারিস,ਪੈਰਿਸ,પૅરિસ,பாரிஸ்,పారిస్,ಪ್ಯಾರಿಸ್,പാരിസ്,ปารีส,ཕ་རི།,ပါရီမြို့,პარიზი,ፓሪስ,ប៉ារីស,パリ,巴黎,파리	48.85341	2.3488	P	PPLC	FR		11	75	751	75056	2138551		42	Europe/Paris	2026-02-23
+2988998	Oullins	Oullins	Oullins,Ulen,Ullen,awln,awlynz,ullaeng,uran,Улен,Уллен,أولينز,اولن,ウラン,울랭	45.71404	4.80755	P	PPL	FR		84	69	691	69149	25592		190	Europe/Paris	2019-06-05
+2994048	Meyzieu	Meyzieu	Mejz'e,Meyzieu,Meyzieux,Mezje,meijioe,meiju,mzyw,Мезје,Мейзьє,مزیو,メイジュー,메이지외	45.76637	5.00277	P	PPL	FR		84	69	691	69282	28929		203	Europe/Paris	2024-05-15
+2996944	Lyon	Lyon	LYS,Leon do Roine,León do Roine,Lijon,Lio,Lion,Liona,Lionas,Lione,Lioni,Liono,Liun,Liyon,Lió,Lión,Lugdunum,Lyon,Lyons,li ang,li yng,li'om,li'ona,lion,liong,lioni,liyon,lyom,lywn,riyon,Λυών,Лион,Ліон,Ліён,Լիոն,ליאן,ליון,ليون,لیون,لیۆن,ल्यों,ਲਿਓਂ,ଲିଓନ,லியோன்,ลียง,ལི་ཡོང་།,လီယွန်းမြို့,ლიონი,ልዮን,リヨン,里昂,리옹	45.74906	4.84789	P	PPLA	FR		84	69	691	69123	520774		173	Europe/Paris	2025-12-09
+3005866	Laval	Laval	LVA,Laval,Laval',Лаваль	48.07247	-0.77019	P	PPLA2	FR		52	53	532	53130	50489		54	Europe/Paris	2023-04-28
+3014728	Grenoble	Grenoble	GNO,Gratianopolis,Grehnobl',Grelibre,Grenobel,Grenobl,Grenobl',Grenoble,Grenoblis,Grenoblo,Grenobul,Grenòble,Nkrenompl,Qroenobl,Qrönobl,ge lei nuo bu er,geuleunobeul,ghrwnwbl,granobala,grenobala,grenobla,grenobli,grnwbl,grwnwbl,grynwbl,gurunoburu,kiranopil,Γκρενόμπλ,Грeнобль,Гренобл,Гренобль,Гренобъл,Грэнобль,Գրենոբլ,גרנובל,גרענאבלע,غرونوبل,گرونوبل,گرینوبل,ग्रेनोबल,ग्रेनोब्ल,গ্রনোবল,கிரனோபிள்,გრენობლი,グルノーブル,格勒诺布尔,그르노블	45.17869	5.71479	P	PPLA2	FR		84	38	381	38185	158552	218	225	Europe/Paris	2024-11-09
+3015902	Givors	Givors	Givors,Zhivor,ghyfwrz,ji hua he,zhywwr,Живор,غيفورز,ژیوور,疾画合	45.59063	4.76878	P	PPL	FR		84	69	691	69091	18198		160	Europe/Paris	2019-06-05
+3020392	Écully	Ecully	Ecully,Écully	45.77437	4.77758	P	PPL	FR		84	69	691	69081	19437		245	Europe/Paris	2019-06-05
+3021662	Décines-Charpieu	Decines-Charpieu	Decines,Decines-Charpieu,Desen Sharpje,Desin-Sharpe,Décines,Décines-Charpieu,deshinu=sharupyu,desinsyaleupioe,dsyn sharpyw,dysyn-sharbyw,Десен Шарпје,Десін-Шарпє,دسین شارپیو,ديسين-شاربيو,デシーヌ＝シャルピュー,데신샤르피외	45.76873	4.95883	P	PPL	FR		84	69	691	69275	24674		189	Europe/Paris	2019-06-05
+3024635	Clermont-Ferrand	Clermont-Ferrand	Augustonemetum,CFE,Clarmont,Clarmont dAlvernia,Clarmont dAlvèrnia,Clarmont-Ferrand,Clermont,Clermont-Ferrand,Cllarmont-Ferrand,Cllârmont-Fèrrand,Klermon Feran,Klermon-Feran,Klermon-Ferran,Klermonas-Feranas,Klermonferana,Klermonferāna,ke lai meng fei lang,keulleleumongpelang,kleramam feram,kleramam-pheram,klrmwn fran,klrmwn-fran,klymwn-fyrand,klyrmwn fyran,kurerumon=feran,Κλερμόν-Φεράν,Клермон Феран,Клермон-Феран,Клермон-Ферран,Կլերմոն Ֆերան,קלרמון-פראן,كليرمون فيران,کلرمون فران,کلرمون-فران,کلیمون-فیراند,क्लेरमाँ फ़ेराँ,क्लेरमाँ-फेराँ,แกลร์มง-แฟร็อง,კლერმონ-ფერანი,クレルモン＝フェラン,克莱蒙费朗,클레르몽페랑	45.77969	3.08682	P	PPLA2	FR		84	63	632	63113	147865		406	Europe/Paris	2022-08-31
+3029096	Caluire-et-Cuire	Caluire-et-Cuire	Caluire,Caluire et Cuire,Caluire-et-Cuire,Kalir e Kir,Kaljuir-e-Kjuir,Scevola,Scévola,kallileuekileu,karyuiru=e=kyuiru,klwyyr akwyyr,Калир е Кир,Калюїр-е-Кюїр,کلوئیر اکوئیر,カリュイール＝エ＝キュイール,칼리르에키르	45.79462	4.8464	P	PPL	FR		84	69	691	69034	42763		263	Europe/Paris	2019-06-05
+3029931	Bron	Bron	Bron,beulong,brwn,buron,Брон,برون,ブロン,브롱	45.73865	4.91303	P	PPL	FR		84	69	691	69029	37825		205	Europe/Paris	2019-06-05
+6543968	Lyon 02	Lyon 02	2eme,2ème,Lyon 2,Lyon 2e,Lyon 2eme,Lyon 2ème	45.75423	4.83089	P	PPLX	FR		84	69	691	69123	31303		180	Europe/Paris	2026-05-08
+6543969	Lyon 03	Lyon 03	3eme,3ème,Lyon 3,Lyon 3e,Lyon 3eme,Lyon 3ème	45.76124	4.85184	P	PPLX	FR		84	69	691	69123	102725		171	Europe/Paris	2026-05-08
+6543970	Lyon 04	Lyon 04	Lyon 4,Lyon 4e,Lyon 4eme,Lyon 4ème	45.77507	4.82712	P	PPLX	FR		84	69	691	69123	36064		259	Europe/Paris	2026-05-08
+6543971	Lyon 05	Lyon 05	5eme,5ème,Lyon 5,Lyon 5e,Lyon 5eme,Lyon 5ème	45.76106	4.82677	P	PPLX	FR		84	69	691	69123	49664		179	Europe/Paris	2026-05-08
+6543972	Lyon 06	Lyon 06	6eme,6ème,Lyon 6,Lyon 6e,Lyon 6eme,Lyon 6ème	45.76788	4.85064	P	PPLX	FR		84	69	691	69123	52862		173	Europe/Paris	2026-05-08
+6543973	Lyon 07	Lyon 07	Lyon 7,Lyon 7e,Lyon 7eme,Lyon 7ème	45.74525	4.84197	P	PPLX	FR		84	69	691	69123	82573		170	Europe/Paris	2026-05-08
+6543974	Lyon 08	Lyon 08	8eme,8ème,Lyon 8,Lyon 8e,Lyon 8eme,Lyon 8ème	45.73626	4.86866	P	PPLX	FR		84	69	691	69123	86154		178	Europe/Paris	2026-05-08
+6543975	Lyon 09	Lyon 09	9eme,9ème,Lyon 9,Lyon 9e,Lyon 9eme,Lyon 9ème	45.77255	4.80326	P	PPLX	FR		84	69	691	69123	51983		173	Europe/Paris	2026-05-08
+6949674	Lyon 01	Lyon 01	Lyon 1,Lyon 1er	45.76758	4.8345	P	PPLX	FR		84	69	691	69123	29641		180	Europe/Paris	2026-05-08
+2633883	Wilmslow	Wilmslow	Vilmslo	53.32803	-2.23148	P	PPL	GB		ENG	Z7	00EQ004		25725		79	Europe/London	2026-04-06
+2633948	Wigan	Wigan	Uigan,Uigun,Vigan,Viganas,Wigan,XWI,la uigyn,uigan,wei gan,wei gen,wigeon,wygan,Виган,Віган,Уиган,Уигън,ویگان,ウィガン,威根,维甘,위건	53.54296	-2.63706	P	PPLA2	GB		ENG	P7			175405		32	Europe/London	2017-06-12
+2634103	Whitefield	Whitefield	Whitefield	53.55	-2.3	P	PPL	GB		ENG	C1			23545		124	Europe/London	2013-08-05
+2634387	Westhoughton	Westhoughton	Westhoughton,wsthwtwn,وستهوتون	53.54899	-2.52464	P	PPL	GB		ENG	B1	00BL003		26260		107	Europe/London	2017-06-12
+2634739	Warrington	Warrington	Uorrington,Varingtono,Vorington,Warrington,waryngtwn,wo ling dun,wolingteon,Ворингтон,Уоррингтон,وارینگتون,沃灵顿,워링턴	53.39254	-2.58024	P	PPLA2	GB		ENG	P2			172330		15	Europe/London	2023-02-25
+2634887	Walkden	Walkden	Walkden	53.51667	-2.4	P	PPL	GB		ENG	L5			35616		68	Europe/London	2026-04-06
+2635062	Urmston	Urmston	Urmston	53.44852	-2.35419	P	PPL	GB		ENG	O6	00BU001		41731		26	Europe/London	2026-04-06
+2635281	Tyldesley	Tyldesley		53.51393	-2.46754	P	PPL	GB		ENG	P7			35932		58	Europe/London	2023-10-16
+2636373	Swinton	Swinton	Swinton,si wen dun,斯温顿,斯溫頓	53.5	-2.35	P	PPL	GB		ENG	L5			22931		46	Europe/London	2026-04-09
+2636663	Stretford	Stretford	Stretford,strtfwrd,strtpwrd,Стретфорд,סטרטפורד,سترتفورد	53.45	-2.31667	P	PPLA2	GB		ENG	O6			41953		27	Europe/London	2010-10-16
+2636882	Stockport	Stockport	Stockport,Stokpart,Stokport,Stokportas,Stokporto,XVA,seutogpoteu,si tuo ke bo te,st xk phxrt,stwkbwrt,sutokkupoto,Стокпарт,Стокпорт,Ստոկպորտ,استاک‌پورت,ستوكبورت,สต็อกพอร์ต,ストックポート,斯托克波特,스톡포트	53.40979	-2.15761	P	PPLA2	GB		ENG	N2			139052		59	Europe/London	2021-07-25
+2637106	Stalybridge	Stalybridge	Stalibridzh,Stalybridge,Сталибридж,استالی‌بریج	53.48414	-2.05908	P	PPL	GB		ENG	O1	00BT001		26830		114	Europe/London	2026-04-10
+2638077	Sheffield	Sheffield	DSA,Seffild,Sefild,Sefilda,Sefildas,Sefildo,Sefilnt,Sheffield,Sheffild,Shefild,Shehfild,chef fi ld,sefilda,sephild,sephilda,shefirudo,shepildi,shfyld,shyfyld,spyld,syepildeu,xie fei er de,Ŝefildo,Şeffild,Šefildas,Šefīlda,Σέφιλντ,Шефилд,Шеффилд,Шеффілд,Шэфілд,Շեֆիլդ,שעפילד,שפילד,شفيلد,شفیلد,شيفيلد,شیفیلڈ,شێفیڵد,शेफ़ील्ड,शेफील्ड,షెఫీల్డ్,เชฟฟีลด์,შეფილდი,シェフィールド,谢菲尔德,셰필드	53.38297	-1.4659	P	PPLA2	GB		ENG	L9			556500		75	Europe/London	2025-06-26
+2638671	Salford	Salford	Salford,Salfordas,Solfard,Solford,salfwrd,sarufodo,solpeodeu,suo er fu de,Солфард,Солфорд,سالفورد,サルフォード,索爾福德,솔퍼드	53.48771	-2.29042	P	PPLA2	GB		ENG	L5			129794		44	Europe/London	2023-02-26
+2638678	Sale	Sale	Sale i Stor-Manchester,Sejl,sai er,seil,syl  mnchstr bzrg,Сейл,Сејл,سیل، منچستر بزرگ,塞爾,세일	53.42519	-2.32443	P	PPL	GB		ENG	O6	00BU001		62550		30	Europe/London	2026-04-06
+2638879	Saddleworth	Saddleworth	Saddleworth	53.54846	-2.00455	P	PPL	GB		ENG	K1	00BP001		25441		171	Europe/London	2025-03-31
+2639015	Royton	Royton		53.56507	-2.12267	P	PPL	GB		ENG	K1	00BP002		22848		160	Europe/London	2011-03-03
+2639272	Rochdale	Rochdale	Recedham,Rocdeilis,Rochdale,Rochdejl,Ročdeilis,lochideil,luo qi dai er,rotchideru,rwchdyl,Рочдейл,Рочдејл,راچڈیل,روچدیل,ロッチデール,羅奇代爾,로치데일	53.61766	-2.1552	P	PPLA2	GB		ENG	L2			97550		127	Europe/London	2023-10-16
+2639586	Rawtenstall	Rawtenstall	Rawtenstall,rawtnstal,راوتنستال	53.70076	-2.28442	P	PPL	GB		ENG	H2	30UM		23000		171	Europe/London	2026-04-08
+2639668	Ramsbottom	Ramsbottom		53.64789	-2.31683	P	PPL	GB		ENG	C1			17067		133	Europe/London	2026-04-08
+2639897	Prestwich	Prestwich	Prestwich	53.53333	-2.28333	P	PPL	GB		ENG	C1			31500		97	Europe/London	2026-04-06
+2641022	Oldham	Oldham	Oldam,Oldamas,Oldem,Oldema,Oldham,Oldum,Olntam,ao er de mu,awldham,oldeom,orudamu,xo ldam,Όλνταμ,Олдам,Олдем,Олдъм,Օլդեմ,אולדהאם,أولدهام,اولدهام,โอลดัม,オールダム,奧爾德姆,올덤	53.54051	-2.1183	P	PPLA2	GB		ENG	K1			237110		204	Europe/London	2023-02-25
+2641546	Newton-le-Willows	Newton-le-Willows	Newton-le-Willows,nywtwn-lh-wylwwz,نیوتون-له-ویلووز	53.45	-2.6	P	PPL	GB		ENG	N1			24642		35	Europe/London	2026-04-08
+2641612	New Mills	New Mills	New Mills,niyu mils,nyw mylz,نیو میلز,நியூ மில்ஸ்	53.36592	-1.99986	P	PPL	GB		ENG	D3	17UH	17UH017	17968		156	Europe/London	2024-03-19
+2642593	Middleton	Middleton	Middleton	53.55	-2.2	P	PPL	GB		ENG	L2			45589		87	Europe/London	2013-08-05
+2643123	Manchester	Manchester	MAN,Mameceaster,Manceinion,Mancesteris,Mancestra,Mancestro,Manchain,Manchehstehr,Manchester,Manchestur,Manchetre,Manchuin,Manchéstér,Manchêtre,Mancunium,Mancʻestʻər,Mantsester,Manĉestro,Mančesteris,Mančestra,Mencʻəstʻər,Mánchester,maencheseuteo,maincestara,mamcestara,man che si te,mancestar,manchesuta,manshstr,mnchstr,mnchystyr,mnz'str,myanacestara,myancestar,Μάντσεστερ,Манчестер,Манчестър,Манчэстэр,Մանչէսթըր,Մէնչըսթըր,מאנטשעסטער,מנצ'סטר,مانشستر,مانچسٹر,منچئستئر,منچستر,मँचेस्टर,मैन्चेस्टर,ম্যানচেস্টার,மான்செஸ்டர்,మాంచెస్టర్,ಮ್ಯಾಂಚೆಸ್ಟರ್,മാഞ്ചസ്റ്റർ,แมนเชสเตอร์,მანჩესტერი,ማንችስተር,マンチェスター,曼彻斯特,맨체스터	53.48095	-2.23743	P	PPLA2	GB		ENG	I2			568996		51	Europe/London	2026-03-23
+2643266	Macclesfield	Macclesfield	Maklesfildo,Maklsfild,Maklsfildas,Makulsfijld,XMZ,meikeuljeupildeu,Маклсфилд,Макълсфийлд,مک‌کلسفیلد,메이클즈필드	53.26023	-2.12564	P	PPL	GB		ENG	Z7	00EQ124		54345		156	Europe/London	2026-04-02
+2643743	London	London	ILondon,LON,Lakana,Landan,Landen,Ljondan,Llundain,Lodoni,Londain,Londan,Londar,Londe,Londen,Londin,Londinium,Londino,Londn,London,London osh,Londona,Londonas,Londoni,Londono,Londons,Londonu,Londra,Londres,Londrez,Londri,Londro,Londye,Londyn,Londýn,Lonn,Lonton,Lontoo,Lontra,Loundres,Luan GJon,Lun-tun,Lunden,Lundra,Lundun,Lundunir,Lundúnir,Lung-dung,Lunnainn,Lunnin,Lunnon,Luân Đôn,Lùn-tûn,Lùng-dŭng,Lûn-tun,Lākana,Lůndůn,Lọndọnu,Ranana,Rānana,ilantan,ladana,landan,landana,leondeon,lndn,london,londoni,lun dui,lun dun,lwndwn,lxndxn,rondon,Łondra,Λονδίνο,Лондан,Лондон,Лондон ош,Лондонъ,Лёндан,Լոնդոն,Լոնտոն,Լոնտրա,לאנדאן,לונדון,لأندأن,لندن,لوندون,لەندەن,ܠܘܢܕܘܢ,लंडन,लंदन,लण्डन,लन्डन्,लन्दन,লন্ডন,ਲੰਡਨ,લંડન,ଲଣ୍ଡନ,இலண்டன்,లండన్,ಲಂಡನ್,ലണ്ടൻ,ලන්ඩන්,ลอนดอน,ລອນດອນ,ལོན་ཊོན།,လန်ဒန်မြို့,ლონდონი,ለንደን,ᎫᎴ ᏗᏍᎪᏂᎯᏱ,ロンドン,伦敦,倫敦,런던	51.50853	-0.12574	P	PPLC	GB		ENG	GLA			8961989		25	Europe/London	2026-08-17
+2644210	Liverpool	Liverpool	LPL,Learpholl,Lerphoyll,Lerpwl,Liberpoul,Liverpolium,Liverpool,Liverpuil,Liverpul,Liverpul',Liverpule,Liverpulis,Liverpulo,Liverpūle,Livurpul,Liwerpol,Liwérpol,Poll a' Ghruthain,Poll a' Ghrùthain,li wu pu,libeopul,livarapula,livarpul,livharapula,liwexrphul,lybrpwl,lyfrbwl,lywr pwl,lywrpwl,rivuapuru,Λίβερπουλ,Ливерпул,Ливерпуль,Ливерпүүл,Ливърпул,Ліверпул,Ліверпуль,Լիվերպուլ,ליברפול,ליווערפול,ليفربول,لیور پول,لیورپول,لیڤەرپوول,ܠܝܒܪܦܘܠ,लिवरपूल,लिव्हरपूल,லிவர்பூல்,ಲಿವರ್‌ಪೂಲ್,ലിവർപൂൾ,ลิเวอร์พูล,ლივერპული,ሊቨርፑል፣ እንግሊዝ,リヴァプール,利物浦,리버풀	53.41058	-2.97794	P	PPLA2	GB		ENG	H8			496770		30	Europe/London	2025-06-26
+2644660	Leigh	Leigh	Leigh,Leigh i Stor-Manchester,ly,ly  mnchstr bzrg,لي,لی، منچستر بزرگ	53.49642	-2.51973	P	PPL	GB		ENG	P7			43626		32	Europe/London	2015-07-17
+2644688	Leeds	Leeds	LBA,Ledesia,Leeds,Lids,Lidsa,Lidsas,Lidso,Lijds,Lints,Loidis,Līdsa,Ritis,li ci,lidjha,lids,lidsa,lidzi,lie si,lijeu,lyds,lydz,rizu,Ληντς,Лидс,Лийдс,Лідс,Լիդս,לידז,לידס,ليدز,لیدز,لیڈز,ܠܝܕܣ,लीड्स,લીડ્ઝ,లీడ్స్,ಲೀಡ್ಸ್,ลีดส์,ლიდზი,リーズ,列斯,利兹,리즈	53.79648	-1.54785	P	PPLA2	GB		ENG	H3			536280		50	Europe/London	2025-06-26
+2646042	Irlam	Irlam	Irlam,Irlamas,Irlehm,ai er lan mu,airlam,ayrlam,ilaem,iralam,iramu,irlam,irlama,yrlam,Ирлам,Ирлэм,אירלם,ایرلام,یرلام,ইর্লাম,ઈર્લામ,இரலம்,ఐర్లం,ಇರ್ಲಂ,イーラム,埃尔兰姆,埃爾蘭姆,이램	53.44253	-2.42323	P	PPL	GB		ENG	L5			19442		22	Europe/London	2023-10-16
+2646327	Hyde	Hyde		53.45131	-2.07943	P	PPL	GB		ENG	O1			35895		112	Europe/London	2026-04-06
+2646542	Horwich	Horwich	hwrwych,هورویچ	53.60126	-2.54975	P	PPL	GB		ENG	B1	00BL002		18696		135	Europe/London	2011-03-03
+2646862	Hindley	Hindley	Hindley	53.53333	-2.58333	P	PPL	GB		ENG	P7			25001		42	Europe/London	2026-04-07
+2647246	Hazel Grove	Hazel Grove	Hazel Grove	53.38333	-2.11667	P	PPL	GB		ENG	N2			20170		88	Europe/London	2026-04-08
+2647363	Haslingden	Haslingden	Haslingden,haslyngdn,هاسلینگدن	53.70326	-2.32382	P	PPL	GB		ENG	H2	30UM		15204		244	Europe/London	2011-03-03
+2648026	Great Sankey	Great Sankey	Great Sankey,Sankey	53.39234	-2.63994	P	PPL	GB		ENG	P2	00EU008		43793		17	Europe/London	2011-03-03
+2648356	Golborne	Golborne		53.47693	-2.59651	P	PPL	GB		ENG	P7			24021		40	Europe/London	2023-10-16
+2648405	Glossop	Glossop	Ardotalia,Glossop,Glosup,glwswp,Глосъп,گلوسوپ	53.44325	-1.949	P	PPL	GB		ENG	D3	17UH		17825		156	Europe/London	2026-08-30
+2649650	Farnworth	Farnworth	Farnworth	53.55	-2.4	P	PPL	GB		ENG	B1			25680		102	Europe/London	2013-07-11
+2650278	Eccles	Eccles	Eccles,aklz  mnchstr bzrg,اکلز، منچستر بزرگ	53.48333	-2.33333	P	PPL	GB		ENG	L5			37275		32	Europe/London	2014-04-06
+2650815	Dukinfield	Dukinfield	dakynfyld,داکینفیلد	53.47497	-2.08809	P	PPL	GB		ENG	O1			21155		128	Europe/London	2026-04-07
+2650962	Droylsden	Droylsden	Droylesden,Droylsden	53.48005	-2.14543	P	PPL	GB		ENG	O1			23689		100	Europe/London	2023-10-16
+2651357	Denton	Denton		53.45678	-2.11822	P	PPL	GB		ENG	O1			27464		101	Europe/London	2013-07-11
+2651495	Darwen	Darwen	Darven,Darwen,Ntargouin,darwn,Ντάργουιν,Дарвен,دارون	53.69803	-2.46494	P	PPL	GB		ENG	A8			32566		172	Europe/London	2021-04-08
+2653290	Cheadle Hulme	Cheadle Hulme	Cheadle Hulme,Chedl-Khalm,Cidilo-Hjumo,qi de er xiu mu,z'ydl hwlm,Ĉidilo-Hjumo,Чедл-Халм,צ'ידל הולם,チードル・ヒューム,奇德爾休姆	53.3761	-2.1897	P	PPL	GB		ENG	N2			28952		68	Europe/London	2013-07-11
+2654187	Bury	Bury	Beri,Beris,Bury,bei li,beli,beri,bo li,bry,Бери,Бері,بری,ベリー,伯里,貝利,베리	53.6	-2.3	P	PPLA2	GB		ENG	C1			61044		93	Europe/London	2023-02-27
+2654814	Bredbury	Bredbury	Bredbury	53.41667	-2.11667	P	PPL	GB		ENG	N2			17040		91	Europe/London	2026-04-10
+2654927	Bramhall	Bramhall		53.35801	-2.16539	P	PPL	GB		ENG	N2			17195		83	Europe/London	2026-04-06
+2655237	Bolton	Bolton	Bolton,Boltonas,Boltonium,Boltun,bao dun,bo er dun,bol tan,bolteon,boruton,bwltn,bwltwn,Болтон,Болтън,Բոլթոն,بولتن,بولتون,โบลตัน,ბოლტონი,ボルトン,保頓,博尔顿,볼턴	53.58333	-2.43333	P	PPLA2	GB		ENG	B1			141331		105	Europe/London	2010-10-16
+2655603	Birmingham	Birmingham	BHX,Birmin'gxam,Birmingam,Birmingamas,Birmingem,Birmingema,Birmingham,Birminghamia,Birminghamo,Birminghem,Brum,Mpermincham,bamingamu,barming'hyam,barmingahama,barmingahema,barmingham,barminghama,beoming-eom,birmingemi,bo ming han,bo ming han shi,brmngm,brmynghham,byrmngam,parminkam,Μπέρμιγχαμ,Бирмингам,Бирмингем,Бірмінгем,Բիրմինգհեմ,בירמינגהאם,ברמינגהאם,برمنگم,برمينغهام,بیرمنگام,बर्मिंगहॅम,बर्मिंघम,बर्मिङ्घम्,બર્મિંગહામ,பர்மிங்காம்,బర్మింగ్‌హామ్,ಬರ್ಮಿಂಗ್ಹ್ಯಾಮ್,เบอร์มิงแฮม,ბირმინგემი,በርሚንግሃም,バーミンガム,伯明翰,伯明翰市,버밍엄	52.48142	-1.89983	P	PPLA2	GB		ENG	A7			1157603		149	Europe/London	2025-06-26
+2656847	Atherton	Atherton		53.52371	-2.49354	P	PPL	GB		ENG	P7			22000		60	Europe/London	2026-04-10
+2656915	Ashton-under-Lyne	Ashton-under-Lyne	Ashton,Ashton-under-Lyne,Ehshton-ander-Lajn,ashtwn-andr-lyn,Эштон-андер-Лайн,اشتون-آندر-لین	53.48876	-2.0989	P	PPLA2	GB		ENG	O1			43675		108	Europe/London	2010-10-16
+2656918	Ashton in Makerfield	Ashton in Makerfield	Ashton,Ashton in Makerfield	53.48333	-2.65	P	PPL	GB		ENG	N1			26380		64	Europe/London	2026-04-06
+2657402	Altrincham	Altrincham	Altrincham,Altrinham,Altrinĥam,altrynkham,ao er te ling e mu,آلترینکهام,奥尔特灵厄姆	53.38752	-2.34848	P	PPL	GB		ENG	O6			49680		42	Europe/London	2026-04-06
+6640028	Hale	Hale		53.37831	-2.33271	P	PPL	GB		ENG	O6			16715		47	Europe/London	2026-04-10
+6691219	Failsworth	Failsworth	Fehjlzuort,Фэйлзуорт	53.50484	-2.16568	P	PPL	GB		ENG	K1			20555		97	Europe/London	2023-10-16
+6691227	Radcliffe	Radcliffe		53.56178	-2.32455	P	PPL	GB		ENG	C1			29950		76	Europe/London	2026-04-06
+6691235	Heywood	Heywood	Heywood,Heywood i Stor-Manchester,Monkey Town,hywwd  mnchstr bzrg,هیوود، منچستر بزرگ	53.59245	-2.21941	P	PPLX	GB		ENG	L2			28024		121	Europe/London	2023-10-16
+6691246	Old Trafford	Old Trafford		53.45756	-2.28818	P	PPLX	GB		ENG	O6	00BU001		21447		30	Europe/London	2024-04-09
+6691766	Longsight	Longsight		53.45801	-2.20104	P	PPLX	GB		ENG	I2			16007		54	Europe/London	2010-04-02
+7281603	Manchester City Centre	Manchester City Centre	Manchester city centre,Manchesterin keskusta	53.48097	-2.24555	P	PPLX	GB		ENG	I2	00BN001		17861		50	Europe/London	2025-02-24
+8299614	Rossendale	Rossendale	Borough of Rossendale,Rossendale,Rossendale District	53.68456	-2.2769	P	PPLL	GB		ENG	H2	30UM		67400		380	Europe/London	2012-06-01
+11551009	Chadderton	Chadderton		53.5448	-2.13984	P	PPL	GB		ENG	K1			37602		134	Europe/London	2025-03-31
+3489577	Mandeville	Mandeville	MVJ,Mandevil',Mandeville,Mandivl,Мандевиль	18.04168	-77.50714	P	PPLA	JM		04	1242			47115		609	America/Jamaica	2023-09-21
+1848439	Yawata	Yawata	Jauata,Javata,Jaŭata,Yahata,Yahatanosho,Yahatanoshō,Yahatasho,Yahatashō,Yavata,Yawata-chhi,Yawata-chhī,ba fan,ba fan shi,yawata,yawata si,yawata  kywtw,Явата,ياواتا,یاواتا، کیوتو,یوتا، کیوٹو,იავატა,八幡,八幡市,야와타 시	34.87009	135.7027	P	PPLA2	JP		22	7412199			71656		17	Asia/Tokyo	2017-07-22
+1848522	Yao	Yao	Jao,Yao,Yaocho,Yaochō,ba wei,ba wei shi,Яо,八尾,八尾市	34.61667	135.6	P	PPLA2	JP		32	1848519			273213		13	Asia/Tokyo	2017-07-22
+1848593	Yamato-Takada	Yamato-Takada	Takada,Takadacho,Takadachō,Yamato-Takada,da he gao tian,大和高田	34.51667	135.75	P	PPLA2	JP		28	1848592			61744		56	Asia/Tokyo	2024-12-29
+1849372	Uji	Uji	Udyi,Udzhi,Udzi,Udzis,Udži,Udžis,Ugi,Uji,Uji-cho,Uji-chō,Uzi-chhi,Uzi-chhī,Uđi,Uĝi,awjy  kywtw,uji,uji si,xu ci,yu zhi,yu zhi shi,ywjy,Уджі,Удзи,Уђи,Уҷи,Үжи,اوجی، کیوتو,يوجي,উজি,อุจิ,宇治,宇治市,우지 시	34.89044	135.80325	P	PPLA2	JP		22	1849362			192925		23	Asia/Tokyo	2025-06-21
+1849837	Toyonaka	Toyonaka	Tojonaka,li zhong,Тоёнака,豊中	34.78244	135.46932	P	PPLA2	JP		32	7391701			401558		31	Asia/Tokyo	2026-09-14
+1850034	Tondabayashichō	Tondabayashicho	Tondabajashicho,Tondabayashi,Tondabayashicho,Tondabayashichō,fu tian lin,fu tian lin ding,fu tian lin shi,Тондабаяшичо,富田林,富田林市,富田林町	34.50065	135.60211	P	PPLA2	JP		32	1850033			132873		66	Asia/Tokyo	2026-09-14
+1850396	Tenri	Tenri	Tehnri,Tenri,Tenri-chhi,Tenri-chhī,denli si,tian li,tian li shi,tnry  nara,tyrny,Тенри,Тенрі,Тэнри,تنری، نارا,تيرني,天理,天理市,덴리 시	34.58333	135.83333	P	PPLA2	JP		28	1850395			71052		56	Asia/Tokyo	2017-07-22
+1850472	Tawaramoto	Tawaramoto	Taharamoto,Tawaramoto	34.5542	135.79297	P	PPL	JP		28	1852501	29363		32241		48	Asia/Tokyo	2021-10-06
+1850707	Tanabe	Tanabe	Tanabe,tian bian,田辺	34.82242	135.76604	P	PPL	JP		22	7412210			65903		31	Asia/Tokyo	2017-04-09
+1850910	Takatsuki	Takatsuki	Takacuki,Takatsuki,Takatuki,gao gui,gao gui shi,Такацуки,高槻,高槻市	34.84833	135.61678	P	PPLA2	JP		32	1850907			354468		14	Asia/Tokyo	2026-09-14
+1851012	Takarazuka	Takarazuka	Takaradzuka,Takarazuka,Takarazuka-chhi,Takarazuka-chhī,bao zhong,bao zhong shi,dakalajeuka si,takarazwka,takarazwka  hywgw,tha ka ra suk a,Такарадзука,Такаразука,تاكارازوكا,تاکارازوکا، هیوگو,تاکارازوکا، ہیوگو,ทะกะระซุกะ,宝塚,宝塚市,寶塚市,다카라즈카 시	34.79936	135.35697	P	PPLA2	JP		13	1851011			226432		29	Asia/Tokyo	2024-12-04
+1851125	Takaishi	Takaishi	Takaishi,Takaishi-kita,Takashi-kita,gao shi,高石	34.51667	135.43333	P	PPLA2	JP		32	1851123			60511		7	Asia/Tokyo	2017-07-22
+1851286	Tadaoka-higashi	Tadaoka-higashi	Tadaoka,Tadaoka-higashi,zhong gang dong,忠岡東	34.48735	135.39898	P	PPL	JP		32	7391703	27341		16567		8	Asia/Tokyo	2024-12-29
+1851483	Suita	Suita	Suika,Suita,Suita-chhi,Suita-chhī,Sujta,chui tian,chui tian shi,seu-ita si,suxi ta,swyta  awsaka,swyyta  awsaka,Суита,Суйта,سوئیتا، اوساکا,سويتا، أوساكا,ซุอิตะ,吹田,吹田市,스이타 시	34.76143	135.51567	P	PPLA2	JP		32	1851482			385567		4	Asia/Tokyo	2024-12-29
+1852643	Settsu	Settsu	Settsu,Settsu-no-kuni,she jin,摂津,攝津	34.77819	135.59512	P	PPLA2	JP		32	1852642			87456		11	Asia/Tokyo	2024-12-29
+1853008	Sandachō	Sandacho	Sanda,Sandacho,Sandachō,san tian ding,sandachou,Санда,さんだちょう,サンダチョウ,三田町	34.88444	135.22694	P	PPL	JP		13	7370813			132858		147	Asia/Tokyo	2025-02-18
+1853066	Sakurai	Sakurai	Sakurai,Sakurai-chhi,Sakurai-chhī,Sakuraj,Sakuri,sakulai si,sakwray,sakwray  nara,ying jing,ying jing shi,Сакураи,Сакурай,ساكوراي,ساکورای، نارا,桜井,桜井市,櫻井市,사쿠라이 시	34.5	135.85	P	PPLA2	JP		28	1853062			58386		108	Asia/Tokyo	2022-09-05
+1853195	Sakai	Sakai	Sacaia,Sacaium,Sakai,jie,jie shi,sakai si,Сакаи,堺,堺市,사카이 시	34.58216	135.46653	P	PPLA2	JP		32	1853167	27141		826161		2	Asia/Tokyo	2024-12-29
+1853909	Osaka	Osaka	OSA,Osaacke,Osaca,Osaca - da ban shi,Osaka,Osaka-shi,Osako,Oszaka,awsaka,awzaka,da ban,da ban shi,oosakashi,osaka,osaka si,xo sa ka,ywsaka,Ósaka,Ószaka,Ōsaka,Ōsaka-shi,Осака,אוסקה,أوساكا,ئوساكا,اوزاکا,ওসাকা,โอซะกะ,ოსაკა,おおさかし,大阪,大阪市,오사카 시	34.69379	135.50107	P	PPLA	JP		32	1853897	27127		2753862		4	Asia/Tokyo	2024-09-05
+1854255	Ōkubo-naka	Okubo-naka	Kumatori,O-kubo,Okubo-naka,da jiu bao zhong,Ō-kubo,Ōkubo-naka,大久保中	34.4045	135.34087	P	PPL	JP		32	1852716	27361		43763		23	Asia/Tokyo	2024-12-29
+1855207	Nishinomiya	Nishinomiya	Nishinomiya,Nishinomiya-hama,Nisinomija,xi gong,xi gong bang,xi gong shi,Нисиномия,西宮,西宮市,西宮浜	34.71562	135.33199	P	PPLA2	JP		13	1855204			485587		5	Asia/Tokyo	2024-12-04
+1855612	Nara-shi	Nara-shi	Nara,Nara-shi,nai liang,nai liang shi,nala si,nara,narashi,Нара,نارا,ならし,奈良,奈良市,나라 시	34.68505	135.80485	P	PPLA	JP		28	1855604			367353		68	Asia/Tokyo	2022-08-15
+1856456	Mukō	Muko	Muka,xiang ri,Мука,向日	34.96545	135.70415	P	PPLA2	JP		22	1857906	26111		56859		19	Asia/Tokyo	2022-09-06
+1856584	Moriguchi	Moriguchi	Moriguchi,Moriguci,Moriguti,Moriguti-chhi,Moriguti-chhī,Morigutsi,Moriguĉi,QGT,moa ringu ci,moliguchi si,mwryghwtshy  awsaka,mwrygwchy  awsaka,shou kou,shou kou shi,Моригути,Моригучи,Моригучӣ,Моріґучі,موريغوتشي، أوساكا,موریگوچی، اوساکا,โมะริงุจิ,守口,守口市,모리구치 시	34.73333	135.56667	P	PPLA2	JP		32	8300631			143096		3	Asia/Tokyo	2024-12-29
+1857046	Minoh	Minoh	Mino-shi,Minoh,Minoh City,Minoo,ji mian,ji mian shi,Миноо,箕面,箕面市	34.82691	135.47057	P	PPLA2	JP		32	1857043			136868		76	Asia/Tokyo	2026-09-14
+1857568	Matsubara	Matsubara	Macubara,Matsubara,song yuan,Мацубара,松原	34.56667	135.55	P	PPLA2	JP		32	1857563			130855		24	Asia/Tokyo	2026-09-14
+1858681	Kōtari	Kotari	Kotari,Kōtari,Nagaokakyo,Nagaokakyō,shen zu,神足	34.92097	135.70547	P	PPL	JP		22	1856196			80608		17	Asia/Tokyo	2024-12-29
+1859171	Kobe	Kobe	Kobe,Kobe-chhi,Kobe-shi,Kobeh,Kobeo,Kobė,Kompe,Kóbe,Kôbe-chhī,Kōbe,Kōbe-shi,Lungsod ng Kobe,gobe si,kaube,kho bea,kobe,kope,koubeshi,kwbh,qwbh,shen hu,shen hu shi,Κόμπε,Кобе,Кобэ,Կոբե,קובה,كوبه,کوبه,کوبے,कोबे,কৌবে,கோபே,โคเบะ,კობე,こうべし,神戶,神户市,神戸,神戸市,고베 시	34.6913	135.183	P	PPLA	JP		13	1859161	28110		1525152		35	Asia/Tokyo	2026-06-01
+1859383	Kishiwada	Kishiwada	Kishiwada,Kisivada,Kisiwada,an he tian,an he tian shi,gisiwada si,Кисивада,岸和田,岸和田市,기시와다 시	34.46667	135.36667	P	PPLA2	JP		32	1859382			205561		8	Asia/Tokyo	2017-07-22
+1859675	Kawanishi	Kawanishi	Kauanishi,Kavanishi,Kavanisi,Kawanishi,Kawanisi-chhi,Kawanisi-chhī,chuan xi,chuan xi shi,gawanisi si,kawanyshy,kawanyshy  hywgw,Каваниси,Каваниши,Каваніші,Кауаниши,كاوانيشي,کاوانیشی، هیوگو,川西,川西市,가와니시 시	34.81667	135.41667	P	PPL	JP		13				155165		21	Asia/Tokyo	2022-12-11
+1859913	Kashiwara	Kashiwara	Kashihara,Kashivara,Kashiwabara,Kashiwara,Кашивара	34.45	135.76667	P	PPL	JP		28	1863538			120922		83	Asia/Tokyo	2026-09-14
+1859951	Kashihara-shi	Kashihara-shi	Kashihara,Kashihara-shi,Kasikhara,jiang yuan,jiang yuan shi,Касихара,橿原,橿原市	34.50896	135.7929	P	PPLA2	JP		28	9036699			124521		65	Asia/Tokyo	2026-09-14
+1859952	Kashihara	Kashihara	Kashihara,Kashiharacho,Kashiharachō,Kashiwabara,Kashiwara,bai yuan,柏原	34.58333	135.61667	P	PPLA2	JP		32	1859912			79058		18	Asia/Tokyo	2017-08-02
+1860635	Kameoka	Kameoka	Kameoka,Kameoka-chhi,Kameoka-chhī,game-oka si,gui gang,gui gang shi,kamywka,kha mea xoa ka,Камеока,كاميوكا,کامه‌اوکا، کیوتو,คะเมะโอะกะ,亀岡,亀岡市,龜岡市,가메오카 시	35	135.58333	P	PPLA2	JP		22	1860633			97181		129	Asia/Tokyo	2017-07-22
+1860765	Kaizuka	Kaizuka	Kaitsuka,Kaizuka,bei zhong,bei zhong shi,貝塚,貝塚市	34.45	135.35	P	PPLA2	JP		32	1860764			92632		4	Asia/Tokyo	2017-07-22
+1860871	Kadoma	Kadoma	Kadoma,Kadoma-chhi,Kadoma-chhī,Kadome,gadoma si,kadwma  awsaka,kha doa ma,men zhen,men zhen shi,Кадома,Кадоме,كادوما، أوساكا,کادوما، اوساکا,คะโดะมะ,門真,門真市,가도마 시	34.7381	135.57442	P	PPLA2	JP		32	1860870			131727		8	Asia/Tokyo	2017-07-22
+1861091	Izumisano	Izumisano	Idzumisano,Izumi-Sano,Izumisano,Izumisano-shi,Sano,Идзумисано	34.41667	135.31667	P	PPL	JP		32	7391698			100131		6	Asia/Tokyo	2024-12-29
+1861095	Izumiōtsu	Izumiotsu	Ebisucho,Ebisuchō,Idzumotsu,Izumiotsu,Izumiōtsu,Otsu,quan da jin,Ōtsu,Идзумотсу,泉大津	34.5	135.4	P	PPLA2	JP		32	1861094			74412		3	Asia/Tokyo	2024-12-29
+1861107	Izumi	Izumi	Izumi,he quan,Изуми,和泉	34.48333	135.43333	P	PPLA2	JP		32	1861089			184615		24	Asia/Tokyo	2026-09-14
+1861310	Itami	Itami	ITM,Itami,Itami-chhi,Itami-chhī,Itan,atamy,aytamy  hywgw,itami si,xi ta mi,yi dan,yi dan shi,İtami,Ітамі,Итами,إتامي,ایتامی، هیوگو,อิตะมิ,伊丹,伊丹市,이타미 시	34.78427	135.40126	P	PPLA2	JP		13	1861308			198138		22	Asia/Tokyo	2024-12-04
+1861749	Ikoma	Ikoma	Ikoma,Ikoma-chhi,Ikoma-chhī,Ikuma,akwma,aykwma  nara,ikoma si,sheng ju,sheng ju shi,xi koa ma,Ікома,Икома,إكوما,ایکوما، نارا,อิโกะมะ,生駒,生駒市,이코마 시	34.68333	135.7	P	PPLA2	JP		28	1861747			120741		146	Asia/Tokyo	2021-09-30
+1861795	Ikeda	Ikeda	Ikeda,chi tian,chi tian shi,Икеда,池田,池田市	34.82208	135.4298	P	PPLA2	JP		32	1861785			104993		26	Asia/Tokyo	2024-12-29
+1862033	Ibaraki	Ibaraki	IBR,Ibaragi,Ibaraki,Ibaraki-chhi,Ibaraki-chhī,abaraky,aybaraky  awsaka,ci cheng shi,ci mu,ci mu shi,ibalaki si,xiba raki,Ібаракі,Ибараки,إباراكي,ایباراکی، اوساکا,อิบะระกิ,იბარაკი,茨城市,茨木,茨木市,이바라키 시	34.81641	135.56828	P	PPLA2	JP		32	1862032			287730		18	Asia/Tokyo	2024-12-29
+1862136	Hōryūji	Horyuji	Hofuriuji,Horyuji,Hōryūji,Ikaruga,Ikaruga-cho,Ikaruga-chō,ban jiu ding,fa long si,Икаруга,斑鳩町,法隆寺	34.61234	135.73754	P	PPL	JP		28	1861748	29344		27587		49	Asia/Tokyo	2024-12-29
+1862540	Hirakata	Hirakata	Hirakata,Khirakata,hilakata si,hyrakata  awsaka,mei fang,mei fang shi,Хираката,هيراكاتا، أوساكا,枚方,枚方市,히라카타 시	34.81352	135.64914	P	PPLA2	JP		32	1862538			406331		17	Asia/Tokyo	2026-09-14
+1862752	Higashiosaka	Higashiosaka	Higashi-osaka,Higashi-ōsaka,Higashiosaka,Higashiōsaka,Higasiosaka,Higaŝiosaka,Khigashiosaka,Osaca Orientalis,dong da ban,dong da ban shi,higasiosaka si,hyghashywsaka  awsaka,Хигашиосака,هيغاشيوساكا، أوساكا,東大阪,東大阪市,히가시오사카 시	34.66667	135.58333	P	PPLA2	JP		32	1862751			493940		6	Asia/Tokyo	2026-09-14
+1863541	Gose	Gose	Gose,Gose-chhi,Gose-chhī,Gosecho,Gosho,Gosé,Goze,Gōsechō,ghwsy,gose si,gwsh  nara,yu suo,yu suo shi,Госе,Ґосе,غوسي,گوسه، نارا,御所,御所市,고세 시	34.45	135.73333	P	PPLA2	JP		28	1863538			26522		105	Asia/Tokyo	2022-09-06
+1864416	Daitō	Daito	Daito,Daitō,da dong,daitoushi,Даито,だいとうし,大東	34.71378	135.62033	P	PPLA2	JP		32	1864413			119367		4	Asia/Tokyo	2026-09-14
+1864985	Ashiya	Ashiya	Ashija,Ashiya,Asija,Asiya,Asiya-chhi,Asiya-chhī,Aŝija,Aşiya,ashya,ashya  hywgw,asiya si,lu wu,lu wu shi,Асия,Ашия,Ашія,آشيا,آشیا، هیوگو,芦屋,芦屋市,蘆屋市,아시야 시	34.72807	135.30264	P	PPLA2	JP		13	1864981			93922		14	Asia/Tokyo	2024-12-04
+1865387	Amagasaki	Amagasaki	Amagasaki,ni qi,ni qi shi,Амагасаки,尼崎,尼崎市	34.71667	135.41667	P	PPLA2	JP		13	1865383			459593		1	Asia/Tokyo	2026-09-14
+6697563	Neyagawa	Neyagawa	Nejagava,Neyagawa-shi,qin wu chuan,qin wu chuan shi,Неягава,寝屋川,寝屋川市	34.76615	135.62759	P	PPLA2	JP		32	1855493			238549	4	9	Asia/Tokyo	2026-09-14
+6822119	Katsuragi	Katsuragi	Kacuragi,Katsuragi,Katuragi-chhi,Katuragi-chhī,gasseulagi si,ge cheng,ge cheng shi,katswraghy,katswragy  nara,Катсураги,Кацураги,Кацураґі,كاتسوراغي,کاتسوراگی، نارا,葛城,葛城市,가쓰라기 시	34.48562	135.69698	P	PPLA2	JP		28	7412211			37352		270	Asia/Tokyo	2022-09-07
+6822120	Kashiba	Kashiba	Kashiba,Kasiba,Kasiba-chhi,Kasiba-chhī,Kasyiba,Kaŝiba,gasiba si,kashyba,kashyba  nara,kha chiba,xiang zhi,xiang zhi shi,Касиба,Касіба,Кашиба,كاشيبا,کاشیبا، نارا,คะชิบะ,香芝,香芝市,가시바 시	34.53472	135.70925	P	PPLA2	JP		28	1859955			78113		58	Asia/Tokyo	2024-12-29
+6825495	Fujiidera	Fujiidera	Fujiidera,teng jing si,藤井寺	34.5676	135.5974	P	PPLA2	JP		32	1864125			63688		26	Asia/Tokyo	2024-12-29
+6825496	Habikino	Habikino	Habikino,Habikino-chhi,Habikino-chhī,Khabikino,ha bi ki noa,habikino,habikino si,habykynw,yu ye ye,yu ye ye shi,Хабикино,Хабікіно,Ҳабикино,هابيكينو,هابی‌کینو، اوساکا,ฮะบิกิโนะ,はびきの,羽曳野,羽曳野市,하비키노 시	34.55276	135.59097	P	PPLA2	JP		32	1863476			109479		61	Asia/Tokyo	2022-09-06
+6825498	Kawachi-Nagano	Kawachi-Nagano	Kavachi-Nagano,Kawachi-Nagano,Kawachinagano,he nei zhang ye,Кавачи-Нагано,河内長野	34.44108	135.58283	P	PPLA2	JP		32	1859747			101692		197	Asia/Tokyo	2026-09-14
+6825499	Sayama	Sayama	Osakasayama,Sayama,da ban xia shan,xia shan,大阪狭山,狭山	34.51685	135.56298	P	PPL	JP		32	7391699			58435		61	Asia/Tokyo	2024-12-29
+6825501	Shijōnawate	Shijonawate	Shijonawate,Shijōnawate,si tiao zhui,四条畷,四條畷	34.73333	135.68333	P	PPLA2	JP		32	1852523			55177		268	Asia/Tokyo	2024-12-29
+7303471	Arashiyama	Arashiyama	Arashijama,lan shan,Арашияма,嵐山	35.01481	135.67755	P	PPL	JP		22	1857906	26108		50000		36	Asia/Tokyo	2017-04-09
+8576449	Wakabayashi	Wakabayashi	Wakabayashi,ruo lin,若林	35.6464	139.65947	P	PPLX	JP		40	1852675			19686		33	Asia/Tokyo	2024-09-13
+8576453	Yōga	Yoga	Yoga,Yōga,yong he,用賀	35.6253	139.63891	P	PPLX	JP		40	1852675			15817		51	Asia/Tokyo	2025-09-09
+9277769	Yono	Yono	Toyono,Yono,yu ye,余野	34.92194	135.4952	P	PPL	JP		32	8714934	27321		18279		337	Asia/Tokyo	2024-12-29
+9288247	Kanō	Kano	Kanan,Kano,Kanō,jia na,加納	34.49323	135.63887	P	PPL	JP		32	1857170	27382		15697		83	Asia/Tokyo	2024-12-29
+9290061	Kimokawa	Kimokawa	Inagawa,Kimokawa,gan chuan,肝川	34.87969	135.36698	P	PPL	JP		13	1859755	28301		29680		130	Asia/Tokyo	2024-12-04
+9633084	Hikiso	Hikiso	Hikiso,Koryo,Kōryō,pi xiang,疋相	34.54416	135.7382	P	PPL	JP		28	7411375	29426		33810		50	Asia/Tokyo	2024-12-29
+9633110	Kanmaki	Kanmaki	Kanmaki,shang mu,shang mu ding,上牧,上牧町	34.56419	135.70627	P	PPL	JP		28	7411375	29424		22807		51	Asia/Tokyo	2021-10-10
+9633120	Takatsukadai	Takatsukadai	Kawai,Takatsukadai,gao zhong tai,高塚台	34.58271	135.72605	P	PPL	JP		28	7411375	29427		17018		60	Asia/Tokyo	2024-12-29
+9633180	Tatsuno-kita	Tatsuno-kita	Sango,Sangō,Tatsuno-kita,li ye bei,立野北	34.59677	135.69285	P	PPL	JP		28	1861748	29343		23219		42	Asia/Tokyo	2024-12-29
+9633186	Fuki	Fuki	Fuki,Heguri,fu gui,福貴	34.62996	135.69643	P	PPL	JP		28	1861748	29342		18009		80	Asia/Tokyo	2024-12-29
+9634762	Sugai	Sugai	Seika,Sugai,jian jing,菅井	34.75484	135.79684	P	PPL	JP		22	1851574	26366		36198		29	Asia/Tokyo	2024-12-29
+9635322	Sayama	Sayama	Kumiyama,Sayama,zuo shan,佐山	34.87532	135.75021	P	PPL	JP		22	7412123	26322		15250		14	Asia/Tokyo	2024-12-29
+11611477	Yamatokōriyama	Yamatokoriyama	da he jun shan,大和郡山	34.60658	135.77033	P	PPLA2	JP		28	1848602			83285		42	Asia/Tokyo	2024-12-29
+11611622	Kizugawa	Kizugawa	mu jin chuan,木津川	34.73668	135.83994	P	PPLA2	JP		22	1859202			77907		56	Asia/Tokyo	2024-12-29
+11611624	Katano	Katano	Katano,jiao ye,交野	34.79329	135.68596	P	PPLA2	JP		32	1859848			75033		31	Asia/Tokyo	2024-12-29
+11611939	Jōyō	Joyo	cheng yang,城陽	34.84396	135.80561	P	PPLA2	JP		22	1860951			74607		88	Asia/Tokyo	2024-12-29
+11612555	Kyōtanabe	Kyotanabe	jing tian bian,京田辺	34.8045	135.76681	P	PPLA2	JP		22	7412210			73753		75	Asia/Tokyo	2024-12-29
+11777258	Minase	Minase	Shimamoto,shui wu lai,水無瀬	34.87724	135.6651	P	PPL	JP		32	1856974	27301		30927		11	Asia/Tokyo	2024-12-29
+11777259	Oyamazaki	Oyamazaki	xia shan,下山	34.89396	135.68463	P	PPL	JP		22	7412124	26303		15953		15	Asia/Tokyo	2024-12-29
+11777262	Oji	Oji	Oji,wang si,Ōji,王寺	34.5986	135.70214	P	PPLX	JP		28	7411375	29425		24043		35	Asia/Tokyo	2024-12-29
+11790342	Setagaya	Setagaya	Setagaja,Setagaya City,shi tian gu,shi tian gu qu,Сетагая,世田谷,世田谷区	35.64188	139.64715	P	PPLX	JP		40	1852675			940071		44	Asia/Tokyo	2026-09-14
+3514450	Xochimilco	Xochimilco	Delegacion Xochimilco,Delegación Xochimilco,Sochimil'ko,Xochimilco,Сочимилько	19.25465	-99.10356	P	PPL	MX		09	013			442178		2244	America/Mexico_City	2026-09-14
+3514519	Xico	Xico	Khiko,San Miguel Xico,San Miguel Xico Viejo,Xico,Хико	19.27875	-98.94329	P	PPLA2	MX		15	122			384327		2237	America/Mexico_City	2026-10-22
+3514663	Álvaro Obregón	Alvaro Obregon	Al'varo-Obregon,Alvaro Obregon,Obergen Villa,Obrogen Villa,San Angel,Villa Obregon,Villa Obregón,Álvaro Obregón,Альваро-Обрегон	19.35867	-99.20329	P	PPLX	MX		09	010			726664		2338	America/Mexico_City	2026-09-14
+3514674	Gustavo Adolfo Madero	Gustavo Adolfo Madero	Delegacion Gustavo A. Madero,Delegación Gustavo A. Madero,Guadalupe,Guadalupe Hidalgo,Gustavo A. Madero,Gustavo Adolfo Madero,Villa Gustavo A. Madero,Villa Madero,Villa de Guadalupe,Villa de Guadalupe Hidalgo,Густаво Адолфо Мадеро	19.49392	-99.11075	P	PPL	MX		09	005			1185772		2284	America/Mexico_City	2026-09-14
+3515042	Tultitlán de Mariano Escobedo	Tultitlan de Mariano Escobedo	Tul'titlan,Tultitla de Mariano Escobedo,Tultitlan,Tultitlan de Mariano Escobedo,Tultitlá de Mariano Escobedo,Tultitlán,Tultitlán de Mariano Escobedo,Тультитлан	19.64689	-99.1688	P	PPLA2	MX		15	109			28017		2248	America/Mexico_City	2026-10-22
+3515044	Tultepec	Tultepec	San Pedro de Tultepec,Tultepec,Tultepek,Тултепек	19.685	-99.12806	P	PPL	MX		15	108			65338		2257	America/Mexico_City	2026-09-18
+3515259	San Miguel Topilejo	San Miguel Topilejo	San Migel' Topilekho,San Miguel Topilejo,Topilejo,Сан Мигель Топилехо	19.20264	-99.14193	P	PPL	MX		09	012			34603		2652	America/Mexico_City	2026-09-18
+3515428	Tlalpan	Tlalpan	Delegacion Tlalpan,Delegación Tlalpan,Tlalpam,Tlalpan,Тлалпан	19.29513	-99.16206	P	PPL	MX		09	012			574577		2256	America/Mexico_City	2026-09-02
+3515431	Tlalnepantla	Tlalnepantla	Tlalnepantla,Tlalnepantla de Comonfort,Tlalnepantla de Galeana,Tlalnepantla de baz,Tlanepantla de baz,te la er nei pan te la,tlal ni phæn tla,torarunepantora,Тлалнепантла,ตลัลนีแพนตลา,トラルネパントラ,特拉尔内潘特拉	19.54005	-99.19538	P	PPL	MX		15	104			653410		2260	America/Mexico_City	2024-01-02
+3515463	Tláhuac	Tlahuac	Delegacion Tlahuac,Delegación Tláhuac,Tlahuac,Tlakhuak,Tláhuac,Тлахуак	19.28689	-99.00507	P	PPL	MX		09	011			305076		2238	America/Mexico_City	2026-09-14
+3515715	Texcoco de Mora	Texcoco de Mora	Teksoko,Texcoco,Texcoco de Mora,Tezcoco,tesukoko,Тексоко,テスココ	19.51362	-98.8815	P	PPLA2	MX		15	099			105165		2256	America/Mexico_City	2026-10-22
+3515807	Cuautitlán Izcalli	Cuautitlan Izcalli	Cuautitlan Izcalli,Cuautitlán Izcalli,Izcalli,Kuautitlan-Iskal'i,San Francisco Tepoiaco,Tepujaco,Куаутитлан-Искальи	19.64388	-99.21598	P	PPL	MX		15	121			555163		2288	America/Mexico_City	2026-09-14
+3515827	Tepotzotlán	Tepotzotlan	Tepotsotlan,Tepotzotlan,Tepotzotlán,Tepozotlan,Тепотсотлан	19.7137	-99.22333	P	PPLA2	MX		15	095			38119		2272	America/Mexico_City	2026-10-22
+3515942	Teoloyucan	Teoloyucan	Teolojukan,Teoloyucan,Теолоюкан	19.74539	-99.18298	P	PPLA2	MX		15	091			51255		2250	America/Mexico_City	2026-10-22
+3517270	Santa María Chimalhuacán	Santa Maria Chimalhuacan	Chimalhuacan,Chimalhuacán,Santa Maria Chimalhuacan,Santa Marija Chimaluakan,Santa María Chimalhuacán,Санта Мария Чималуакан	19.42155	-98.95038	P	PPL	MX		15	031			70519		2249	America/Mexico_City	2026-09-18
+3517832	San Salvador Atenco	San Salvador Atenco	Atenco,San Salvador Atenco,San Salvador Atenko,San Salvador Ātēnco,San-Sal'vador-Atenko,Сан Салвадор Атенко,Сан-Сальвадор-Атенко	19.5517	-98.91867	P	PPL	MX		15	011			17124		2250	America/Mexico_City	2018-11-03
+3518135	San Pablo de las Salinas	San Pablo de las Salinas	Salinas,San Pablo,San Pablo De Las Salinas,San Pablo de Salinas,San Pablo de las Salinas,San-Pablo-de-los-Salinas,sana pabalo de lasa salinasa,Сан Пабло Де Лас Салинас,Сан Пабло де лас Салинас,Сан-Пабло-де-лос-Салинас,سانت پاوڵی سالیناس,সান পাবলো দে লাস সালিনাস	19.66596	-99.0898	P	PPL	MX		15	109			156191		2236	America/Mexico_City	2026-10-22
+3518277	San Miguel Coatlinchán	San Miguel Coatlinchan	Coatlinchan,Coatlinchán,San Migel' Koatlinchan,San Miguel,San Miguel Coatlinchan,San Miguel Coatlinchoan,San Miguel Coatlinchán,Сан Мигель Коатлинчан	19.45057	-98.87399	P	PPL	MX		15	099			22619		2306	America/Mexico_City	2026-10-22
+3518293	San Miguel Ajusco	San Miguel Ajusco	Ajusco,San Migel' Akhusko,San Miguel Ajusco,Сан Мигель Ахуско	19.22201	-99.20242	P	PPL	MX		09	012			29781		2896	America/Mexico_City	2026-09-18
+3518650	San Juan Ixtayopan	San Juan Ixtayopan	Ixtayopan,San Juan Ixtayopan,San Khuan Ikstajopan,Сан Хуан Икстайопан	19.23187	-98.99867	P	PPL	MX		09	011			24120		2274	America/Mexico_City	2026-09-18
+3519290	San Francisco Acuautla	San Francisco Acuautla	Acuautla,San Francisco Acuautla,San Fransisko Akvautla,Сан Франсиско Акваутла	19.34671	-98.85553	P	PPL	MX		15	039			27960		2298	America/Mexico_City	2026-10-22
+3521305	Polanco	Polanco	Col Polanco,Col. Polanco,Colonia Polanco,Polanco	19.43332	-99.19919	P	PPLX	MX		09	016			50000		2264	America/Mexico_City	2017-06-06
+3522246	San Pablo Oztotepec	San Pablo Oztotepec	Oxtotepec,San Pablo Ostotepec,San Pablo Ostotepek,San Pablo Oztotepec,Сан Пабло Остотепек	19.18652	-99.07361	P	PPL	MX		09	009			15507		2729	America/Mexico_City	2026-09-18
+3522445	Ocoyoacac	Ocoyoacac	Ocoyoacac,Okojoakak,Окойоакак	19.26945	-99.45526	P	PPLA2	MX		15	062			26015		2600	America/Mexico_City	2026-10-22
+3522732	Villa Nicolás Romero	Villa Nicolas Romero	Ciudad Nicolas Romero,Ciudad Nicolás Romero,Nicolas Romero,Nicolás Romero,Sijudad Nikolas Romero,Siudad Nikolas Romero,Villa Nicolas Romero,Villa Nicolás Romero,ni gu la si luo mei luo,nykwlas rwmrw  mkzykw,Сиудад Николас Ромеро,Сијудад Николас Ромеро,نیکولاس رومرو، مکزیکو,尼古拉斯羅梅羅	19.62585	-99.31574	P	PPLA2	MX		15	060			281799		2352	America/Mexico_City	2026-10-22
+3522790	Naucalpan de Juárez	Naucalpan de Juarez	Municipio Naucalpan de Juarez,Municipio Naucalpan de Juárez,Naoukalpan,Naucalpan,Naucalpan de Juarez,Naucalpan de Juárez,Nauhcalpan Juarez,Nauhcalpan Juárez,Naukal'pan,Naukal'pan-de-Khuares,Naukalpan,Naukalpan de Khuarez,San Bartolo Naucalpan,kawkalpan,nao ka er pan,naukalpan,naukarupan,nawkalban dy khwaryz,nawkalpan d khwarz  astadw d mkhykw,Ναουκάλπαν,Наукалпан,Наукалпан де Хуарез,Наукальпан,Наукальпан-де-Хуарес,ناوكالبان دي خواريز,ناوکالپان د خوارز، استادو د مخیکو,کاوکالپان,ნაუკალპანი,ナウカルパン,瑙卡尔潘,나우칼판	19.47851	-99.23963	P	PPLA2	MX		15	057			834434		2300	America/Mexico_City	2025-07-31
+3523202	Milpa Alta	Milpa Alta	Milpa Alta,Villa Milpa Alta,Милпа Алта	19.19251	-99.02317	P	PPL	MX		09	009			18274		2428	America/Mexico_City	2026-09-18
+3523760	Magdalena Contreras	Magdalena Contreras	Magdalena Contreras,Magdalena Kontreras,Магдалена Контрерас	19.33212	-99.21118	P	PPL	MX		09	008			238431		2348	America/Mexico_City	2026-09-14
+3523908	Los Reyes Acaquilpan	Los Reyes Acaquilpan	Los Rejes Akakilpan,Los Reyes,Los Reyes Acaquilpan,Los Reyes La Paz,Reyes,Reyes la Paz,Лос Рейес Акакилпан	19.35822	-98.97671	P	PPLA2	MX		15	070			85359		2265	America/Mexico_City	2026-10-22
+3525424	La Magdalena Atlicpac	La Magdalena Atlicpac	Atlipac,La Magdalena Atlicpac,La Magdalena Atlipac,Magdalena,Magdalena Atlicpac,Magdalena Atlicpan	19.37025	-98.95508	P	PPLX	MX		15	070			26429		2248	America/Mexico_City	2026-10-22
+3526682	Ixtapaluca	Ixtapaluca	Istapaluka,Ixtapaluca,Iztapaluca,Истапалука	19.31334	-98.88421	P	PPLA2	MX		15	039			322271		2248	America/Mexico_City	2026-10-22
+3526683	Iztapalapa	Iztapalapa	Delegacion Iztapalapa,Delegación Iztapalapa,Delegazione Iztapalapa,Istapalapa,Ixtapalapa,Iztaoalaoa,Iztapalapa,Iztapalapan,Iztapalāpan,yi si ta pa la pa,Истапалапа,伊斯塔帕拉帕	19.35529	-99.06224	P	PPL	MX		09	007			1835486		2238	America/Mexico_City	2025-10-22
+3526700	Iztacalco	Iztacalco	Delegacion de Ixtacalco,Delegación de Ixtacalco,Ixtacalco,Iztacalco,Iztakalko,Изтакалко	19.39528	-99.09778	P	PPL	MX		09	006			384326		2239	America/Mexico_City	2026-09-14
+3529612	Ecatepec de Morelos	Ecatepec de Morelos	Ecatepec,Ecatepec Morelos,Ecatepec de Morelos,Ehkatehpek-deh-Marehlas,Ehkatepek-de-Morelos,Ekatepek de Morelos,Ekatepek-de-Morelos,Ekatepeko,Morelos,San Cristobal,San Cristobal Ecatepec,San Cristobal Ecatepec de Morelos,San Cristóbal,San Cristóbal Ecatepec,San Cristóbal Ecatepec de Morelos,ai ka te pei ke de mo lei luo si,Екатепек де Морелос,Екатепек-де-Морелос,Экатепек-де-Морелос,Экатэпек-дэ-Марэлас,埃卡特佩克德莫雷洛斯	19.60006	-99.04855	P	PPLA2	MX		15	033			1645352		2242	America/Mexico_City	2026-10-25
+3529986	Cuautitlán	Cuautitlan	Cuautitlan,Cuautitlan de Romero Rubio,Cuautitlán,Cuautitlán de Romero Rubio,Kuautitlan,Куаутитлан	19.66536	-99.17883	P	PPLA2	MX		15	024			178847		2247	America/Mexico_City	2026-10-22
+3530049	Delegación Cuajimalpa de Morelos	Delegacion Cuajimalpa de Morelos	Cuajimalpa,Cuajimalpa de Morelos,Delegacion Cuajimalpa de Morelos,Delegación Cuajimalpa de Morelos,Delegakion Kuakhimalpa De Morelos,Guajimalpa,Делегакион Куахималпа Де Морелос	19.3692	-99.29089	P	PPL	MX		09	004			160491		2655	America/Mexico_City	2026-09-14
+3530123	Coyotepec	Coyotepec	Coyotepec,Kojotepek,Койотепек	19.77562	-99.20833	P	PPLA2	MX		15	023			35677		2288	America/Mexico_City	2026-10-22
+3530139	Coyoacán	Coyoacan	Coyoacan,Coyoacán,Kojoakan,koyoakan,Коёакан,コヨアカン	19.3467	-99.16174	P	PPL	MX		09	003			614447		2255	America/Mexico_City	2026-09-14
+3530569	San Francisco Coacalco	San Francisco Coacalco	Coacalco,Coacalco de Berriozabal,Coacalco de Berriozaval,Coacalco de Berriozábal,Coacalco de Berriozával,Koakalko,San Francisco Coacalco,Коакалко	19.62962	-99.10448	P	PPLA2	MX		15	020			277959		2262	America/Mexico_City	2026-10-22
+3530589	Ciudad Nezahualcoyotl	Ciudad Nezahualcoyotl	Cd. Neza,Cd. Nezahualcoyotl,Cd. Nezahualcóyotl,Ciudad Netzahualcoyotl,Ciudad Netzahualcóyotl,Ciudad Neza,Ciudad Nezahualcoyotl,Ciudad Nezahualcóyotl,Nesahualkojotlis,Nesaual'kojotl',Netzahualcoyotl,Netzahualcóyotl,Neza,Nezahualcoyotl,Nezahualcóyotl,Nezahualkojotlo,Rancheria Netzahualcoyotl,Ranchería Netzahualcóyotl,Несауалькойотль	19.40061	-99.01483	P	PPL	MX		15	058			1077208		2235	America/Mexico_City	2025-10-22
+3530597	Mexico City	Mexico City	Cdmx,Cidade de Mexico,Cidade de México,Cidade do Mexico,Cidade do México,Cita du Messicu,Citta del Messico,Città del Messico,Cità dû Messicu,Cità dû Mèssicu,Ciudad Mexico,Ciudad de Mejico,Ciudad de Mexico,Ciudad de Méjico,Ciudad de México,Ciutat de Mexic,Ciutat de Mèxic,Grad Mexico,Lungsod ng Mexico,Lungsod ng México,MEX,Mehiko,Mekhiko,Meksikas,Meksiko,Meksiko Siti,Meksikurbo,Meksyk,Mexico,Mexico City,Mexico D.F.,Mexico DF,Mexico Distrito Federal,Mexico by,Mexico-stad,Mexicopolis,Mexiko,Mexiko Hiria,Mexiko-Stadt,Mexikoborg,Mexíkóborg,México,México Distrito Federal,Nkoyo,Pole tou Mexikou,Valle de Mexico,Valle de México,mdynt mksykw,megsiko si,megsikositi,mekishikoshiti,meksiko,meksiko siti,meksikositi,mkzykw,mkzykwsyty,mo xi ge cheng,mqsyqw syty,Πόλη του Μεξικού,Мексико,Мексико Сити,Мехико,Мехіко,מקסיקו סיטי,مدينة مكسيكو,مکزیکو,مکزیکوسیتی,مېكسىكا شەھىرى,मेक्सिको सिटी,মেক্সিকো,เม็กซิโกซิตี,მეხიკო,メキシコシティ,墨西哥城,멕시코 시,멕시코시티	19.42847	-99.12766	P	PPLC	MX		09				12294193		2240	America/Mexico_City	2024-03-26
+3530932	Chiconcuac	Chiconcuac	Chiconcuac,Chiconcuac de Juarez,Chiconcuac de Juárez,Chikonkuak,San Miguel Chiconcuac,Suarez,Suárez,Чиконкуак	19.55939	-98.89884	P	PPL	MX		15	030			21738		2254	America/Mexico_City	2026-09-18
+3530937	Chicoloapan de Juárez	Chicoloapan de Juarez	Chicoloapan,Chicoloapan de Juarez,Chicoloapan de Juárez,Chikoloapan,San Vicente Chicoloapan,San Vicente Chiloloapan,Чиколоапан	19.41671	-98.90183	P	PPLA2	MX		15	029			172919		2250	America/Mexico_City	2026-10-22
+3531200	Chalco de Díaz Covarrubias	Chalco de Diaz Covarrubias	Chal'ko-de-Dias-Kovarrub'jas,Chalco,Chalco de Diaz Covarrubias,Chalco de Díaz Covarrubias,Чалько-де-Диас-Коваррубьяс	19.26105	-98.89636	P	PPLA2	MX		15	025			168720		2244	America/Mexico_City	2026-10-22
+3532497	Azcapotzalco	Azcapotzalco	Atzapotzalco,Atzcapotzalco,Azcapotzalco,Azkapotzalko,Азкапотзалко	19.48698	-99.18594	P	PPL	MX		09	002			414711		2249	America/Mexico_City	2026-09-14
+3532624	Ciudad López Mateos	Ciudad Lopez Mateos	Adolfo Lopez Mateos,Adolfo López Mateos,Atizapan,Atizapan de Zaragoza,Atizapán de Zaragoza,Ciudad Lopez Mateos,Ciudad López Mateos,Lopez Mateos,López Mateos,S'judad-Lopes-Mateus,Сьюдад-Лопес-Матеус	19.54367	-99.23449	P	PPLA2	MX		15	013			489160		2294	America/Mexico_City	2026-10-22
+3533402	San Lorenzo Acopilco	San Lorenzo Acopilco	Acopilco,San Lorenzo Acopilco	19.33002	-99.32721	P	PPLX	MX		09	004			23037		2935	America/Mexico_City	2018-11-03
+3817641	San Mateo Huitzilzingo	San Mateo Huitzilzingo	Huitzilzingo,San Mateo Huitzilzingo,San Mateo Uitsilsingo,Сан Матео Уитсилсинго	19.22781	-98.92631	P	PPL	MX		15	025			15389		2246	America/Mexico_City	2026-10-22
+3817649	San Martín Cuautlalpan	San Martin Cuautlalpan	San Martin Cuautlalpan,San Martin Kuautlalpan,San Martín Cuautlalpan,Сан Мартин Куаутлалпан	19.27259	-98.83441	P	PPL	MX		15	025			23501		2279	America/Mexico_City	2026-10-22
+3817714	Santa María Tulantongo	Santa Maria Tulantongo	Santa Maria Tulantongo,Santa María Tulantongo,Tulantengo,Tulantongo,Тулантонго	19.5322	-98.87837	P	PPL	MX		15	099			15584		2254	America/Mexico_City	2026-10-22
+3817731	Tezoyuca	Tezoyuca	Tesojuka,Tezoyuca,Villa Altezoyuca,Тесоюка	19.59038	-98.90825	P	PPLA2	MX		15	100			16933		2249	America/Mexico_City	2026-10-22
+3817746	Tepexpan	Tepexpan	Tepekspan,Tepexnan,Tepexpan,Тепекспан	19.61372	-98.93654	P	PPL	MX		15	002			102667		2260	America/Mexico_City	2026-10-22
+3827406	Benito Juarez	Benito Juarez	Benito Juarez,Benito Juárez,Benito-Khuares,Бенито-Хуарес	19.3984	-99.15766	P	PPL	MX		09	014			355017		2243	America/Mexico_City	2026-09-14
+3827407	Venustiano Carranza	Venustiano Carranza	Venustiano Carranza,Venustiano Karransa,Венустиано Карранса	19.44361	-99.10499	P	PPLX	MX		09	017			430978		2235	America/Mexico_City	2026-09-14
+3827408	Miguel Hidalgo	Miguel Hidalgo	Delegacion Miguel Hidalgo,Delegación Miguel Hidalgo,Migel Khidalgo,Miguel Hidalgo,Мигел Хидалго	19.43411	-99.20024	P	PPL	MX		09	016			372889		2267	America/Mexico_City	2026-09-14
+3827409	Cuauhtémoc	Cuauhtemoc	Cuauhtemoc,Cuauhtémoc,Kuaukhtemok,Куаухтемок	19.44506	-99.14612	P	PPL	MX		09	015			531831		2237	America/Mexico_City	2026-09-14
+3827414	Huixquilucan	Huixquilucan	Huixquilucan,Khuikskilukan,Хуикскилукан	19.35985	-99.35016	P	PPL	MX		15	037			124846		2712	America/Mexico_City	2026-09-14
+3827586	Melchor Ocampo	Melchor Ocampo	Melchor Ocampo,Melchor Okampo,Мелчор Окампо	19.71013	-99.14253	P	PPLA2	MX		15	053			38599		2239	America/Mexico_City	2026-10-22
+3827588	Huilango	Huilango	Uilango,Уиланго	19.68056	-99.25639	P	PPL	MX		15	121			17399		2312	America/Mexico_City	2026-09-18
+3827596	Santiago Teyahualco	Santiago Teyahualco	Sant'jago Tejaualko,Santiago Atocan,Santiago Teyahualco,Teyahualco,Сантьяго Теяуалко	19.65888	-99.12473	P	PPL	MX		15	108			53684		2239	America/Mexico_City	2026-10-22
+3827598	Ojo de Agua	Ojo de Agua	Okho De Agua,Охо Де Агуа	19.68028	-99.01	P	PPL	MX		15	081			386290		2250	America/Mexico_City	2026-09-14
+3827606	Buenavista	Buenavista	Buenavista,Буенависта	19.60833	-99.16944	P	PPL	MX		15	109			216776		2333	America/Mexico_City	2026-09-14
+6957079	Benito Juárez	Benito Juarez	Benito Khuarez,Бенито Хуарез	19.3727	-99.1564	P	PPLX	MX		09	014			385439		2258	America/Mexico_City	2026-09-14
+7280708	Colonia del Valle	Colonia del Valle	Col del valle,Col. del Valle,Kolonia Del Val'e,del Valle,Колониа Дел Валье	19.38611	-99.16204	P	PPLX	MX		09	014			250000		2247	America/Mexico_City	2026-09-14
+7280711	Colonia Lindavista	Colonia Lindavista	Col Lindavista,Col. Lindavista,Kolonia Lindavista,Lindavista,Колониа Линдависта	19.49156	-99.12475	P	PPLX	MX		15				100000		2242	America/Mexico_City	2026-09-14
+7280718	Colonia Nativitas	Colonia Nativitas	Col Nativitas,Col. Nativitas,Nativitas	19.38119	-99.13685	P	PPLX	MX		09	014			60000		2239	America/Mexico_City	2015-06-22
+8858086	Fuentes del Valle	Fuentes del Valle	Fuehntes del' Val'e,Fuentes del Vale,Fuentes del Valle,Фуентес дел Ваље,Фуэнтес дель Валье	19.6325	-99.13861	P	PPL	MX		15	109			74087		2256	America/Mexico_City	2026-09-18
+8858089	San Buenaventura	San Buenaventura	San Buenaventura,Сан Буенавентура	19.3025	-98.86306	P	PPL	MX		15	039			44761		2278	America/Mexico_City	2026-08-30
+8858091	San Jerónimo Cuatro Vientos	San Jeronimo Cuatro Vientos	San Jeronimo Cuatro Vientos,San Jerónimo Cuatro Vientos,San Kheronimo Kuatro V'entos,Сан Херонимо Куатро Вьентос	19.29306	-98.84167	P	PPL	MX		15	039			36778		2322	America/Mexico_City	2026-09-18
+8858092	San Martín Azcatepec	San Martin Azcatepec	San Martin Askatepek,San Martin Azcatepec,San Martín Azcatepec,Сан Мартин Аскатепек	19.68667	-98.97278	P	PPL	MX		15	081			35390		2308	America/Mexico_City	2026-09-18
+8858095	San Isidro	San Isidro	San Isidro,Сан Исидро	19.33972	-98.95056	P	PPL	MX		15	070			33737		2259	America/Mexico_City	2026-09-18
+8858099	Emiliano Zapata	Emiliano Zapata	Ehmiliano Sapata,Emiliano Zapata,Эмилиано Сапата	19.34361	-98.97472	P	PPL	MX		15	070			25309		2297	America/Mexico_City	2026-09-18
+8858100	San Antonio Tecómitl	San Antonio Tecomitl	San Antonio Tecomitl,San Antonio Tecómitl,San Antonio Tekomitl,Сан Антонио Текомитл	19.21778	-98.98806	P	PPL	MX		09	009			24397		2251	America/Mexico_City	2026-09-18
+8858103	Jesús del Monte	Jesus del Monte	Iesus del' Monte,Jesus del Monte,Jesús del Monte,Иесус дель Монте	19.375	-99.29444	P	PPL	MX		15	037			23150		2653	America/Mexico_City	2026-09-18
+8858118	Ampliación San Mateo	Ampliacion San Mateo	Ampliacion San Mateo,Ampliacion San Mateo (Colonia Solidaridad),Ampliación San Mateo,Ampliación San Mateo (Colonia Solidaridad),Amplias'on San Mateo,Амплиасьон Сан Матео	19.61639	-99.14722	P	PPL	MX		15	109			16250		2275	America/Mexico_City	2026-09-18
+8858121	Tecámac de Felipe Villanueva	Tecamac de Felipe Villanueva	Tecamac de Felipe Villanueva,Tecámac de Felipe Villanueva,Tekamak de Felipe Vil'janueva,Текамак де Фелипе Вильянуева	19.71306	-98.96833	P	PPL	MX		15	081			15911		2274	America/Mexico_City	2026-09-18
+8858123	Alborada Jaltenco	Alborada Jaltenco	Alborada Jaltenco,Alborada Khaltenko,Алборада Халтенко	19.66194	-99.06889	P	PPL	MX		15	044			15235		2245	America/Mexico_City	2026-09-18
+2322733	Surulere	Surulere	QSL,Sufu-Lere,Suru-Lere,Surulere,Сурулере	6.50153	3.35808	P	PPLA2	NG		05	25018			191920		10	Africa/Lagos	2026-09-14
+2323090	Shomolu	Shomolu	Shomolu,Somolu,Шомолу	6.53891	3.3742	P	PPLA2	NG		05	25017			154390		8	Africa/Lagos	2026-09-14
+2325457	Ota	Ota	Ota,Otta,Sango Ota,Sango Otta,Ота	6.68867	3.23202	P	PPLA2	NG		16	28003			251546		64	Africa/Lagos	2026-09-14
+2325592	Oshodi	Oshodi	Oshodi,Ошоди	6.55504	3.34363	P	PPLA2	NG		05	25016			170870		22	Africa/Lagos	2026-10-22
+2329660	Mushin	Mushin	Mushin,Mushin (Nigerija),Mushin Halt,Мушин (Нигерия)	6.52799	3.35411	P	PPLA2	NG		05	25014			199000		23	Africa/Lagos	2026-09-14
+2331158	Makoko	Makoko	Makoko	6.49611	3.38778	P	PPLX	NG		05				85840		4	Africa/Lagos	2013-05-05
+2332459	Lagos	Lagos	Eko,LOS,Lacupolis,Lagas,Lagos,Lagos shaary,Lagosa,Lagosas,Lagoso,Laguosos,Laqos,Logos,la ge si,lageas,laghws,lagos,lagosa,lagoseu,lagosi,laguseu,lagws,lajws,lakos,legosa,lek xs,ragosu,Èkó,Λάγος,Лагас,Лагос,Лагос шаары,Лаґос,Լագոս,לאגאס,לאגוס,لاجوس,لاغوس,لاگوس,لاگۆس,लागोस,লেগোস,ਲਾਗੋਸ,લાગોસ,லாகோஸ்,లాగోస్,ಲಾಗೊಸ್,ലാഗോസ്,เลกอส,လေးဂို့စ်မြို့,ლაგოსი,ሌጎስ,ラゴス,拉哥斯,라고스,라구스	6.45407	3.39467	P	PPLA2	NG		05				15388000		11	Africa/Lagos	2023-10-25
+2336798	Iyesi	Iyesi		6.66056	3.1798	P	PPL	NG		16	28003			17220		53	Africa/Lagos	2026-06-20
+2337313	Irewe	Irewe	Ir'jue,Irewe,Ирьюе	6.41692	3.14058	P	PPL	NG		05	25015			139494		7	Africa/Lagos	2026-09-14
+2338313	Ikeja	Ikeja	Ikedzha,Ikeja,akja,akyja,aykyja,ikeja,ʿikeja,Икеджа,إيكيجا,اکجا,اکیجا,इकेजा,ইকেজা,ਇਕੇਜਾ,ኢከጃ,イケジャ	6.59651	3.34205	P	PPLA	NG		05	25011			313196		40	Africa/Lagos	2026-04-14
+2338356	River Atuwara	River Atuwara	Atuwara,River Atuwara	6.68194	3.14306	P	PPL	NG		16	28003			15937		49	Africa/Lagos	2026-06-20
+2338371	Ijoko	Ijoko	Ijoko,Ijoko Station	6.74241	3.26217	P	PPL	NG		16	28003			16529		76	Africa/Lagos	2026-06-20
+2344082	Ebute Ikorodu	Ebute Ikorodu	Awja-Ikoradu,Ebute Ikorodu,Ebute-Egga,Ikorodu,Икороду	6.60086	3.48818	P	PPL	NG		05	25012			535619		4	Africa/Lagos	2026-09-14
+2350434	Aliayabiagba	Aliayabiagba	Alaiyabiagba,Aliajabiagba,Aliayabiagba,Алиаябиагба	6.45	3.33333	P	PPL	NG		05	25002			228000		6	Africa/Lagos	2026-09-14
+2350523	Alasia	Alasia	Alasia,Аласиа	6.47489	3.16914	P	PPL	NG		05	25015			100000		37	Africa/Lagos	2026-09-14
+2351943	Agege	Agege	Agege,Агеге	6.61563	3.33337	P	PPLA2	NG		05	25001			683600		42	Africa/Lagos	2026-09-14
+2566633	Obalende	Obalende	Obalende,Обаленде	6.44694	3.41528	P	PPL	NG		05	25008			342000		6	Africa/Lagos	2026-09-14
+2566636	Ajegunle	Ajegunle	Ajegunle,Айегунле	6.45197	3.33115	P	PPLA2	NG		05	25002			550000		2	Africa/Lagos	2026-09-14
+2566676	Alimosho	Alimosho	Alimosho,Alimoso,Алимошо	6.60656	3.30235	P	PPL	NG		05	25003			308290		43	Africa/Lagos	2026-09-14
+2566696	Akowonjo	Akowonjo	Akouonijo,Akowonjo,Акоуонийо	6.61012	3.30968	P	PPL	NG		05	25001			308900		44	Africa/Lagos	2026-09-14
+7732748	Lekki	Lekki	Lekki,Lekki Peninsula,Лекки	6.44632	3.47717	P	PPL	NG		05	25008			401272		5	Africa/Lagos	2026-09-14
+2267226	Lagos	Lagos	Lacobriga,Lagos,Lagos (Distrito de Faro),Lagosh,Лагош	37.10202	-8.67422	P	PPL	PT		09	0807	080708		33494		12	Europe/Lisbon	2026-08-30
+2271547	Areeiro	Areeiro		38.741	-9.138	P	PPL	PT		14	1106	110656		21160		91	Europe/Lisbon	2024-05-21
+6930162	Alvalade	Alvalade		38.75328	-9.14397	P	PPL	PT		14	1106	110654		31813		91	Europe/Lisbon	2023-09-28
+12776117	Cidade Universitária	Cidade Universitaria		38.75199	-9.15917	P	PPLX	PT		14	1106	110654		37000		87	Europe/Lisbon	2024-04-23
+4163971	Melbourne	Melbourne	MLB,Mel'burn,Melborn,Melbourne,Melburn,melbarna,meruborun,mlbwrn,mlbwrn  flwryda,mo er ben,Мелборн,Мелбурн,Мелбърн,Мельбурн,מלבורן,ملبورن,ملبورن، فلوریدا,ملبورن، فلوریڈا,मेल्बर्न,メルボルン,墨爾本	28.08363	-80.60811	P	PPL	US		FL	009			84678	6	10	America/New_York	2023-11-21
+4250542	Springfield	Springfield	Campifons,SPI,Sprin'nkfilnt,Sprinfield,Springfield,Springfijld,Springfild,Springfilda,Springfildas,Springfilds,Springfīlda,Sprinqfild,Spryngfild,icuppirinhpilt,saprigaphilada,sbrynj fyld  alynwy,seupeulingpildeu,si pu lin fei er de,siፕriniግፊልdi,sprimphilda,springaphilda,springfild,sprnګ fylډ,spryngpyld,supuringufirudo,Σπρίνγκφιλντ,Спрингфиелд,Спрингфийлд,Спрингфилд,Спрингфілд,Спрынгфілд,Սփրինգֆիլդ,ספרינגפילד,اسپرنگ فیلڈ، الینوائے,اسپرینگ‌فیلد,سبرينج فيلد، إلينوي,سپرنګ فیلډ,سپرنگفیلڈ,स्प्रिंगफील्ड,स्प्रिङ्गफिल्द,স্প্রিংফিল্ড,ਸਪ੍ਰਿੰਗਫੀਲਡ,இசுப்பிரிங்ஃபீல்ட்,สปริงฟิลด์,ስፕሪንግፊልድ,スプリングフィールド,斯普林菲尔德,스프링필드	39.80172	-89.64371	P	PPLA	US		IL	167	11046		114394	182	184	America/Chicago	2026-04-14
+4396915	Manchester	Manchester	Manchester,Манчестер	38.597	-90.50929	P	PPL	US		MO	189	39682		18229	176	174	America/Chicago	2017-05-23
+4409896	Springfield	Springfield	North Springfield,SGF,Springfield,Springfijld,Springfild,aspryngfyld  myzwry,sbrynghfyld,seupeulingpildeu,si pu lin fei er de,spryngpyld,supuringufirudo,Спрингфийлд,Спрингфилд,Спрингфілд,ספרינגפילד,اسپرینگفیلد، میزوری,سبرينغفيلد,سپرنگفیلڈ، مسوری,スプリングフィールド,斯普林菲尔德,스프링필드	37.21533	-93.29824	P	PPLA2	US		MO	077	70009		170188	396	399	America/Chicago	2025-04-15
+4525353	Springfield	Springfield	Gillistown,Post Town,SGH,Springfield,Springfild,aspryngfyld  awhayw,sbrynghfyld,seupeulingpildeu,si pu lin fei er de,spryngpyld,supuringufirudo,Спрингфилд,Спрінгфілд,ספרינגפילד,اسپرینگفیلد، اوهایو,سبرينغفيلد,سپرنگفیلڈ، اوہائیو,སི་པི་རིང་ཧྥིལ་ཌི།,スプリングフィールド,斯普林菲尔德,스프링필드	39.92423	-83.80882	P	PPLA2	US		OH	023	74118		59680	298	305	America/New_York	2017-05-23
+4561407	Springfield	Springfield	Springfild,Спрингфилд	39.93067	-75.32019	P	PPL	US		PA	045	73032		23363	76	82	America/New_York	2017-05-23
+4659557	Springfield	Springfield	Springfild,aspryngfyld  tnsy,sbrynghfyld,Спрингфилд,Спрінгфілд,اسپرینگفیلد، تنسی,سبرينغفيلد,سپرنگفیلڈ، ٹینیسی	36.50921	-86.885	P	PPLA2	US		TN	147			16808	203	204	America/Chicago	2017-03-09
+4671654	Austin	Austin	AUS,Austin,Austino,Austinopolis,Aŭstino,Montopolis,Oscin,Ostin,Ostina,Ostinas,Ostins,Waterloo,ao si ting,asatina,astin,astina,astyn  tgzas,asټn,awstn,ke shi dian,oseutin,ostina,ostʼini,osutin,xxstin,Ώστιν,Остин,Остін,Осцін,Օստին,אוסטין,אסטין,آستین، تگزاس,آسٹن,آسٹن، ٹیکساس,آسټن,أوستن,अस्टिन,अस्तिन,आस्टिन्,ऑस्टिन,অস্টিন,ਆਸਟਿਨ,ஆஸ்டின்,ഓസ്റ്റിൻ,ออสติน,ოსტინი,ኦስቲን፣ ቴክሳስ,ᎠᏍᏘᏂ,オースティン,奧斯汀,柯士甸,오스틴	30.26715	-97.74306	P	PPLA	US		TX	453			974447	149	165	America/Chicago	2026-04-14
+4678901	Canyon Lake	Canyon Lake	Kan'on Lejk,Каньон Лейк	29.87522	-98.26251	P	PPL	US		TX	091			21262	294	296	America/Chicago	2026-09-16
+4683021	Converse	Converse	Converse,Konvers,kanwrs  tgzas,kanwrs  tkzas,kuang wei,kwnfyrs,Конверс,كونفيرس,کانورس، تکزاس,کانورس، تگزاس,匡威	29.51801	-98.31612	P	PPL	US		TX	029			21987	219	222	America/Chicago	2026-08-30
+4684888	Dallas	Dallas	DFW,Dalas,Dalasa,Dalasas,Dalaso,Dallas,Dallas shaary,Dallasium,Ntalas,da la si,daelleoseu,dailasa,dalas,dalasa,dalasi,dallas,dallasa,dallaseu,darasu,delasa,dæ llas,talas,Ντάλας,Далас,Даллас,Даллас шаары,Դալաս,דאלאס,دالاس,داللاس,داڵاس,ڈیلاس,डॅलस,डैलस,ডালাস,ਡਾਲਸ,ડલ્લાસ,டாலஸ்,డల్లాస్,ഡാളസ്,แดลลัส,ဒါးလတ်စ်မြို့,დალასი,ዳላስ,ダラス,達拉斯,달라스,댈러스	32.78306	-96.80667	P	PPLA2	US		TX	113			1326087	128	139	America/Chicago	2025-06-25
+4691930	Fort Worth	Fort Worth	Arx Vorthensis,Camp Worth,FTW,Fort Gouorth,Fort Uehrt,Fort Uert,Fort Uurt,Fort Vort,Fort Worth,Fort-Owert,Fort-Uehrt,Fort-Vort,Fortverta,Fortvortas,Fortvorto,Fortvērta,Ft Worth,f xrtweirth,forata varatha,fotowasu,fwrt wwrth,fwrt wwrth  tgzas,phorta oyartha,phorta vartha,portʼ-uerti,poteuwoseu,pwrt wwrt,vort kottai,wo si bao,Φορτ Γουόρθ,Форт Ворт,Форт Уърт,Форт Уэрт,Форт-Ворт,Форт-Уэрт,Ֆորտ-Ուերտ,פורט וורת,فورت وورث,فورت وورث، تگزاس,فورٹ ورتھ,فورٹ ورتھ، ٹیکساس,फोर्ट वर्थ,ফোর্ট ওয়ার্থ,ਫ਼ੋਰਟ ਵਰਥ,வொர்த் கோட்டை,ഫോർട്ട് വർത്ത്,ฟอร์ตเวิร์ท,ფორტ-უერთი,フォートワース,沃思堡,포트워스	32.72541	-97.32085	P	PPLA2	US		TX	439			1008106	199	203	America/Chicago	2025-06-25
+4699066	Houston	Houston	Chiouston,HOU,Hiu-su-tun,Hiustonas,Hiû-sṳ̂-tûn,Hjuston,Hjustona,Hjūstona,Houston,Houston City,Hustonia,Hustono,Hyuston,Kh'juston,Khjustn,Khjustan,Khjuston,hi'ustana,hiustʼoni,hiws tan,hiyustan,hou si dun,husatana,hyuseuteon,hyustan,hyustana,hyusuton,hywstn,hywstwn,xiu si dun,ywstwn,Χιούστον,Хьюстон,Хюстан,Хюстън,Хјустон,Х’юстон,Հյուստոն,היוסטן,יוסטון,هيوستن,هیوستون,ھیووستن,ہywsٹn,ہیوسٹن,ह्युस्टन,হিউস্টন,ਹੂਸਟਨ,હ્યુસ્ટન,ஹியூஸ்டன்,హ్యూస్టన్,ഹ്യൂസ്റ്റൺ,ฮิวสตัน,ဟူစတန်မြို့,ჰიუსტონი,ሂውስተን,ヒューストン,休斯敦,休斯頓,休斯顿,侯斯頓,휴스턴	29.76328	-95.36327	P	PPLA2	US		TX	201			2314157	12	30	America/Chicago	2025-05-08
+4703078	Kerrville	Kerrville	ERV,Kervil,krwyl  tgzas,kyrfyl,Кервил,كيرفيل,کرویل، تگزاس	30.04743	-99.14032	P	PPLA2	US		TX	265			23136	499	501	America/Chicago	2026-08-30
+4707055	Live Oak	Live Oak	Lajv Ouk,Лайв Оук	29.56523	-98.3364	P	PPL	US		TX	029			15346	278	278	America/Chicago	2026-09-16
+4714131	New Braunfels	New Braunfels	N'ju-Braunfels,Nju Bronfels,nyuburonferuzu,nyw branflz  tgzas,nyw brawnfylz,xin bu lang fei er si,Њу Бронфелс,Нью-Браунфелс,نيو براونفيلز,نیو برانفلز، تگزاس,نیو براونفیلز، ٹیکساس,ニューブローンフェルズ,新布朗費爾斯	29.703	-98.12445	P	PPLA2	US		TX	091			70543	192	194	America/Chicago	2017-03-09
+4717560	Paris	Paris	PRX,Paris,Parizh,barys,parys  tgzas,Париж,Парис,Փարիզ,باريس,پاریس، تگزاس,پیرس، ٹیکساس	33.66094	-95.55551	P	PPLA2	US		TX	277			24782	183	190	America/Chicago	2025-11-24
+4726206	San Antonio	San Antonio	SAT,San Antonijus,San Antonio,San Antonio (Texas),San Antonio de Bejar,San Antoniyo,San Antònio,San-Antonia,San-Antonio,Sanantonio,Sanctus Antonius,can antoniyo,saen-antonio,saina entoniyo,san antoniyo,san antwnyw,san'antonio,san-antʼonio,sana antoni'o,sena amtoniyo,sheng an dong ni ao,Σαν Αντόνιο,Сан Антонио,Сан-Антонио,Сан-Антоніа,Сан-Антоніо,Սան Անտոնիո,סאן אנטאניא,סן אנטוניו,سان آنتونیو,سان أنطونيو,سان انٹونیو,सॅन अँटोनियो,सैन एन्टोनियो,স্যান অ্যান্টোনিও,ਸਾਨ ਆਂਤੋਨੀਓ,சான் அந்தோனியோ,శాన్ అంటోనియో,സാൻ അന്റോണിയോ,แซนแอนโทนีโอ,სან-ანტონიო,サンアントニオ,圣安东尼奥,聖安東尼奧,샌안토니오	29.42412	-98.49363	P	PPLA2	US		TX	029			1526656	198	202	America/Chicago	2025-06-25
+4726491	San Marcos	San Marcos	San Markos,San-Markos,san markws,sanmarukosu,sheng ma ke si,sn markws  tgzas,Сан Маркос,Сан-Маркос,سان ماركوس,سان مارکوس، ٹیکساس,سن مارکوس، تگزاس,サンマルコス,聖馬科斯	29.88327	-97.94139	P	PPLA2	US		TX	209			60684	188	194	America/Chicago	2017-03-09
+4727326	Schertz	Schertz	Sherc,shrtz  tgzas,shyrtz,Шерц,شرتز، تگزاس,شيرتز	29.55217	-98.26973	P	PPL	US		TX	187			43091	217	220	America/Chicago	2026-08-30
+4738574	Universal City	Universal City	Juniversal Siti,Юниверсал Сити	29.54801	-98.29112	P	PPL	US		TX	029			19986	233	236	America/Chicago	2026-09-16
+4781708	Richmond	Richmond	Manchester,None Such,RIC,Richmond,Richmond City,Richmund,Ricmonda,Ricmondas,Ricmondia,Ricmondo,Ricmonds,Ritsmont,Riĉmondo,Ričmonda,Ričmondas,Ričmonds,Rychmand,Shoccoe's,Shockoe,li shi man,lichimeondeu,lie zhi wen,rchmnڈ,ricamada,ricamanda,ricimonidi,ricmand,ricmant,ritchimondo,rychmnډ,rychmwnd,rychmwnd  wyrjynya,rytshmwnd,ryzmwnd,Ρίτσμοντ,Ричмонд,Ричмънд,Рычманд,Ռիչմոնդ,ריצמונד,ريتشموند,رچمنڈ,رچمنڈ، ورجینیا,ریچمنډ,ریچموند,ریچموند، ویرجینیا,रिचमंड,रिचमन्ड,रिच्मन्ड्,রিচমন্ড,ਰਿਚਮੰਡ,ரிச்மண்ட்,ሪችሞንድ,リッチモンド,列治文,里士满,리치먼드	37.55376	-77.46026	P	PPLA	US		VA	760			226610	64	68	America/New_York	2026-04-14
+4787117	Springfield	Springfield	Springfield,Springfild,aspryngfyld  wyrjynya,aysprynqfyld  wyrjynya,chun tian shi,sbrynghfyld,sbrynjfyld,si pu lin fei er de,spryngpyld,supuringufirudo,Спрингфилд,Спрінгфілд,ספרינגפילד,اسپرینگفیلد، ویرجینیا,ایسپرینقفیلد، ویرجینیا,سبرينجفيلد,سبرينغفيلد,سپرنگفیلڈ، ورجینیا,ߛߔߑߙ߭ߌ߲ߜ߭ߑߝߌߍߟߘ,スプリングフィールド,斯普林菲爾德,春田市	38.78928	-77.1872	P	PPL	US		VA	059			30484	75	77	America/New_York	2011-05-14
+4838174	Manchester	Manchester	Central Manchester,Manchester,Manchester Center,manchesuta,manshstr,mnchstr  kntykt,sentrala myancestara,Манчестер,مانشستر,مانچسٹر، کنیکٹیکٹ,منچستر، کنتیکت,सेन्ट्रल म्यांचेस्टर,マンチェスター	41.77593	-72.52148	P	PPL	US		CT	110	44700		30577	83	87	America/New_York	2024-05-21
+4839292	New Britain	New Britain	Hardware City,N'ju Britan,N'ju-Briten,New Britain,Nju Briten,Quebec,Quebek,n'yu britana,n'yu britena,nyubeuliteun,nyuburiten,nyw brytn,nyw brytyn  kntykt,xin bu lie dian,Њу Бритен,Нью Британ,Нью-Бритен,Нью-Брітен,نيو بريتن,نیو بریتین، کنتیکت,نیو بریٹن، کنیکٹیکٹ,न्यु ब्रिटेन,न्यू ब्रिटन,ニューブリテン,新不列颠,뉴브리튼	41.66121	-72.77954	P	PPL	US		CT	110	50440		72808	51	55	America/New_York	2024-05-21
+4951788	Springfield	Springfield	Agawam,Agawome,Campifons,Nayasset,SFY,Springfield,Springfield City,Springfijld,Springfild,Springfilda,Springfildas,Springfīlda,Spryngfild,aspryngfyld  masachwst,sbrynghfyld,seupeulingpildeu,si pu lin fei er de,spryngpyld,supuringufirudo,Спрингфийлд,Спрингфилд,Спрингфілд,Спрынгфілд,ספרינגפילד,اسپرینگفیلد، ماساچوست,سبرينغفيلد,سپرنگفیلڈ، میساچوسٹس,スプリングフィールド,斯普林菲尔德,스프링필드	42.10148	-72.58981	P	PPL	US		MA	013	67000		154341	25	49	America/New_York	2017-05-23
+5089178	Manchester	Manchester	Derryfield,Harrytown,MHT,Mancester,Mancesteris,Mancestra,Mancestro,Manchehstehr,Manchehster,Manchester,Manchester i New Hampshire,Manchestur,Mancunium,Mantsester,Mançester,Manĉestro,Mančesteris,Mančestra,Namaskeag,Old Harrytown,Tyng's Town,Tyngstown,maencheseuteo,mainacestara,mamcestara,man che si te,mancestar,mancestara,manchesuta,manshstr,mantshstr,mnchstr  nywhmpshayr,mnz'str,myanacestara,myancestar,Μάντσεστερ,Манчестер,Манчестър,Манчэстер,Манчэстэр,Մանչեսթր,מנצ'סטר,مانتشستر,مانشستر,مانچسٹر، نیو ہیمپشائر,منچستر، نیوهمپشایر,मँचेस्टर,मैनचेस्टर,ম্যানচেস্টার,માન્ચેસ્ટર,மான்செஸ்டர்,మాంచెస్టర్,ಮ್ಯಾಂಚೆಸ್ಟರ್,മാഞ്ചസ്റ്റർ,මැන්චෙස්ටර්,แมนเชสเตอร์,マンチェスター,曼彻斯特,曼徹斯特,맨체스터	42.99564	-71.45479	P	PPL	US		NH	011	45140		110229	80	81	America/New_York	2021-08-01
+5102466	Paterson	Paterson	Great Falls,Manchester,New Manchester,Patehrson,Paterson,Patersun,Totowa,batrswn,pa te sen,paeteoseun,patason,ptrswn,ptrswn  nywjrsy,Патерсон,Патерсън,Патэрсон,פטרסון,باترسون,پترسون، نیوجرسی,پیٹرسن، نیو جرسی,แพเทอร์สัน,パターソン,帕特森,패터슨	40.91677	-74.17181	P	PPLA2	US		NJ	031	57000		147754	26	35	America/New_York	2017-05-23
+5128723	Niagara Falls	Niagara Falls	IAG,Manchester,Najagara Fols,Niagara Akvofalo,Niagara Falls,Niagara-Folls,Niagara-Fols,Niagaro Folz,Ohnia:kara,Ohnià:kara,naiagalapolseu,naiagaraforuzu,ni ya jia la pu bu cheng,nyagara falz  nywywrk,nyagra falz  nyw yark,nyajara fwlz,Најагара Фолс,Ниагара-Фолс,Ниагаро Фолз,Ніагара-Фоллс,نياجارا فولز,نیاگارا فالز، نیویورک,نیاگرا فالز، نیو یارک,ナイアガラフォールズ,尼亞加拉瀑布城,나이아가라폴스	43.0945	-79.05671	P	PPL	US		NY	063	51055		48916	187	187	America/New_York	2026-03-26
+5139287	Springfield Gardens	Springfield Gardens	Springfield,Springfield Gardens,Springfild Gardens,sbrnghfyld ghardnz  kwynz,si pu lin fei er de hua yuan,spryngpyld grdns,Спрингфилд Гарденс,ספרינגפילד גרדנס,سبرنغفيلد غاردنز، كوينز,سپرنگفیلڈ گارڈنز، کوئینز,スプリングフィールド・ガーデンズ,斯普林菲爾德花園	40.66312	-73.76221	P	PPLX	US		NY	081			30515	9	5	America/New_York	2026-09-16
+5164706	North Canton	North Canton	Bac Canton,Berlin,Bắc Canton,Marchant,New Berlin,Nors Kanton,Nors-Kanton,Nort Kanton,Nort-Kanton,North Canton,bei kan dun,kan dun,kantwn shmaly  awhayw,noseukaenteon,nwrth kantwn,qntwn hzpwnyt,qwzyy kantwn,Норс Кантон,Норс-Кантон,Норт Кантон,Норт-Кантон,קנטון הצפונית,قوزئی کانتون,نورث كانتون,کانتون شمالی، اوهایو,ノース・カントン,北坎顿,坎頓,노스캔턴	40.87589	-81.40234	P	PPL	US		OH	151	62988		17441	354	352	America/New_York	2017-05-23
+5520993	El Paso	El Paso	Concordia,ELP,Ehl'-Pasa,Ehl'-Paso,El Pasas,El Paso,El'-Paso,El-Paso,Elpaso,Franklin,Magoffinsville,Passus,ai er pa suo,al basw,al pasw,ayl pasw,el-paso,ela peso,ela pyaso,elpaeso,Ελ Πάσο,Ел Пасо,Ель-Пасо,Эль-Паса,Эль-Пасо,Էլ Պասո,אל פאסו,إل باسو,ال پاسو,ایل پاسو,एल पॅसो,এল প্যাসো,เอลแพโซ,ელ-პასო,ელ-ფასო,エル・パソ,艾爾帕索,엘패소	31.75872	-106.48693	P	PPLA2	US		TX	141			678815	1133	1137	America/Denver	2025-06-25
+5754005	Springfield	Springfield	Springfijld,Springfild,aspyryng fyld  awrgn,sbrynghfyld,seupeulingpildeu,si pu lin fei er de,supuringufirudo,Спрингфийлд,Спрингфилд,Спрінгфілд,اسپیرینگ فیلد، اورگن,سبرينغفيلد,سپرنگفیلڈ، اوریگون,スプリングフィールド,斯普林菲尔德,스프링필드	44.04624	-123.02203	P	PPL	US		OR	039			60870	140	139	America/Los_Angeles	2017-03-09
+5814616	Vancouver	Vancouver	Alashikash,Camp Vancouver,Columbia Barracks,Fort Vancouver,Template:Vandalism,Van'kouver,Vancouver,Vancouver Barracks,Vancouver City,Vankuver,Vankuveris,Vankuvur,baenkubeo,bankuba,fankwfr,wen ge hua,wnkwwr  washyngtn,wnqwbr,Βανκούβερ,Ванкувер,Ванкувър,ונקובר,فانكوفر,ونکوور، واشینگتن,وینکوور، واشنگٹن,แวนคูเวอร์,バンクーバー,溫哥華,밴쿠버	45.63873	-122.66149	P	PPLA2	US		WA	011			196442	52	57	America/Los_Angeles	2025-10-24
+7259028	Springfield	Springfield	Gmina Springfield,Municipio de Springfield,Springfield,Springfield CDP,Springfield Township,aspryngfyld  nywjrsy,اسپرینگفیلد، نیوجرسی,سپرنگفیلڈ ٹاؤن شپ، یونین کاؤنٹی، نیو جرسی	40.69932	-74.32593	P	PPLA3	US		NJ	039	70020		16846	42	40	America/New_York	2026-11-29
+7259029	Springfield	Springfield	Municipio de Springfield,Springfield,Springfield CDP,Springfield Township,Springfield Udalerria,Springfijld,Springfild Taunship,Springfild-Taunship,Xa Springfield,Xã Springfield,spryngpyld,supuringufirudo,Спрингфийлд,Спрингфилд-Тауншип,Спрінгфілд Тауншип,Սփրինգֆիլդ Թաունշիփ,ספרינגפילד,اسپرینگفیلد تاون‌شیپ، شهرستان دلاویر، پنسیلوانیا,سپرنگفیلڈ ٹاؤن شپ، ڈیلاویئر کاؤنٹی، پنسلوانیا,スプリングフィールド	39.92788	-75.33614	P	PPL	US		PA	045	73032		25070	76	75	America/New_York	2026-11-24
+3648559	Barcelona	Barcelona	BLA,Barcelona,Barcelono,Barselona,Varkeloni,ba sai luo na,baleusellona,barasilona,bariselona,barselona,barsilona,barslwna  wnzwyla,barslwna  wynyzwyla,baruserona,brshlwnt,Βαρκελώνη,Барселона,بارسلونا، ونزوئلا,بارسلونا، وینیزویلا,برشلونة,बार्सिलोना,বার্সেলোনা,ਬਾਰਸਿਲੋਨਾ,ဘာစီလိုနာမြို့၊ ဗင်နီဇွဲလား,ბარსელონა,ባርሴሎና,バルセロナ,巴塞羅那,바르셀로나	10.1384	-64.68769	P	PPLA	VE		02	0318			815141		3	America/Caracas	2026-04-14
+966166	Parys	Parys	Paris,Parys,Парис	-26.9033	27.45727	P	PPLA3	ZA		03	DC20	FS203		71319		1398	Africa/Johannesburg	2024-01-18

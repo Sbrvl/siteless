@@ -18,6 +18,7 @@ from siteless.gazetteer.resolve import (
     resolve_where,
 )
 from siteless.gazetteer.store import Gazetteer
+from siteless.geo import distance_km
 from siteless.models import Area
 from siteless.planner import (
     MAX_LANGUAGES,
@@ -140,9 +141,12 @@ class DeterministicPlanner:
 
 def _cities(place: Resolved, language: str, where: Where) -> list[City]:
     if isinstance(where, Area):
-        # The area is the plan's one city, named after the largest town in it (D22).
+        # The area is the plan's one city, named after the largest town in it (D22), or after
+        # the nearest one when no town of 15,000 people is inside.
         town = place.cities[0]
         name, region = local_name(town, language), region_code(town)
+        if distance_km((where.lat, where.lng), (town.lat, town.lng)) > where.radius_km:
+            name = f"Near {name}"
         return [
             City(name=name, region=region, lat=where.lat, lng=where.lng, radius_km=where.radius_km)
         ]
