@@ -30,6 +30,18 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
 
+  # Downloads the GeoNames gazetteer (about 3 MB) the free planner reads, once: later starts
+  # see it loaded and exit at once. It does not block the API; until it finishes, plans without
+  # an LLM key answer that the gazetteer is not loaded yet.
+  gazetteer:
+    build: apps/api
+    command: ["gazetteer", "load"]
+    env_file: [{ path: .env, required: false }]
+    environment: *api-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    restart: on-failure:3
+
   api:
     build: apps/api
     command: ["api"]

@@ -86,6 +86,77 @@ In CI, the `evals` workflow replays the recordings on every pull request that to
 Running it by hand (`workflow_dispatch`) re-plans with the `LLM_API_KEY` repository secret and
 uploads the new recordings as an artifact.
 
+## The deterministic planner
+
+The free planner (decision D25) runs on the same cases: no model, the place from the GeoNames
+gazetteer and the terms from the bundled trade dictionary. CI scores it on every pull request,
+offline and without Postgres, on a GeoNames extract in
+[`apps/api/evals/gazetteer/`](../apps/api/evals/gazetteer/): the 1,062 cities, and the countries
+and regions, that planning these cases reads from the full file. `evals/extract_gazetteer.py`
+rebuilds it from a GeoNames download after a case is added, so the extract gives the same plans
+as the full gazetteer.
+
+```sh
+cd apps/api
+uv run python evals/run_evals.py --planner deterministic
+uv run python evals/extract_gazetteer.py /path/to/geonames   # after adding a case
+```
+
+Scores (28 cases planned, both refusals refused):
+
+| Metric | Score | Threshold it must keep | Model planner's threshold |
+| --- | --- | --- | --- |
+| Recall | 0.87 | >= 0.85 | >= 0.8 |
+| Off-target rate | 0.00 | <= 0.05 | <= 0.1 |
+| Duplicate rate (worst) | 0.00 | = 0 | = 0 |
+| City recall | 0.80 | >= 0.78 | >= 0.8 |
+| Off-province rate (worst) | 0.00 | = 0 | = 0 |
+| Country accuracy | 1.00 | = 1.0 | = 1.0 |
+| Language accuracy | 1.00 | >= 0.9 | >= 0.9 |
+| Category accuracy | 1.00 | = 1.0 | = 1.0 |
+
+The thresholds sit just under the scores, so a change to the dictionary or the resolver that
+loses coverage fails the gate. Where it falls short of the model: specialities the dictionary
+does not list ("panel beater" in Lagos, "escova progressiva" in São Paulo), suburbs GeoNames
+lists as districts or not at all (Fitzroy and Brunswick in Melbourne), and areas over towns of
+fewer than 15,000 people (Fredericksburg, Byron Bay, Alvalade), which it names "Near" the
+closest larger town. The search itself still covers the area: an area plan searches around the
+circle, not by the name.
+
+Per case:
+
+```text
+case                             recall  off-target  duplicates  cities  off-province  country  languages  category
+plumber-montreal                   1.00        0.00        0.00    1.00          0.00       ok         ok        ok
+electricien-laval                  0.75        0.00        0.00    1.00          0.00       ok         ok        ok
+solar-installer-toronto            1.00        0.00        0.00    1.00          0.00       ok         ok        ok
+kitchen-remodeler-montreal         1.00        0.00        0.00    1.00          0.00       ok         ok        ok
+deneigement-quebec                 1.00        0.00        0.00    1.00          0.00       ok         ok        ok
+dentist-sherbrooke                 1.00        0.00        0.00    0.50          0.00       ok         ok        ok
+roofer-calgary                     1.00        0.00        0.00    1.00          0.00       ok         ok        ok
+landscaper-quebec-city             1.00        0.00        0.00    1.00          0.00       ok         ok        ok
+hair-salon-vancouver               0.67        0.00        0.00    1.00          0.00       ok         ok        ok
+couvreur-gatineau                  1.00        0.00        0.00    1.00          0.00       ok         ok        ok
+auto-repair-winnipeg               0.67        0.00        0.00    1.00          0.00       ok         ok        ok
+house-cleaning-moncton             1.00        0.00        0.00    1.00          0.00       ok         ok        ok
+dentiste-lyon                      0.75        0.00        0.00    1.00          0.00       ok         ok        ok
+electrician-manchester             0.75        0.00        0.00    0.67          0.00       ok         ok        ok
+panaderia-ciudad-de-mexico         1.00        0.00        0.00    0.75          0.00       ok         ok        ok
+plumber-osaka                      0.75        0.00        0.00    0.75          0.00       ok         ok        ok
+mechanic-lagos                     0.50        0.00        0.00    0.50          0.00       ok         ok        ok
+hair-salon-sao-paulo               0.50        0.00        0.00    1.00          0.00       ok         ok        ok
+klempner-berlin                    0.75        0.00        0.00    1.00          0.00       ok         ok        ok
+cafe-melbourne                     0.75        0.00        0.00    0.25          0.00       ok         ok        ok
+electricista-barcelona             0.75        0.00        0.00    1.00          0.00       ok         ok        ok
+roofer-paris-texas                 1.00        0.00        0.00    1.00          0.00       ok         ok        ok
+canalizador-alvalade-lisbon        0.67        0.00        0.00    0.00          0.00       ok         ok        ok
+hair-salon-setagaya-tokyo          1.00        0.00        0.00    1.00          0.00       ok         ok        ok
+elektriker-kreuzberg-berlin        1.00        0.00        0.00    1.00          0.00       ok         ok        ok
+plumber-pointe-claire              1.00        0.00        0.00    1.00          0.00       ok         ok        ok
+roofer-fredericksburg-texas        1.00        0.00        0.00    0.00          0.00       ok         ok        ok
+cafe-byron-bay                     1.00        0.00        0.00    0.00          0.00       ok         ok        ok
+```
+
 ## Limitations
 
 - **The committed recordings were written by hand**, to represent what a good planner and
@@ -101,3 +172,5 @@ uploads the new recordings as an artifact.
 - The recordings outside English and French were written by hand without review by native
   speakers; a `--live` run is the better test of the planner's wording there.
 - Live output varies between runs; a single live run near a threshold is noise, not a verdict.
+- The trade dictionary is a curated starting point: its non-English terms were written and
+  spot-checked, not reviewed by native speakers of all 16 languages.

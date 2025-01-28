@@ -125,6 +125,22 @@ Finds Canadian businesses on Google Maps that have **no website** — ready-to-c
 
 ---
 
+## Free mode: planning without an LLM
+
+The siteless API (`apps/api`) plans searches without any paid service when no `LLM_API_KEY` is
+set: places come from the bundled GeoNames gazetteer and search terms from a built-in dictionary
+of 92 trades in 16 languages. Load the gazetteer once with `siteless gazetteer load`; `docker
+compose up` does it on first start. How it works: [docs/planning.md](docs/planning.md).
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `PLANNER` | `auto` | `auto` plans with the LLM when `LLM_API_KEY` is set, otherwise for free; `llm` always uses the LLM (and needs the key); `deterministic` always plans for free |
+| `LLM_API_KEY` | empty | Optional. Any OpenAI-compatible provider; reads postal codes and writes more tailored terms |
+| `LLM_BASE_URL`, `LLM_MODEL` | OpenAI, `gpt-5-mini` | The LLM's endpoint and model |
+
+Place data from [GeoNames](https://www.geonames.org/), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Setup
 
 ```bash
