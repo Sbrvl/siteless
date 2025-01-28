@@ -37,8 +37,8 @@ test("search, review the plan, follow the run live, triage a lead and export", a
   await expect(card.getByRole("heading", { name: /^Why \d+$/ })).toBeVisible();
   await expect(card.getByRole("link", { name: "Call" })).toHaveAttribute("href", /^tel:\+/);
   // Places are shared across runs, so an earlier run may have triaged this one already.
-  await card.getByRole("radio", { name: "Skipped" }).click();
-  await expect(card.getByRole("radio", { name: "Skipped" })).toHaveAttribute("aria-checked", "true");
+  await card.getByRole("radio", { name: "Lost" }).click();
+  await expect(card.getByRole("radio", { name: "Lost" })).toHaveAttribute("aria-checked", "true");
   await card.getByRole("radio", { name: "Contacted" }).click();
   await expect(page.getByText(`${name} marked Contacted`)).toBeVisible();
   await expect(card.getByRole("radio", { name: "Contacted" })).toHaveAttribute("aria-checked", "true");
@@ -80,15 +80,12 @@ test("the table view selects leads and marks them in one go", async ({ page }) =
   await boxes.nth(2).click({ modifiers: ["Shift"] });
   const bulk = page.getByRole("toolbar", { name: "Bulk actions" });
   await expect(bulk).toContainText("3 selected");
-  await bulk.getByRole("button", { name: "Skipped" }).click();
-  await expect(page.getByText("3 leads marked Skipped")).toBeVisible();
+  await bulk.getByRole("button", { name: "Lost" }).click();
+  await expect(page.getByText("3 leads marked Lost")).toBeVisible();
   await expect(bulk).toBeHidden();
 
   await page.reload();
-  await page
-    .getByRole("complementary", { name: "Filters" })
-    .getByRole("checkbox", { name: /^Skipped/ })
-    .check();
+  await page.getByRole("complementary", { name: "Filters" }).getByRole("checkbox", { name: /^Lost/ }).check();
   await expect(page.locator("tbody").getByRole("checkbox")).toHaveCount(3);
 });
 
@@ -167,4 +164,20 @@ test("the map toggles are one solid group, the legend shows once, and on a phone
   }));
   expect(phone).toEqual({ inside: true, overflow: "auto", rows: 1 });
   await expect(page.locator(".lg-pin.none").filter({ visible: true })).toHaveCount(1);
+});
+
+test("the layers menu changes the basemap, and the choice survives a reload", async ({ page }) => {
+  await page.goto("/plan?niche=plumber&where=Montreal");
+  const layers = page.getByRole("button", { name: "Layers" });
+  await layers.click();
+  await page.getByRole("radio", { name: "Dark" }).click();
+  // The plan map has no places, so only the basemap is offered.
+  await expect(page.getByRole("checkbox", { name: "Lead density" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(layers).toBeFocused();
+
+  await page.reload();
+  await page.getByRole("button", { name: "Layers" }).click();
+  await expect(page.getByRole("radio", { name: "Dark" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator("canvas.maplibregl-canvas")).toBeVisible();
 });

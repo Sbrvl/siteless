@@ -8,13 +8,14 @@ from collections.abc import Callable, Sequence
 from typing import Literal
 
 from siteless.countries import country_name
-from siteless.db.leads import LeadRow
+from siteless.db.leads import LeadRow, PlaceRow
 
 BOM = "\ufeff"
 _ALWAYS_ESCAPE = ("=", "@", "\t", "\r")
 _E164 = re.compile(r"\+[1-9]\d{6,14}")
 
-type Column = tuple[str, Callable[[LeadRow], object]]
+# Run exports carry LeadRow; list and pipeline exports carry places seen across runs.
+type Column = tuple[str, Callable[[PlaceRow], object]]
 
 CSV_COLUMNS: tuple[Column, ...] = (
     ("name", lambda lead: lead.name),
@@ -32,7 +33,9 @@ CSV_COLUMNS: tuple[Column, ...] = (
     ("review_count", lambda lead: lead.review_count),
     ("status", lambda lead: lead.status.value),
     ("note", lambda lead: lead.note),
-    ("new_since_last_run", lambda lead: lead.is_new),
+    ("follow_up_at", lambda lead: lead.follow_up_at),
+    # Only meaningful within one run: blank for places exported from a list or the pipeline.
+    ("new_since_last_run", lambda lead: lead.is_new if isinstance(lead, LeadRow) else None),
     ("latitude", lambda lead: lead.lat),
     ("longitude", lambda lead: lead.lng),
     ("google_place_id", lambda lead: lead.place_id),
@@ -65,7 +68,7 @@ def _cell(value: object) -> object:
     return escape_cell(value) if isinstance(value, str) else value
 
 
-def _write(leads: Sequence[LeadRow], columns: Sequence[Column]) -> bytes:
+def _write(leads: Sequence[PlaceRow], columns: Sequence[Column]) -> bytes:
     buffer = io.StringIO()
     writer = csv.writer(buffer)
     writer.writerow(name for name, _ in columns)
@@ -74,20 +77,20 @@ def _write(leads: Sequence[LeadRow], columns: Sequence[Column]) -> bytes:
     return (BOM + buffer.getvalue()).encode("utf-8")
 
 
-def to_csv(leads: Sequence[LeadRow]) -> bytes:
+def to_csv(leads: Sequence[PlaceRow]) -> bytes:
     return _write(leads, CSV_COLUMNS)
 
 
-def to_hubspot_csv(leads: Sequence[LeadRow]) -> bytes:
+def to_hubspot_csv(leads: Sequence[PlaceRow]) -> bytes:
     return _write(leads, HUBSPOT_COLUMNS)
 
 
-def to_json(leads: Sequence[LeadRow]) -> bytes:
+def to_json(leads: Sequence[PlaceRow]) -> bytes:
     return json.dumps([lead.model_dump(mode="json") for lead in leads], ensure_ascii=False).encode()
 
 
 ExportFormat = Literal["csv", "json", "hubspot"]
-type Render = Callable[[Sequence[LeadRow]], bytes]
+type Render = Callable[[Sequence[PlaceRow]], bytes]
 
 # Each format's renderer, media type and file extension.
 EXPORTS: dict[ExportFormat, tuple[Render, str, str]] = {

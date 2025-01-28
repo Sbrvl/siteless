@@ -4,6 +4,7 @@ import {
   CheckIcon,
   ContactedIcon,
   GlobeIcon,
+  MeetingIcon,
   NewIcon,
   NoSiteIcon,
   SkippedIcon,
@@ -18,7 +19,7 @@ export const PRESENCE: Record<Presence, Look> = {
   has_site: { label: "Has website", Icon: GlobeIcon, tone: "site" },
 };
 
-/** Web presence as an icon and a word, never colour alone; only the no-website icon takes the accent. */
+/** Web presence as an icon and a word, never colour alone; only the no-website icon is red (--lead). */
 export function PresenceBadge({ presence, source }: { presence: Presence; source?: string | null }) {
   const { label, Icon, tone } = PRESENCE[presence];
   return (
@@ -43,8 +44,9 @@ export function Score({ score }: { score: number }) {
 export const TRIAGE: Record<PlaceStatus, { label: string; Icon: ComponentType }> = {
   new: { label: "New", Icon: NewIcon },
   contacted: { label: "Contacted", Icon: ContactedIcon },
-  skipped: { label: "Skipped", Icon: SkippedIcon },
+  meeting: { label: "Meeting", Icon: MeetingIcon },
   won: { label: "Won", Icon: CheckIcon },
+  lost: { label: "Lost", Icon: SkippedIcon },
 };
 
 /** A lead's triage status as an icon and a word. */

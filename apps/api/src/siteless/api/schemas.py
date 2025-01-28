@@ -1,15 +1,25 @@
 """Request and response bodies; the web client is generated from the OpenAPI schema they make."""
 
-from datetime import datetime
-from typing import Literal
+import re
+from datetime import date, datetime
+from typing import Annotated, Any, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    Field,
+    GetJsonSchemaHandler,
+    model_validator,
+)
+from pydantic_core import CoreSchema
 
 from siteless.cost import CostEstimate
-from siteless.db.leads import Center, LeadCounts, PlaceStatus
+from siteless.db.activity import CallOutcome
+from siteless.db.leads import Center, LeadCounts, normalise_status
+from siteless.db.lists import ListName
 from siteless.db.queue import RunStatus
-from siteless.models import Area
+from siteless.models import Area, PlaceStatus
 from siteless.planner import SearchPlan, Where
 from siteless.runner import RunCost
 
@@ -70,14 +80,78 @@ class RunOut(BaseModel):
     )
 
 
+def _skipped_is_lost(value: object) -> object:
+    return normalise_status(value) if value == "skipped" else value
+
+
+class _DocumentSkipped:
+    """Lists the old "skipped" next to the statuses in OpenAPI, marked deprecated."""
+
+    @classmethod
+    def __get_pydantic_json_schema__(
+        cls, core_schema: CoreSchema, handler: GetJsonSchemaHandler
+    ) -> dict[str, Any]:
+        skipped = {
+            "type": "string",
+            "const": "skipped",
+            "deprecated": True,
+            "description": "Deprecated alias of lost, accepted for one release; never returned",
+        }
+        return {"anyOf": [handler(core_schema), skipped]}
+
+
+def _strict_iso_date(value: object) -> object:
+    """Only YYYY-MM-DD: pydantic's lax date would also read numbers as Unix timestamps."""
+    if isinstance(value, date):
+        return value
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        raise ValueError("must be a date written YYYY-MM-DD")
+    return date.fromisoformat(value)
+
+
+IsoDate = Annotated[date, BeforeValidator(_strict_iso_date)]
+
+# A status sent by a client; "skipped" (the name before D20) is read as "lost".
+StatusInput = Annotated[PlaceStatus, BeforeValidator(_skipped_is_lost), _DocumentSkipped()]
+
+PlaceIds = Annotated[
+    list[Annotated[int, Field(ge=1, le=2**63 - 1)]],
+    Field(min_length=1, max_length=500, description="Place ids, from a lead's id"),
+]
+
+FOLLOW_UP = "Date to get back to the place; null clears it, leaving it out keeps it"
+
+
 class PlaceUpdate(BaseModel):
-    status: PlaceStatus | None = None
+    status: StatusInput | None = None
     note: str | None = Field(default=None, max_length=2000)
+    follow_up_at: date | None = Field(default=None, description=FOLLOW_UP)
 
 
-class BulkStatusUpdate(BaseModel):
-    ids: list[int] = Field(min_length=1, max_length=500, description="Place ids, from a lead's id")
-    status: PlaceStatus
+class BulkPlaceUpdate(BaseModel):
+    ids: PlaceIds
+    status: StatusInput | None = None
+    follow_up_at: date | None = Field(default=None, description=FOLLOW_UP)
+
+    @model_validator(mode="after")
+    def _changes_something(self) -> Self:
+        if not {"status", "follow_up_at"} & self.model_fields_set:
+            raise ValueError("Send a status, a follow_up_at, or both")
+        return self
+
+
+class CallLog(BaseModel):
+    kind: Literal["call"]
+    outcome: CallOutcome
+    note: str = Field(default="", max_length=2000)
+
+
+class ListCreate(BaseModel):
+    name: ListName = Field(description="1 to 80 characters, unique ignoring case")
+
+
+class PlaceSelection(BaseModel):
+    ids: PlaceIds
 
 
 class Keys(BaseModel):
