@@ -85,7 +85,7 @@ async def test_cities_carry_gazetteer_coordinates_and_a_radius_from_population()
 
     assert (city.name, city.region, city.lat, city.lng) == ("Paris", "TX", 33.6609, -95.5555)
     assert city.radius_km is not None
-    assert 1.0 <= city.radius_km <= 50.0
+    assert 3.0 <= city.radius_km <= 25.0
 
 
 async def test_an_unknown_trade_is_searched_as_typed() -> None:

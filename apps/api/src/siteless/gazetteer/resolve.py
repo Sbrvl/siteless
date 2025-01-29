@@ -31,6 +31,9 @@ SAME_PLACE_KM = 50.0
 # Built-up density used to turn a population into the radius a city's searches cover.
 PEOPLE_PER_KM2 = 2000.0
 MIN_RADIUS_KM, MAX_RADIUS_KM = 1.0, 50.0
+# A planned city's search circle: OpenStreetMap maps few businesses per town, so even a small
+# one gets 3 km; past 25 km one Overpass query gets slow, and the neighbours cover the rest.
+MIN_SEARCH_RADIUS_KM, MAX_SEARCH_RADIUS_KM = 3.0, 25.0
 # How far from a city its neighbouring towns are looked for: 3 radii, within these bounds.
 MIN_REACH_KM, MAX_REACH_KM = 15.0, 40.0
 # An area with no town inside is named after the nearest one up to this far away.
@@ -75,6 +78,12 @@ def city_radius_km(population: int) -> float:
     """The radius of a disc holding the population at a typical built-up density."""
     radius = math.sqrt(population / (math.pi * PEOPLE_PER_KM2))
     return min(max(radius, MIN_RADIUS_KM), MAX_RADIUS_KM)
+
+
+def search_radius_km(population: int) -> float:
+    """The radius a planned city's searches cover, rounded to 100 m."""
+    radius = min(max(city_radius_km(population), MIN_SEARCH_RADIUS_KM), MAX_SEARCH_RADIUS_KM)
+    return round(radius, 1)
 
 
 def region_code(city: GeoCity) -> str:

@@ -8,6 +8,7 @@ from siteless.gazetteer.resolve import (
     region_code,
     resolve_area,
     resolve_where,
+    search_radius_km,
 )
 from siteless.gazetteer.store import MemoryGazetteer
 from siteless.planner import PlanningError
@@ -150,6 +151,14 @@ def test_city_radius_grows_with_population_within_bounds() -> None:
     assert city_radius_km(1_762_949) == pytest.approx(16.75, abs=0.05)
     assert city_radius_km(100) == 1.0
     assert city_radius_km(50_000_000) == 50.0
+
+
+def test_search_radius_covers_a_small_town_and_bounds_a_metropolis() -> None:
+    # OpenStreetMap maps few businesses per town: a 15,000-person town still gets 3 km.
+    assert search_radius_km(15_000) == 3.0
+    assert search_radius_km(1_762_949) == pytest.approx(16.8)
+    # One Overpass query over a whole megacity is slow; its neighbours cover the rest.
+    assert search_radius_km(9_000_000) == 25.0
 
 
 async def test_region_codes_are_the_ones_local_addresses_use() -> None:

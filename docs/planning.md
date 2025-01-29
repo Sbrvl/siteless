@@ -28,7 +28,7 @@ know which planner made it. `/health` reports which one is on (`planner`).
 | Where: a typed place → country, division, the city and its neighbours; or an area → the country of the town nearest its centre and the largest town inside | GeoNames cities15000, countryInfo, admin1 codes, loaded into Postgres | `gazetteer/resolve.py`, `gazetteer/pg.py` |
 | Languages: the country's first language with dictionary terms, or a curated pair for bilingual regions; at most 3 | GeoNames countryInfo, `REGION_LANGUAGES` | `deterministic_planner.py` |
 | Terms: the trade's 1 to 3 terms in each language, the typed niche first when the dictionary does not know it exactly | `trades.yaml` (92 trades, 16 languages) | `trades.py` |
-| Cities: GeoNames coordinates, a radius from the population (1 to 50 km), the region code local addresses use (QC, NSW, TX), the local script's name in Japanese and Arabic | GeoNames | `deterministic_planner.py` |
+| Cities: GeoNames coordinates, a search radius from the population (3 to 25 km: the town's built-up disc, at least 3 km because OpenStreetMap maps few businesses per town, at most 25 km because the neighbours cover the rest), the region code local addresses use (QC, NSW, TX), the local script's name in Japanese and Arabic | GeoNames | `deterministic_planner.py` |
 
 The rules it reads places by, and what they trade away, are in decision D25.
 

@@ -12,10 +12,10 @@ import unicodedata
 from siteless.gazetteer.geonames import CountryInfo, GeoCity
 from siteless.gazetteer.resolve import (
     Resolved,
-    city_radius_km,
     region_code,
     resolve_area,
     resolve_where,
+    search_radius_km,
 )
 from siteless.gazetteer.store import Gazetteer
 from siteless.geo import distance_km
@@ -156,7 +156,7 @@ def _cities(place: Resolved, language: str, where: Where) -> list[City]:
             region=region_code(city),
             lat=city.lat,
             lng=city.lng,
-            radius_km=round(city_radius_km(city.population), 1),
+            radius_km=search_radius_km(city.population),
         )
         for city in place.cities
     ]
