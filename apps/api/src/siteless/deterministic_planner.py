@@ -9,7 +9,7 @@ is), or read postal codes and addresses (set LLM_API_KEY for those).
 
 import unicodedata
 
-from siteless.gazetteer.geonames import CountryInfo, GeoCity
+from siteless.gazetteer.geonames import CountryInfo, GeoCity, name_key
 from siteless.gazetteer.resolve import (
     Resolved,
     region_code,
@@ -109,6 +109,29 @@ def local_name(city: GeoCity, language: str) -> str:
 def _written_in(name: str, scripts: tuple[str, ...]) -> bool:
     letters = [char for char in name if char.isalpha()]
     return bool(letters) and all(unicodedata.name(char, "").startswith(scripts) for char in letters)
+
+
+async def locate_cities(plan: SearchPlan, gazetteer: Gazetteer) -> SearchPlan:
+    """Give the cities a model left without coordinates the gazetteer's centre and search radius,
+    so OpenStreetMap can search them (D18); a city the gazetteer cannot pin down stays unplaced."""
+    cities = [
+        city if city.lat is not None else await _placed(city, plan.country, gazetteer)
+        for city in plan.cities
+    ]
+    return plan.model_copy(update={"cities": cities})
+
+
+async def _placed(city: City, country: str, gazetteer: Gazetteer) -> City:
+    named = await gazetteer.cities_named(name_key(city.name))
+    in_country = [found for found in named if found.country == country]
+    in_region = [found for found in in_country if city.region in {region_code(found), found.admin1}]
+    # A region spelled as a name ("Brandenburg") matches no code; one city in the country is enough.
+    candidates = in_region or in_country
+    if len(candidates) != 1:
+        return city
+    found = candidates[0]
+    update = {"lat": found.lat, "lng": found.lng, "radius_km": search_radius_km(found.population)}
+    return city.model_copy(update=update)
 
 
 class DeterministicPlanner:

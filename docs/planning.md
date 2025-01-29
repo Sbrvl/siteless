@@ -18,6 +18,11 @@ flowchart LR
     demo --> plan
 ```
 
+A city the model leaves without coordinates gets the gazetteer's centre and search radius
+(`locate_cities`) when the gazetteer knows exactly one city of that name in the plan's country and
+region, so OpenStreetMap can search it; otherwise it stays unplaced and its queries ask to plan
+again.
+
 All three return the same `SearchPlan`, so runs, pricing, the MCP tools and the web app do not
 know which planner made it. `/health` reports which one is on (`planner`).
 

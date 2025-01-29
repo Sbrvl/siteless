@@ -6,13 +6,14 @@ from siteless.categories import normalise_category
 from siteless.deterministic_planner import (
     DeterministicPlanner,
     local_name,
+    locate_cities,
     plan_languages,
     plan_terms,
 )
 from siteless.gazetteer.geonames import CountryInfo
 from siteless.gazetteer.store import MemoryGazetteer
 from siteless.models import Area
-from siteless.planner import PlanningError, SearchPlan
+from siteless.planner import City, PlanningError, SearchPlan
 
 GAZETTEER = MemoryGazetteer.from_folder(Path(__file__).parent / "fixtures" / "gazetteer")
 PLANNER = DeterministicPlanner(GAZETTEER)
@@ -169,3 +170,31 @@ async def test_an_area_without_a_town_inside_says_which_town_it_is_near() -> Non
     result = await plan("plombier", Area(lat=45.70, lng=-73.80, radius_km=2))
 
     assert result.cities[0].name == "Near Laval"
+
+
+def unplaced(country: str, *cities: City) -> SearchPlan:
+    return SearchPlan(
+        niche="plumber", region="x", country=country, sub_niches=[], cities=list(cities), dropped=[]
+    )
+
+
+async def test_cities_a_model_left_unplaced_get_the_gazetteer_centre_and_radius() -> None:
+    placed = City(name="Ottawa", region="ON", lat=45.4, lng=-75.7, radius_km=9)
+    result = await locate_cities(unplaced("CA", City(name="laval", region="QC"), placed), GAZETTEER)
+
+    laval, ottawa = result.cities
+    assert (laval.name, laval.lat, laval.lng) == ("laval", 45.5695, -73.692)
+    assert laval.radius_km is not None
+    assert 3.0 <= laval.radius_km <= 25.0
+    assert ottawa == placed
+
+
+async def test_a_city_is_placed_only_when_the_gazetteer_is_sure_which_one() -> None:
+    region_known = City(name="Springfield", region="MO")
+    region_unknown = City(name="Springfield", region="")
+    abroad = City(name="Laval", region="")
+
+    result = await locate_cities(unplaced("US", region_known, region_unknown, abroad), GAZETTEER)
+
+    assert result.cities[0].lat is not None
+    assert [city.lat for city in result.cities[1:]] == [None, None]

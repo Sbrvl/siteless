@@ -9,11 +9,12 @@ from siteless.db.pool import Conn
 from siteless.gazetteer.geonames import parse_admin_regions, parse_cities, parse_countries
 from siteless.gazetteer.pg import SourceFile, replace_gazetteer
 from siteless.models import Area
-from siteless.planner import PlanningError
+from siteless.planner import City, PlanningError, SearchPlan, Where
 from siteless.settings import Settings
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "gazetteer"
 LIVE_WITHOUT_LLM = Settings(_env_file=None, serper_api_key="serper-test-key", llm_api_key=None)
+WITH_LLM = Settings(_env_file=None, llm_api_key="llm-test-key")
 
 
 async def load(conn: Conn) -> None:
@@ -52,3 +53,22 @@ async def test_a_live_area_plan_without_an_llm_key(conn: Conn) -> None:
 async def test_an_unloaded_gazetteer_says_how_to_load_it(conn: Conn) -> None:
     with pytest.raises(PlanningError, match="siteless gazetteer load"):
         await service.make_plan(conn, LIVE_WITHOUT_LLM, "plumber", "Laval")
+
+
+async def test_a_model_plan_gets_coordinates_for_cities_it_left_unplaced(
+    conn: Conn, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await load(conn)
+
+    async def model_plan(niche: str, where: Where, *, settings: Settings) -> SearchPlan:
+        cities = [City(name="Laval", region="QC")]
+        return SearchPlan(
+            niche=niche, region="Laval", country="CA", sub_niches=[], cities=cities, dropped=[]
+        )
+
+    monkeypatch.setattr(service, "plan_search", model_plan)
+    stored = await service.make_plan(conn, WITH_LLM, "plombier", "Laval")
+
+    laval = stored.plan.cities[0]
+    assert (laval.lat, laval.lng) == (45.5695, -73.692)
+    assert laval.radius_km is not None
