@@ -15,6 +15,9 @@ more small businesses and include reviews.
 The trade-off: OpenStreetMap lists fewer businesses than Google, has no reviews, and its "no
 website" means **no website tagged**, weaker evidence than a Google profile without one. Every
 lead shows its source, and the presence reason says which it is.
+Coverage is best for shop-front trades (restaurants, salons, cafés) and thinnest for trades
+that work from a van (plumbers, electricians): a live check found 2 plumbers tagged within 3 km of
+central Lisbon. See [docs/place-sources.md](docs/place-sources.md#the-trade-off).
 
 | Variable | Default | What it does |
 | --- | --- | --- |

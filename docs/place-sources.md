@@ -81,6 +81,18 @@ says so ("No website is tagged in OpenStreetMap"). Check a lead before calling. 
 (December 2026, plumbers within 3 km of central Lisbon) found 2 tagged `craft=plumber`, both
 without a website tag.
 
+Coverage depends on the trade and the place. Shop-front trades that mappers walk past
+(restaurants, cafés, hair salons, bakeries, pharmacies) are mapped well in most European and
+North American cities. Trades that work from a van or a home office (plumbers, electricians,
+roofers, cleaners) are often missing, since there is no shop front to map, and towns are mapped
+less than city centres. Expect a free run to find tens of places where Google Maps lists
+hundreds, and fewer still for those trades.
+
+What the free planner does about it: each planned city is searched over a circle of 3 to 25 km
+(the town's built-up area, at least 3 km), up to 6 neighbouring towns are searched too, and a
+trade without its own OSM tag is matched by business name. For a trade OpenStreetMap barely
+covers where you work, add `SERPER_API_KEY`: the plan and the leads table stay the same.
+
 ## One business, both sources
 
 A business found by both sources is stored once (`db/repo.py`, `sightings.py`):
