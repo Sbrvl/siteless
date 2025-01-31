@@ -89,7 +89,7 @@ less than city centres. Expect a free run to find tens of places where Google Ma
 hundreds, and fewer still for those trades.
 
 What the free planner does about it: each planned city is searched over a circle of 3 to 25 km
-(the town's built-up area, at least 3 km), up to 6 neighbouring towns are searched too, and a
+(the town's built-up area, at least 3 km), up to 5 neighbouring towns are searched too, and a
 trade without its own OSM tag is matched by business name. For a trade OpenStreetMap barely
 covers where you work, add `SERPER_API_KEY`: the plan and the leads table stay the same.
 
