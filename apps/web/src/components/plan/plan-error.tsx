@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ErrorState } from "@/components/states/error-state";
+import { ErrorState } from "@/components/ui/error-state";
 import { Button } from "@/components/ui/button";
 import type { Health } from "@/lib/api/client";
 import { planHref, type SearchFilters } from "@/lib/search";
