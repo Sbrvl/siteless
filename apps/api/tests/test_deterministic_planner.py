@@ -37,7 +37,7 @@ async def test_quebec_searches_in_french_then_english_across_the_metro() -> None
     assert [(c.name, c.region) for c in result.cities] == [
         ("Montréal", "QC"),
         ("Laval", "QC"),
-        ("Longueuil", "QC"),
+        ("Terrebonne", "QC"),
     ]
     assert result.usage.input_tokens == 0
 
@@ -169,7 +169,7 @@ async def test_local_name_keeps_the_gazetteer_name_in_latin_scripts() -> None:
 async def test_an_area_without_a_town_inside_says_which_town_it_is_near() -> None:
     result = await plan("plombier", Area(lat=45.70, lng=-73.80, radius_km=2))
 
-    assert result.cities[0].name == "Near Laval"
+    assert result.cities[0].name == "Near Terrebonne"
 
 
 def unplaced(country: str, *cities: City) -> SearchPlan:

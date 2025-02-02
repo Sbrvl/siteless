@@ -14,3 +14,6 @@ MX	MEX	9	MX	Mexico		1	1	EU	.mx						es-MX	9009
 BE	BEL	10	BE	Belgium		1	1	EU	.be						nl-BE,fr-BE,de-BE	9010		
 CN	CHN	11	CN	China		1	1	EU	.cn						zh-CN,yue,wuu,dta,ug,za	9011		
 JM	JAM	388	JM	Jamaica		1	1	NA	.jm						en-JM	9100		
+GD	GRD	0	GD	Grenada		1	1	NA							en-GD	9101		
+NI	NIC	0	NI	Nicaragua		1	1	NA							es-NI	9102		
+HK	HKG	0	HK	Hong Kong		1	1	NA							zh-HK,yue,zh,en	9103		

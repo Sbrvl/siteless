@@ -74,7 +74,7 @@ def test_archived_lines_reads_the_cities_file_inside_the_zip(tmp_path: Path) -> 
 
     lines = list(archived_lines(archive))
 
-    assert len(lines) == 33
+    assert len(lines) == 42
     assert lines[0].startswith("101\tMontréal")
 
 

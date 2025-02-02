@@ -24,7 +24,7 @@ def test_parse_cities_reads_every_column_the_planner_uses() -> None:
     cities = list(parse_cities(lines("cities15000.txt")))
 
     montreal = cities[0]
-    assert len(cities) == 33
+    assert len(cities) == 42
     assert montreal.geoname_id == 101
     assert montreal.name == "Montréal"
     assert montreal.ascii_name == "Montreal"
@@ -60,7 +60,7 @@ def test_parse_countries_skips_comments_and_keeps_primary_language_subtags_in_or
         code="CA", iso3="CAN", name="Canada", languages=("en", "fr", "iu")
     )
     assert countries["US"].languages == ("en", "es", "haw", "fr")
-    assert len(countries) == 13
+    assert len(countries) == 16
 
 
 def test_parse_admin_regions_splits_the_country_from_the_code() -> None:

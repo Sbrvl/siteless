@@ -34,6 +34,7 @@ MIN_RADIUS_KM, MAX_RADIUS_KM = 1.0, 50.0
 # A planned city's search circle: OpenStreetMap maps few businesses per town, so even a small
 # one gets 3 km; past 25 km one Overpass query gets slow, and the neighbours cover the rest.
 MIN_SEARCH_RADIUS_KM, MAX_SEARCH_RADIUS_KM = 3.0, 25.0
+CORE_SHARE = 0.5
 # How far from a city its neighbouring towns are looked for: 3 radii, within these bounds.
 MIN_REACH_KM, MAX_REACH_KM = 15.0, 40.0
 # An area with no town inside is named after the nearest one up to this far away.
@@ -100,9 +101,13 @@ async def resolve_where(text: str, gazetteer: Gazetteer) -> Resolved:
     regions = await gazetteer.admin_regions()
     hints = [_read_hint(hint, countries.values(), regions) for hint in hint_texts]
     key = name_key(name)
-    if not hints and (country := _country_named(key, countries.values())) is not None:
+    named = _own_names_first(key, await gazetteer.cities_named(key))
+    country = None if hints else _country_named(key, countries.values())
+    # A country's own name or code wins ("Mexico"); a translated one yields to a city that is
+    # called it ("Granada" the Spanish city, not Grenada).
+    if country is not None and (key in _own_country_keys(country) or not _called(key, named)):
         return await _region(gazetteer, country, None)
-    cities = _inside(await gazetteer.cities_named(key), hints)
+    cities = _inside(named, hints)
     divisions = [r for r in regions if key in _region_keys(r) and _within(_division(r), hints)]
     region = await _division_meant(text, gazetteer, countries, divisions, cities)
     if region is not None:
@@ -120,6 +125,21 @@ async def resolve_where(text: str, gazetteer: Gazetteer) -> Resolved:
     city_state = city.population >= CITY_STATE_SHARE * sum(c.population for c in largest)
     neighbours = await _with_neighbours(gazetteer, city, cross_region=city_state)
     return Resolved(countries[city.country], city.admin1, neighbours)
+
+
+def _called(key: str, cities: list[GeoCity]) -> list[GeoCity]:
+    """The cities whose own name, not an alternate one, is key."""
+    return [c for c in cities if key in {name_key(c.name), name_key(c.ascii_name)}]
+
+
+def _own_names_first(key: str, cities: list[GeoCity]) -> list[GeoCity]:
+    """The cities called key, or, when none is, those carrying it as an alternate name: Hong Kong
+    lists "Victoria", but Victoria, BC is called that; Lisbon is the only city listing "Lisboa"."""
+    return _called(key, cities) or cities
+
+
+def _own_country_keys(country: CountryInfo) -> set[str]:
+    return {country.code.casefold(), country.iso3.casefold(), name_key(country.name)}
 
 
 def _split(text: str) -> tuple[str, list[str]]:
@@ -270,11 +290,16 @@ def _label(city: GeoCity) -> str:
 async def _with_neighbours(
     gazetteer: Gazetteer, city: GeoCity, *, cross_region: bool
 ) -> tuple[GeoCity, ...]:
-    """The city and the smaller towns of its region whose nearest larger place it is.
+    """The city and the smaller towns of its region, outside its core, whose nearest
+    larger place it is.
 
     A city that is its own region (Berlin, Mexico City) takes towns from the next one too.
     Districts of a city are left out: searching the city covers them."""
     reach = min(max(3 * city_radius_km(city.population), MIN_REACH_KM), MAX_REACH_KM)
+    # A place whose centre is in the core of the city's own search circle (an arrondissement, a
+    # ward, a borough, whatever its feature code) repeats the city's search. Towns in the outer
+    # half (Laval, Longueuil) are separate municipalities that a search by name does not cover.
+    core = CORE_SHARE * search_radius_km(city.population)
     around = await gazetteer.cities_near((city.lat, city.lng), reach, limit=200)
     anchors = [c for c in around if c.population >= city.population] or [city]
     neighbours = [
@@ -283,6 +308,7 @@ async def _with_neighbours(
         if c.country == city.country
         and (cross_region or c.admin1 == city.admin1)
         and c.feature_code != PART_OF_A_CITY
+        and distance_km((c.lat, c.lng), (city.lat, city.lng)) > core
         and c.population < city.population
         and _nearest(c, anchors).geoname_id == city.geoname_id
     ]

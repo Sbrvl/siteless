@@ -31,3 +31,12 @@
 111	Le Plateau-Mont-Royal	Le Plateau-Mont-Royal	Plateau	45.5236	-73.5827	P	PPLX	CA		10				104000			UTC	2026-01-01
 802	Manchester	Manchester		53.4809	-2.2374	P	PPLA2	GB		ENG				568996			UTC	2026-01-01
 1101	Mandeville	Mandeville		18.0417	-77.5071	P	PPLA	JM		04				47115			UTC	2026-01-01
+2001	Granada	Granada		37.1882	-3.6067	P	PPLA2	ES		51				233532			UTC	2026-01-01
+2002	Granada	Granada		11.9299	-85.956	P	PPLA	NI		06				89409			UTC	2026-01-01
+2003	Saint George's	Saint George's	St. George's	12.0564	-61.7485	P	PPLC	GD		03				7500			UTC	2026-01-01
+2004	Hong Kong	Hong Kong	Victoria,Xianggang	22.2783	114.1747	P	PPLC	HK						7396076			UTC	2026-01-01
+2005	Victoria	Victoria		48.4359	-123.3516	P	PPLA	CA		02				289625			UTC	2026-01-01
+2006	Victoria	Victoria		28.8053	-97.0036	P	PPLA2	US		TX				67574			UTC	2026-01-01
+2007	Paris 15 Vaugirard	Paris 15 Vaugirard		48.8401	2.2934	P	PPL	FR		11				232000			UTC	2026-01-01
+2008	Marne La Vallée	Marne La Vallee		48.8361	2.6383	P	PPL	FR		11				300000			UTC	2026-01-01
+2009	Terrebonne	Terrebonne		45.7005	-73.6473	P	PPL	CA		10				111575			UTC	2026-01-01

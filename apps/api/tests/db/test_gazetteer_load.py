@@ -38,7 +38,7 @@ def write_downloads(folder: Path) -> tuple[SourceFile, SourceFile, SourceFile]:
 async def test_load_folder_loads_the_downloaded_files(conn: Conn, tmp_path: Path) -> None:
     sources = write_downloads(tmp_path)
 
-    assert await load_folder(conn, tmp_path, sources) == (33, 13, 20)
+    assert await load_folder(conn, tmp_path, sources) == (42, 16, 24)
     assert len(await loaded_sources(conn)) == 3
     assert [c.name for c in await PgGazetteer(conn).cities_named("lisboa")] == ["Lisbon"]
 
@@ -49,7 +49,7 @@ async def test_status_reads_missing_loading_and_loaded(conn: Conn, conninfo: str
         await loader.execute("SELECT pg_advisory_lock(%s)", (LOADING_LOCK_ID,))
         assert await gazetteer_status(conn) == ("loading", 0)
     await load_gazetteer(conn)
-    assert await gazetteer_status(conn) == ("loaded", 33)
+    assert await gazetteer_status(conn) == ("loaded", 42)
 
 
 async def test_the_cli_reports_loading_from_download_to_commit(
@@ -69,4 +69,4 @@ async def test_the_cli_reports_loading_from_download_to_commit(
     await asyncio.to_thread(cli.run_gazetteer_load, Settings(database_url=conninfo), force=True)
 
     assert seen == [("loading", 0)]
-    assert await gazetteer_status(conn) == ("loaded", 33)
+    assert await gazetteer_status(conn) == ("loaded", 42)

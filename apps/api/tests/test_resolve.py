@@ -54,14 +54,36 @@ async def test_a_city_resolves_to_its_country_with_the_country_hint(
 
 
 async def test_a_city_brings_its_smaller_neighbours_in_its_orbit() -> None:
-    assert names(await where("Montréal")) == ["Montréal", "Laval", "Longueuil"]
-    assert names(await where("Québec")) == ["Québec", "Lévis"]
+    # Longueuil (5.9 km) lies in the core of Montréal's 16.8 km search circle; Laval (10 km) and
+    # Terrebonne do not.
+    assert names(await where("Montréal")) == ["Montréal", "Laval", "Terrebonne"]
+    # Lévis faces Québec across the river, in the core of its circle.
+    assert names(await where("Québec")) == ["Québec"]
     assert (await where("Québec")).admin1 == "10"
 
 
 async def test_districts_are_found_by_name_but_not_added_as_neighbours() -> None:
     assert names(await where("Plateau")) == ["Le Plateau-Mont-Royal"]
     assert "Le Plateau-Mont-Royal" not in names(await where("Montréal"))
+
+
+async def test_places_inside_the_city_search_circle_are_not_searched_again() -> None:
+    # An arrondissement coded as an ordinary place (PPL) is still in the core of Paris's circle.
+    assert names(await where("Paris")) == ["Paris", "Marne La Vallée"]
+
+
+async def test_a_city_beats_a_translated_country_name() -> None:
+    # Granada is Grenada in Spanish; the city in Spain has 2.6 times the people of Nicaragua's.
+    resolved = await where("Granada")
+    assert (resolved.country.code, resolved.cities[0].name) == ("ES", "Granada")
+    assert (await where("Grenada")).country.code == "GD"
+
+
+async def test_a_name_a_city_only_carries_as_an_alternate_counts_less() -> None:
+    # Hong Kong lists "Victoria" among its alternate names; cities called Victoria come first.
+    resolved = await where("Victoria")
+    assert (resolved.country.code, resolved.cities[0].name) == ("CA", "Victoria")
+    assert (await where("Lisboa")).cities[0].name == "Lisbon"
 
 
 async def test_a_bigger_neighbour_and_its_suburbs_stay_out() -> None:
@@ -71,7 +93,6 @@ async def test_a_bigger_neighbour_and_its_suburbs_stay_out() -> None:
 
 async def test_neighbours_across_a_state_line_are_kept() -> None:
     assert names(await where("Berlin")) == ["Berlin", "Potsdam"]
-    assert names(await where("Barcelona")) == ["Barcelona", "L'Hospitalet de Llobregat"]
 
 
 @pytest.mark.parametrize("text", ["Springfield", "Springfield, USA", "Cambridge"])
@@ -104,7 +125,7 @@ async def test_a_country_resolves_to_its_largest_cities() -> None:
 
 
 async def test_a_state_named_with_its_country() -> None:
-    assert names(await where("Texas, USA")) == ["Paris"]
+    assert names(await where("Texas, USA")) == ["Victoria", "Paris"]
 
 
 @pytest.mark.parametrize("text", ["75011", "H2X 1Y4", "75011 Paris"])
@@ -139,7 +160,7 @@ async def test_an_area_takes_the_country_of_the_town_nearest_its_centre() -> Non
 async def test_an_area_with_no_town_inside_is_named_after_the_nearest() -> None:
     resolved = await resolve_area((45.70, -73.80), 2.0, GAZETTEER)
 
-    assert names(resolved) == ["Laval"]
+    assert names(resolved) == ["Terrebonne"]
 
 
 async def test_an_area_far_from_any_town_is_refused() -> None:

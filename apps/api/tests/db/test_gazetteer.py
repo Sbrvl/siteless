@@ -87,16 +87,16 @@ async def test_countries_and_regions(gazetteer: Gazetteer) -> None:
 
     assert CountryInfo("JP", "JPN", "Japan", ("ja",)) in countries
     assert AdminRegion("US", "TX", "Texas", "Texas") in regions
-    assert len(regions) == 20
+    assert len(regions) == 24
 
 
 async def test_a_load_replaces_everything_and_records_its_sources(conn: Conn) -> None:
-    assert await load_fixture(conn) == (33, 13, 20)
-    assert await load_fixture(conn) == (33, 13, 20)
+    assert await load_fixture(conn) == (42, 16, 24)
+    assert await load_fixture(conn) == (42, 16, 24)
 
     assert await loaded_sources(conn) == sorted(SOURCES, key=lambda source: source.name)
     cursor = await conn.execute("SELECT count(*) FROM gazetteer_cities")
-    assert await cursor.fetchone() == (33,)
+    assert await cursor.fetchone() == (42,)
 
 
 async def test_an_empty_gazetteer_says_how_to_load_it(conn: Conn) -> None:
