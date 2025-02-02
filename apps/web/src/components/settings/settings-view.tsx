@@ -6,6 +6,7 @@ import { EXPORT_LABELS } from "@/components/runs/export-menu";
 import { ErrorState } from "@/components/ui/error-state";
 import { Button } from "@/components/ui/button";
 import { AlertIcon, CheckIcon, MapIcon, TableIcon } from "@/components/ui/icons";
+import type { Health } from "@/lib/api/client";
 import { useHealth } from "@/lib/api/queries";
 import { formatUsd } from "@/lib/format";
 import { setPrefs, usePrefs, type Prefs } from "@/lib/prefs";
@@ -109,6 +110,9 @@ export function SettingsView() {
           >
             <Key set={health.data?.keys.llm} name="LLM_API_KEY" />
           </Row>
+          <Row label="City database" hint="GeoNames cities the free planner reads places from.">
+            <span>{gazetteerText(health.data?.gazetteer)}</span>
+          </Row>
           <Row label="Mode">
             <span>
               {health.data ? (health.data.mode === "live" ? "Live" : "Demo") : "…"}{" "}
@@ -202,4 +206,12 @@ export function SettingsView() {
       </div>
     </div>
   );
+}
+
+/** The free planner's city database, as one line: loaded with its size, loading, or how to load it. */
+export function gazetteerText(gazetteer: Health["gazetteer"] | undefined): string {
+  if (!gazetteer) return "…";
+  if (gazetteer.state === "loaded") return `Loaded · ${gazetteer.cities.toLocaleString("en")} cities`;
+  if (gazetteer.state === "loading") return "Loading…";
+  return "Not loaded · run siteless gazetteer load";
 }

@@ -651,6 +651,20 @@ export interface components {
              */
             places: components["schemas"]["PlaceRow"][];
         };
+        /** GazetteerStatus */
+        GazetteerStatus: {
+            /**
+             * State
+             * @description The free planner's city database: loaded, being downloaded and loaded (`siteless gazetteer load`), or missing
+             * @enum {string}
+             */
+            state: "loaded" | "loading" | "missing";
+            /**
+             * Cities
+             * @description Cities loaded; 0 until it is loaded
+             */
+            cities: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -677,6 +691,7 @@ export interface components {
             place_source: "serper" | "osm";
             /** @description Which keys the server has; never their values */
             keys: components["schemas"]["Keys"];
+            gazetteer: components["schemas"]["GazetteerStatus"];
             limits: components["schemas"]["Limits"];
             /** Version */
             version: string;
