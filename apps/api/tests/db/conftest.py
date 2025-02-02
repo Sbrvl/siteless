@@ -4,6 +4,7 @@ import os
 import uuid
 from collections.abc import AsyncIterator, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 import httpx2
@@ -14,10 +15,13 @@ from psycopg_pool import AsyncConnectionPool
 from siteless.api import create_app
 from siteless.db.migrate import apply_migrations
 from siteless.db.pool import Conn, create_pool
+from siteless.gazetteer.geonames import parse_admin_regions, parse_cities, parse_countries
+from siteless.gazetteer.pg import SourceFile, replace_gazetteer
 from siteless.runner import RunDeps, serper_client
 from siteless.settings import Settings
 
 DEFAULT_URL = "postgresql://localhost/siteless_test"
+GAZETTEER_FIXTURES = Path(__file__).parents[1] / "fixtures" / "gazetteer"
 type ClientFactory = Callable[..., AbstractAsyncContextManager[httpx2.AsyncClient]]
 
 
@@ -74,3 +78,18 @@ async def worker(pool: AsyncConnectionPool[Conn], conninfo: str) -> AsyncIterato
     settings = Settings(database_url=conninfo, demo_mode=True)
     async with serper_client(settings, pool) as serper:
         yield RunDeps(pool=pool, source=serper, settings=settings, worker_id="w1", paid=False)
+
+
+async def load_gazetteer(conn: Conn) -> None:
+    """Load the hand-written GeoNames fixture into the test schema."""
+
+    def read(name: str) -> list[str]:
+        return (GAZETTEER_FIXTURES / name).read_text(encoding="utf-8").splitlines()
+
+    await replace_gazetteer(
+        conn,
+        cities=parse_cities(read("cities15000.txt")),
+        countries=parse_countries(read("countryInfo.txt")),
+        regions=parse_admin_regions(read("admin1CodesASCII.txt")),
+        sources=(SourceFile("a", "0" * 64), SourceFile("b", "0" * 64), SourceFile("c", "0" * 64)),
+    )
