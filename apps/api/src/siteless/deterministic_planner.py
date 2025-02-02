@@ -7,6 +7,7 @@ do: plan a trade the dictionary lacks in the local language (it then searches th
 is), or read postal codes and addresses (set LLM_API_KEY for those).
 """
 
+import re
 import unicodedata
 
 from siteless.gazetteer.geonames import CountryInfo, GeoCity, name_key
@@ -52,9 +53,15 @@ REGION_LANGUAGES: dict[str, tuple[str, ...]] = {
     "CH.GR": ("de", "it"),
 }
 # The scripts a city's local name is written in, for languages that do not use Latin letters.
-_LOCAL_SCRIPTS = {"ja": ("CJK", "HIRAGANA", "KATAKANA"), "ar": ("ARABIC",)}
-# Japanese addresses name a city with its suffix: 大阪市 (city), 世田谷区 (ward), 町 (town).
-_JAPANESE_SUFFIXES = ("市", "区", "町")
+# cities15000 lists alternate names without their language, so a script name is used only when
+# its form shows the language; otherwise the GeoNames name is kept rather than guessed.
+# Japanese addresses name a place with its suffix: 大阪市 (city), 世田谷区 (ward), 東京都.
+_JAPANESE_SUFFIXES = ("市", "区", "町", "村", "都")
+_JAPANESE_SCRIPTS = ("CJK", "HIRAGANA", "KATAKANA")
+# The Arabic alphabet and its vowel marks, without the letters Persian, Urdu or Kurdish add.
+_ARABIC = re.compile("[\u0621-\u063a\u0641-\u064a\u064b-\u0652]+")
+_ARABIC_MARKS = re.compile("[\u064b-\u0652]")
+_ARABIC_ARTICLE = "ال"
 
 
 def plan_languages(country: CountryInfo, admin1: str | None) -> list[str]:
@@ -93,17 +100,41 @@ def plan_terms(niche: str, languages: list[str]) -> tuple[list[Term], str]:
 
 
 def local_name(city: GeoCity, language: str) -> str:
-    """The city's name as written in the language's script (大阪市), or its GeoNames name."""
-    scripts = _LOCAL_SCRIPTS.get(language)
-    if scripts is None:
-        return city.name
-    local = [name for name in city.alternate_names if _written_in(name, scripts)]
+    """The city's name as written in Japanese (大阪市) or Arabic (الرياض) when its form shows
+    the language, or its GeoNames name."""
     if language == "ja":
-        for suffix in _JAPANESE_SUFFIXES:
-            suffixed = [name for name in local if name.endswith(suffix)]
-            if suffixed:
-                return min(suffixed, key=len)
-    return min(local, key=len) if local else city.name
+        return _japanese_name(city) or city.name
+    if language == "ar":
+        return _arabic_name(city) or city.name
+    return city.name
+
+
+def _japanese_name(city: GeoCity) -> str | None:
+    """A suffixed name whose stem is listed on its own: 横浜市 (横浜 listed), not 横滨市."""
+    names = set(city.alternate_names)
+    for suffix in _JAPANESE_SUFFIXES:
+        found = {
+            name
+            for name in names
+            if name.endswith(suffix)
+            and name.removesuffix(suffix) in names
+            and _written_in(name, _JAPANESE_SCRIPTS)
+        }
+        if len(found) == 1:
+            return found.pop()
+    return None
+
+
+def _arabic_name(city: GeoCity) -> str | None:
+    """The one Arabic spelling with the article (الرياض, القاهرة); none when unsure, since a lone
+    spelling may be Uyghur or Pashto written in the same letters."""
+    spellings = {
+        _ARABIC_MARKS.sub("", name)
+        for name in city.alternate_names
+        if all(_ARABIC.fullmatch(word) for word in name.split())
+    }
+    with_article = {name for name in spellings if name.startswith(_ARABIC_ARTICLE)}
+    return with_article.pop() if len(with_article) == 1 else None
 
 
 def _written_in(name: str, scripts: tuple[str, ...]) -> bool:

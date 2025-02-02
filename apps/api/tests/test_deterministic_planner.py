@@ -10,7 +10,7 @@ from siteless.deterministic_planner import (
     plan_languages,
     plan_terms,
 )
-from siteless.gazetteer.geonames import CountryInfo
+from siteless.gazetteer.geonames import CountryInfo, GeoCity
 from siteless.gazetteer.store import MemoryGazetteer
 from siteless.models import Area
 from siteless.planner import City, PlanningError, SearchPlan
@@ -164,6 +164,32 @@ async def test_local_name_keeps_the_gazetteer_name_in_latin_scripts() -> None:
 
     assert local_name(lisbon, "pt") == "Lisbon"
     assert local_name(lisbon, "ja") == "Lisbon"
+
+
+def city_with(name: str, *alternates: str) -> GeoCity:
+    return GeoCity(1, name, name, alternates, "JP", "40", 0.0, 0.0, 1_000_000, "PPLA")
+
+
+@pytest.mark.parametrize(
+    ("alternates", "language", "expected"),
+    [
+        # 东京 is Chinese; Japanese writes the metropolis 東京都, whose stem 東京 is listed too.
+        (("توكيو", "东京", "東京", "東京都"), "ja", "東京都"),
+        # 横滨市 is the simplified spelling: its stem is not listed on its own.
+        (("横浜", "横浜市", "横滨市", "ヨコハマ"), "ja", "横浜市"),
+        # Only Chinese and kana spellings: no Japanese address form, so the GeoNames name.
+        (("东京", "トウキョウ"), "ja", "Tokyo"),
+        # Persian and Kurdish spellings are left out; the one name with the article is Arabic.
+        (("توکیو", "الرياض", "رياض", "ڕیاز"), "ar", "الرياض"),
+        # Several Arabic spellings and none with the article: do not guess.
+        (("ترابلس", "طرابلس", "طَرَابُلُس"), "ar", "Tokyo"),
+        (("ئوساكا", "اوزاکا"), "ar", "Tokyo"),
+    ],
+)
+def test_local_name_uses_a_script_name_only_when_it_is_that_language(
+    alternates: tuple[str, ...], language: str, expected: str
+) -> None:
+    assert local_name(city_with("Tokyo", *alternates), language) == expected
 
 
 async def test_an_area_without_a_town_inside_says_which_town_it_is_near() -> None:
