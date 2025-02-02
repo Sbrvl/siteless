@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import httpx2
+import psycopg
 import structlog
 import uvicorn
 from psycopg import AsyncConnection
@@ -14,7 +15,7 @@ from psycopg import AsyncConnection
 from siteless.api import create_app
 from siteless.db.migrate import apply_migrations
 from siteless.gazetteer.load import GazetteerDownloadError, fetch_geonames, load_folder
-from siteless.gazetteer.pg import SourceFile, loaded_sources
+from siteless.gazetteer.pg import LOADING_LOCK_ID, SourceFile, loaded_sources
 from siteless.logging import configure_logging
 from siteless.mcp_server import run_http, run_stdio
 from siteless.settings import Settings, get_settings
@@ -49,9 +50,12 @@ def run_gazetteer_load(settings: Settings, *, force: bool) -> None:
         log.info("gazetteer.already_loaded", hint="pass --force to download it again")
         return
     with (
+        psycopg.connect(settings.database_url, autocommit=True) as marker,
         tempfile.TemporaryDirectory(prefix="siteless-geonames-") as folder,
         httpx2.Client(timeout=DOWNLOAD_TIMEOUT_S, follow_redirects=True) as client,
     ):
+        # Released when the connection closes, whatever happens.
+        marker.execute("SELECT pg_advisory_lock(%s)", (LOADING_LOCK_ID,))
         try:
             sources = fetch_geonames(client, Path(folder))
             counts = asyncio.run(_load_gazetteer(settings.database_url, Path(folder), sources))

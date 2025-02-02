@@ -3,7 +3,7 @@
 import math
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 from psycopg import sql
 
@@ -15,6 +15,9 @@ from siteless.planner import PlanningError
 
 # Serialises concurrent loads (two `docker compose up` services, or a person and the stack).
 LOAD_LOCK_ID = 7_401_265_119
+# Held by `siteless gazetteer load` from download to commit, so /health can say it is loading.
+LOADING_LOCK_ID = LOAD_LOCK_ID + 1
+type GazetteerState = Literal["loaded", "loading", "missing"]
 _CITY_FIELDS = (
     "geoname_id",
     "name",
@@ -120,6 +123,23 @@ def _city(row: tuple[Any, ...]) -> GeoCity:
     return GeoCity(
         geoname_id, name, ascii_name, tuple(alternates), country, admin1, lat, lng, population, code
     )
+
+
+async def gazetteer_status(conn: Conn) -> tuple[GazetteerState, int]:
+    """Whether the gazetteer is loaded (and its city count), being loaded, or missing."""
+    cursor = await conn.execute("SELECT count(*) FROM gazetteer_cities")
+    row = await cursor.fetchone()
+    cities = int(row[0]) if row else 0
+    if cities:
+        return "loaded", cities
+    # A bigint advisory key shows in pg_locks as classid (high 32 bits) and objid (low 32 bits).
+    cursor = await conn.execute(
+        "SELECT EXISTS (SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND objsubid = 1 "
+        "AND (classid::bigint << 32 | objid::bigint) = %s)",
+        (LOADING_LOCK_ID,),
+    )
+    row = await cursor.fetchone()
+    return ("loading" if row and row[0] else "missing"), 0
 
 
 async def loaded_sources(conn: Conn) -> list[SourceFile]:

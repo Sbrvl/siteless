@@ -12,6 +12,7 @@ from siteless.api.deps import ConnDep, HttpDep, PoolDep, SettingsDep
 from siteless.api.schemas import (
     BulkPlaceUpdate,
     DemoSearch,
+    GazetteerStatus,
     Health,
     Keys,
     Limits,
@@ -38,6 +39,7 @@ from siteless.db.plans import StoredPlan
 from siteless.db.pool import Conn
 from siteless.db.queue import Run
 from siteless.exporters import EXPORTS, ExportFormat
+from siteless.gazetteer.pg import gazetteer_status
 from siteless.models import Presence
 from siteless.photos import place_photo
 from siteless.planner import PlanningError, recorded_searches
@@ -65,12 +67,14 @@ router = APIRouter()
 
 
 @public.get("/health")
-async def health(settings: SettingsDep) -> Health:
+async def health(settings: SettingsDep, conn: ConnDep) -> Health:
+    state, cities = await gazetteer_status(conn)
     return Health(
         mode="demo" if settings.demo_mode else "live",
         planner="demo" if settings.demo_mode else settings.planner_kind,
         place_source=settings.active_place_source,
         keys=Keys(serper=settings.serper_api_key is not None, llm=settings.llm_api_key is not None),
+        gazetteer=GazetteerStatus(state=state, cities=cities),
         version=version("siteless"),
         limits=Limits(
             run_max_usd=settings.run_max_usd,

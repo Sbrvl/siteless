@@ -148,6 +148,7 @@ async def test_a_keyless_install_plans_for_free_and_runs_on_openstreetmap(
         "deterministic",
         "osm",
     )
+    assert health["gazetteer"] == {"state": "loaded", "cities": 33}
     assert plan["estimate"]["usd"] == 0.0
 
     def handle(request: httpx2.Request) -> httpx2.Response:

@@ -31,6 +31,7 @@ async def test_health_reports_demo_mode_without_secrets(client: httpx2.AsyncClie
     response = await client.get("/health")
     assert (response.json()["mode"], response.json()["place_source"]) == ("demo", "serper")
     assert response.json()["planner"] == "demo"
+    assert response.json()["gazetteer"] == {"state": "missing", "cities": 0}
     assert response.json()["keys"] == {"serper": False, "llm": False}
     assert {"niche": "Klempner", "region": "Berlin"} in response.json()["demo_searches"]
 

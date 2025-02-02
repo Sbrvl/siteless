@@ -159,6 +159,14 @@ class Keys(BaseModel):
     llm: bool
 
 
+class GazetteerStatus(BaseModel):
+    state: Literal["loaded", "loading", "missing"] = Field(
+        description="The free planner's city database: loaded, being downloaded and loaded "
+        "(`siteless gazetteer load`), or missing"
+    )
+    cities: int = Field(description="Cities loaded; 0 until it is loaded")
+
+
 class Limits(BaseModel):
     run_max_usd: float = Field(description="RUN_MAX_USD: the most a live run may be estimated at")
     run_max_queries: int = Field(description="RUN_MAX_QUERIES: plans are capped to this many")
@@ -180,6 +188,7 @@ class Health(BaseModel):
         description="Where runs get places: serper (Google Maps, paid) or osm (OpenStreetMap, free)"
     )
     keys: Keys = Field(description="Which keys the server has; never their values")
+    gazetteer: GazetteerStatus
     limits: Limits
     version: str
     demo_searches: list[DemoSearch] = Field(
