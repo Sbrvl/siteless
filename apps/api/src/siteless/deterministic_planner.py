@@ -154,10 +154,22 @@ async def locate_cities(plan: SearchPlan, gazetteer: Gazetteer) -> SearchPlan:
 
 async def _placed(city: City, country: str, gazetteer: Gazetteer) -> City:
     named = await gazetteer.cities_named(name_key(city.name))
-    in_country = [found for found in named if found.country == country]
-    in_region = [found for found in in_country if city.region in {region_code(found), found.admin1}]
-    # A region spelled as a name ("Brandenburg") matches no code; one city in the country is enough.
-    candidates = in_region or in_country
+    candidates = [found for found in named if found.country == country]
+    if city.region:
+        # The region as local addresses write it (QC), its GeoNames code, or its name (Quebec);
+        # a region that fits none of the cities leaves the city unplaced rather than overruled.
+        key = name_key(city.region)
+        names = {
+            (region.country, region.code)
+            for region in await gazetteer.admin_regions()
+            if key in {name_key(region.name), name_key(region.ascii_name)}
+        }
+        candidates = [
+            found
+            for found in candidates
+            if city.region in {region_code(found), found.admin1}
+            or (found.country, found.admin1) in names
+        ]
     if len(candidates) != 1:
         return city
     found = candidates[0]

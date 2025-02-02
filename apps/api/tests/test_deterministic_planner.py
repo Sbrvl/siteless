@@ -224,3 +224,13 @@ async def test_a_city_is_placed_only_when_the_gazetteer_is_sure_which_one() -> N
 
     assert result.cities[0].lat is not None
     assert [city.lat for city in result.cities[1:]] == [None, None]
+
+
+async def test_a_stated_region_is_never_overruled() -> None:
+    # Laval is in Quebec: "Laval, ON" stays unplaced; the region's name works like its code.
+    wrong = City(name="Laval", region="ON")
+    named = City(name="Laval", region="Quebec")
+
+    result = await locate_cities(unplaced("CA", wrong, named), GAZETTEER)
+
+    assert [city.lat for city in result.cities] == [None, 45.5695]
