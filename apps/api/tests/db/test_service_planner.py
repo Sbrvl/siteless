@@ -2,9 +2,11 @@
 
 import pytest
 from conftest import load_gazetteer
+from psycopg import AsyncConnection
 
 from siteless import service
 from siteless.db.pool import Conn
+from siteless.gazetteer.pg import LOADING_LOCK_ID
 from siteless.models import Area
 from siteless.planner import City, PlanningError, SearchPlan, Where
 from siteless.settings import Settings
@@ -31,6 +33,19 @@ async def test_a_live_area_plan_without_an_llm_key(conn: Conn) -> None:
     )
 
     assert (stored.country, stored.plan.cities[0].name) == ("US", "Paris")
+
+
+async def test_an_area_before_the_gazetteer_is_loaded_says_so(conn: Conn) -> None:
+    area = Area(lat=45.57, lng=-73.69, radius_km=5)
+    with pytest.raises(PlanningError, match="siteless gazetteer load"):
+        await service.make_plan(conn, LIVE_WITHOUT_LLM, "plumber", area)
+
+
+async def test_a_plan_while_the_gazetteer_loads_says_to_wait(conn: Conn, conninfo: str) -> None:
+    async with await AsyncConnection.connect(conninfo, autocommit=True) as loader:
+        await loader.execute("SELECT pg_advisory_lock(%s)", (LOADING_LOCK_ID,))
+        with pytest.raises(PlanningError, match="still loading; try again in a minute"):
+            await service.make_plan(conn, LIVE_WITHOUT_LLM, "plumber", "Laval")
 
 
 async def test_an_unloaded_gazetteer_says_how_to_load_it(conn: Conn) -> None:

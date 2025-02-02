@@ -99,6 +99,9 @@ class PgGazetteer:
             "SELECT code, iso3, name, languages FROM gazetteer_countries ORDER BY code"
         )
         rows = await cursor.fetchall()
+        if not rows and (await gazetteer_status(self._conn))[0] == "loading":
+            msg = "The city database is still loading; try again in a minute"
+            raise GazetteerNotLoadedError(msg)
         if not rows:
             msg = (
                 "The place gazetteer is not loaded: run `siteless gazetteer load` "

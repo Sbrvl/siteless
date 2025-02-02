@@ -159,6 +159,8 @@ def _split(text: str) -> tuple[str, list[str]]:
 async def resolve_area(point: Point, radius_km: float, gazetteer: Gazetteer) -> Resolved:
     """A circle on the map: the country of the town nearest its centre, and the towns inside,
     most populous first, or the nearest town when none is inside."""
+    # Read first, so an unloaded gazetteer says so instead of "no town within 100 km".
+    countries = {country.code: country for country in await gazetteer.countries()}
     inside = await gazetteer.cities_near(point, radius_km, limit=100)
     around = inside or await gazetteer.cities_near(point, AREA_NAMING_KM, limit=100)
     if not around:
@@ -168,7 +170,6 @@ async def resolve_area(point: Point, radius_km: float, gazetteer: Gazetteer) -> 
         )
         raise PlanningError(msg)
     nearest = min(around, key=lambda c: distance_km(point, (c.lat, c.lng)))
-    countries = {country.code: country for country in await gazetteer.countries()}
     same_country = [c for c in inside if c.country == nearest.country] or [nearest]
     return Resolved(countries[nearest.country], nearest.admin1, tuple(same_country[:MAX_CITIES]))
 
