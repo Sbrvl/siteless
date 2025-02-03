@@ -38,6 +38,11 @@ def test_every_category_has_a_trade() -> None:
         ("水道修理", "plumber"),
         ("kitchen remodeler", "kitchen remodeler"),
         ("hair salon", "hair salon"),
+        # A "salón de belleza" is a beauty salon in general, not a hairdresser.
+        ("salón de belleza", "beauty salon"),
+        ("salão de beleza", "beauty salon"),
+        ("copritetto", "roofer"),
+        ("impresa di coperture", "roofer"),
     ],
 )
 def test_find_trade_reads_a_niche_in_any_language(niche: str, trade: str) -> None:
