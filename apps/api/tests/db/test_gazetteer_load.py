@@ -70,3 +70,26 @@ async def test_the_cli_reports_loading_from_download_to_commit(
 
     assert seen == [("loading", 0)]
     assert await gazetteer_status(conn) == ("loaded", 42)
+
+
+@pytest.mark.parametrize(
+    ("bad", "content"),
+    [
+        ("countryInfo.txt", b"CA\tCAN\t124\n"),
+        ("admin1CodesASCII.txt", b"CA.10\tQu\xe9bec\tQuebec\t6115047\n"),
+    ],
+)
+async def test_a_bad_file_exits_with_a_way_out_and_keeps_nothing_half_loaded(
+    conn: Conn, conninfo: str, monkeypatch: pytest.MonkeyPatch, bad: str, content: bytes
+) -> None:
+    def fetch(client: httpx2.Client, folder: Path) -> tuple[SourceFile, SourceFile, SourceFile]:
+        sources = write_downloads(folder)
+        (folder / bad).write_bytes(content)
+        return sources
+
+    monkeypatch.setattr(cli, "fetch_geonames", fetch)
+    settings = Settings(database_url=conninfo)
+    with pytest.raises(SystemExit, match=rf"{bad}.*siteless gazetteer load --force"):
+        await asyncio.to_thread(cli.run_gazetteer_load, settings, force=True)
+
+    assert await gazetteer_status(conn) == ("missing", 0)

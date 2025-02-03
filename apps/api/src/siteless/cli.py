@@ -14,6 +14,7 @@ from psycopg import AsyncConnection
 
 from siteless.api import create_app
 from siteless.db.migrate import apply_migrations
+from siteless.gazetteer.geonames import GeoNamesFormatError
 from siteless.gazetteer.load import GazetteerDownloadError, fetch_geonames, load_folder
 from siteless.gazetteer.pg import LOADING_LOCK_ID, SourceFile, loaded_sources
 from siteless.logging import configure_logging
@@ -61,6 +62,12 @@ def run_gazetteer_load(settings: Settings, *, force: bool) -> None:
             counts = asyncio.run(_load_gazetteer(settings.database_url, Path(folder), sources))
         except GazetteerDownloadError as exc:
             raise SystemExit(str(exc)) from exc
+        except GeoNamesFormatError as exc:
+            msg = (
+                f"A GeoNames file is not in the documented format ({exc}); nothing was changed. "
+                "Run `siteless gazetteer load --force` to download it again"
+            )
+            raise SystemExit(msg) from exc
     log.info("gazetteer.loaded", cities=counts[0], countries=counts[1], regions=counts[2])
 
 

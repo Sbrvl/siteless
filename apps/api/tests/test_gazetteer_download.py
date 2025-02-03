@@ -31,6 +31,14 @@ def test_download_streams_the_file_and_returns_its_sha256(tmp_path: Path) -> Non
     assert (tmp_path / "c.zip").read_bytes() == body
 
 
+def test_download_refuses_a_file_cut_short(tmp_path: Path) -> None:
+    def cut(request: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(200, content=b"CA\tCAN\n", headers={"Content-Length": "4096"})
+
+    with pytest.raises(GazetteerDownloadError, match=r"cut short: 7 of 4096 bytes"):
+        download(client(httpx2.MockTransport(cut)), "https://example.test/c.txt", tmp_path / "c")
+
+
 def test_download_refuses_an_error_status_with_the_url(tmp_path: Path) -> None:
     transport = httpx2.MockTransport(lambda request: httpx2.Response(503))
 
