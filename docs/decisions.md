@@ -369,20 +369,30 @@ bundled dictionary of 92 local trades in 16 languages (`apps/api/src/siteless/tr
 returns the same `SearchPlan` under the same rules: country resolved or refused (D17), at most 3
 languages, `niche_en` for the category, the query cap, and areas as one city (D22).
 
-How it reads a place, each rule chosen to pass the eval set without special cases:
+How it reads a place. The rules and their constants were tuned until the 30 eval cases passed,
+so those scores are training scores. A held-out set of 17 cases, written after the rules were
+set and never used to change them, gives the honest score (city recall 0.91, against 0.72 on the
+tuned set; evals.md).
 
 - "Name, hint, hint": hints are countries (ISO code, ISO3, English or translated name) or
   first-level divisions (name, or the code local addresses use: QC, NSW, TX).
-- A country name means the country ("Mexico", "Georgia"); a division name means the division
+- A country's own name or code means the country ("Mexico", "Georgia"). A translated country
+  name yields to a city that is called it: "Granada" is the Spanish city, not Grenada. A division
+  name means the division
   unless a city of that name lies in it ("Québec" is the city) or the city outweighs it
   ("Manchester" is the English city, not the Jamaican parish).
 - Of several cities with a name, the most populous is meant only when it has 2 times the people
   of the next one more than 50 km away: Paris, France over Paris, Texas; Barcelona, Spain over
-  Barcelona, Venezuela; "Springfield" and "Cambridge" are refused with the choices.
+  Barcelona, Venezuela; "Springfield" and "Cambridge" are refused with the choices. Cities whose
+  own name is the one typed come before cities carrying it only as an alternate name, so
+  "Victoria" is not Hong Kong.
 - A city brings up to 5 smaller towns of its own division whose nearest larger place it is,
   within 3 city radii (15 to 40 km), so Gatineau does not take Ottawa's suburbs. A city with
   60% of its division's people (Berlin, Mexico City) also takes towns across the line.
-  Districts (GeoNames PPLX) are found by name but not added: the city's search covers them.
+  Districts (GeoNames PPLX) and any place whose centre lies in the inner half of the city's
+  search circle (arrondissements, wards, boroughs, whatever their code) are found by name but not
+  added: the city's search covers them. Separate towns in the outer half (Laval for Montréal)
+  stay, because a search by name does not reach them.
 - Languages: the country's first language the dictionary has, or a curated pair for bilingual
   divisions (Quebec, New Brunswick, Catalonia, Brussels, Swiss cantons); English when the
   dictionary has none of the country's languages.
@@ -396,5 +406,7 @@ gazetteer cover the common case, cost nothing per plan, and answer in millisecon
 4 to 8 tailored ones; a trade it lacks is searched as typed. GeoNames lists no place under
 15,000 people, so small towns and many suburbs are missing (an area there is named "Near" the
 closest town), and its city names are sometimes English exonyms (Munich, not München), which
-Google and OpenStreetMap still match. Scores are in [evals.md](evals.md).
+Google and OpenStreetMap still match. cities15000 lists alternate names without their language,
+so a city is written in Japanese or Arabic only when the name's form shows the language (東京都,
+القاهرة) and otherwise keeps its GeoNames name (Tripoli). Scores are in [evals.md](evals.md).
 

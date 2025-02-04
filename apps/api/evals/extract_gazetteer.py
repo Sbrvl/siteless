@@ -1,8 +1,8 @@
 """Write the small GeoNames extract the deterministic planner's evals run on (evals/gazetteer/).
 
-Plans every eval case against the full GeoNames files and keeps exactly the cities, countries and
-regions the planner read, so the evals score the same plans as the full gazetteer gives, offline
-and without Postgres. Run it after adding a case:
+Plans every eval case, tuned and held out, against the full GeoNames files and keeps exactly the
+cities, countries and regions the planner read, so the evals score the same plans as the full
+gazetteer gives, offline and without Postgres. Run it after adding a case:
 
     uv run python evals/extract_gazetteer.py /path/to/folder-with-the-geonames-files
 
@@ -15,7 +15,7 @@ import asyncio
 import sys
 from pathlib import Path
 
-from run_evals import MAX_QUERIES, load_cases
+from run_evals import DATASET, HOLDOUT, MAX_QUERIES, load_cases
 
 from siteless.deterministic_planner import DeterministicPlanner
 from siteless.gazetteer.geonames import AdminRegion, CountryInfo, GeoCity
@@ -67,7 +67,7 @@ class RecordingGazetteer:
 async def seen_cities(full: MemoryGazetteer) -> set[int]:
     recording = RecordingGazetteer(full)
     planner = DeterministicPlanner(recording)
-    for case in load_cases():
+    for case in [*load_cases(DATASET), *load_cases(HOLDOUT)]:
         try:
             await planner.plan(case.niche, case.where, max_queries=MAX_QUERIES)
         except PlanningError:

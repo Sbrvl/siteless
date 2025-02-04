@@ -12,7 +12,7 @@ import argparse
 import asyncio
 import sys
 from collections.abc import AsyncIterator, Awaitable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import yaml
@@ -40,6 +40,8 @@ from siteless.settings import get_settings
 
 EVALS_DIR = Path(__file__).resolve().parent
 DATASET = EVALS_DIR / "dataset.yaml"
+# Cases the free planner was never tuned on (deterministic planner only; see holdout.yaml).
+HOLDOUT = EVALS_DIR / "holdout.yaml"
 RECORDED_DIR = EVALS_DIR / "recorded"
 GAZETTEER_DIR = EVALS_DIR / "gazetteer"
 
@@ -72,10 +74,12 @@ MODEL_THRESHOLDS = Thresholds(
     min_language_accuracy=0.9,
     min_category_accuracy=1.0,
 )
-# The free planner's floor, set just under its scores (0.87 recall, 0.80 city recall; see
-# docs/evals.md): its terms come from a fixed dictionary, so it covers fewer specialities, and
-# its towns come from GeoNames, which lists no place under 15,000 people. Country, languages,
-# categories and the budget guards are held to the model's standard.
+# The free planner's floors (docs/evals.md). Its rules were tuned on dataset.yaml, so those scores
+# (0.87 recall, 0.72 city recall) are training scores and its floor only guards against
+# regressions. The held-out set's floors sit one missed case under its scores (1.00, 0.91), since
+# those are the scores to expect on places nobody tuned for. Its terms come from a fixed
+# dictionary and its towns from GeoNames (no place under 15,000 people); country, languages,
+# categories and the budget guards are held to the model's standard on both sets.
 DETERMINISTIC_THRESHOLDS = Thresholds(
     min_recall=0.85,
     max_off_target=0.05,
@@ -86,6 +90,7 @@ DETERMINISTIC_THRESHOLDS = Thresholds(
     min_language_accuracy=0.9,
     min_category_accuracy=1.0,
 )
+HOLDOUT_THRESHOLDS = replace(DETERMINISTIC_THRESHOLDS, min_recall=0.95, min_city_recall=0.85)
 
 
 class Case(BaseModel):
@@ -339,6 +344,14 @@ async def evaluate(
     return scored, misses
 
 
+def summary(scored: list[tuple[Case, Scores]]) -> str:
+    """The set's mean recall and city recall, the two scores the free planner trades on."""
+    scores = [s for _, s in scored]
+    mean_recall = sum(s.recall for s in scores) / len(scores)
+    mean_cities = sum(s.city_recall for s in scores) / len(scores)
+    return f"mean recall {mean_recall:.2f}, mean city recall {mean_cities:.2f}\n"
+
+
 def report(scored: list[tuple[Case, Scores]]) -> str:
     header = "recall  off-target  duplicates  cities  off-province  country  languages  category"
     lines = [f"{'case':32} {header}"]
@@ -367,8 +380,17 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     cases = load_cases()
     if args.planner == "deterministic":
-        scored, misses = asyncio.run(evaluate(cases, deterministic_planner()))
-        return _finish(scored, misses, DETERMINISTIC_THRESHOLDS)
+        planner = deterministic_planner()
+        codes = []
+        sets = (
+            ("tuned set", DATASET, DETERMINISTIC_THRESHOLDS),
+            ("held-out set", HOLDOUT, HOLDOUT_THRESHOLDS),
+        )
+        for title, path, limits in sets:
+            sys.stdout.write(f"{title} ({path.name})\n")
+            scored, misses = asyncio.run(evaluate(load_cases(path), planner))
+            codes.append(_finish(scored, misses, limits))
+        return max(codes)
     if args.live:
         try:
             recordings = asyncio.run(record(cases))
@@ -382,7 +404,7 @@ def main(argv: list[str] | None = None) -> int:
 
 def _finish(scored: list[tuple[Case, Scores]], misses: list[str], limits: Thresholds) -> int:
     if not misses:
-        sys.stdout.write(report(scored))
+        sys.stdout.write(report(scored) + summary(scored))
         misses = failures([s for _, s in scored], limits)
     for miss in misses:
         sys.stderr.write(f"FAIL {miss}\n")
