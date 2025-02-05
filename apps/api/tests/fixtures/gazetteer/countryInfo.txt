@@ -1,0 +1,19 @@
+# GeoNames country info, synthetic test extract
+#
+#ISO	ISO3	ISO-Numeric	fips	Country	Capital	Area(in sq km)	Population	Continent	tld	CurrencyCode	CurrencyName	Phone	Postal Code Format	Postal Code Regex	Languages	geonameid	neighbours	EquivalentFipsCode
+CA	CAN	0	CA	Canada		1	1	EU	.ca						en-CA,fr-CA,iu	9000		
+US	USA	1	US	United States		1	1	EU	.us						en-US,es-US,haw,fr	9001		
+FR	FRA	2	FR	France		1	1	EU	.fr						fr-FR,frp,br,co,ca,eu,oc	9002		
+JP	JPN	3	JP	Japan		1	1	EU	.jp						ja	9003		
+PT	PRT	4	PT	Portugal		1	1	EU	.pt						pt-PT,mwl	9004		
+DE	DEU	5	DE	Germany		1	1	EU	.de						de	9005		
+ES	ESP	6	ES	Spain		1	1	EU	.es						es-ES,ca,gl,eu,oc	9006		
+GB	GBR	7	GB	United Kingdom		1	1	EU	.gb						en-GB,cy-GB,gd	9007		
+SA	SAU	8	SA	Saudi Arabia		1	1	EU	.sa						ar-SA	9008		
+MX	MEX	9	MX	Mexico		1	1	EU	.mx						es-MX	9009		
+BE	BEL	10	BE	Belgium		1	1	EU	.be						nl-BE,fr-BE,de-BE	9010		
+CN	CHN	11	CN	China		1	1	EU	.cn						zh-CN,yue,wuu,dta,ug,za	9011		
+JM	JAM	388	JM	Jamaica		1	1	NA	.jm						en-JM	9100		
+GD	GRD	0	GD	Grenada		1	1	NA							en-GD	9101		
+NI	NIC	0	NI	Nicaragua		1	1	NA							es-NI	9102		
+HK	HKG	0	HK	Hong Kong		1	1	NA							zh-HK,yue,zh,en	9103		

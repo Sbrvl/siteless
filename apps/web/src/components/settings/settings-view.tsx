@@ -6,6 +6,7 @@ import { EXPORT_LABELS } from "@/components/runs/export-menu";
 import { ErrorState } from "@/components/ui/error-state";
 import { Button } from "@/components/ui/button";
 import { AlertIcon, CheckIcon, MapIcon, TableIcon } from "@/components/ui/icons";
+import type { Health } from "@/lib/api/client";
 import { useHealth } from "@/lib/api/queries";
 import { formatUsd } from "@/lib/format";
 import { setPrefs, usePrefs, type Prefs } from "@/lib/prefs";
@@ -94,19 +95,30 @@ export function SettingsView() {
               </Button>
             </ErrorState>
           )}
-          <Row label="Serper" hint="Map listings. Needed to run live; without it runs replay sample data.">
+          <Row
+            label="Serper"
+            hint="Google Maps listings, with reviews. Optional: without it, runs search OpenStreetMap for free."
+          >
             <Key set={health.data?.keys.serper} name="SERPER_API_KEY" />
             <Button size="sm" onClick={() => health.refetch()} disabled={health.isFetching}>
               {health.isFetching ? "Checking…" : "Check again"}
             </Button>
           </Row>
-          <Row label="Planner" hint="Writes the terms and picks the cities. Needed to plan live.">
+          <Row
+            label="Planner"
+            hint="Writes the terms and picks the cities. Optional: without it, siteless plans for free with GeoNames place data (CC BY 4.0) and a built-in trade dictionary."
+          >
             <Key set={health.data?.keys.llm} name="LLM_API_KEY" />
+          </Row>
+          <Row label="City database" hint="GeoNames cities the free planner reads places from.">
+            <span>{gazetteerText(health.data?.gazetteer)}</span>
           </Row>
           <Row label="Mode">
             <span>
               {health.data ? (health.data.mode === "live" ? "Live" : "Demo") : "…"}{" "}
-              <span className="text-2 text-fg-3">· demo mode turns on when no Serper key is set</span>
+              <span className="text-2 text-fg-3">
+                · demo mode replays sample data; set DEMO_MODE=true to turn it on
+              </span>
             </span>
           </Row>
         </section>
@@ -194,4 +206,12 @@ export function SettingsView() {
       </div>
     </div>
   );
+}
+
+/** The free planner's city database, as one line: loaded with its size, loading, or how to load it. */
+export function gazetteerText(gazetteer: Health["gazetteer"] | undefined): string {
+  if (!gazetteer) return "…";
+  if (gazetteer.state === "loaded") return `Loaded · ${gazetteer.cities.toLocaleString("en")} cities`;
+  if (gazetteer.state === "loading") return "Loading…";
+  return "Not loaded · run siteless gazetteer load";
 }

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
-// Runs against the real stack in demo mode: Postgres, the API, the worker and this web app.
+// Runs against the real stack in demo mode (DEMO_MODE=true in CI): Postgres, the API, the worker and this web app.
 
 test("search, review the plan, follow the run live, triage a lead and export", async ({ page }) => {
   await page.goto("/");

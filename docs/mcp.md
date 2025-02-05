@@ -18,8 +18,8 @@ make db    # Postgres in Docker on 127.0.0.1:5432
 make dev   # migrations, the API and the worker
 ```
 
-Without `SERPER_API_KEY` siteless runs in demo mode: it replays recorded searches and spends
-nothing. Settings come from the repository's `.env`, as for the API.
+Without keys siteless plans for free and searches OpenStreetMap, spending nothing. With
+`DEMO_MODE=true` it replays recorded searches instead. Settings come from the repository's `.env`, as for the API.
 
 ## Tools
 
@@ -134,5 +134,6 @@ Cursor and other clients take the URL and the header:
 - **Two caps.** `find_leads` refuses a plan whose estimate is above the `max_usd` you agreed to,
   and a live plan above `RUN_MAX_USD` (default $1.00). While running, the worker stops a run
   before any query that would pass `RUN_MAX_USD` and ends it as `capped`.
-- **Demo mode spends nothing.** Without `SERPER_API_KEY`, runs replay recorded searches.
+- **Free runs spend nothing.** OpenStreetMap runs are free; `DEMO_MODE=true` replays recorded
+  searches.
 - **Secrets stay on the server.** No tool returns keys; HTTP mode requires the token.

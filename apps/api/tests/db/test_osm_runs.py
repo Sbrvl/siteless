@@ -2,8 +2,10 @@
 
 from pathlib import Path
 from urllib.parse import parse_qs
+from uuid import UUID
 
 import httpx2
+from conftest import ClientFactory, load_gazetteer
 from psycopg_pool import AsyncConnectionPool
 
 from siteless.cost import SERPER_USD_PER_CREDIT, estimate_cost
@@ -122,10 +124,48 @@ async def test_the_selection_point_picks_the_source_settings_name(
     free = Settings(database_url=conninfo, place_source="osm")
     async with place_source(free, pool) as source:
         assert isinstance(source, OverpassSource)
-    demo = Settings(database_url=conninfo)
+    demo = Settings(database_url=conninfo, demo_mode=True)
     async with place_source(demo, pool) as source:
         assert isinstance(source, SerperClient)
         assert demo.demo_mode
     paid = Settings(database_url=conninfo, serper_api_key="k" * 40)
     async with place_source(paid, pool) as source:
         assert isinstance(source, SerperClient)
+
+
+async def test_a_keyless_install_plans_for_free_and_runs_on_openstreetmap(
+    api: ClientFactory, conn: Conn, pool: AsyncConnectionPool[Conn], conninfo: str
+) -> None:
+    await load_gazetteer(conn)
+    async with api(demo_mode=False) as client:
+        health = (await client.get("/health")).json()
+        plan = (
+            await client.post("/plans", json={"niche": "plombier", "region": "Laval, QC"})
+        ).json()
+        run = (await client.post("/runs", json={"plan_id": plan["id"]})).json()
+    assert (health["mode"], health["planner"], health["place_source"]) == (
+        "live",
+        "deterministic",
+        "osm",
+    )
+    assert health["gazetteer"] == {"state": "loaded", "cities": 42}
+    assert plan["estimate"]["usd"] == 0.0
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(200, text=FIXTURE.read_text(encoding="utf-8"))
+
+    settings = Settings(database_url=conninfo)
+    http = httpx2.AsyncClient(transport=httpx2.MockTransport(handle))
+    source = OverpassSource(
+        ["https://overpass.test/api/interpreter"], http=http, cache=PostgresCache(pool), rps=1000
+    )
+    deps = RunDeps(
+        pool=pool, source=source, settings=settings, worker_id="w1", paid=settings.paid_search
+    )
+    assert await work_once(deps)
+    done = await get_run(conn, UUID(run["id"]))
+    assert done is not None
+    assert done.status is RunStatus.DONE
+    assert done.cost is not None
+    assert done.cost["source"] == "osm"
+    assert {lead.source for lead in await run_leads(conn, done.id)} == {"osm"}

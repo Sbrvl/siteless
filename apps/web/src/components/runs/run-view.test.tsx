@@ -39,7 +39,7 @@ const run = {
 const leads = ["Alpha", "Bravo", "Charlie", "Delta"].map((name, i) =>
   makeLead({ id: i + 1, name, score: 90 - i * 10, city: i === 3 ? "Laval" : "Montréal" }),
 );
-const health = { mode: "demo" } as Health;
+const health = { mode: "demo", gazetteer: { state: "missing", cities: 0 } } as Health;
 
 let patches: { ids?: number[]; status?: string }[];
 let fail: boolean;

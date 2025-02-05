@@ -48,7 +48,7 @@ async def enqueue(conn: Conn, plan: SearchPlan) -> None:
 
 @pytest.fixture
 async def demo_deps(pool: AsyncConnectionPool[Conn], conninfo: str) -> AsyncIterator[RunDeps]:
-    settings = Settings(database_url=conninfo, serper_api_key=None)
+    settings = Settings(database_url=conninfo, demo_mode=True)
     async with serper_client(settings, pool) as serper:
         yield RunDeps(pool=pool, source=serper, settings=settings, worker_id="w1", paid=False)
 

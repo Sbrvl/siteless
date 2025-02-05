@@ -5,7 +5,7 @@ import { PlanError } from "./plan-error";
 
 const message =
   "Demo mode has no recorded plan for 'astronaut' in 'Mars'. Try one of: Klempner in Berlin, " +
-  "plumber in Montreal. Set LLM_API_KEY and SERPER_API_KEY to plan new searches.";
+  "plumber in Montreal. Set DEMO_MODE=false to plan any search for free.";
 const examples = [
   { niche: "Klempner", region: "Berlin" },
   { niche: "plumber", region: "Montreal" },
