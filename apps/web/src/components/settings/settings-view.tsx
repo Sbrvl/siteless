@@ -11,6 +11,7 @@ import { Button, buttonClasses } from "@/components/ui/button";
 import { cx, focusRing } from "@/components/ui/class-names";
 import { ErrorState } from "@/components/ui/error-state";
 import { Segmented } from "@/components/ui/segmented";
+import type { Health } from "@/lib/api/client";
 import { useHealth } from "@/lib/api/queries";
 import { formatUsd } from "@/lib/format";
 import { setPrefs, usePrefs } from "@/lib/prefs";
@@ -111,7 +112,7 @@ export function SettingsView() {
   const mode = health.data
     ? health.data.mode === "live"
       ? "Live"
-      : "Demo: sample data, nothing spent"
+      : "Demo: replays sample data and spends nothing; set DEMO_MODE=false to search for real"
     : "…";
 
   return (
@@ -147,12 +148,18 @@ export function SettingsView() {
           )}
           <Row
             label="Map listings"
-            hint="Optional. Without it, searches use OpenStreetMap, or replay sample data."
+            hint="Google Maps listings, with reviews. Optional: without it, runs search OpenStreetMap for free."
           >
             <KeyState set={health.data?.keys.serper} name="SERPER_API_KEY" />
           </Row>
-          <Row label="Planner" hint="Optional. Writes search terms in local languages and picks the towns.">
+          <Row
+            label="Planner"
+            hint="Writes the terms and picks the towns. Optional: without it, siteless plans for free with GeoNames place data (CC BY 4.0) and a built-in trade dictionary."
+          >
             <KeyState set={health.data?.keys.llm} name="LLM_API_KEY" />
+          </Row>
+          <Row label="City database" hint="GeoNames cities the free planner reads places from.">
+            <span className="text-sm text-fg-2">{gazetteerText(health.data?.gazetteer)}</span>
           </Row>
           <Row label="Mode" hint={mode}>
             <Button size="sm" onClick={() => health.refetch()} loading={health.isFetching}>
@@ -212,4 +219,12 @@ export function SettingsView() {
       </main>
     </div>
   );
+}
+
+/** The free planner's city database, as one line: loaded with its size, loading, or how to load it. */
+export function gazetteerText(gazetteer: Health["gazetteer"] | undefined): string {
+  if (!gazetteer) return "…";
+  if (gazetteer.state === "loaded") return `Loaded · ${gazetteer.cities.toLocaleString("en")} cities`;
+  if (gazetteer.state === "loading") return "Loading…";
+  return "Not loaded · run siteless gazetteer load";
 }

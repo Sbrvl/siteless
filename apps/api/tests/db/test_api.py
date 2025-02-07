@@ -30,6 +30,8 @@ async def finished_run(client: httpx2.AsyncClient, worker: RunDeps) -> dict[str,
 async def test_health_reports_demo_mode_without_secrets(client: httpx2.AsyncClient) -> None:
     response = await client.get("/health")
     assert (response.json()["mode"], response.json()["place_source"]) == ("demo", "serper")
+    assert response.json()["planner"] == "demo"
+    assert response.json()["gazetteer"] == {"state": "missing", "cities": 0}
     assert response.json()["keys"] == {"serper": False, "llm": False}
     assert {"niche": "Klempner", "region": "Berlin"} in response.json()["demo_searches"]
 
@@ -261,7 +263,7 @@ async def test_rerun_keeps_the_budget_checks(api: ClientFactory, conn: Conn) -> 
     async with api() as demo:
         plan = (await demo.post("/plans", json={"niche": "plumber", "region": "Montreal"})).json()
         run = (await demo.post("/runs", json={"plan_id": plan["id"]})).json()
-    async with api(serper_api_key="k" * 40, run_max_usd=0.001) as live:
+    async with api(demo_mode=False, serper_api_key="k" * 40, run_max_usd=0.001) as live:
         again = await live.post(f"/runs/{run['id']}/rerun")
     assert again.status_code == 422
     assert "RUN_MAX_USD" in again.json()["detail"]

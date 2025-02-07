@@ -29,7 +29,7 @@ export function PlanError({ message, examples, onRetry }: PlanErrorProps) {
           </li>
         ))}
       </ul>
-      <p>Set PLACE_SOURCE=osm in .env to search anywhere for free with OpenStreetMap.</p>
+      <p>Set DEMO_MODE=false in .env to plan any search for free.</p>
     </>
   ) : (
     message

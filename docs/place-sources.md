@@ -15,13 +15,13 @@ interface, `PlaceSource.search(PlaceSearch) -> SourceResult` in `apps/api/src/si
 | `PLACE_SOURCE` | `SERPER_API_KEY` | Source |
 | --- | --- | --- |
 | `auto` (default) | set | Serper |
-| `auto` | empty | OpenStreetMap (demo mode if `LLM_API_KEY` is empty too) |
+| `auto` | empty | OpenStreetMap |
 | `osm` | either | OpenStreetMap |
 | `serper` | set | Serper; refused at startup without the key |
 
-Demo mode is unchanged: with nothing configured, plans and runs replay recorded Serper
-responses. Plans still need a planning model (`LLM_API_KEY`, which a local model such as
-Ollama can serve for free) until the offline planner lands.
+With nothing configured, siteless searches OpenStreetMap and plans with the free planner
+(docs/planning.md), so a fresh install finds real places with no keys. Demo mode replays recorded
+Serper responses and recorded plans only when `DEMO_MODE=true`.
 
 `GET /health` reports `place_source`. A plan's `estimate` and a run's `cost` carry `source` and a
 `label`, which reads `free (OpenStreetMap)` for OpenStreetMap; the spend caps (`RUN_MAX_USD`)
@@ -80,6 +80,18 @@ leads score lower and the reasons say "OpenStreetMap has no reviews". Its "no we
 says so ("No website is tagged in OpenStreetMap"). Check a lead before calling. A live check
 (December 2026, plumbers within 3 km of central Lisbon) found 2 tagged `craft=plumber`, both
 without a website tag.
+
+Coverage depends on the trade and the place. Shop-front trades that mappers walk past
+(restaurants, cafés, hair salons, bakeries, pharmacies) are mapped well in most European and
+North American cities. Trades that work from a van or a home office (plumbers, electricians,
+roofers, cleaners) are often missing, since there is no shop front to map, and towns are mapped
+less than city centres. Expect a free run to find tens of places where Google Maps lists
+hundreds, and fewer still for those trades.
+
+What the free planner does about it: each planned city is searched over a circle of 3 to 25 km
+(the town's built-up area, at least 3 km), up to 5 neighbouring towns are searched too, and a
+trade without its own OSM tag is matched by business name. For a trade OpenStreetMap barely
+covers where you work, add `SERPER_API_KEY`: the plan and the leads table stay the same.
 
 ## One business, both sources
 

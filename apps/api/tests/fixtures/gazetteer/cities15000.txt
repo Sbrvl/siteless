@@ -1,0 +1,42 @@
+101	Montréal	Montreal	Montreal,Montréal,Monreal,MTL	45.5088	-73.5878	P	PPL	CA		10				1762949			UTC	2026-01-01
+102	Laval	Laval	Laval	45.5695	-73.692	P	PPL	CA		10				438366			UTC	2026-01-01
+103	Longueuil	Longueuil		45.5312	-73.5181	P	PPL	CA		10				239700			UTC	2026-01-01
+104	Gatineau	Gatineau		45.4771	-75.7016	P	PPL	CA		10				291041			UTC	2026-01-01
+105	Ottawa	Ottawa	Otava,Ottawa	45.4112	-75.6981	P	PPLC	CA		08				1017449			UTC	2026-01-01
+106	Nepean	Nepean		45.3454	-75.73	P	PPL	CA		08				160000			UTC	2026-01-01
+107	Québec	Quebec	Quebec,Quebec City,Ville de Quebec,Québec	46.8123	-71.2145	P	PPLA	CA		10				531902			UTC	2026-01-01
+108	Lévis	Levis	Levis	46.8033	-71.1779	P	PPL	CA		10				143414			UTC	2026-01-01
+109	Toronto	Toronto	Toronto,トロント	43.7001	-79.4163	P	PPLA	CA		08				2600000			UTC	2026-01-01
+110	Mississauga	Mississauga		43.5789	-79.6583	P	PPL	CA		08				668549			UTC	2026-01-01
+201	Laval	Laval		48.0706	-0.7734	P	PPLA2	FR		52				50489			UTC	2026-01-01
+202	Paris	Paris	Lutece,Paname,Paris,Parigi,パリ	48.8534	2.3488	P	PPLC	FR		11				2138551			UTC	2026-01-01
+301	Paris	Paris		33.6609	-95.5555	P	PPLA2	US		TX				24782			UTC	2026-01-01
+302	Springfield	Springfield		39.8017	-89.6437	P	PPLA	US		IL				114394			UTC	2026-01-01
+303	Springfield	Springfield		37.2153	-93.2982	P	PPLA2	US		MO				170188			UTC	2026-01-01
+304	Springfield	Springfield		42.1015	-72.5898	P	PPL	US		MA				154341			UTC	2026-01-01
+305	Ontario	Ontario		34.0633	-117.6509	P	PPL	US		CA				175265			UTC	2026-01-01
+306	Cambridge	Cambridge		42.3751	-71.1056	P	PPL	US		MA				110402			UTC	2026-01-01
+401	Ōsaka	Osaka	Osaka,大阪,大阪市,おおさかし	34.6937	135.5022	P	PPLA	JP		32				2753862			UTC	2026-01-01
+402	Sakai	Sakai	堺,堺市,境町,サカイ	34.5833	135.4667	P	PPL	JP		32				826161			UTC	2026-01-01
+501	Lisbon	Lisbon	Lisboa,Lisbonne,Lissabon,Lisbon	38.7167	-9.1333	P	PPLC	PT		14				517802			UTC	2026-01-01
+601	Berlin	Berlin	Berlim,Berlin,Berlino	52.5244	13.4105	P	PPLC	DE		16				3426354			UTC	2026-01-01
+602	Potsdam	Potsdam		52.3989	13.0657	P	PPLA	DE		11				182112			UTC	2026-01-01
+701	Barcelona	Barcelona	Barcelone,Barcelona	41.3888	2.159	P	PPLA	ES		56				1620343			UTC	2026-01-01
+702	L'Hospitalet de Llobregat	L'Hospitalet de Llobregat	Hospitalet	41.3597	2.1003	P	PPLA3	ES		56				257038			UTC	2026-01-01
+703	Madrid	Madrid	Madrid,Madrit	40.4165	-3.7026	P	PPLC	ES		29				3255944			UTC	2026-01-01
+801	Cambridge	Cambridge		52.2	0.1167	P	PPLA2	GB		ENG				145674			UTC	2026-01-01
+901	Riyadh	Riyadh	Ar Riyad,الرياض,Riad	24.6877	46.7219	P	PPLC	SA		10				4205961			UTC	2026-01-01
+1001	Mexico City	Mexico City	CDMX,Ciudad de Mexico,Ciudad de México,Mexico	19.4285	-99.1277	P	PPLC	MX		09				12294193			UTC	2026-01-01
+1002	Ecatepec de Morelos	Ecatepec de Morelos	Ecatepec	19.6018	-99.0507	P	PPLA2	MX		15				1806226			UTC	2026-01-01
+111	Le Plateau-Mont-Royal	Le Plateau-Mont-Royal	Plateau	45.5236	-73.5827	P	PPLX	CA		10				104000			UTC	2026-01-01
+802	Manchester	Manchester		53.4809	-2.2374	P	PPLA2	GB		ENG				568996			UTC	2026-01-01
+1101	Mandeville	Mandeville		18.0417	-77.5071	P	PPLA	JM		04				47115			UTC	2026-01-01
+2001	Granada	Granada		37.1882	-3.6067	P	PPLA2	ES		51				233532			UTC	2026-01-01
+2002	Granada	Granada		11.9299	-85.956	P	PPLA	NI		06				89409			UTC	2026-01-01
+2003	Saint George's	Saint George's	St. George's	12.0564	-61.7485	P	PPLC	GD		03				7500			UTC	2026-01-01
+2004	Hong Kong	Hong Kong	Victoria,Xianggang	22.2783	114.1747	P	PPLC	HK						7396076			UTC	2026-01-01
+2005	Victoria	Victoria		48.4359	-123.3516	P	PPLA	CA		02				289625			UTC	2026-01-01
+2006	Victoria	Victoria		28.8053	-97.0036	P	PPLA2	US		TX				67574			UTC	2026-01-01
+2007	Paris 15 Vaugirard	Paris 15 Vaugirard		48.8401	2.2934	P	PPL	FR		11				232000			UTC	2026-01-01
+2008	Marne La Vallée	Marne La Vallee		48.8361	2.6383	P	PPL	FR		11				300000			UTC	2026-01-01
+2009	Terrebonne	Terrebonne		45.7005	-73.6473	P	PPL	CA		10				111575			UTC	2026-01-01

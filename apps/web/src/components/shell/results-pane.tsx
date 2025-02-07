@@ -2,6 +2,7 @@
 
 import { MapPinned, SearchX, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
+import { SetupNote } from "@/components/shell/setup-note";
 import { ExplorerHeader } from "@/components/results/explorer-header";
 import { ResultList, type ResultListProps } from "@/components/results/result-list";
 import { ResultTools } from "@/components/results/result-tools";
@@ -82,6 +83,7 @@ export function ExplorePane({ list, rows, query, inView, status, onStatus, demoS
   return (
     <>
       <ExplorerHeader counts={counts} inView={inView} status={status} onStatus={onStatus} />
+      <SetupNote />
       <ResultList
         {...list}
         label="Your places"

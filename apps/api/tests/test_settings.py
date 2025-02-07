@@ -21,12 +21,18 @@ def make(**overrides: Any) -> Settings:
     return Settings(_env_file=None, **overrides)
 
 
-def test_demo_mode_without_serper_key() -> None:
-    assert make().demo_mode is True
+def test_no_keys_means_free_live_searches_not_demo() -> None:
+    settings = make()
+    assert settings.demo_mode is False
+    assert (settings.planner_kind, settings.active_place_source) == ("deterministic", "osm")
+    assert settings.paid_search is False
 
 
-def test_live_mode_with_serper_key() -> None:
-    assert make(serper_api_key="sk").demo_mode is False
+def test_demo_mode_only_when_chosen(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DEMO_MODE", "true")
+    settings = make(serper_api_key="sk")
+    assert settings.demo_mode is True
+    assert (settings.active_place_source, settings.paid_search) == ("serper", False)
 
 
 def test_non_local_host_requires_token() -> None:
@@ -63,15 +69,16 @@ def test_caps_must_be_positive() -> None:
         make(run_max_queries=0)
 
 
-def test_env_example_starts_in_demo_mode() -> None:
+def test_env_example_starts_free_and_live() -> None:
     settings = Settings(_env_file=ENV_EXAMPLE)
-    assert settings.demo_mode is True
+    assert settings.demo_mode is False
+    assert (settings.planner_kind, settings.active_place_source) == ("deterministic", "osm")
     assert settings.api_token is None
 
 
 def test_blank_secrets_count_as_absent() -> None:
     settings = make(serper_api_key="  ", api_token="")
-    assert settings.demo_mode is True
+    assert settings.active_place_source == "osm"
     assert settings.api_token is None
 
 
@@ -85,9 +92,31 @@ def test_private_network_allows_tokenless_bind() -> None:
 
 
 @pytest.mark.parametrize(
+    ("overrides", "kind"),
+    [
+        ({}, "deterministic"),
+        ({"llm_api_key": "sk"}, "llm"),
+        ({"llm_api_key": "sk", "planner": "deterministic"}, "deterministic"),
+        ({"llm_api_key": "sk", "planner": "llm"}, "llm"),
+    ],
+)
+def test_auto_plans_with_the_model_only_when_it_has_a_key(
+    overrides: dict[str, Any], kind: str
+) -> None:
+    assert make(**overrides).planner_kind == kind
+
+
+def test_the_llm_planner_needs_its_key() -> None:
+    with pytest.raises(ValidationError, match="PLANNER=llm needs LLM_API_KEY"):
+        make(planner="llm")
+
+
+@pytest.mark.parametrize(
     ("overrides", "source", "paid"),
     [
-        ({}, "serper", False),  # demo mode replays recorded Serper responses
+        ({}, "osm", False),
+        ({"demo_mode": True}, "serper", False),  # demo mode replays recorded Serper responses
+        ({"demo_mode": True, "serper_api_key": "sk"}, "serper", False),
         ({"llm_api_key": "lk"}, "osm", False),
         ({"llm_api_key": "lk", "serper_api_key": "sk"}, "serper", True),
         ({"serper_api_key": "sk"}, "serper", True),
@@ -99,12 +128,6 @@ def test_private_network_allows_tokenless_bind() -> None:
 def test_place_source_selection(overrides: dict[str, Any], source: str, paid: bool) -> None:
     settings = make(**overrides)
     assert (settings.active_place_source, settings.paid_search) == (source, paid)
-
-
-def test_demo_mode_only_when_nothing_is_configured() -> None:
-    assert make().demo_mode is True
-    assert make(llm_api_key="lk").demo_mode is False
-    assert make(place_source="osm").demo_mode is False
 
 
 def test_serper_source_needs_its_key() -> None:

@@ -1,0 +1,768 @@
+AR.14	Misiones	Misiones	3430657
+AR.09	Formosa	Formosa	3433896
+AR.07	Buenos Aires F.D.	Buenos Aires F.D.	3433955
+AR.08	Entre Rios	Entre Rios	3434137
+AR.06	Corrientes	Corrientes	3435214
+AR.01	Buenos Aires	Buenos Aires	3435907
+AR.24	Tucuman	Tucuman	3833578
+AR.23	Tierra del Fuego	Tierra del Fuego	3834450
+AR.22	Santiago del Estero	Santiago del Estero	3835868
+AR.21	Santa Fe	Santa Fe	3836276
+AR.20	Santa Cruz	Santa Cruz	3836350
+AR.19	San Luis	San Luis	3837029
+AR.18	San Juan	San Juan	3837152
+AR.17	Salta	Salta	3838231
+AR.16	Rio Negro	Rio Negro	3838830
+AR.15	Neuquen	Neuquen	3843122
+AR.13	Mendoza	Mendoza	3844419
+AR.12	La Rioja	La Rioja	3848949
+AR.11	La Pampa	La Pampa	3849574
+AR.10	Jujuy	Jujuy	3853404
+AR.05	Cordoba	Cordoba	3860255
+AR.04	Chubut	Chubut	3861244
+AR.03	Chaco	Chaco	3861887
+AR.02	Catamarca	Catamarca	3862286
+AU.08	Western Australia	Western Australia	2058645
+AU.05	South Australia	South Australia	2061327
+AU.03	Northern Territory	Northern Territory	2064513
+AU.07	Victoria	Victoria	2145234
+AU.06	Tasmania	Tasmania	2147291
+AU.04	Queensland	Queensland	2152274
+AU.02	New South Wales	New South Wales	2155400
+AU.01	Australian Capital Territory	Australian Capital Territory	2177478
+BE.BRU	Brussels Capital	Brussels Capital	2800867
+BE.WAL	Wallonia	Wallonia	3337387
+BE.VLG	Flanders	Flanders	3337388
+BR.22	Rio Grande do Norte	Rio Grande do Norte	3390290
+BR.20	Piauí	Piaui	3392213
+BR.30	Pernambuco	Pernambuco	3392268
+BR.17	Paraíba	Paraiba	3393098
+BR.16	Pará	Para	3393129
+BR.13	Maranhão	Maranhao	3395443
+BR.06	Ceará	Ceara	3402362
+BR.03	Amapá	Amapa	3407762
+BR.02	Alagoas	Alagoas	3408096
+BR.28	Sergipe	Sergipe	3447799
+BR.27	São Paulo	Sao Paulo	3448433
+BR.26	Santa Catarina	Santa Catarina	3450387
+BR.23	Rio Grande do Sul	Rio Grande do Sul	3451133
+BR.21	Rio de Janeiro	Rio de Janeiro	3451189
+BR.18	Paraná	Parana	3455077
+BR.15	Minas Gerais	Minas Gerais	3457153
+BR.11	Mato Grosso do Sul	Mato Grosso do Sul	3457415
+BR.14	Mato Grosso	Mato Grosso	3457419
+BR.29	Goiás	Goias	3462372
+BR.07	Federal District	Federal District	3463504
+BR.08	Espírito Santo	Espirito Santo	3463930
+BR.05	Bahia	Bahia	3471168
+BR.31	Tocantins	Tocantins	3474575
+BR.25	Roraima	Roraima	3662560
+BR.04	Amazonas	Amazonas	3665361
+BR.01	Acre	Acre	3665474
+BR.24	Rondônia	Rondonia	3924825
+CA.01	Alberta	Alberta	5883102
+CA.02	British Columbia	British Columbia	5909050
+CA.03	Manitoba	Manitoba	6065171
+CA.04	New Brunswick	New Brunswick	6087430
+CA.13	Northwest Territories	Northwest Territories	6091069
+CA.07	Nova Scotia	Nova Scotia	6091530
+CA.14	Nunavut	Nunavut	6091732
+CA.08	Ontario	Ontario	6093943
+CA.09	Prince Edward Island	Prince Edward Island	6113358
+CA.10	Quebec	Quebec	6115047
+CA.11	Saskatchewan	Saskatchewan	6141242
+CA.12	Yukon	Yukon	6185811
+CA.05	Newfoundland and Labrador	Newfoundland and Labrador	6354959
+CH.ZH	Zurich	Zurich	2657895
+CH.ZG	Zug	Zug	2657907
+CH.VD	Vaud	Vaud	2658182
+CH.VS	Valais	Valais	2658205
+CH.UR	Uri	Uri	2658226
+CH.TI	Ticino	Ticino	2658370
+CH.TG	Thurgau	Thurgau	2658372
+CH.SO	Solothurn	Solothurn	2658563
+CH.SZ	Schwyz	Schwyz	2658664
+CH.SH	Schaffhausen	Schaffhausen	2658760
+CH.SG	Saint Gallen	Saint Gallen	2658821
+CH.OW	Obwalden	Obwalden	2659315
+CH.NW	Nidwalden	Nidwalden	2659471
+CH.NE	Neuchâtel	Neuchatel	2659495
+CH.LU	Lucerne	Lucerne	2659810
+CH.JU	Jura	Jura	2660207
+CH.GR	Grisons	Grisons	2660522
+CH.GL	Glarus	Glarus	2660593
+CH.GE	Geneva	Geneva	2660645
+CH.FR	Fribourg	Fribourg	2660717
+CH.BE	Bern	Bern	2661551
+CH.BS	Basel-City	Basel-City	2661602
+CH.BL	Basel-Landschaft	Basel-Landschaft	2661603
+CH.AR	Appenzell Ausserrhoden	Appenzell Ausserrhoden	2661739
+CH.AI	Appenzell Innerrhoden	Appenzell Innerrhoden	2661741
+CH.AG	Aargau	Aargau	2661876
+CL.01	Valparaiso	Valparaiso	3868621
+CL.15	Tarapacá	Tarapaca	3870116
+CL.12	Santiago Metropolitan	Santiago Metropolitan	3873544
+CL.11	Maule Region	Maule Region	3880306
+CL.14	Los Lagos Region	Los Lagos Region	3881974
+CL.08	O'Higgins Region	O'Higgins Region	3883281
+CL.07	Coquimbo Region	Coquimbo Region	3893623
+CL.06	Biobio	Biobio	3898380
+CL.05	Atacama	Atacama	3899191
+CL.04	Araucania	Araucania	3899463
+CL.03	Antofagasta	Antofagasta	3899537
+CL.02	Aysén	Aysen	3900333
+CL.10	Region of Magallanes	Region of Magallanes	4036650
+CL.16	Arica y Parinacota Region	Arica y Parinacota Region	6693562
+CL.17	Los Ríos Region	Los Rios Region	6693563
+CL.18	Ñuble	Nuble	11979367
+CM.09	South-West	South-West	2221788
+CM.14	South	South	2221789
+CM.08	West	West	2222934
+CM.07	North-West	North-West	2223602
+CM.13	North	North	2223603
+CM.05	Littoral	Littoral	2229336
+CM.12	Far North	Far North	2231755
+CM.04	East	East	2231835
+CM.11	Centre	Centre	2233376
+CM.10	Adamaoua	Adamaoua	2236015
+CN.14	Tibet	Tibet	1279685
+CN.06	Qinghai	Qinghai	1280239
+CN.13	Xinjiang	Xinjiang	1529047
+CN.02	Zhejiang	Zhejiang	1784764
+CN.29	Yunnan	Yunnan	1785694
+CN.28	Tianjin	Tianjin	1792943
+CN.32	Sichuan	Sichuan	1794299
+CN.24	Shanxi	Shanxi	1795912
+CN.23	Shanghai	Shanghai	1796231
+CN.25	Shandong	Shandong	1796328
+CN.26	Shaanxi	Shaanxi	1796480
+CN.21	Ningxia	Ningxia	1799355
+CN.03	Jiangxi	Jiangxi	1806222
+CN.04	Jiangsu	Jiangsu	1806260
+CN.11	Hunan	Hunan	1806691
+CN.12	Hubei	Hubei	1806949
+CN.09	Henan	Henan	1808520
+CN.10	Hebei	Hebei	1808773
+CN.31	Hainan	Hainan	1809054
+CN.18	Guizhou	Guizhou	1809445
+CN.16	Guangxi	Guangxi	1809867
+CN.30	Guangdong	Guangdong	1809935
+CN.15	Gansu	Gansu	1810676
+CN.07	Fujian	Fujian	1811017
+CN.33	Chongqing	Chongqing	1814905
+CN.01	Anhui	Anhui	1818058
+CN.20	Inner Mongolia	Inner Mongolia	2035607
+CN.19	Liaoning	Liaoning	2036115
+CN.05	Jilin	Jilin	2036500
+CN.08	Heilongjiang	Heilongjiang	2036965
+CN.22	Beijing	Beijing	2038349
+CO.31	Vichada Department	Vichada Department	3666082
+CO.30	Vaupés	Vaupes	3666254
+CO.29	Valle del Cauca Department	Valle del Cauca Department	3666313
+CO.28	Tolima Department	Tolima Department	3666951
+CO.27	Sucre Department	Sucre Department	3667725
+CO.26	Santander Department	Santander Department	3668578
+CO.25	San Andres y Providencia	San Andres y Providencia	3670205
+CO.24	Risaralda Department	Risaralda Department	3670698
+CO.23	Quindío Department	Quindio Department	3671087
+CO.22	Putumayo Department	Putumayo Department	3671178
+CO.21	Norte de Santander Department	Norte de Santander Department	3673798
+CO.20	Nariño	Narino	3674021
+CO.19	Meta Department	Meta Department	3674810
+CO.38	Magdalena Department	Magdalena Department	3675686
+CO.17	La Guajira Department	La Guajira Department	3678847
+CO.16	Huila Department	Huila Department	3680692
+CO.14	Guaviare Department	Guaviare Department	3681344
+CO.15	Guainía Department	Guainia Department	3681652
+CO.33	Cundinamarca	Cundinamarca	3685413
+CO.12	Córdoba	Cordoba	3685889
+CO.11	Chocó	Choco	3686431
+CO.10	Cesar Department	Cesar Department	3686880
+CO.09	Cauca Department	Cauca Department	3687029
+CO.32	Casanare Department	Casanare Department	3687173
+CO.08	Caquetá	Caqueta	3687479
+CO.37	Caldas Department	Caldas Department	3687951
+CO.36	Boyacá	Boyaca	3688536
+CO.35	Bolívar	Bolivar	3688650
+CO.34	Bogota D.C.	Bogota D.C.	3688685
+CO.04	Atlántico	Atlantico	3689436
+CO.03	Arauca Department	Arauca Department	3689717
+CO.02	Antioquia	Antioquia	3689815
+CO.01	Amazonas Department	Amazonas Department	3689982
+CU.16	Villa Clara Province	Villa Clara Province	3534168
+CU.15	Santiago de Cuba Province	Santiago de Cuba Province	3536725
+CU.14	Sancti Spíritus Province	Sancti Spiritus Province	3540665
+CU.01	Pinar del Río	Pinar del Rio	3544088
+CU.03	Matanzas Province	Matanzas Province	3547394
+CU.13	Las Tunas Province	Las Tunas Province	3550595
+CU.04	Isla de la Juventud	Isla de la Juventud	3556608
+CU.12	Holguín Province	Holguin Province	3556965
+CU.10	Guantánamo Province	Guantanamo Province	3557685
+CU.09	Granma Province	Granma Province	3558052
+CU.02	Havana	Havana	3564073
+CU.08	Cienfuegos Province	Cienfuegos Province	3564120
+CU.07	Ciego de Ávila Province	Ciego de Avila Province	3564175
+CU.05	Camagüey	Camaguey	3566062
+CU.AR	Artemisa	Artemisa	7668824
+CU.MA	Mayabeque	Mayabeque	7668827
+DE.15	Thuringia	Thuringia	2822542
+DE.10	Schleswig-Holstein	Schleswig-Holstein	2838632
+DE.14	Saxony-Anhalt	Saxony-Anhalt	2842565
+DE.13	Saxony	Saxony	2842566
+DE.09	Saarland	Saarland	2842635
+DE.08	Rheinland-Pfalz	Rheinland-Pfalz	2847618
+DE.07	North Rhine-Westphalia	North Rhine-Westphalia	2861876
+DE.06	Lower Saxony	Lower Saxony	2862926
+DE.12	Mecklenburg-Vorpommern	Mecklenburg-Vorpommern	2872567
+DE.05	Hesse	Hesse	2905330
+DE.04	Hamburg	Hamburg	2911297
+DE.03	Bremen	Bremen	2944387
+DE.11	Brandenburg	Brandenburg	2945356
+DE.16	State of Berlin	State of Berlin	2950157
+DE.02	Bavaria	Bavaria	2951839
+DE.01	Baden-Wurttemberg	Baden-Wurttemberg	2953481
+DK.17	Capital Region	Capital Region	6418538
+DK.18	Central Jutland	Central Jutland	6418539
+DK.19	North Denmark	North Denmark	6418540
+DK.20	Zealand	Zealand	6418541
+DK.21	South Denmark	South Denmark	6418542
+ES.31	Murcia	Murcia	2513413
+ES.CE	Ceuta	Ceuta	2519582
+ES.07	Balearic Islands	Balearic Islands	2521383
+ES.51	Andalusia	Andalusia	2593109
+ES.53	Canary Islands	Canary Islands	2593110
+ES.54	Castille-La Mancha	Castille-La Mancha	2593111
+ES.57	Extremadura	Extremadura	2593112
+ES.60	Valencia	Valencia	2593113
+ES.34	Asturias	Asturias	3114710
+ES.32	Navarre	Navarre	3115609
+ES.29	Madrid	Madrid	3117732
+ES.27	La Rioja	La Rioja	3336897
+ES.39	Cantabria	Cantabria	3336898
+ES.52	Aragon	Aragon	3336899
+ES.55	Castille and León	Castille and Leon	3336900
+ES.56	Catalonia	Catalonia	3336901
+ES.58	Galicia	Galicia	3336902
+ES.59	Basque Country	Basque Country	3336903
+ES.ML	Melilla	Melilla	6362988
+FR.93	Provence-Alpes-Côte d'Azur	Provence-Alpes-Cote d'Azur	2985244
+FR.52	Pays de la Loire	Pays de la Loire	2988289
+FR.11	Île-de-France	Ile-de-France	3012874
+FR.94	Corsica	Corsica	3023519
+FR.24	Centre-Val de Loire	Centre-Val de Loire	3027939
+FR.53	Brittany	Brittany	3030293
+FR.27	Bourgogne-Franche-Comté	Bourgogne-Franche-Comte	11071619
+FR.75	New Aquitaine	New Aquitaine	11071620
+FR.28	Normandy	Normandy	11071621
+FR.44	Grand Est	Grand Est	11071622
+FR.76	Occitanie	Occitanie	11071623
+FR.32	Hauts-de-France	Hauts-de-France	11071624
+FR.84	Auvergne-Rhône-Alpes	Auvergne-Rhone-Alpes	11071625
+GB.WLS	Wales	Wales	2634895
+GB.SCT	Scotland	Scotland	2638360
+GB.NIR	Northern Ireland	Northern Ireland	2641364
+GB.ENG	England	England	6269131
+GT.22	Zacapa	Zacapa	3587586
+GT.21	Totonicapán	Totonicapan	3588257
+GT.20	Suchitepeque	Suchitepeque	3588668
+GT.19	Sololá	Solola	3588697
+GT.18	Santa Rosa Department	Santa Rosa Department	3589172
+GT.17	San Marcos	San Marcos	3589801
+GT.16	Sacatepéquez	Sacatepequez	3590686
+GT.15	Retalhuleu	Retalhuleu	3590857
+GT.14	Quiché	Quiche	3590964
+GT.13	Quetzaltenango	Quetzaltenango	3590978
+GT.12	Petén	Peten	3591410
+GT.11	Jutiapa	Jutiapa	3595067
+GT.10	Jalapa	Jalapa	3595236
+GT.09	Izabal Department	Izabal Department	3595259
+GT.08	Huehuetenango	Huehuetenango	3595415
+GT.07	Guatemala	Guatemala	3595530
+GT.06	Escuintla	Escuintla	3595802
+GT.05	El Progreso	El Progreso	3596416
+GT.04	Chiquimula	Chiquimula	3598464
+GT.03	Chimaltenango	Chimaltenango	3598571
+GT.02	Baja Verapaz	Baja Verapaz	3599602
+GT.01	Alta Verapaz	Alta Verapaz	3599773
+HK.NYL	Yuen Long	Yuen Long	1818224
+HK.NTW	Tsuen Wan	Tsuen Wan	1818458
+HK.NTP	Tai Po	Tai Po	1818672
+HK.NSK	Sai Kung District	Sai Kung District	1819049
+HK.NIS	Islands	Islands	1819708
+HK.HCW	Central and Western	Central and Western	7533598
+HK.HWC	Wan Chai	Wan Chai	7533607
+HK.HEA	Eastern District	Eastern District	7533608
+HK.HSO	Southern District	Southern District	7533609
+HK.KYT	Yau Tsim Mong District	Yau Tsim Mong District	7533610
+HK.KSS	Sham Shui Po District	Sham Shui Po District	7533611
+HK.KKC	Kowloon City	Kowloon City	7533612
+HK.KWT	Wong Tai Sin District	Wong Tai Sin District	7533613
+HK.KKT	Kwun Tong District	Kwun Tong District	7533614
+HK.NKT	Kwai Tsing District	Kwai Tsing District	7533615
+HK.NTM	Tuen Mun	Tuen Mun	7533616
+HK.NNO	North District	North District	7533617
+HK.NST	Sha Tin	Sha Tin	7533618
+HN.18	Yoro Department	Yoro Department	3600193
+HN.17	Valle Department	Valle Department	3600456
+HN.16	Santa Bárbara Department	Santa Barbara Department	3601689
+HN.15	Olancho Department	Olancho Department	3604249
+HN.14	Ocotepeque Department	Ocotepeque Department	3604318
+HN.13	Lempira Department	Lempira Department	3606066
+HN.12	La Paz Department	La Paz Department	3607251
+HN.11	Bay Islands	Bay Islands	3608814
+HN.10	Intibucá Department	Intibuca Department	3608833
+HN.09	Gracias a Dios Department	Gracias a Dios Department	3609583
+HN.08	Francisco Morazán Department	Francisco Morazan Department	3609672
+HN.07	El Paraíso Department	El Paraiso Department	3610942
+HN.06	Cortés Department	Cortes Department	3613140
+HN.05	Copán Department	Copan Department	3613229
+HN.04	Comayagua Department	Comayagua Department	3613319
+HN.03	Colón Department	Colon Department	3613358
+HN.02	Choluteca Department	Choluteca Department	3613527
+HN.01	Atlántida Department	Atlantida Department	3615027
+IT.15	Sicily	Sicily	2523119
+IT.14	Sardinia	Sardinia	2523228
+IT.03	Calabria	Calabria	2525468
+IT.20	Veneto	Veneto	3164604
+IT.19	Aosta Valley	Aosta Valley	3164857
+IT.18	Umbria	Umbria	3165048
+IT.17	Trentino-Alto Adige	Trentino-Alto Adige	3165244
+IT.16	Tuscany	Tuscany	3165361
+IT.13	Apulia	Apulia	3169778
+IT.12	Piedmont	Piedmont	3170831
+IT.11	Molise	Molise	3173222
+IT.10	The Marches	The Marches	3174004
+IT.09	Lombardy	Lombardy	3174618
+IT.08	Liguria	Liguria	3174725
+IT.07	Lazio	Lazio	3174976
+IT.06	Friuli Venezia Giulia	Friuli Venezia Giulia	3176525
+IT.05	Emilia-Romagna	Emilia-Romagna	3177401
+IT.04	Campania	Campania	3181042
+IT.02	Basilicate	Basilicate	3182306
+IT.01	Abruzzo	Abruzzo	3183560
+JM.16	Westmoreland	Westmoreland	3488081
+JM.15	Trelawny Parish	Trelawny Parish	3488222
+JM.14	Saint Thomas Parish	Saint Thomas Parish	3488688
+JM.13	Saint Mary Parish	Saint Mary Parish	3488693
+JM.12	Saint James Parish	Saint James Parish	3488700
+JM.11	St. Elizabeth	St. Elizabeth	3488708
+JM.10	Saint Catherine Parish	Saint Catherine Parish	3488711
+JM.09	Saint Ann Parish	Saint Ann Parish	3488715
+JM.08	Saint Andrew Parish	Saint Andrew Parish	3488716
+JM.07	Portland Parish	Portland Parish	3488997
+JM.04	Manchester	Manchester	3489586
+JM.17	Kingston	Kingston	3489853
+JM.02	Hanover	Hanover	3490145
+JM.01	Clarendon	Clarendon	3490952
+JP.46	Yamanashi	Yamanashi	1848649
+JP.45	Yamaguchi	Yamaguchi	1848681
+JP.43	Wakayama	Wakayama	1848938
+JP.42	Toyama	Toyama	1849872
+JP.41	Tottori	Tottori	1849890
+JP.40	Tokyo	Tokyo	1850144
+JP.39	Tokushima	Tokushima	1850157
+JP.38	Tochigi	Tochigi	1850310
+JP.37	Shizuoka	Shizuoka	1851715
+JP.36	Shimane	Shimane	1852442
+JP.35	Shiga	Shiga	1852553
+JP.34	Saitama	Saitama	1853226
+JP.33	Saga	Saga	1853299
+JP.32	Osaka	Osaka	1853904
+JP.47	Okinawa	Okinawa	1854345
+JP.31	Okayama	Okayama	1854381
+JP.30	Oita	Oita	1854484
+JP.29	Niigata	Niigata	1855429
+JP.28	Nara	Nara	1855608
+JP.27	Nagasaki	Nagasaki	1856156
+JP.26	Nagano	Nagano	1856210
+JP.25	Miyazaki	Miyazaki	1856710
+JP.23	Mie	Mie	1857352
+JP.22	Kyoto	Kyoto	1857907
+JP.21	Kumamoto	Kumamoto	1858419
+JP.20	Kochi	Kochi	1859133
+JP.19	Kanagawa	Kanagawa	1860291
+JP.18	Kagoshima	Kagoshima	1860825
+JP.17	Kagawa	Kagawa	1860834
+JP.15	Ishikawa	Ishikawa	1861387
+JP.13	Hyōgo	Hyogo	1862047
+JP.11	Hiroshima	Hiroshima	1862413
+JP.10	Gunma	Gunma	1863501
+JP.09	Gifu	Gifu	1863640
+JP.07	Fukuoka	Fukuoka	1863958
+JP.06	Fukui	Fukui	1863983
+JP.05	Ehime	Ehime	1864226
+JP.01	Aichi	Aichi	1865694
+JP.44	Yamagata	Yamagata	2110554
+JP.24	Miyagi	Miyagi	2111888
+JP.16	Iwate	Iwate	2112518
+JP.14	Ibaraki	Ibaraki	2112669
+JP.08	Fukushima	Fukushima	2112922
+JP.04	Chiba	Chiba	2113014
+JP.02	Akita	Akita	2113124
+JP.12	Hokkaido	Hokkaido	2130037
+JP.03	Aomori	Aomori	2130656
+MX.31	Yucatán	Yucatan	3514211
+MX.30	Veracruz	Veracruz	3514780
+MX.29	Tlaxcala	Tlaxcala	3515359
+MX.28	Tamaulipas	Tamaulipas	3516391
+MX.27	Tabasco	Tabasco	3516458
+MX.23	Quintana Roo	Quintana Roo	3520887
+MX.22	Querétaro	Queretaro	3520914
+MX.21	Puebla	Puebla	3521082
+MX.20	Oaxaca	Oaxaca	3522509
+MX.19	Nuevo León	Nuevo Leon	3522542
+MX.17	Morelos	Morelos	3522961
+MX.15	México	Mexico	3523272
+MX.13	Hidalgo	Hidalgo	3527115
+MX.12	Guerrero	Guerrero	3527213
+MX.09	Mexico City	Mexico City	3527646
+MX.05	Chiapas	Chiapas	3531011
+MX.04	Campeche	Campeche	3531730
+MX.32	Zacatecas	Zacatecas	3979840
+MX.26	Sonora	Sonora	3982846
+MX.25	Sinaloa	Sinaloa	3983035
+MX.24	San Luis Potosí	San Luis Potosi	3985605
+MX.18	Nayarit	Nayarit	3995012
+MX.16	Michoacán	Michoacan	3995955
+MX.14	Jalisco	Jalisco	4004156
+MX.11	Guanajuato	Guanajuato	4005267
+MX.10	Durango	Durango	4011741
+MX.08	Colima	Colima	4013513
+MX.07	Coahuila	Coahuila	4013674
+MX.06	Chihuahua	Chihuahua	4014336
+MX.03	Baja California Sur	Baja California Sur	4017698
+MX.02	Baja California	Baja California	4017700
+MX.01	Aguascalientes	Aguascalientes	4019231
+MY.04	Melaka	Melaka	1733035
+MY.13	Terengganu	Terengganu	1733036
+MY.12	Selangor	Selangor	1733037
+MY.11	Sarawak	Sarawak	1733038
+MY.16	Sabah	Sabah	1733039
+MY.08	Perlis	Perlis	1733040
+MY.07	Perak	Perak	1733041
+MY.06	Pahang	Pahang	1733042
+MY.05	Negeri Sembilan	Negeri Sembilan	1733043
+MY.03	Kelantan	Kelantan	1733044
+MY.14	Kuala Lumpur	Kuala Lumpur	1733046
+MY.09	Penang	Penang	1733047
+MY.02	Kedah	Kedah	1733048
+MY.01	Johor	Johor	1733049
+MY.15	Labuan	Labuan	1734240
+MY.17	Putrajaya	Putrajaya	1996552
+NG.51	Sokoto	Sokoto	2322907
+NG.50	Rivers State	Rivers State	2324433
+NG.49	Plateau State	Plateau State	2324828
+NG.32	Oyo State	Oyo State	2325190
+NG.48	Ondo State	Ondo State	2326168
+NG.16	Ogun State	Ogun State	2327546
+NG.31	Niger State	Niger State	2328925
+NG.05	Lagos	Lagos	2332453
+NG.30	Kwara State	Kwara State	2332785
+NG.24	Katsina State	Katsina State	2334797
+NG.29	Kano State	Kano State	2335196
+NG.23	Kaduna State	Kaduna State	2335722
+NG.28	Imo State	Imo State	2337542
+NG.22	Cross River State	Cross River State	2345891
+NG.27	Borno State	Borno State	2346794
+NG.26	Benue State	Benue State	2347266
+NG.46	Bauchi	Bauchi	2347468
+NG.25	Anambra	Anambra	2349961
+NG.21	Akwa Ibom State	Akwa Ibom State	2350813
+NG.11	FCT	FCT	2352776
+NG.45	Abia State	Abia State	2565340
+NG.36	Delta	Delta	2565341
+NG.35	Adamawa	Adamawa	2565342
+NG.37	Edo State	Edo State	2565343
+NG.47	Enugu State	Enugu State	2565344
+NG.39	Jigawa State	Jigawa State	2565345
+NG.52	Bayelsa State	Bayelsa State	2595344
+NG.53	Ebonyi State	Ebonyi State	2595345
+NG.54	Ekiti State	Ekiti State	2595346
+NG.55	Gombe State	Gombe State	2595347
+NG.56	Nasarawa State	Nasarawa State	2595348
+NG.57	Zamfara State	Zamfara State	2595349
+NG.40	Kebbi	Kebbi	2597363
+NG.41	Kogi State	Kogi State	2597364
+NG.42	Osun State	Osun State	2597365
+NG.43	Taraba State	Taraba State	2597366
+NG.44	Yobe State	Yobe State	2597367
+NL.11	South Holland	South Holland	2743698
+NL.10	Zeeland	Zeeland	2744011
+NL.09	Utrecht	Utrecht	2745909
+NL.15	Overijssel	Overijssel	2748838
+NL.07	North Holland	North Holland	2749879
+NL.06	North Brabant	North Brabant	2749990
+NL.05	Limburg	Limburg	2751596
+NL.04	Groningen	Groningen	2755249
+NL.03	Gelderland	Gelderland	2755634
+NL.02	Friesland	Friesland	2755812
+NL.01	Drenthe	Drenthe	2756631
+NL.16	Flevoland	Flevoland	3319179
+PH.14	Autonomous Region in Muslim Mindanao	Autonomous Region in Muslim Mindanao	7115989
+PH.10	Northern Mindanao	Northern Mindanao	7521295
+PH.41	Mimaropa	Mimaropa	7521296
+PH.02	Cagayan Valley	Cagayan Valley	7521297
+PH.12	Soccsksargen	Soccsksargen	7521298
+PH.13	Caraga	Caraga	7521299
+PH.15	Cordillera	Cordillera	7521300
+PH.01	Ilocos	Ilocos	7521301
+PH.40	Calabarzon	Calabarzon	7521303
+PH.06	Western Visayas	Western Visayas	7521304
+PH.03	Central Luzon	Central Luzon	7521305
+PH.07	Central Visayas	Central Visayas	7521306
+PH.08	Eastern Visayas	Eastern Visayas	7521307
+PH.09	Zamboanga Peninsula	Zamboanga Peninsula	7521308
+PH.11	Davao Region	Davao Region	7521309
+PH.05	Bicol Region	Bicol Region	7521310
+PH.NCR	National Capital Region	National Capital Region	7521311
+PL.75	Lublin	Lublin	858785
+PL.77	Lesser Poland	Lesser Poland	858786
+PL.78	Mazovia	Mazovia	858787
+PL.80	Subcarpathia	Subcarpathia	858788
+PL.81	Podlasie	Podlasie	858789
+PL.84	Świętokrzyskie	Swietokrzyskie	858790
+PL.85	Warmia-Masuria	Warmia-Masuria	858791
+PL.72	Lower Silesia	Lower Silesia	3337492
+PL.74	Łódź Voivodeship	Lodz Voivodeship	3337493
+PL.76	Lubusz	Lubusz	3337494
+PL.79	Opole Voivodeship	Opole Voivodeship	3337495
+PL.82	Pomerania	Pomerania	3337496
+PL.83	Silesia	Silesia	3337497
+PL.86	Greater Poland	Greater Poland	3337498
+PL.87	West Pomerania	West Pomerania	3337499
+PL.73	Kujawsko-Pomorskie	Kujawsko-Pomorskie	3337500
+PT.19	Setúbal	Setubal	2262961
+PT.18	Santarém	Santarem	2263478
+PT.16	Portalegre	Portalegre	2264507
+PT.14	Lisbon	Lisbon	2267056
+PT.13	Leiria	Leiria	2267094
+PT.09	Faro	Faro	2268337
+PT.08	Évora	Evora	2268404
+PT.06	Castelo Branco	Castelo Branco	2269513
+PT.03	Beja	Beja	2270984
+PT.10	Madeira	Madeira	2593105
+PT.22	Viseu	Viseu	2732264
+PT.21	Vila Real	Vila Real	2732437
+PT.20	Viana do Castelo	Viana do Castelo	2732772
+PT.17	Porto	Porto	2735941
+PT.11	Guarda	Guarda	2738782
+PT.07	Coimbra	Coimbra	2740636
+PT.05	Bragança	Braganca	2742026
+PT.04	Braga	Braga	2742031
+PT.02	Aveiro	Aveiro	2742610
+PT.23	Azores	Azores	3411865
+SC.23	Takamaka	Takamaka	241151
+SC.22	Saint Louis	Saint Louis	241181
+SC.27	Port Glaud	Port Glaud	241215
+SC.20	Pointe La Rue	Pointe La Rue	241221
+SC.19	Plaisance	Plaisance	241224
+SC.18	Mont Fleuri	Mont Fleuri	241251
+SC.17	Mont Buxton	Mont Buxton	241252
+SC.26	La Rivière Anglaise	La Riviere Anglaise	241302
+SC.25	La Digue and Inner Islands	La Digue and Inner Islands	241311
+SC.24	Grand Anse Mahe	Grand Anse Mahe	241330
+SC.14	Grand Anse Praslin	Grand Anse Praslin	241331
+SC.12	Glacis	Glacis	241336
+SC.11	Cascade	Cascade	241396
+SC.10	Bel Ombre	Bel Ombre	241424
+SC.09	Bel Air	Bel Air	241426
+SC.08	Beau Vallon	Beau Vallon	241428
+SC.07	Baie Sainte Anne	Baie Sainte Anne	241438
+SC.06	Baie Lazare	Baie Lazare	241439
+SC.05	Anse Royale	Anse Royale	241444
+SC.03	Anse Etoile	Anse Etoile	241447
+SC.02	Anse Boileau	Anse Boileau	241449
+SC.01	Anse-aux-Pins	Anse-aux-Pins	241450
+SC.29	Les Mamelles	Les Mamelles	448408
+SC.30	Roche Caiman	Roche Caiman	448409
+SC.28	Au Cap	Au Cap	448410
+SC.11876017	Outer Islands	Outer Islands	11876017
+SC.12200079	Ile Perseverance I	Ile Perseverance I	12200079
+SC.12200080	Ile Perseverance II	Ile Perseverance II	12200080
+SE.14	Norrbotten	Norrbotten	604010
+SE.25	Västmanland	Vaestmanland	2664179
+SE.24	Västernorrland	Vaesternorrland	2664292
+SE.23	Västerbotten	Vaesterbotten	2664415
+SE.22	Värmland	Vaermland	2664870
+SE.21	Uppsala	Uppsala	2666218
+SE.26	Stockholm	Stockholm	2673722
+SE.18	Södermanland	Soedermanland	2676207
+SE.16	Östergötland	OEstergoetland	2685867
+SE.15	Örebro	OErebro	2686655
+SE.12	Kronoberg	Kronoberg	2699050
+SE.10	Dalarna	Dalarna	2699767
+SE.09	Kalmar	Kalmar	2702259
+SE.08	Jönköping	Joenkoeping	2702976
+SE.07	Jämtland	Jaemtland	2703330
+SE.06	Halland	Halland	2708794
+SE.05	Gotland	Gotland	2711508
+SE.03	Gävleborg	Gaevleborg	2712411
+SE.02	Blekinge	Blekinge	2721357
+SE.27	Skåne	Skane	3337385
+SE.28	Västra Götaland	Vaestra Goetaland	3337386
+TR.66	Yozgat	Yozgat	296560
+TR.65	Van	Van	298113
+TR.64	Uşak	Usak	298298
+TR.63	Şanlıurfa	Sanliurfa	298332
+TR.62	Tunceli	Tunceli	298845
+TR.58	Sivas	Sivas	300617
+TR.74	Siirt	Siirt	300821
+TR.73	Niğde Province	Nigde Province	303826
+TR.50	Nevşehir Province	Nevsehir Province	303830
+TR.49	Muş	Mus	304041
+TR.48	Muğla	Mugla	304183
+TR.72	Mardin	Mardin	304794
+TR.45	Manisa	Manisa	304825
+TR.44	Malatya	Malatya	304919
+TR.43	Kütahya	Kuetahya	305267
+TR.71	Konya	Konya	306569
+TR.40	Kırşehir	Kirsehir	307513
+TR.38	Kayseri	Kayseri	308463
+TR.46	Kahramanmaraş	Kahramanmaras	310858
+TR.35	İzmir Province	Izmir Province	311044
+TR.33	Isparta	Isparta	311071
+TR.32	Mersin	Mersin	311728
+TR.31	Hatay	Hatay	312394
+TR.70	Hakkâri	Hakkari	312888
+TR.83	Gaziantep	Gaziantep	314829
+TR.26	Eskişehir	Eskisehir	315201
+TR.25	Erzurum	Erzurum	315367
+TR.24	Erzincan	Erzincan	315372
+TR.23	Elazığ	Elazig	315807
+TR.21	Diyarbakır Province	Diyarbakir Province	316540
+TR.20	Denizli	Denizli	317106
+TR.15	Burdur	Burdur	320390
+TR.13	Bitlis	Bitlis	321022
+TR.12	Bingöl	Bingoel	321079
+TR.11	Bilecik	Bilecik	321122
+TR.10	Balıkesir	Balikesir	322164
+TR.09	Aydın	Aydin	322819
+TR.07	Antalya	Antalya	323776
+TR.68	Ankara	Ankara	323784
+TR.04	Ağrı	Agri	325163
+TR.03	Afyonkarahisar Province	Afyonkarahisar Province	325302
+TR.02	Adıyaman Province	Adiyaman Province	325329
+TR.81	Adana	Adana	325361
+TR.91	Osmaniye	Osmaniye	443183
+TR.88	Iğdır	Igdir	443184
+TR.75	Aksaray	Aksaray	443185
+TR.76	Batman	Batman	443186
+TR.78	Karaman	Karaman	443187
+TR.79	Kırıkkale	Kirikkale	443188
+TR.80	Şırnak	Sirnak	443189
+TR.90	Kilis	Kilis	443213
+TR.85	Zonguldak Province	Zonguldak Province	737021
+TR.61	Trabzon	Trabzon	738647
+TR.60	Tokat Province	Tokat Province	738742
+TR.59	Tekirdağ	Tekirdag	738926
+TR.57	Sinop	Sinop	739598
+TR.55	Samsun	Samsun	740263
+TR.54	Sakarya	Sakarya	740352
+TR.53	Rize Province	Rize Province	740481
+TR.52	Ordu	Ordu	741098
+TR.41	Kocaeli	Kocaeli	742865
+TR.39	Kırklareli	Kirklareli	743165
+TR.37	Kastamonu	Kastamonu	743881
+TR.84	Kars Province	Kars Province	743942
+TR.34	Istanbul	Istanbul	745042
+TR.69	Gümüşhane Province	Guemueshane Province	746423
+TR.28	Giresun	Giresun	746878
+TR.22	Edirne	Edirne	747711
+TR.19	Çorum	Corum	748877
+TR.82	Çankırı	Cankiri	749747
+TR.17	Canakkale	Canakkale	749778
+TR.16	Bursa Province	Bursa Province	750268
+TR.14	Bolu	Bolu	750510
+TR.08	Artvin	Artvin	751816
+TR.05	Amasya	Amasya	752014
+TR.87	Bartın	Bartin	862467
+TR.89	Karabük Province	Karabuek Province	862468
+TR.92	Yalova	Yalova	862469
+TR.86	Ardahan	Ardahan	862470
+TR.77	Bayburt Province	Bayburt Province	862471
+TR.93	Düzce	Duzce	865521
+US.AR	Arkansas	Arkansas	4099753
+US.DC	District of Columbia	District of Columbia	4138106
+US.DE	Delaware	Delaware	4142224
+US.FL	Florida	Florida	4155751
+US.GA	Georgia	Georgia	4197000
+US.KS	Kansas	Kansas	4273857
+US.LA	Louisiana	Louisiana	4331987
+US.MD	Maryland	Maryland	4361885
+US.MO	Missouri	Missouri	4398678
+US.MS	Mississippi	Mississippi	4436296
+US.NC	North Carolina	North Carolina	4482348
+US.OK	Oklahoma	Oklahoma	4544379
+US.SC	South Carolina	South Carolina	4597040
+US.TN	Tennessee	Tennessee	4662168
+US.TX	Texas	Texas	4736286
+US.WV	West Virginia	West Virginia	4826850
+US.AL	Alabama	Alabama	4829764
+US.CT	Connecticut	Connecticut	4831725
+US.IA	Iowa	Iowa	4862182
+US.IL	Illinois	Illinois	4896861
+US.IN	Indiana	Indiana	4921868
+US.ME	Maine	Maine	4971068
+US.MI	Michigan	Michigan	5001836
+US.MN	Minnesota	Minnesota	5037779
+US.NE	Nebraska	Nebraska	5073708
+US.NH	New Hampshire	New Hampshire	5090174
+US.NJ	New Jersey	New Jersey	5101760
+US.NY	New York	New York	5128638
+US.OH	Ohio	Ohio	5165418
+US.RI	Rhode Island	Rhode Island	5224323
+US.VT	Vermont	Vermont	5242283
+US.WI	Wisconsin	Wisconsin	5279468
+US.CA	California	California	5332921
+US.CO	Colorado	Colorado	5417618
+US.NM	New Mexico	New Mexico	5481136
+US.NV	Nevada	Nevada	5509151
+US.UT	Utah	Utah	5549030
+US.AZ	Arizona	Arizona	5551752
+US.ID	Idaho	Idaho	5596512
+US.MT	Montana	Montana	5667009
+US.ND	North Dakota	North Dakota	5690763
+US.OR	Oregon	Oregon	5744337
+US.SD	South Dakota	South Dakota	5769223
+US.WA	Washington	Washington	5815135
+US.WY	Wyoming	Wyoming	5843591
+US.HI	Hawaii	Hawaii	5855797
+US.AK	Alaska	Alaska	5879092
+US.KY	Kentucky	Kentucky	6254925
+US.MA	Massachusetts	Massachusetts	6254926
+US.PA	Pennsylvania	Pennsylvania	6254927
+US.VA	Virginia	Virginia	6254928
+VE.23	Zulia	Zulia	3625035
+VE.22	Yaracuy	Yaracuy	3625210
+VE.21	Trujillo	Trujillo	3625974
+VE.20	Táchira	Tachira	3626553
+VE.19	Sucre	Sucre	3626655
+VE.18	Portuguesa	Portuguesa	3629941
+VE.17	Nueva Esparta	Nueva Esparta	3631462
+VE.16	Monagas	Monagas	3632100
+VE.15	Miranda	Miranda	3632191
+VE.14	Mérida	Merida	3632306
+VE.13	Lara	Lara	3636539
+VE.12	Guárico	Guarico	3640017
+VE.24	Dependencias Federales	Dependencias Federales	3640846
+VE.25	Distrito Federal	Distrito Federal	3640847
+VE.11	Falcón	Falcon	3640873
+VE.09	Delta Amacuro	Delta Amacuro	3644541
+VE.08	Cojedes	Cojedes	3645386
+VE.07	Carabobo	Carabobo	3646751
+VE.06	Bolívar	Bolivar	3648106
+VE.05	Barinas	Barinas	3648544
+VE.04	Aragua	Aragua	3649110
+VE.03	Apure	Apure	3649151
+VE.02	Anzoátegui	Anzoategui	3649198
+VE.01	Amazonas	Amazonas	3649302
+VE.26	Vargas	Vargas	3830309
+ZA.03	Free State	Free State	967573
+ZA.02	KwaZulu-Natal	KwaZulu-Natal	972062
+ZA.05	Eastern Cape	Eastern Cape	1085593
+ZA.06	Gauteng	Gauteng	1085594
+ZA.07	Mpumalanga	Mpumalanga	1085595
+ZA.08	Northern Cape	Northern Cape	1085596
+ZA.09	Limpopo	Limpopo	1085597
+ZA.10	North West	North West	1085598
+ZA.11	Western Cape	Western Cape	1085599

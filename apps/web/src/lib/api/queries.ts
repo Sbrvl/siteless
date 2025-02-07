@@ -25,12 +25,14 @@ export const keys = {
   activity: (id: number) => ["activity", id] as const,
 };
 
-/** Demo or live mode, and which keys the server has. */
+/** Demo or live mode, which keys the server has, and whether the city database is loaded. */
 export function useHealth() {
   return useQuery({
     queryKey: keys.health,
     queryFn: async () => unwrap(await api.GET("/health")),
     staleTime: 60_000,
+    // The city database loads in the background on first start; follow it until it is ready.
+    refetchInterval: (query) => (query.state.data?.gazetteer.state === "loading" ? 5_000 : false),
   });
 }
 

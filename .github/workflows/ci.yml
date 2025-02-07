@@ -111,12 +111,14 @@ jobs:
       API_URL: http://127.0.0.1:8000
       # The API and the web server share it, so every browser call goes through the token proxy (D10).
       API_TOKEN: e2e-stack-token-not-a-secret-0123456789
+      # The specs replay recorded sample data; free live mode is covered by the API tests.
+      DEMO_MODE: "true"
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
-      - name: Migrate, then start the API and the worker in demo mode (no keys)
+      - name: Migrate, then start the API and the worker in demo mode (DEMO_MODE=true, no keys)
         working-directory: apps/api
         run: |
           uv sync --locked

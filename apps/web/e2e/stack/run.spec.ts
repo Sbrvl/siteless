@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
-// Runs against the real stack in demo mode: Postgres, the API, the worker and this web app.
+// Runs against the real stack in demo mode (DEMO_MODE=true): Postgres, the API, the worker and this web app.
 // Each test runs a whole demo search, so they get more than the default 30 s.
 test.describe.configure({ timeout: 90_000 });
 
@@ -49,7 +49,8 @@ test("search, plan, run, open a place, change its stage, undo, note, save to a l
   await expect(page).toHaveURL(/\/\?run=[0-9a-f-]{36}$/);
   await expect(page.getByRole("region", { name: "Search in progress" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Search in progress" })).toBeHidden({ timeout: 30_000 });
-  expect(await results(page).count()).toBeGreaterThan(5);
+  // The last places arrive with the run's final refetch, just after the progress card goes.
+  await expect.poll(() => results(page).count()).toBeGreaterThan(5);
 
   const { name, card } = await openFirst(page);
   await expect(card.getByRole("heading", { name: "Why it's a lead" })).toBeVisible();
