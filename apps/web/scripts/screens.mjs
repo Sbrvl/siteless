@@ -37,6 +37,24 @@ const SHOTS = [
   ],
   ["explore", async (page) => page.goto("/")],
   [
+    "explore-free-mode",
+    async (page) => {
+      await page.route("**/api/health", async (route) => {
+        const health = await (await route.fetch()).json();
+        await route.fulfill(
+          json({
+            ...health,
+            mode: "live",
+            planner: "deterministic",
+            place_source: "osm",
+            gazetteer: { state: "loaded", cities: 34298 },
+          }),
+        );
+      });
+      await page.goto("/");
+    },
+  ],
+  [
     "explore-loading",
     async (page) => {
       await page.route("**/api/places?**", hang);
