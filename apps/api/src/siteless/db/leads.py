@@ -1,8 +1,7 @@
-"""Reading a run's leads back, filtered and sorted, and triaging a place (decision D14)."""
+"""Reading a run's leads back, filtered and sorted, and moving places through the pipeline (D20)."""
 
-from collections.abc import Collection
-from datetime import datetime
-from enum import StrEnum
+from collections.abc import Collection, Sequence
+from datetime import date, datetime
 from typing import Literal, get_args
 from uuid import UUID
 
@@ -11,8 +10,12 @@ from psycopg import sql
 from psycopg.rows import class_row
 from pydantic import BaseModel, Field, computed_field
 
+from siteless.db import activity
+from siteless.db.activity import Detail, FollowUpDetail, NoteDetail, StatusDetail
 from siteless.db.pool import Conn
-from siteless.models import Presence
+from siteless.models import PlaceStatus, Presence
+
+__all__ = ["PlaceStatus"]  # re-exported: callers import it from here since D14
 
 LeadSort = Literal[
     "score",
@@ -27,13 +30,6 @@ LeadSort = Literal[
     "-first_seen_at",
 ]
 SORTS = frozenset(get_args(LeadSort))
-
-
-class PlaceStatus(StrEnum):
-    NEW = "new"
-    CONTACTED = "contacted"
-    SKIPPED = "skipped"
-    WON = "won"
 
 
 class PlaceRow(BaseModel):
@@ -56,8 +52,9 @@ class PlaceRow(BaseModel):
     review_count: int
     score: int
     reasons: list[str]
-    status: PlaceStatus
+    status: PlaceStatus = Field(description="Pipeline stage: new, contacted, meeting, won or lost")
     note: str
+    follow_up_at: date | None = Field(description="When to get back to this place, if planned")
     first_seen_at: datetime
     last_seen_at: datetime
 
@@ -126,27 +123,63 @@ async def run_leads(
         return await cursor.fetchall()
 
 
-async def update_place(
-    conn: Conn, place_pk: int, *, status: PlaceStatus | None, note: str | None
-) -> PlaceRow | None:
-    """Change a place's triage status and/or note; None when no such place exists."""
-    query = sql.SQL("""
-        UPDATE places SET status = coalesce(%s, status), note = coalesce(%s, note)
-        WHERE id = %s RETURNING {columns}
-    """).format(columns=sql.SQL(", ").join(map(sql.Identifier, PlaceRow.model_fields)))
-    async with conn.cursor(row_factory=class_row(PlaceRow)) as cursor:
-        await cursor.execute(query, (status, note, place_pk))
-        return await cursor.fetchone()
+class PlaceChanges(BaseModel):
+    """What to change on places; a follow_up_at given as null clears it, an absent one keeps it."""
+
+    status: PlaceStatus | None = None
+    note: str | None = Field(default=None, max_length=2000)
+    follow_up_at: date | None = None
+
+    @property
+    def sets_follow_up(self) -> bool:
+        return "follow_up_at" in self.model_fields_set
 
 
-async def update_statuses(conn: Conn, place_pks: list[int], status: PlaceStatus) -> list[PlaceRow]:
-    """Set the status of many places in one statement; ids with no place are ignored."""
-    query = sql.SQL("""
-        UPDATE places SET status = %s WHERE id = ANY(%s) RETURNING {columns}
-    """).format(columns=sql.SQL(", ").join(map(sql.Identifier, PlaceRow.model_fields)))
-    async with conn.cursor(row_factory=class_row(PlaceRow)) as cursor:
-        await cursor.execute(query, (status, place_pks))
-        return sorted(await cursor.fetchall(), key=lambda place: place.id)
+PLACE_COLUMNS = sql.SQL(", ").join(map(sql.Identifier, PlaceRow.model_fields))
+
+UPDATE_PLACES = sql.SQL("""
+UPDATE places SET status = coalesce(%(status)s, status), note = coalesce(%(note)s, note),
+    follow_up_at = CASE WHEN %(sets_follow_up)s THEN %(follow_up_at)s::date ELSE follow_up_at END
+WHERE id = ANY(%(ids)s) RETURNING {columns}
+""").format(columns=PLACE_COLUMNS)
+
+
+async def update_places(
+    conn: Conn, place_pks: Sequence[int], changes: PlaceChanges
+) -> list[PlaceRow]:
+    """Apply the changes and log each one as activity, atomically; unknown ids are ignored."""
+    async with conn.transaction():
+        cursor = await conn.execute(
+            "SELECT id, status, note, follow_up_at FROM places WHERE id = ANY(%s)"
+            " ORDER BY id FOR UPDATE",
+            (list(place_pks),),
+        )
+        before = {row[0]: row[1:] for row in await cursor.fetchall()}
+        params = {
+            **changes.model_dump(),
+            "sets_follow_up": changes.sets_follow_up,
+            "ids": list(before),
+        }
+        async with conn.cursor(row_factory=class_row(PlaceRow)) as updater:
+            await updater.execute(UPDATE_PLACES, params)
+            updated = sorted(await updater.fetchall(), key=lambda place: place.id)
+        await activity.record(
+            conn, [(row.id, detail) for row in updated for detail in _diff(before[row.id], row)]
+        )
+    return updated
+
+
+def _diff(before: tuple[str, str, date | None], after: PlaceRow) -> list[Detail]:
+    """The activity a change made: one entry per field whose value actually changed."""
+    status, note, follow_up_at = before
+    details: list[Detail] = []
+    if after.status != status:
+        details.append(StatusDetail(previous=PlaceStatus(status), status=after.status))
+    if after.note != note:
+        details.append(NoteDetail(note=after.note))
+    if after.follow_up_at != follow_up_at:
+        details.append(FollowUpDetail(previous=follow_up_at, follow_up_at=after.follow_up_at))
+    return details
 
 
 class Center(BaseModel):

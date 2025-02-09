@@ -221,7 +221,7 @@ async def test_a_run_without_leads_has_no_center(client: httpx2.AsyncClient) -> 
     assert run["counts"] == {"none": 0, "social_only": 0, "won": 0}
 
 
-async def test_bulk_status_updates_the_places_that_exist(
+async def test_bulk_status_updates_the_places_that_exist_and_reads_skipped_as_lost(
     client: httpx2.AsyncClient, worker: RunDeps
 ) -> None:
     run = await finished_run(client, worker)
@@ -230,11 +230,11 @@ async def test_bulk_status_updates_the_places_that_exist(
     response = await client.patch("/places", json=body)
     assert response.status_code == 200, response.text
     assert sorted(p["id"] for p in response.json()) == sorted([first["id"], second["id"]])
-    assert {p["status"] for p in response.json()} == {"skipped"}
+    assert {p["status"] for p in response.json()} == {"lost"}
     after = {p["id"]: p["status"] for p in (await client.get(f"/runs/{run['id']}/leads")).json()}
     assert (after[first["id"]], after[second["id"]], after[untouched["id"]]) == (
-        "skipped",
-        "skipped",
+        "lost",
+        "lost",
         "new",
     )
 

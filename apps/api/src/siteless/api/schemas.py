@@ -1,10 +1,17 @@
 """Request and response bodies; the web client is generated from the OpenAPI schema they make."""
 
-from datetime import datetime
-from typing import Literal
+from datetime import date, datetime
+from typing import Annotated, Any, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    Field,
+    GetJsonSchemaHandler,
+    model_validator,
+)
+from pydantic_core import CoreSchema
 
 from siteless.cost import CostEstimate
 from siteless.db.leads import Center, LeadCounts, PlaceStatus
@@ -50,14 +57,53 @@ class RunOut(BaseModel):
     )
 
 
+def _skipped_is_lost(value: object) -> object:
+    return PlaceStatus.LOST if value == "skipped" else value
+
+
+class _DocumentSkipped:
+    """Lists the old "skipped" next to the statuses in OpenAPI, marked deprecated."""
+
+    @classmethod
+    def __get_pydantic_json_schema__(
+        cls, core_schema: CoreSchema, handler: GetJsonSchemaHandler
+    ) -> dict[str, Any]:
+        skipped = {
+            "type": "string",
+            "const": "skipped",
+            "deprecated": True,
+            "description": "Deprecated alias of lost, accepted for one release; never returned",
+        }
+        return {"anyOf": [handler(core_schema), skipped]}
+
+
+# A status sent by a client; "skipped" (the name before D20) is read as "lost".
+StatusInput = Annotated[PlaceStatus, BeforeValidator(_skipped_is_lost), _DocumentSkipped()]
+
+PlaceIds = Annotated[
+    list[Annotated[int, Field(ge=1, le=2**63 - 1)]],
+    Field(min_length=1, max_length=500, description="Place ids, from a lead's id"),
+]
+
+FOLLOW_UP = "Date to get back to the place; null clears it, leaving it out keeps it"
+
+
 class PlaceUpdate(BaseModel):
-    status: PlaceStatus | None = None
+    status: StatusInput | None = None
     note: str | None = Field(default=None, max_length=2000)
+    follow_up_at: date | None = Field(default=None, description=FOLLOW_UP)
 
 
-class BulkStatusUpdate(BaseModel):
-    ids: list[int] = Field(min_length=1, max_length=500, description="Place ids, from a lead's id")
-    status: PlaceStatus
+class BulkPlaceUpdate(BaseModel):
+    ids: PlaceIds
+    status: StatusInput | None = None
+    follow_up_at: date | None = Field(default=None, description=FOLLOW_UP)
+
+    @model_validator(mode="after")
+    def _changes_something(self) -> Self:
+        if not {"status", "follow_up_at"} & self.model_fields_set:
+            raise ValueError("Send a status, a follow_up_at, or both")
+        return self
 
 
 class Keys(BaseModel):

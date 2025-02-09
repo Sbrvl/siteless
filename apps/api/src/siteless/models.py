@@ -58,6 +58,16 @@ class Presence(StrEnum):
     HAS_SITE = "has_site"
 
 
+class PlaceStatus(StrEnum):
+    """Where a place is in the user's pipeline (decision D20)."""
+
+    NEW = "new"
+    CONTACTED = "contacted"
+    MEETING = "meeting"
+    WON = "won"
+    LOST = "lost"
+
+
 class PresenceVerdict(Frozen):
     label: Presence
     signals: tuple[str, ...] = Field(description="Plain-language reasons for the label")

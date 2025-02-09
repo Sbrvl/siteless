@@ -10,7 +10,7 @@ from pydantic import BeforeValidator, Field
 from siteless import service
 from siteless.api.deps import ConnDep, SettingsDep
 from siteless.api.schemas import (
-    BulkStatusUpdate,
+    BulkPlaceUpdate,
     DemoSearch,
     Health,
     Keys,
@@ -22,7 +22,7 @@ from siteless.api.schemas import (
 )
 from siteless.db import leads as lead_store
 from siteless.db import queue
-from siteless.db.leads import LeadRow, LeadSort, PlaceRow, RunSummary
+from siteless.db.leads import LeadRow, LeadSort, PlaceChanges, PlaceRow, RunSummary
 from siteless.db.plans import StoredPlan
 from siteless.db.pool import Conn
 from siteless.db.queue import Run
@@ -160,17 +160,23 @@ async def export_run(
 
 
 @router.patch("/places", tags=["leads"])
-async def update_places(body: BulkStatusUpdate, conn: ConnDep) -> list[PlaceRow]:
-    """Set the status of many places at once; returns the updated ones, unknown ids ignored."""
-    return await lead_store.update_statuses(conn, body.ids, body.status)
+async def update_places(body: BulkPlaceUpdate, conn: ConnDep) -> list[PlaceRow]:
+    """Set the status and/or follow-up of many places at once.
+
+    Returns the updated places; unknown ids are ignored. Each change is logged as activity.
+    """
+    changes = PlaceChanges.model_validate(body.model_dump(exclude_unset=True, exclude={"ids"}))
+    return await lead_store.update_places(conn, body.ids, changes)
 
 
 @router.patch("/places/{place_id}", tags=["leads"])
-async def update_place(place_id: int, body: PlaceUpdate, conn: ConnDep) -> PlaceRow:
-    place = await lead_store.update_place(conn, place_id, status=body.status, note=body.note)
-    if place is None:
+async def update_place(place_id: PlaceId, body: PlaceUpdate, conn: ConnDep) -> PlaceRow:
+    """Change a place's status, note and/or follow-up date; each change is logged as activity."""
+    changes = PlaceChanges.model_validate(body.model_dump(exclude_unset=True))
+    updated = await lead_store.update_places(conn, [place_id], changes)
+    if not updated:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"No place {place_id}")
-    return place
+    return updated[0]
 
 
 async def _run_out(conn: Conn, run_id: UUID) -> RunOut:
