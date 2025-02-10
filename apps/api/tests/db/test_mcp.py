@@ -1,7 +1,6 @@
 """The MCP server over a demo-mode Postgres, driven through the SDK's in-process client."""
 
 import json
-from collections.abc import AsyncIterator
 from typing import Any
 
 import httpx2
@@ -9,13 +8,12 @@ import mcp_types
 import pytest
 from mcp import Client
 from mcp.server.mcpserver import MCPServer
-from psycopg_pool import AsyncConnectionPool
 
 from siteless import mcp_server, service
 from siteless.db.pool import Conn
 from siteless.db.queue import TERMINAL, append_event, claim_next_run, enqueue_run
 from siteless.mcp_server import Pool, api_base_url, create_server, require_bearer
-from siteless.runner import RunDeps, serper_client
+from siteless.runner import RunDeps
 from siteless.settings import Settings
 from siteless.worker import work_once
 
@@ -27,13 +25,6 @@ MISSING = "00000000-0000-0000-0000-000000000000"
 def server(conn: Conn, conninfo: str) -> MCPServer[Pool]:
     # A client is opened inside each test: its task group cannot span fixture setup and teardown.
     return create_server(Settings(database_url=conninfo, serper_api_key=None))
-
-
-@pytest.fixture
-async def worker(pool: AsyncConnectionPool[Conn], conninfo: str) -> AsyncIterator[RunDeps]:
-    settings = Settings(database_url=conninfo, serper_api_key=None)
-    async with serper_client(settings, pool) as serper:
-        yield RunDeps(pool=pool, serper=serper, settings=settings, worker_id="w1", paid=False)
 
 
 async def call(client: Client, tool: str, **arguments: Any) -> dict[str, Any]:

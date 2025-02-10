@@ -7,7 +7,7 @@ from importlib.metadata import version
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from siteless.api import routes, sse
+from siteless.api import crm, routes, sse
 from siteless.api.deps import require_token
 from siteless.db.migrate import apply_migrations
 from siteless.db.pool import create_pool
@@ -28,11 +28,12 @@ def create_app(settings: Settings) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[settings.web_origin],
-        allow_methods=["GET", "POST", "PATCH"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type", "Last-Event-ID"],
     )
     app.include_router(routes.public)
     protected = [Depends(require_token)]
     app.include_router(routes.router, dependencies=protected)
     app.include_router(sse.router, dependencies=protected)
+    app.include_router(crm.router, dependencies=protected)
     return app

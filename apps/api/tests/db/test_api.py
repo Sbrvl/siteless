@@ -1,50 +1,18 @@
 """The HTTP API over a real Postgres, driven in-process through the ASGI transport."""
 
 import json
-from collections.abc import AsyncIterator, Callable
-from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from typing import Any
 
 import httpx2
 import pytest
-from psycopg_pool import AsyncConnectionPool
+from conftest import ClientFactory
 
-from siteless.api import create_app
 from siteless.db import queue
 from siteless.db.pool import Conn
-from siteless.runner import RunDeps, serper_client
-from siteless.settings import Settings
+from siteless.runner import RunDeps
 from siteless.worker import work_once
 
 TOKEN = "t" * 40
-type ClientFactory = Callable[..., AbstractAsyncContextManager[httpx2.AsyncClient]]
-
-
-@pytest.fixture
-def api(conninfo: str) -> ClientFactory:
-    @asynccontextmanager
-    async def open_client(**overrides: Any) -> AsyncIterator[httpx2.AsyncClient]:
-        settings = {"database_url": conninfo, "serper_api_key": None, **overrides}
-        app = create_app(Settings(**settings))
-        async with app.router.lifespan_context(app):
-            transport = httpx2.ASGITransport(app=app)
-            async with httpx2.AsyncClient(transport=transport, base_url="http://test") as client:
-                yield client
-
-    return open_client
-
-
-@pytest.fixture
-async def client(api: ClientFactory, conn: Conn) -> AsyncIterator[httpx2.AsyncClient]:
-    async with api() as opened:
-        yield opened
-
-
-@pytest.fixture
-async def worker(pool: AsyncConnectionPool[Conn], conninfo: str) -> AsyncIterator[RunDeps]:
-    settings = Settings(database_url=conninfo, serper_api_key=None)
-    async with serper_client(settings, pool) as serper:
-        yield RunDeps(pool=pool, serper=serper, settings=settings, worker_id="w1", paid=False)
 
 
 async def finished_run(client: httpx2.AsyncClient, worker: RunDeps) -> dict[str, Any]:

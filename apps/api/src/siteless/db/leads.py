@@ -182,6 +182,11 @@ def _diff(before: tuple[str, str, date | None], after: PlaceRow) -> list[Detail]
     return details
 
 
+async def place_exists(conn: Conn, place_pk: int) -> bool:
+    cursor = await conn.execute("SELECT 1 FROM places WHERE id = %s", (place_pk,))
+    return await cursor.fetchone() is not None
+
+
 class Center(BaseModel):
     lat: float
     lng: float

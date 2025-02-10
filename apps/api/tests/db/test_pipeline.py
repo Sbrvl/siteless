@@ -6,7 +6,7 @@ import pytest
 from factories import make_lead, seed
 
 from siteless.db import lists, pipeline
-from siteless.db.leads import PlaceChanges, update_places
+from siteless.db.leads import PlaceChanges, PlaceRow, update_places
 from siteless.db.pipeline import InvalidCursorError, PipelineFilters
 from siteless.db.pool import Conn
 from siteless.models import PlaceStatus, Presence
@@ -15,7 +15,7 @@ TODAY = date(2026, 12, 21)
 EVERYTHING = PipelineFilters()
 
 
-def names(places: list[pipeline.PlaceRow]) -> list[str]:
+def names(places: list[PlaceRow]) -> list[str]:
     return [place.name for place in places]
 
 
@@ -37,7 +37,7 @@ async def test_the_board_has_every_status_in_order_with_counts(conn: Conn) -> No
 
 
 async def test_cards_put_the_soonest_follow_up_first_then_the_best_score(conn: Conn) -> None:
-    low, high, later, soon = await seed(
+    *_, later, soon = await seed(
         conn,
         make_lead("Low", score=40),
         make_lead("High", score=90),

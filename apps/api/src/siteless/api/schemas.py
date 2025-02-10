@@ -14,7 +14,9 @@ from pydantic import (
 from pydantic_core import CoreSchema
 
 from siteless.cost import CostEstimate
+from siteless.db.activity import CallOutcome
 from siteless.db.leads import Center, LeadCounts, PlaceStatus
+from siteless.db.lists import ListName
 from siteless.db.queue import RunStatus
 from siteless.planner import SearchPlan
 from siteless.runner import RunCost
@@ -104,6 +106,20 @@ class BulkPlaceUpdate(BaseModel):
         if not {"status", "follow_up_at"} & self.model_fields_set:
             raise ValueError("Send a status, a follow_up_at, or both")
         return self
+
+
+class CallLog(BaseModel):
+    kind: Literal["call"]
+    outcome: CallOutcome
+    note: str = Field(default="", max_length=2000)
+
+
+class ListCreate(BaseModel):
+    name: ListName = Field(description="1 to 80 characters, unique ignoring case")
+
+
+class PlaceSelection(BaseModel):
+    ids: PlaceIds
 
 
 class Keys(BaseModel):

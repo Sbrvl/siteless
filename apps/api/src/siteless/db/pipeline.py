@@ -25,11 +25,13 @@ type Due = Literal["today", "overdue", "week"]
 
 
 class PipelineFilters(BaseModel):
-    list_id: int | None = None
+    list_id: int | None = Field(default=None, ge=1, le=2**63 - 1, description="Only this list")
     presence: PresenceFilter | None = Field(
         default=None, description="Leads (no website or social only) when absent; any for all"
     )
-    q: str | None = Field(default=None, description="Text in the name, city or address")
+    q: str | None = Field(
+        default=None, max_length=200, description="Text in the name, city or address"
+    )
 
 
 class PipelineColumn(BaseModel):
