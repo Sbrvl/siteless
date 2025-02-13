@@ -172,7 +172,7 @@ meaningless.
 **Decision:** without a Serper key, siteless runs in demo mode. With a Serper key but no LLM key,
 it refuses to start live runs and says which variable to set, rather than guessing a plan.
 
-## D14. Lead status lives in siteless
+## D14. Lead status lives in siteless (extended by D20)
 
 Users triage leads (new, contacted, skipped, won) and add a note. These two columns live on
 the place, are editable from the table and over the API, and are carried into exports. This is
@@ -186,7 +186,7 @@ created in December 2026 with the same name and a similar pitch (0 stars, README
 not a blocker for a GitHub repository name, but it is flagged in [blockers.md](blockers.md) for
 the maintainer to decide before publishing.
 
-## D16. A top bar, not a sidebar, while there are three destinations
+## D16. A top bar, not a sidebar, while there are three destinations (superseded by D19)
 
 **Decision:** v1 ships a 48px top bar (wordmark, Search, Runs, Settings, then the palette, `?`
 and theme toggle on the right) instead of the inverted-L sidebar in the design brief (research
@@ -273,3 +273,80 @@ far from the others, not a city misplaced by a few kilometres, a whole plan shif
 or a misplaced city when only 1 or 2 cities have coordinates. Those show the area in the wrong
 spot on the map and nothing else. The eval recordings and demo plans carry hand-checked
 coordinates, and every recorded city passes the checks.
+
+## D19. The map is the product, with two colours
+
+**Decision:** (supersedes D16) the home screen is a full-bleed map of every place siteless has found, and runs,
+the pipeline and lists are views over it ([spec](specs/maps-platform.md)). Colour has two
+jobs: red marks a lead (filled pin for no website, outlined for social only) and blue marks
+what can be clicked. Everything else is neutral, and the OpenFreeMap basemap is restyled at
+load into a calm palette with POI icons hidden.
+
+**Why:** the people siteless serves already prospect by looking at a map, and an earlier
+version with a colour per category and per stage was hard to read. Two meanings, two colours.
+
+**Trade-off:** category is shown by glyph only, so telling a plumber from an electrician at a
+glance needs the icon or the label. A run is no longer its own page by default; its header,
+progress and filters live in the panel.
+
+## D20. A light CRM, not an integration
+
+**Decision:** siteless keeps stages (new, contacted, meeting, won, lost), follow-up dates,
+saved lists and an activity log itself, and exports to HubSpot as before (D11). `skipped`
+becomes `lost`, accepted as an alias for one release. This extends D14: status still lives in
+siteless, with more of the workflow around it.
+
+**Why:** the moment after finding a lead is calling it, and that needs a place to note the
+call and a date to call back, without another tool. Syncing to a CRM both ways is a product of
+its own; export covers handing off.
+
+**Trade-off:** single user only (D8): no owners, no assignment.
+
+## D21. Pins are GL layers, not DOM markers
+
+**Decision:** pins, labels, clusters and the density layer are MapLibre layers over one
+clustered GeoJSON source, with icons drawn to canvas once.
+
+**Why:** DOM markers cost a node each and stutter past a few hundred; the explorer shows every
+place ever found. GL layers keep 10,000 points smooth and let the map, not React, own hover
+and selection state.
+
+**Trade-off:** pin visuals are canvas images, so they are tested by unit tests of the drawing
+inputs and by screenshots rather than by DOM queries.
+
+## D22. Area searches use a point, not a city name
+
+**Decision:** "Search this area" and a drawn circle send `{lat, lng, radius_km}`; the planner
+names the area and picks country and languages from the point, and the searches use Serper's
+`ll` location with a zoom derived from the radius.
+
+**Why:** the map's visible area is often not one city (a district, two suburbs, a stretch of
+coast), and a city name searches the whole city.
+
+**Trade-off:** Serper ranks around the point but does not clip to the circle, so places just
+outside it appear; they are kept and shown, since they are real leads nearby.
+
+## D23. Pitches are drafted from the place's facts only
+
+**Decision:** the pitch agent sees only facts siteless holds about the place, and a checker
+step rejects drafts that state anything else; the result is a draft to copy, never sent.
+
+**Why:** an invented compliment ("your award-winning service") in a cold email costs the sale.
+
+**Trade-off:** pitches are plainer than a model left free would write.
+
+## D24. Free by default: no paid service is required
+
+**Decision:** siteless works with no paid service. Places come from OpenStreetMap through the
+Overpass API, place names and areas resolve against a bundled GeoNames gazetteer, search
+terms come from a bundled trade dictionary, and pitches from templates. Serper and an LLM
+(hosted or local) are optional upgrades, each behind an interface with a free implementation.
+This changes D1 and D13: without keys siteless is no longer only a demo.
+
+**Why:** the people siteless is for are freelancers and small agencies; a tool that needs two
+paid accounts before the first lead is a tool most of them never try.
+
+**Trade-off:** OpenStreetMap lists fewer small businesses than Google, and its "no website"
+means "no website tagged", which is weaker evidence than a Maps profile without one. The
+interface labels the source on every place and says so. The public Overpass instance has a
+usage policy; heavy users self-host it (documented).
