@@ -14,24 +14,33 @@ from psycopg.rows import class_row
 from pydantic import BaseModel, Field
 
 from siteless.db.leads import PLACE_COLUMNS, PlaceRow
+from siteless.db.places import (
+    QUALIFIED_COLUMNS,
+    PlaceFilters,
+    PresenceFilter,
+    filter_conditions,
+    where_clause,
+)
 from siteless.db.pool import Conn
-from siteless.models import PlaceStatus, Presence
+from siteless.models import PlaceStatus
 
 DEFAULT_CARDS = 50
 CLOSED = (PlaceStatus.WON, PlaceStatus.LOST)
 
-PresenceFilter = Presence | Literal["any"]
 type Due = Literal["today", "overdue", "week"]
 
 
 class PipelineFilters(BaseModel):
+    """The same filters as GET /places, without the viewport."""
+
     list_id: int | None = Field(default=None, ge=1, le=2**63 - 1, description="Only this list")
-    presence: PresenceFilter | None = Field(
-        default=None, description="Leads (no website or social only) when absent; any for all"
+    presence: PresenceFilter = Field(
+        default="lead", description="lead (no website or social only, the default), any, or one"
     )
-    q: str | None = Field(
-        default=None, max_length=200, description="Text in the name, city or address"
-    )
+    q: str | None = Field(default=None, max_length=100, description="Words of the name or address")
+
+    def for_status(self, status: PlaceStatus | None) -> PlaceFilters:
+        return PlaceFilters(presence=self.presence, q=self.q, list_id=self.list_id, status=status)
 
 
 class PipelineColumn(BaseModel):
@@ -57,41 +66,40 @@ class InvalidCursorError(ValueError):
         super().__init__("cursor is not one this API returned; start again without it")
 
 
-MATCHES = sql.SQL("""
-(%(list_id)s::bigint IS NULL OR EXISTS (
-    SELECT 1 FROM list_places lp WHERE lp.list_id = %(list_id)s AND lp.place_id = places.id))
-AND CASE WHEN %(presence)s::text IS NULL THEN presence <> 'has_site'
-         WHEN %(presence)s = 'any' THEN true
-         ELSE presence = %(presence)s END
-AND (%(q)s::text IS NULL
-     OR strpos(lower(name || ' ' || city || ' ' || address), lower(%(q)s)) > 0)
-AND (%(status)s::text IS NULL OR status = %(status)s)
-""")
-
 # The card order, as a row the keyset cursor can compare against.
-CARD_KEY = sql.SQL("(coalesce(follow_up_at, 'infinity'::date), -score, id)")
+CARD_KEY = sql.SQL("(coalesce(p.follow_up_at, 'infinity'::date), -p.score, p.id)")
+AFTER_CURSOR = sql.SQL(
+    "{key} > (coalesce(%(after_follow_up)s::date, 'infinity'::date),"
+    " -%(after_score)s::int, %(after_id)s::bigint)"
+).format(key=CARD_KEY)
 
-COLUMN_PAGE = sql.SQL("""
-SELECT {columns} FROM places WHERE {matches}
-  AND (%(after_id)s::bigint IS NULL OR {key} > (
-      coalesce(%(after_follow_up)s::date, 'infinity'::date), -%(after_score)s::int, %(after_id)s))
-ORDER BY {key} LIMIT %(limit)s
-""").format(columns=PLACE_COLUMNS, matches=MATCHES, key=CARD_KEY)
 
-EVERY_MATCH = sql.SQL("""
-SELECT {columns} FROM places WHERE {matches}
-ORDER BY array_position(%(order)s::text[], status), {key}
-""").format(columns=PLACE_COLUMNS, matches=MATCHES, key=CARD_KEY)
+async def _count_by_status(conn: Conn, filters: PlaceFilters) -> dict[PlaceStatus, int]:
+    conditions, params = filter_conditions(filters)
+    query = sql.SQL("SELECT p.status, count(*) FROM places p {where} GROUP BY 1").format(
+        where=where_clause(conditions)
+    )
+    cursor = await conn.execute(query, params)
+    return {PlaceStatus(status): count for status, count in await cursor.fetchall()}
 
-COUNTS = sql.SQL("SELECT status, count(*) FROM places WHERE {matches} GROUP BY status").format(
-    matches=MATCHES
-)
+
+async def _select(
+    conn: Conn,
+    conditions: list[sql.Composable],
+    params: dict[str, Any],
+    order: sql.Composable,
+) -> list[PlaceRow]:
+    query = sql.SQL("SELECT {columns} FROM places p {where} ORDER BY {order}").format(
+        columns=QUALIFIED_COLUMNS, where=where_clause(conditions), order=order
+    )
+    async with conn.cursor(row_factory=class_row(PlaceRow)) as reader:
+        await reader.execute(query, params)
+        return await reader.fetchall()
 
 
 async def board(conn: Conn, filters: PipelineFilters, *, limit: int = DEFAULT_CARDS) -> Pipeline:
     """Every column with its count and its first cards."""
-    cursor = await conn.execute(COUNTS, _params(filters))
-    counts = {PlaceStatus(status): count for status, count in await cursor.fetchall()}
+    counts = await _count_by_status(conn, filters.for_status(None))
     columns = [
         await column(conn, status, filters, limit=limit, count=counts.get(status, 0))
         for status in PlaceStatus
@@ -109,13 +117,15 @@ async def column(
     count: int | None = None,
 ) -> PipelineColumn:
     """One column's cards after the cursor; InvalidCursorError for a cursor it did not make."""
-    params = {**_params(filters, status), **_after(cursor), "limit": limit + 1}
-    async with conn.cursor(row_factory=class_row(PlaceRow)) as reader:
-        await reader.execute(COLUMN_PAGE, params)
-        rows = await reader.fetchall()
+    place_filters = filters.for_status(status)
+    conditions, params = filter_conditions(place_filters)
+    if cursor is not None:
+        conditions.append(AFTER_CURSOR)
+        params.update(_after(cursor))
+    page = CARD_KEY + sql.SQL(" LIMIT %(limit)s")
+    rows = await _select(conn, conditions, {**params, "limit": limit + 1}, page)
     if count is None:
-        counted = await conn.execute(COUNTS, _params(filters, status))
-        count = sum(found for _, found in await counted.fetchall())
+        count = sum((await _count_by_status(conn, place_filters)).values())
     cards = rows[:limit]
     more = len(rows) > limit
     return PipelineColumn(
@@ -127,10 +137,10 @@ async def matching_places(
     conn: Conn, filters: PipelineFilters, status: PlaceStatus | None = None
 ) -> list[PlaceRow]:
     """Every place matching the filters, in board order, for exports."""
-    params = {**_params(filters, status), "order": [str(each) for each in PlaceStatus]}
-    async with conn.cursor(row_factory=class_row(PlaceRow)) as reader:
-        await reader.execute(EVERY_MATCH, params)
-        return await reader.fetchall()
+    conditions, params = filter_conditions(filters.for_status(status))
+    params["order"] = [str(each) for each in PlaceStatus]
+    order = sql.SQL("array_position(%(order)s::text[], p.status), ") + CARD_KEY
+    return await _select(conn, conditions, params, order)
 
 
 async def follow_ups(conn: Conn, due: Due, today: date, *, limit: int = 200) -> FollowUps:
@@ -161,24 +171,12 @@ def _window(due: Due, today: date) -> tuple[date | None, date]:
     return today, today + timedelta(days=6)
 
 
-def _params(filters: PipelineFilters, status: PlaceStatus | None = None) -> dict[str, Any]:
-    q = filters.q.strip() if filters.q else None
-    return {
-        "list_id": filters.list_id,
-        "presence": filters.presence,
-        "q": q or None,
-        "status": status,
-    }
-
-
 def _cursor(card: PlaceRow) -> str:
     key = [card.follow_up_at.isoformat() if card.follow_up_at else None, card.score, card.id]
     return base64.urlsafe_b64encode(json.dumps(key).encode()).decode()
 
 
-def _after(cursor: str | None) -> dict[str, Any]:
-    if cursor is None:
-        return {"after_follow_up": None, "after_score": None, "after_id": None}
+def _after(cursor: str) -> dict[str, Any]:
     try:
         follow_up, score, place_id = json.loads(base64.urlsafe_b64decode(cursor.encode()))
         return {

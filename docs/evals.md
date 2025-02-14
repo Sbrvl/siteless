@@ -8,7 +8,7 @@ is scored before it merges. Prompt changes need a `--live` run; see Limitations.
 
 ## What is measured
 
-The set is [`apps/api/evals/dataset.yaml`](../apps/api/evals/dataset.yaml): 23 cases. Twelve are
+The set is [`apps/api/evals/dataset.yaml`](../apps/api/evals/dataset.yaml): 30 cases. Twelve are
 Canadian (Quebec, Ontario, Alberta, British Columbia, Manitoba and New Brunswick, given in English
 and in French). Nine are elsewhere, at least one per inhabited continent: dentists in Lyon,
 electricians in Manchester, bakeries in Mexico City, plumbers in Osaka, mechanics in Lagos, hair
@@ -33,6 +33,15 @@ lists:
 - `cities`: municipalities a good plan covers, as lists of accepted substrings.
 - `category`: when set, the category the planner's English niche (`niche_en`) must map to, so
   "Klempner" still gets the plumber off-niche penalty.
+
+Seven cases give an area on the map instead of a region (decision D22): a circle
+`{lat, lng, radius_km}` like the one "Search this area" sends. They are a Lisbon district
+(Alvalade, in Portuguese), a Tokyo ward (Setagaya, in Japanese), a Berlin district (Kreuzberg,
+"Elektriker"), a Montreal suburb (Pointe-Claire, English and French), a rural Texas county seat
+(Fredericksburg) and a coastal Australian town (Byron Bay), plus a point in the open Atlantic
+that must be refused. For an area the plan has one city, the area itself with the request's
+centre and radius, so `cities` lists the accepted names of the area and city recall checks that
+the planner named it the way locals do. The other metrics and thresholds are the same.
 
 Matching ignores case and accents. Metrics, computed on the final plan (after the critic and
 the cap of 150 queries):
@@ -87,7 +96,7 @@ uploads the new recordings as an artifact.
 - Substring matching is crude: it cannot tell that "roof repair" and "réparation de toiture" are
   the same concept unless both are listed, and a `must_exclude` substring can hit an innocent
   word. Keep alternatives and exclusions specific.
-- Twenty-three cases cannot cover every trade, country or language. Add a case when a real run
+- Thirty cases cannot cover every trade, country or language. Add a case when a real run
   shows a miss.
 - The recordings outside English and French were written by hand without review by native
   speakers; a `--live` run is the better test of the planner's wording there.

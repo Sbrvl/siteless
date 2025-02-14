@@ -35,6 +35,7 @@ SORTS = frozenset(get_args(LeadSort))
 class PlaceRow(BaseModel):
     id: int
     place_id: str | None
+    cid: str | None = None
     name: str
     address: str
     city: str
@@ -54,9 +55,33 @@ class PlaceRow(BaseModel):
     reasons: list[str]
     status: PlaceStatus = Field(description="Pipeline stage: new, contacted, meeting, won or lost")
     note: str
+    # Read to know whether a photo exists, never sent: the API serves the image (GET /photo).
+    thumbnail_url: str | None = Field(default=None, exclude=True)
+    opening_hours: dict[str, str] | None = Field(
+        default=None,
+        description="Opening hours as Google lists them, day name to text; null if unknown",
+    )
+    price_level: str | None = Field(default=None, description="Google's price band, e.g. $$")
+    description: str | None = None
     follow_up_at: date | None = Field(description="When to get back to this place, if planned")
     first_seen_at: datetime
     last_seen_at: datetime
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def has_photo(self) -> bool:
+        """Whether GET /places/{id}/photo may have an image to serve."""
+        return self.thumbnail_url is not None
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def maps_url(self) -> str | None:
+        """The place on Google Maps, built from its numeric Google id (cid)."""
+        return (
+            f"https://www.google.com/maps?cid={self.cid}"
+            if self.cid and self.cid.isascii() and self.cid.isdigit()
+            else None
+        )
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -121,6 +146,11 @@ async def run_leads(
     async with conn.cursor(row_factory=class_row(LeadRow)) as cursor:
         await cursor.execute(query, params)
         return await cursor.fetchall()
+
+
+def normalise_status(value: PlaceStatus | str) -> PlaceStatus:
+    """A status from a client; "skipped", deprecated by D20, is read as lost."""
+    return PlaceStatus.LOST if value == "skipped" else PlaceStatus(value)
 
 
 class PlaceChanges(BaseModel):

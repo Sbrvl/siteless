@@ -12,6 +12,7 @@ async def test_migrations_are_recorded_and_idempotent(conn: Conn) -> None:
         "0002_plans_and_lead_status.sql",
         "0003_run_scores.sql",
         "0004_country.sql",
+        "0005_place_details.sql",
         "0006_pipeline.sql",
     ]
 
@@ -21,8 +22,18 @@ async def test_schema_has_core_tables(conn: Conn) -> None:
         "SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()"
     )
     tables = {row[0] for row in await cursor.fetchall()}
-    assert {"runs", "run_events", "places", "run_places", "serper_cache", "plans"} <= tables
-    assert {"activity", "lists", "list_places"} <= tables
+    assert {
+        "runs",
+        "run_events",
+        "places",
+        "run_places",
+        "serper_cache",
+        "plans",
+        "place_photos",
+        "activity",
+        "lists",
+        "list_places",
+    } <= tables
 
 
 async def migrate_up_to(connection: Conn, last: str) -> None:

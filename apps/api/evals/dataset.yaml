@@ -8,6 +8,8 @@
 # province: when set, the region code every planned city must carry.
 # cities: municipalities a good plan covers, as lists of accepted substrings like must_include.
 # refuses: true for a place that must be refused with a request for its country (no other fields).
+# area: instead of region, a circle on the map {lat, lng, radius_km} (decision D22); the plan must
+#   name it as its one city, so `cities` holds the accepted names of the area.
 # category: when set, the category the plan's English niche (niche_en) must map to.
 
 - id: plumber-montreal
@@ -331,3 +333,92 @@
     - [roof repair]
     - [roof replacement, metal roof, shingle]
   must_exclude: [home depot, lowe, gutter, plumber, france]
+
+# Areas on the map instead of a region by name: a district, a ward, a suburb, a county seat and a
+# coastal town, each in the local language, plus a point at sea that must be refused.
+- id: canalizador-alvalade-lisbon
+  niche: canalizador
+  category: plumber
+  area: {lat: 38.7487, lng: -9.1440, radius_km: 1.5}
+  country: "PT"
+  cities: [[alvalade]]
+  languages: [pt]
+  must_include:
+    - [canalizador]
+    - [desentupimento, desentupimentos]
+    - [esquentador, termoacumulador, cilindro]
+  must_exclude: [leroy merlin, aki, eletricista, epal, plumber]
+
+- id: hair-salon-setagaya-tokyo
+  niche: hair salon
+  category: hair_salon
+  area: {lat: 35.6464, lng: 139.6533, radius_km: 3}
+  country: "JP"
+  cities: [[世田谷, setagaya]]
+  languages: [ja]
+  must_include:
+    - [美容院, 美容室]
+    - [ヘアサロン]
+    - [カット]
+  must_exclude: [理容, ネイル, ユニクロ, hair salon]
+
+- id: elektriker-kreuzberg-berlin
+  niche: Elektriker
+  category: electrician
+  area: {lat: 52.4986, lng: 13.4030, radius_km: 2}
+  country: "DE"
+  cities: [[kreuzberg]]
+  languages: [de]
+  must_include:
+    - [elektriker]
+    - [elektroinstallation, elektroinstallateur]
+    - [notdienst]
+  must_exclude: [media markt, saturn, vattenfall, klempner, obi]
+
+- id: plumber-pointe-claire
+  niche: plumber
+  category: plumber
+  area: {lat: 45.4486, lng: -73.8167, radius_km: 4}
+  country: "CA"
+  province: "QC"
+  cities: [[pointe-claire]]
+  languages: [en, fr]
+  must_include:
+    - [plumb]
+    - [plombier, plomberie]
+    - [drain, debouch]
+  must_exclude: [home depot, rona, electrician, electricien, hvac]
+
+- id: roofer-fredericksburg-texas
+  niche: roofer
+  category: roofer
+  area: {lat: 30.2752, lng: -98.8720, radius_km: 5}
+  country: "US"
+  province: "TX"
+  cities: [[fredericksburg]]
+  languages: [en]
+  optional_languages: [es]
+  must_include:
+    - [roofer, roofing contractor]
+    - [roof repair]
+    - [metal roof, roof replacement, shingle]
+  must_exclude: [home depot, lowe, gutter, plumber, austin]
+
+- id: cafe-byron-bay
+  niche: cafe
+  category: cafe
+  area: {lat: -28.6474, lng: 153.6020, radius_km: 3}
+  country: "AU"
+  province: "NSW"
+  cities: [[byron bay]]
+  languages: [en]
+  must_include:
+    - [cafe]
+    - [coffee]
+    - [brunch, breakfast]
+  must_exclude: [starbucks, gloria jean, mcdonald, 7-eleven, pub]
+
+- id: plumber-open-sea
+  niche: plumber
+  area: {lat: 30.0, lng: -40.0, radius_km: 10}
+  refuses: true

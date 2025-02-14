@@ -32,7 +32,8 @@ export interface paths {
         put?: never;
         /**
          * Create Plan
-         * @description Plan and price a search. Spends no Serper credits.
+         * @description Plan and price a search of a named region or of an area on the map. Spends no Serper
+         *     credits.
          */
         post: operations["create_plan_plans_post"];
         delete?: never;
@@ -156,7 +157,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Places
+         * @description Places from every run, with each one's score, reasons and presence from the latest run
+         *     that saw it, and counts by presence and status for the same filters without the limit.
+         */
+        get: operations["list_places_places_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -178,7 +184,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Get Place
+         * @description A place with everything known about it and the runs that found it, newest first.
+         */
+        get: operations["get_place_places__place_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -189,6 +199,27 @@ export interface paths {
          * @description Change a place's status, note and/or follow-up date; each change is logged as activity.
          */
         patch: operations["update_place_places__place_id__patch"];
+        trace?: never;
+    };
+    "/places/{place_id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Place Photo
+         * @description The place's photo, fetched by the API and cached 7 days; the browser never contacts the
+         *     image host.
+         */
+        get: operations["get_place_photo_places__place_id__photo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/runs/{run_id}/events": {
@@ -432,6 +463,21 @@ export interface components {
              */
             next_cursor: number | null;
         };
+        /**
+         * Area
+         * @description A circle on the map, as "search this area" and a drawn circle send it (decision D22).
+         */
+        Area: {
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+            /**
+             * Radius Km
+             * @description 0.5 to 50 km
+             */
+            radius_km: number;
+        };
         /** BulkPlaceUpdate */
         BulkPlaceUpdate: {
             /**
@@ -654,6 +700,8 @@ export interface components {
             id: number;
             /** Place Id */
             place_id: string | null;
+            /** Cid */
+            cid?: string | null;
             /** Name */
             name: string;
             /** Address */
@@ -692,6 +740,20 @@ export interface components {
             /** Note */
             note: string;
             /**
+             * Opening Hours
+             * @description Opening hours as Google lists them, day name to text; null if unknown
+             */
+            opening_hours?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Price Level
+             * @description Google's price band, e.g. $$
+             */
+            price_level?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
              * Follow Up At
              * @description When to get back to this place, if planned
              */
@@ -708,6 +770,16 @@ export interface components {
             last_seen_at: string;
             /** Is New */
             is_new: boolean;
+            /**
+             * Has Photo
+             * @description Whether GET /places/{id}/photo may have an image to serve.
+             */
+            readonly has_photo: boolean;
+            /**
+             * Maps Url
+             * @description The place on Google Maps, built from its numeric Google id (cid).
+             */
+            readonly maps_url: string | null;
             /**
              * Phone Display
              * @description The stored E.164 number in international format, for people to read and dial.
@@ -835,34 +907,36 @@ export interface components {
              */
             next_cursor: string | null;
         };
-        /** PlaceList */
-        PlaceList: {
-            /** Id */
-            id: number;
-            /** Name */
-            name: string;
+        /** PlaceCounts */
+        PlaceCounts: {
             /**
-             * Place Count
-             * @description Places on the list
+             * Total
+             * @description Places matching every filter, bbox included, without limit
              */
-            place_count: number;
+            total: number;
             /**
-             * Created At
-             * Format: date-time
+             * Presence
+             * @description Of those, how many per web presence
              */
-            created_at: string;
+            presence: {
+                [key: string]: number;
+            };
             /**
-             * Updated At
-             * Format: date-time
+             * Status
+             * @description Of those, how many per lead status
              */
-            updated_at: string;
+            status: {
+                [key: string]: number;
+            };
         };
-        /** PlaceRow */
-        PlaceRow: {
+        /** PlaceDetail */
+        PlaceDetail: {
             /** Id */
             id: number;
             /** Place Id */
             place_id: string | null;
+            /** Cid */
+            cid?: string | null;
             /** Name */
             name: string;
             /** Address */
@@ -901,6 +975,20 @@ export interface components {
             /** Note */
             note: string;
             /**
+             * Opening Hours
+             * @description Opening hours as Google lists them, day name to text; null if unknown
+             */
+            opening_hours?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Price Level
+             * @description Google's price band, e.g. $$
+             */
+            price_level?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
              * Follow Up At
              * @description When to get back to this place, if planned
              */
@@ -916,6 +1004,133 @@ export interface components {
              */
             last_seen_at: string;
             /**
+             * Runs
+             * @description The runs that found the place, newest first
+             */
+            runs: components["schemas"]["PlaceSighting"][];
+            /**
+             * Has Photo
+             * @description Whether GET /places/{id}/photo may have an image to serve.
+             */
+            readonly has_photo: boolean;
+            /**
+             * Maps Url
+             * @description The place on Google Maps, built from its numeric Google id (cid).
+             */
+            readonly maps_url: string | null;
+            /**
+             * Phone Display
+             * @description The stored E.164 number in international format, for people to read and dial.
+             */
+            readonly phone_display: string | null;
+        };
+        /** PlaceList */
+        PlaceList: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Place Count
+             * @description Places on the list
+             */
+            place_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** PlaceRow */
+        PlaceRow: {
+            /** Id */
+            id: number;
+            /** Place Id */
+            place_id: string | null;
+            /** Cid */
+            cid?: string | null;
+            /** Name */
+            name: string;
+            /** Address */
+            address: string;
+            /** City */
+            city: string;
+            /** Region */
+            region: string;
+            /** Country */
+            country: string;
+            /** Lat */
+            lat: number | null;
+            /** Lng */
+            lng: number | null;
+            /** Phone */
+            phone: string | null;
+            /** Phone E164 */
+            phone_e164: string | null;
+            /** Website */
+            website: string | null;
+            presence: components["schemas"]["Presence"];
+            /** Signals */
+            signals: string[];
+            /** Category */
+            category: string;
+            /** Rating */
+            rating: number | null;
+            /** Review Count */
+            review_count: number;
+            /** Score */
+            score: number;
+            /** Reasons */
+            reasons: string[];
+            /** @description Pipeline stage: new, contacted, meeting, won or lost */
+            status: components["schemas"]["PlaceStatus"];
+            /** Note */
+            note: string;
+            /**
+             * Opening Hours
+             * @description Opening hours as Google lists them, day name to text; null if unknown
+             */
+            opening_hours?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Price Level
+             * @description Google's price band, e.g. $$
+             */
+            price_level?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Follow Up At
+             * @description When to get back to this place, if planned
+             */
+            follow_up_at: string | null;
+            /**
+             * First Seen At
+             * Format: date-time
+             */
+            first_seen_at: string;
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /**
+             * Has Photo
+             * @description Whether GET /places/{id}/photo may have an image to serve.
+             */
+            readonly has_photo: boolean;
+            /**
+             * Maps Url
+             * @description The place on Google Maps, built from its numeric Google id (cid).
+             */
+            readonly maps_url: string | null;
+            /**
              * Phone Display
              * @description The stored E.164 number in international format, for people to read and dial.
              */
@@ -928,6 +1143,38 @@ export interface components {
              * @description Place ids, from a lead's id
              */
             ids: number[];
+        };
+        /**
+         * PlaceSighting
+         * @description One run that found the place, with the score it gave it.
+         */
+        PlaceSighting: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Niche */
+            niche: string;
+            /** Region */
+            region: string;
+            /** Country */
+            country: string;
+            run_status: components["schemas"]["RunStatus"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Score */
+            score: number;
+            /** Reasons */
+            reasons: string[];
+            /**
+             * Is New
+             * @description Whether this run was the first to find the place
+             */
+            is_new: boolean;
         };
         /**
          * PlaceStatus
@@ -946,7 +1193,21 @@ export interface components {
              */
             follow_up_at?: string | null;
         };
-        /** PlanRequest */
+        /** PlacesPage */
+        PlacesPage: {
+            /** Places */
+            places: components["schemas"]["PlaceRow"][];
+            /**
+             * Next Cursor
+             * @description Pass as `cursor` for the next page; null on the last page
+             */
+            next_cursor: string | null;
+            counts: components["schemas"]["PlaceCounts"];
+        };
+        /**
+         * PlanRequest
+         * @description A niche and exactly one of: a region by name, or an area on the map.
+         */
         PlanRequest: {
             /**
              * Niche
@@ -960,7 +1221,9 @@ export interface components {
              * @example Osaka
              * @example São Paulo, Brazil
              */
-            region: string;
+            region?: string | null;
+            /** @description Or a circle on the map to search around (radius 0.5 to 50 km); the planner names it and finds its country and languages */
+            area?: components["schemas"]["Area"] | null;
         };
         /**
          * Presence
@@ -1077,6 +1340,8 @@ export interface components {
             dropped: components["schemas"]["Dropped"][];
             /** @description LLM tokens spent planning */
             usage?: components["schemas"]["TokenUsage"];
+            /** @description Set for a plan of an area on the map: its one city is the area, and its queries search around the circle instead of by name */
+            area?: components["schemas"]["Area"] | null;
         };
         /** StatusDetail */
         StatusDetail: {
@@ -1449,6 +1714,52 @@ export interface operations {
             };
         };
     };
+    list_places_places_get: {
+        parameters: {
+            query?: {
+                /** @description Viewport as west,south,east,north in degrees; west > east crosses the antimeridian. Places without coordinates match only when it is left out. */
+                bbox?: string | null;
+                /** @description lead (no website or social only, the default), any, or one label */
+                presence?: "lead" | "any" | "none" | "social_only" | "has_site";
+                /** @description Only places with this status */
+                status?: components["schemas"]["PlaceStatus"] | "skipped" | null;
+                /** @description Only places on this saved list */
+                list_id?: number | null;
+                /** @description Words of the name or address */
+                q?: string | null;
+                /** @description Best first; distance needs near; ties broken by id */
+                sort?: "score" | "rating" | "reviews" | "name" | "distance";
+                /** @description lat,lng to measure distance from, for sort=distance */
+                near?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacesPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     update_places_places_patch: {
         parameters: {
             query?: never;
@@ -1469,6 +1780,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlaceRow"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_place_places__place_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceDetail"];
                 };
             };
             /** @description Validation Error */
@@ -1505,6 +1847,47 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PlaceRow"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_place_photo_places__place_id__photo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
+                    "image/png": unknown;
+                    "image/webp": unknown;
+                    "image/gif": unknown;
+                };
+            };
+            /** @description The place has no photo, or it could not be fetched */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -1625,9 +2008,9 @@ export interface operations {
             query?: {
                 /** @description Only this list */
                 list_id?: number | null;
-                /** @description Leads (no website or social only) when absent; any for all */
-                presence?: components["schemas"]["Presence"] | "any" | null;
-                /** @description Text in the name, city or address */
+                /** @description lead (no website or social only, the default), any, or one */
+                presence?: "lead" | "any" | "none" | "social_only" | "has_site";
+                /** @description Words of the name or address */
                 q?: string | null;
                 /** @description Cards per column */
                 limit?: number;
@@ -1663,9 +2046,9 @@ export interface operations {
             query?: {
                 /** @description Only this list */
                 list_id?: number | null;
-                /** @description Leads (no website or social only) when absent; any for all */
-                presence?: components["schemas"]["Presence"] | "any" | null;
-                /** @description Text in the name, city or address */
+                /** @description lead (no website or social only, the default), any, or one */
+                presence?: "lead" | "any" | "none" | "social_only" | "has_site";
+                /** @description Words of the name or address */
                 q?: string | null;
                 status?: components["schemas"]["PlaceStatus"] | "skipped" | null;
                 format?: "csv" | "json" | "hubspot";
@@ -1702,9 +2085,9 @@ export interface operations {
             query?: {
                 /** @description Only this list */
                 list_id?: number | null;
-                /** @description Leads (no website or social only) when absent; any for all */
-                presence?: components["schemas"]["Presence"] | "any" | null;
-                /** @description Text in the name, city or address */
+                /** @description lead (no website or social only, the default), any, or one */
+                presence?: "lead" | "any" | "none" | "social_only" | "has_site";
+                /** @description Words of the name or address */
                 q?: string | null;
                 cursor?: string | null;
                 /** @description Cards per column */

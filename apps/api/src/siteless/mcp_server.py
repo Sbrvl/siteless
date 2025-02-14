@@ -26,7 +26,8 @@ from siteless.db import lists, pipeline
 from siteless.db.leads import PlaceRow
 from siteless.db.lists import ListName, PlaceList, UnknownPlacesError
 from siteless.db.migrate import apply_migrations
-from siteless.db.pipeline import PipelineFilters, PresenceFilter
+from siteless.db.pipeline import PipelineFilters
+from siteless.db.places import PresenceFilter
 from siteless.db.pool import Conn, create_pool
 from siteless.db.queue import TERMINAL, Run, RunStatus
 from siteless.exporters import EXPORTS, ExportFormat
@@ -268,15 +269,15 @@ def _register_tools(server: MCPServer[Pool], settings: Settings) -> None:
     async def get_pipeline(
         ctx: Context[Pool, Any],
         list_name: str | None = None,
-        presence: PresenceFilter | None = None,
+        presence: PresenceFilter = "lead",
         q: str | None = None,
     ) -> PipelineOut:
         """Where the user's places stand: each status with its count and its first places.
 
         Args:
             list_name: Only places on this saved list (any case).
-            presence: none or social_only for one kind of lead, any to include places with a
-                website; leads only when left out.
+            presence: lead (no website or social only, the default), none, social_only,
+                has_site, or any for every place.
             q: Only places whose name, city or address contains this text.
         """
         async with _pool(ctx).connection() as conn:

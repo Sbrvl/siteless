@@ -50,9 +50,11 @@ async def pool(conn: Conn, conninfo: str) -> AsyncIterator[AsyncConnectionPool[C
 @pytest.fixture
 def api(conninfo: str) -> ClientFactory:
     @asynccontextmanager
-    async def open_client(**overrides: Any) -> AsyncIterator[httpx2.AsyncClient]:
+    async def open_client(
+        photo_transport: httpx2.AsyncBaseTransport | None = None, **overrides: Any
+    ) -> AsyncIterator[httpx2.AsyncClient]:
         settings = {"database_url": conninfo, "serper_api_key": None, **overrides}
-        app = create_app(Settings(**settings))
+        app = create_app(Settings(**settings), photo_transport=photo_transport)
         async with app.router.lifespan_context(app):
             transport = httpx2.ASGITransport(app=app)
             async with httpx2.AsyncClient(transport=transport, base_url="http://test") as client:
