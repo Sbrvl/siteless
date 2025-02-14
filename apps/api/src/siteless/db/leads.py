@@ -15,8 +15,6 @@ from siteless.db.activity import Detail, FollowUpDetail, NoteDetail, StatusDetai
 from siteless.db.pool import Conn
 from siteless.models import PlaceStatus, Presence
 
-__all__ = ["PlaceStatus"]  # re-exported: callers import it from here since D14
-
 LeadSort = Literal[
     "score",
     "-score",

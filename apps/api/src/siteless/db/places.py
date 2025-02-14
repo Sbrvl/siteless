@@ -19,11 +19,11 @@ from psycopg import sql
 from psycopg.rows import class_row, dict_row
 from pydantic import BaseModel, Field, model_validator
 
-from siteless.db.leads import PlaceRow, PlaceStatus, normalise_status
+from siteless.db.leads import PlaceRow, normalise_status
 from siteless.db.pool import Conn
 from siteless.db.queue import RunStatus
 from siteless.geo import EARTH_RADIUS_KM
-from siteless.models import Presence
+from siteless.models import PlaceStatus, Presence
 
 PlaceSort = Literal["score", "rating", "reviews", "name", "distance"]
 PresenceFilter = Literal["lead", "any", "none", "social_only", "has_site"]

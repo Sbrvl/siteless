@@ -15,10 +15,10 @@ from pydantic_core import CoreSchema
 
 from siteless.cost import CostEstimate
 from siteless.db.activity import CallOutcome
-from siteless.db.leads import Center, LeadCounts, PlaceStatus, normalise_status
+from siteless.db.leads import Center, LeadCounts, normalise_status
 from siteless.db.lists import ListName
 from siteless.db.queue import RunStatus
-from siteless.models import Area
+from siteless.models import Area, PlaceStatus
 from siteless.planner import SearchPlan, Where
 from siteless.runner import RunCost
 

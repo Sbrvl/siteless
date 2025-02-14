@@ -5,9 +5,9 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from siteless.db.leads import LeadRow, PlaceRow, PlaceStatus
+from siteless.db.leads import LeadRow, PlaceRow
 from siteless.exporters import escape_cell, to_csv, to_hubspot_csv, to_json
-from siteless.models import Presence
+from siteless.models import PlaceStatus, Presence
 
 NOW = datetime(2026, 12, 1, tzinfo=UTC)
 

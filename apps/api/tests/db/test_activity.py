@@ -7,8 +7,9 @@ from factories import make_lead, seed
 
 from siteless.db import activity
 from siteless.db.activity import CallDetail, CallOutcome, NoteDetail, StatusDetail
-from siteless.db.leads import PlaceChanges, PlaceStatus, update_places
+from siteless.db.leads import PlaceChanges, update_places
 from siteless.db.pool import Conn
+from siteless.models import PlaceStatus
 
 
 async def kinds(conn: Conn, place_id: int) -> list[str]:
