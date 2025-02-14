@@ -85,10 +85,7 @@ test("the table view selects leads and marks them in one go", async ({ page }) =
   await expect(bulk).toBeHidden();
 
   await page.reload();
-  await page
-    .getByRole("complementary", { name: "Filters" })
-    .getByRole("checkbox", { name: /^Lost/ })
-    .check();
+  await page.getByRole("complementary", { name: "Filters" }).getByRole("checkbox", { name: /^Lost/ }).check();
   await expect(page.locator("tbody").getByRole("checkbox")).toHaveCount(3);
 });
 
