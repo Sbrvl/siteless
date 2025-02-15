@@ -1,7 +1,10 @@
 """Saved lists: unique names in any case, membership changes, and their activity rows."""
 
+import asyncio
+
 import pytest
 from factories import make_lead, seed
+from psycopg_pool import AsyncConnectionPool
 
 from siteless.db import activity, lists
 from siteless.db.activity import ListDetail
@@ -88,3 +91,26 @@ async def test_lists_are_sorted_by_name_ignoring_case(conn: Conn) -> None:
     for name in ("won 2026", "Laval", "b-list"):
         await lists.create_list(conn, name)
     assert [found.name for found in await lists.all_lists(conn)] == ["b-list", "Laval", "won 2026"]
+
+
+async def test_add_to_named_list_makes_nothing_when_a_place_is_unknown(conn: Conn) -> None:
+    [place] = await seed(conn, make_lead("Plomberie Fictive"))
+    with pytest.raises(UnknownPlacesError):
+        await lists.add_to_named_list(conn, "To call", [place, 999_999])
+    assert await lists.all_lists(conn) == []
+
+
+async def test_concurrent_adds_to_a_new_name_share_one_list(
+    conn: Conn, pool: AsyncConnectionPool[Conn]
+) -> None:
+    ids = await seed(conn, *(make_lead(f"Plomberie {n}") for n in range(4)))
+
+    async def add(place_id: int) -> bool:
+        async with pool.connection() as own:
+            _, created = await lists.add_to_named_list(own, "To call", [place_id])
+            return created
+
+    created = await asyncio.gather(*(add(place_id) for place_id in ids))
+    assert sorted(created) == [False, False, False, True]
+    [saved] = await lists.all_lists(conn)
+    assert (saved.name, saved.place_count) == ("To call", 4)

@@ -126,6 +126,31 @@ async def remove_places(
     return await _change(conn, list_id, place_ids, "removed", query)
 
 
+async def add_to_named_list(
+    conn: Conn, name: str, place_ids: Sequence[int]
+) -> tuple[MembershipChange, bool]:
+    """Find or make the list called `name` and add the places, all or nothing.
+
+    Returns the change and whether the list was made. A list made by a concurrent call between
+    the lookup and the insert is used rather than reported as a clash.
+    """
+    async with conn.transaction():
+        saved = await find_list(conn, name)
+        created = saved is None
+        if saved is None:
+            try:
+                async with conn.transaction():
+                    saved = await create_list(conn, name)
+            except ListNameTakenError:
+                saved = await find_list(conn, name)
+                created = False
+                if saved is None:  # made and deleted again by others in that instant
+                    raise
+        change = await add_places(conn, saved.id, place_ids)
+        assert change is not None, "the list is locked by this transaction"
+    return change, created
+
+
 async def _change(
     conn: Conn,
     list_id: int,

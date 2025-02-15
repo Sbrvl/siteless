@@ -303,15 +303,10 @@ def _register_tools(server: MCPServer[Pool], settings: Settings) -> None:
             place_ids: Place ids from get_run's top_leads or get_pipeline's cards.
         """
         async with _pool(ctx).connection() as conn:
-            saved = await lists.find_list(conn, list_name)
-            created = saved is None
             try:
-                saved = saved or await lists.create_list(conn, list_name)
-                change = await lists.add_places(conn, saved.id, place_ids)
+                change, created = await lists.add_to_named_list(conn, list_name, place_ids)
             except (UnknownPlacesError, lists.ListNameTakenError) as exc:
                 raise ToolError(str(exc)) from exc
-        if change is None:
-            raise ToolError(f'The list "{list_name}" was deleted meanwhile; try again')
         return ListAdded(
             list_id=change.list.id,
             list_name=change.list.name,

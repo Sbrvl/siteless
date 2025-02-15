@@ -272,8 +272,7 @@ async def test_add_to_list_names_unknown_places_and_changes_nothing(
     assert result.is_error
     assert "No place with id 999999" in text_of(result)
     assert empty.is_error
-    saved = await lists.find_list(conn, "To call")
-    assert saved is None or saved.place_count == 0
+    assert await lists.all_lists(conn) == []
 
 
 async def test_top_leads_carry_place_ids_for_add_to_list(
