@@ -1,5 +1,6 @@
 """Request and response bodies; the web client is generated from the OpenAPI schema they make."""
 
+import re
 from datetime import date, datetime
 from typing import Annotated, Any, Literal, Self
 from uuid import UUID
@@ -98,6 +99,17 @@ class _DocumentSkipped:
         }
         return {"anyOf": [handler(core_schema), skipped]}
 
+
+def _strict_iso_date(value: object) -> object:
+    """Only YYYY-MM-DD: pydantic's lax date would also read numbers as Unix timestamps."""
+    if isinstance(value, date):
+        return value
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        raise ValueError("must be a date written YYYY-MM-DD")
+    return date.fromisoformat(value)
+
+
+IsoDate = Annotated[date, BeforeValidator(_strict_iso_date)]
 
 # A status sent by a client; "skipped" (the name before D20) is read as "lost".
 StatusInput = Annotated[PlaceStatus, BeforeValidator(_skipped_is_lost), _DocumentSkipped()]

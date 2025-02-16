@@ -255,3 +255,11 @@ async def test_cors_allows_deleting_lists(client: httpx2.AsyncClient) -> None:
         headers={"Origin": "http://localhost:3000", "Access-Control-Request-Method": "DELETE"},
     )
     assert "DELETE" in preflight.headers["access-control-allow-methods"]
+
+
+@pytest.mark.parametrize("today", ["0", "1766102400", "2026-02-30", "2026-1-5", "21/12/2026"])
+async def test_follow_ups_need_today_as_a_real_yyyy_mm_dd_date(
+    client: httpx2.AsyncClient, today: str
+) -> None:
+    response = await client.get("/follow-ups", params={"due": "today", "today": today})
+    assert response.status_code == 422, response.text

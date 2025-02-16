@@ -1,7 +1,6 @@
 """The light CRM over HTTP: activity, pipeline board, follow-ups, lists and their exports (D20)."""
 
 from collections.abc import Sequence
-from datetime import date
 from typing import Annotated, Any, Never
 
 from fastapi import APIRouter, HTTPException, Path, Query, Response
@@ -9,7 +8,7 @@ from fastapi import status as http
 
 from siteless.api.deps import ConnDep
 from siteless.api.routes import PlaceId
-from siteless.api.schemas import CallLog, ListCreate, PlaceSelection, StatusInput
+from siteless.api.schemas import CallLog, IsoDate, ListCreate, PlaceSelection, StatusInput
 from siteless.db import activity, lists, pipeline
 from siteless.db import leads as lead_store
 from siteless.db.activity import Activity, ActivityPage, CallDetail
@@ -101,7 +100,7 @@ async def get_pipeline_column(
 async def follow_ups(
     conn: ConnDep,
     due: Due,
-    today: Annotated[date, Query(description="The caller's local date, as YYYY-MM-DD")],
+    today: Annotated[IsoDate, Query(description="The caller's local date, as YYYY-MM-DD")],
     limit: Annotated[int, Query(ge=1, le=500)] = 200,
 ) -> FollowUps:
     """Open places to get back to: due today, overdue, or due within the next seven days."""
