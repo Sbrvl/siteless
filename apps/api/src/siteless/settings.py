@@ -1,7 +1,7 @@
 """Runtime configuration, validated once at startup."""
 
 from functools import cache
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import (
     AnyHttpUrl,
@@ -46,12 +46,21 @@ class Settings(BaseSettings):
     run_max_usd: PositiveFloat = 1.00
     serper_rps: PositiveFloat = 5.0
 
+    # Who writes pitches (decision D24): templates are free; auto uses the LLM when a key is set.
+    pitch_drafter: Literal["template", "llm", "auto"] = "auto"
+
     log_json: bool = False
 
     @property
     def demo_mode(self) -> bool:
         """Without a Serper key, runs replay recorded fixtures and spend nothing."""
         return self.serper_api_key is None
+
+    @property
+    def pitch_uses_llm(self) -> bool:
+        return self.pitch_drafter == "llm" or (
+            self.pitch_drafter == "auto" and self.llm_api_key is not None
+        )
 
     @field_validator(*SECRET_FIELDS, mode="before")
     @classmethod
@@ -72,6 +81,13 @@ class Settings(BaseSettings):
             msg = f"API_TOKEN must be at least {MIN_TOKEN_LENGTH} characters"
             raise ValueError(msg)
         return token
+
+    @model_validator(mode="after")
+    def _llm_drafter_needs_key(self) -> Self:
+        if self.pitch_drafter == "llm" and self.llm_api_key is None:
+            msg = "PITCH_DRAFTER=llm needs LLM_API_KEY; set it, or use PITCH_DRAFTER=template"
+            raise ValueError(msg)
+        return self
 
     @model_validator(mode="after")
     def _exposed_api_needs_token(self) -> Self:

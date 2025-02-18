@@ -82,3 +82,18 @@ def test_local_host_spellings_need_no_token(host: str) -> None:
 
 def test_private_network_allows_tokenless_bind() -> None:
     assert make(api_host="0.0.0.0", api_private_network=True).api_token is None
+
+
+@pytest.mark.parametrize(
+    ("drafter", "key", "uses_llm"),
+    [("auto", None, False), ("auto", "sk", True), ("template", "sk", False), ("llm", "sk", True)],
+)
+def test_pitches_use_the_llm_only_when_chosen_or_keyed(
+    drafter: str, key: str | None, uses_llm: bool
+) -> None:
+    assert make(pitch_drafter=drafter, llm_api_key=key).pitch_uses_llm is uses_llm
+
+
+def test_llm_pitch_drafter_needs_a_key() -> None:
+    with pytest.raises(ValidationError, match="PITCH_DRAFTER=llm needs LLM_API_KEY"):
+        make(pitch_drafter="llm")
