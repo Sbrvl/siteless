@@ -8,7 +8,7 @@ import httpx2
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from siteless.api import crm, routes, sse
+from siteless.api import crm, pitches, routes, sse
 from siteless.api.deps import require_token
 from siteless.db.migrate import apply_migrations
 from siteless.db.pool import create_pool
@@ -45,4 +45,5 @@ def create_app(
     app.include_router(routes.router, dependencies=protected)
     app.include_router(sse.router, dependencies=protected)
     app.include_router(crm.router, dependencies=protected)
+    app.include_router(pitches.router, dependencies=protected)
     return app

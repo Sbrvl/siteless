@@ -4,10 +4,16 @@ from typing import Any
 from uuid import UUID
 
 from siteless.cost import SERPER_USD_PER_CREDIT, estimate_cost
+from siteless.db import pitches as pitch_store
 from siteless.db import queue
+from siteless.db.pitches import StoredPitch
 from siteless.db.plans import StoredPlan, get_plan, save_plan
 from siteless.db.pool import Conn
 from siteless.db.queue import Run
+from siteless.models import Presence
+from siteless.pitch.drafting import draft_pitch as write_pitch
+from siteless.pitch.drafting import resolve_language
+from siteless.pitch.facts import Channel
 from siteless.planner import Where, plan_search
 from siteless.serper import MAPS_CREDITS_PER_REQUEST
 from siteless.settings import Settings
@@ -23,6 +29,10 @@ class NoStoredPlanError(LookupError):
 
 class OverBudgetError(ValueError):
     """The plan's estimate is above the caller's limit or the server's RUN_MAX_USD."""
+
+
+class HasWebsiteError(ValueError):
+    """The place has its own website, so there is nothing to pitch."""
 
 
 async def make_plan(conn: Conn, settings: Settings, niche: str, where: Where) -> StoredPlan:
@@ -89,3 +99,20 @@ async def latest_cost(conn: Conn, run_id: UUID) -> dict[str, Any] | None:
     )
     row = await cursor.fetchone()
     return None if row is None else dict(row[0])
+
+
+async def draft_pitch(
+    conn: Conn, settings: Settings, place_pk: int, channel: Channel, language: str | None = None
+) -> StoredPitch:
+    """Draft a pitch from the place's facts, store it as the channel's latest and log it."""
+    facts = await pitch_store.place_facts(conn, place_pk)
+    if facts is None:
+        msg = f"No place {place_pk}"
+        raise NotFoundError(msg)
+    if facts.presence is Presence.HAS_SITE:
+        msg = f"{facts.name} has its own website; pitches are for places without one"
+        raise HasWebsiteError(msg)
+    written_in, notes = resolve_language(language, facts.plan_language)
+    pitch = await write_pitch(facts, channel, written_in, settings=settings)
+    pitch = pitch.model_copy(update={"notes": [*notes, *pitch.notes]})
+    return await pitch_store.save_pitch(conn, place_pk, pitch)
