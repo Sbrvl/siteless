@@ -1,0 +1,102 @@
+import pytest
+from test_pitch_templates import FACEBOOK, facts
+
+from siteless.models import Presence
+from siteless.pitch.check import problems, unsupported_claims
+from siteless.pitch.facts import PitchText
+
+PLACE = facts()
+
+
+def claims(text: str, language: str = "en", **overrides: object) -> list[str]:
+    return unsupported_claims(text, facts(**overrides) if overrides else PLACE, language)
+
+
+def email(body: str, subject: str = "A website for Plomberie Laurier") -> PitchText:
+    return PitchText(subject=subject, body=body)
+
+
+def test_the_facts_themselves_are_fine_in_any_local_format() -> None:
+    assert claims("Plomberie Laurier in Laval has 132 reviews averaging 4.7 stars.") == []
+    assert claims("Plomberie Laurier à Laval : 132 avis, 4,7 étoiles.", "fr") == []
+    assert claims("Hello,\n\nI'm writing about Plomberie Laurier.\n\nBest regards,") == []
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Plomberie Laurier has served Laval since 1998.", '"1998"'),
+        ("A site costs $499.", '"$"'),
+        ("A site costs 499 euros.", '"499"'),
+        ("You are Laval's best plumber.", '"best"'),
+        ("Your award-winning service deserves a site.", '"award"'),
+        ("Your family-owned shop deserves a site.", '"family-owned"'),
+        ("Dear Mr. Laurier,", '"Mr."'),
+        ("I spoke with Jean about your shop.", '"Jean"'),
+        ("Your Instagram profile is great.", '"Instagram"'),
+        ("Raise your rating to 5 stars.", '"5"'),
+    ],
+)
+def test_invented_facts_are_caught(text: str, expected: str) -> None:
+    assert any(expected in claim for claim in claims(text)), claims(text)
+
+
+@pytest.mark.parametrize(
+    ("language", "text", "expected"),
+    [
+        ("fr", "Vous êtes le meilleur plombier de Laval.", '"meilleur"'),
+        ("fr", "Bonjour Madame Laurier,", '"Madame"'),
+        ("de", "Sehr geehrter Herr Laurier,", '"Herr"'),
+        ("de", "Seit Jahren der beste Klempner.", "makes a claim"),
+        ("es", "Desde hace años, el mejor fontanero.", "makes a claim"),
+        ("pt", "O dono da empresa merece um site.", '"dono"'),
+        ("it", "Il titolare merita un sito.", '"titolar"'),
+        ("nl", "De eigenaar verdient een website.", '"eigenaar"'),
+    ],
+)
+def test_each_language_has_its_own_claim_and_title_words(
+    language: str, text: str, expected: str
+) -> None:
+    found = claims(text, language)
+    assert any(expected in claim for claim in found), found
+
+
+def test_german_capitals_are_not_read_as_names() -> None:
+    assert claims("Ihr Eintrag enthält keinen Link zu einer Website.", "de") == []
+
+
+def test_a_known_platform_may_be_named_and_others_not() -> None:
+    social = facts(presence=Presence.SOCIAL_ONLY, signals=(FACEBOOK,))
+    assert unsupported_claims("Your Facebook page is the only link.", social, "en") == []
+    assert claims("Your Facebook page is the only link.") != []
+
+
+def test_a_place_from_openstreetmap_is_not_said_to_be_on_google_maps() -> None:
+    found = claims("I saw Plomberie Laurier on Google Maps.", source="osm")
+    assert "it was found on OpenStreetMap" in " ".join(found)
+
+
+def test_a_draft_must_name_the_business_and_the_city() -> None:
+    found = problems(email("Hello, I build websites.", "A website"), PLACE, "email", "en")
+    assert "does not name the business (Plomberie Laurier)" in found
+    assert "does not name the city (Laval)" in found
+
+
+def test_placeholders_are_problems() -> None:
+    body = "Plomberie Laurier in Laval deserves a site.\n\nBest,\n[Your name]"
+    assert 'has a placeholder to fill in: "["' in problems(email(body), PLACE, "email", "en")
+
+
+def test_length_limits_follow_the_channel() -> None:
+    long_body = "Plomberie Laurier in Laval. " + "word " * 150
+    assert "the email is 154 words, over 150" in problems(email(long_body), PLACE, "email", "en")
+    call = PitchText(body="Plomberie Laurier in Laval. " + "word " * 60, talking_points=["a"])
+    found = problems(call, PLACE, "call", "en")
+    assert "the opener is 64 words, over 60" in found
+    assert "a call needs 3 talking points" in found
+    assert "the email has no subject" in problems(email("Laval", ""), PLACE, "email", "en")
+
+
+def test_an_unsupported_language_is_checked_with_english_rules() -> None:
+    draft = email("Plomberie Laurier in Laval is the best.")
+    assert any('"best"' in found for found in problems(draft, PLACE, "email", "ja"))
