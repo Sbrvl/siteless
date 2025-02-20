@@ -77,7 +77,11 @@ _TITLES: dict[str, str] = {
 def problems(text: PitchText, facts: PitchFacts, channel: Channel, language: str) -> list[str]:
     """Every reason the draft cannot be used; empty when it can."""
     rules = language if language in WORDINGS else "en"
-    found = [*_shape(text, channel), *_placeholders(text), *_missing_facts(text, facts)]
+    found = [
+        *shape_problems(text, channel),
+        *placeholder_problems(text),
+        *missing_facts(text, facts),
+    ]
     found += unsupported_claims(_all_text(text), facts, rules)
     return list(dict.fromkeys(found))
 
@@ -106,7 +110,7 @@ def _all_text(text: PitchText) -> str:
     return "\n".join([text.subject, text.body, *text.talking_points])
 
 
-def _shape(text: PitchText, channel: Channel) -> list[str]:
+def shape_problems(text: PitchText, channel: Channel) -> list[str]:
     found = []
     if channel == "email":
         if not text.subject.strip():
@@ -127,12 +131,12 @@ def _shape(text: PitchText, channel: Channel) -> list[str]:
     return found
 
 
-def _placeholders(text: PitchText) -> list[str]:
+def placeholder_problems(text: PitchText) -> list[str]:
     match = _PLACEHOLDER.search(_all_text(text))
     return [f'has a placeholder to fill in: "{match[0]}"'] if match else []
 
 
-def _missing_facts(text: PitchText, facts: PitchFacts) -> list[str]:
+def missing_facts(text: PitchText, facts: PitchFacts) -> list[str]:
     said = _all_text(text).casefold()
     return [
         f"does not name the {what} ({value})"

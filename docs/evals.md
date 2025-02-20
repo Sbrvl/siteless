@@ -101,3 +101,58 @@ uploads the new recordings as an artifact.
 - The recordings outside English and French were written by hand without review by native
   speakers; a `--live` run is the better test of the planner's wording there.
 - Live output varies between runs; a single live run near a threshold is noise, not a verdict.
+
+# Pitch evals
+
+A pitch is a draft the user copies into an email or reads on a call (decision D23). One invented
+compliment ("your award-winning service") costs the sale, so the checks that guard against it
+must hold for every pitch, not on average.
+
+## What is measured
+
+The set is [`apps/api/evals/pitch/cases.yaml`](../apps/api/evals/pitch/cases.yaml): 20 invented
+businesses, each drafted twice (email and call), so 40 pitches. They cover all seven template
+languages (en, fr, de, es, pt, it, nl, two or three cases each) and one place searched in
+Japanese, which must fall back to English. They mix no website and social-only presences
+(Facebook, Instagram, and links the templates do not name, such as Linktree or WhatsApp), places
+from Google Maps and from OpenStreetMap, strong, thin (one review), weak (3.2 stars) and missing
+ratings, a trade with no search word (`other`), and country variants of the trade word
+(fontanero in Spain, plomero in Mexico, encanador in Brazil, Installateur in Austria).
+
+| Metric | Definition | Threshold |
+| --- | --- | --- |
+| No invented facts | share of pitches where the checker finds nothing the facts do not back: no number other than the rating, review count or digits in the name or city; no money or "#1"; no award, superlative, history, owner or credential words (a list per language); no title such as Mr, Madame or Herr; no capitalised name that is not in the facts (not applied to German, which capitalises nouns); no platform other than the place's; no "Google Maps" for a place from OpenStreetMap | = 1.0 |
+| Names the business and city | share of pitches containing both | = 1.0 |
+| Within length | email: a subject of at most 12 words and a body of at most 150; call: an opener of at most 60 words and exactly 3 talking points of at most 30 | = 1.0 |
+| No placeholders | no brackets, braces, angle brackets, TODO or lorem ipsum | = 1.0 |
+| Usefulness (live only) | the model's 0 to 1 judgement of whether a freelancer would send the pitch as is | >= 0.8 |
+
+The first four checks are `siteless.pitch.check`, the same code the LLM drafter runs on every
+draft before its checker agent; a draft that fails is sent back once with the reasons, then
+replaced by the template.
+
+## How to run
+
+```sh
+cd apps/api
+uv run python evals/pitch/run_pitch_evals.py          # score the templates (what CI runs)
+uv run python evals/pitch/run_pitch_evals.py --live   # draft with your LLM, check and judge
+```
+
+The offline run needs no key and is part of the `evals` workflow on every pull request. `--live`
+reads `LLM_API_KEY`, `LLM_BASE_URL` and `LLM_MODEL`, drafts every case as `PITCH_DRAFTER=llm`
+would (falling back to the template where the drafts fail the checks, which the table shows in
+its `drafter` column), and asks the same model to judge usefulness. The manual
+(`workflow_dispatch`) run of the `evals` workflow runs it with the repository secret.
+
+## Limitations
+
+- The checker reads words, not meaning. "Your customers love you" passes it; the checker agent
+  is what catches such claims in the LLM path, and the templates never make them. It also errs
+  strict: a weekday or a city's neighbourhood named by the model is flagged and costs a retry.
+- Usefulness is judged by the model that wrote the pitch, which flatters it; treat a live score
+  near the threshold as noise, and read the pitches.
+- The non-English templates were written and then reviewed for idiom by a second pass, not by
+  native speakers in each market. Portuguese names the business after "a sua empresa" to avoid
+  guessing its gender, and French, Italian and Portuguese put "à", "a" or "em" before the city,
+  which is wrong for the few cities that take an article (Le Havre, Porto).
