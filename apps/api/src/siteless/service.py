@@ -40,7 +40,10 @@ async def make_plan(conn: Conn, settings: Settings, niche: str, where: Where) ->
     credits. May raise PlanningError."""
     plan = await plan_search(niche, where, settings=settings)
     estimate = estimate_cost(
-        plan, credits_per_query=MAPS_CREDITS_PER_REQUEST, usd_per_credit=SERPER_USD_PER_CREDIT
+        plan,
+        credits_per_query=MAPS_CREDITS_PER_REQUEST,
+        usd_per_credit=SERPER_USD_PER_CREDIT,
+        source=settings.active_place_source,
     )
     return await save_plan(conn, plan, estimate)
 
@@ -57,8 +60,8 @@ async def start_run(
     if max_usd is not None and usd > max_usd:
         msg = f"The plan is estimated at ${usd:.2f}, over your limit of ${max_usd:.2f}"
         raise OverBudgetError(msg)
-    # Demo runs replay fixtures and spend nothing, so the server cap does not apply to them.
-    if not settings.demo_mode and usd > settings.run_max_usd:
+    # Demo and OpenStreetMap runs spend nothing, so the server cap does not apply to them.
+    if settings.paid_search and usd > settings.run_max_usd:
         msg = f"The plan is estimated at ${usd:.2f}, over RUN_MAX_USD=${settings.run_max_usd:.2f}"
         raise OverBudgetError(msg)
     run_id = await queue.enqueue_run(

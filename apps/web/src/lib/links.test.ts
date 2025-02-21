@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { googleMapsUrl, linkName, shortUrl } from "./links";
+import { googleMapsUrl, linkName, placeMapLink, shortUrl } from "./links";
 
 describe("linkName", () => {
   it.each([
@@ -25,4 +25,19 @@ describe("googleMapsUrl", () => {
   it("opens the place by its ID", () =>
     expect(googleMapsUrl("ChIJ123")).toBe("https://www.google.com/maps/place/?q=place_id:ChIJ123"));
   it("is null without a place ID", () => expect(googleMapsUrl(null)).toBeNull());
+});
+
+describe("placeMapLink", () => {
+  it("prefers Google Maps when Google listed the place", () =>
+    expect(
+      placeMapLink({ place_id: "ChIJ1", maps_url: null, osm_url: "https://www.openstreetmap.org/node/1" }),
+    ).toEqual({ href: "https://www.google.com/maps/place/?q=place_id:ChIJ1", label: "Google Maps" }));
+  it("opens OpenStreetMap for a place found only there", () =>
+    expect(
+      placeMapLink({ place_id: null, maps_url: null, osm_url: "https://www.openstreetmap.org/node/1" }),
+    ).toEqual({
+      href: "https://www.openstreetmap.org/node/1",
+      label: "OpenStreetMap",
+    }));
+  it("is null without either", () => expect(placeMapLink({ place_id: null })).toBeNull());
 });

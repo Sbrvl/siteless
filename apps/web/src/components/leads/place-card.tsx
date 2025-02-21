@@ -18,7 +18,7 @@ import {
 import { api, unwrap, type Lead, type PlaceStatus } from "@/lib/api/client";
 import { keys } from "@/lib/api/queries";
 import { formatWhen } from "@/lib/format";
-import { googleMapsUrl, linkName, shortUrl } from "@/lib/links";
+import { linkName, placeMapLink, shortUrl } from "@/lib/links";
 import { showToast } from "@/lib/toast";
 import { PresenceBadge, TRIAGE } from "./presence-badge";
 
@@ -151,7 +151,7 @@ export function PlaceCard({ lead, runId, position, onPrevious, onNext, onClose, 
   const tel = lead.phone_e164 ?? lead.phone;
   const phone = lead.phone_display ?? lead.phone;
   const site = lead.website ? linkName(lead.website) : null;
-  const maps = googleMapsUrl(lead.place_id);
+  const maps = placeMapLink(lead);
   const meta = [lead.category, lead.city].filter(Boolean);
 
   return (
@@ -238,8 +238,8 @@ export function PlaceCard({ lead, runId, position, onPrevious, onNext, onClose, 
               </Action>
             )}
             {maps && (
-              <Action href={maps} icon={<MapIcon />}>
-                Google Maps
+              <Action href={maps.href} icon={<MapIcon />}>
+                {maps.label}
               </Action>
             )}
           </div>

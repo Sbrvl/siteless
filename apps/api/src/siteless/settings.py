@@ -1,7 +1,7 @@
 """Runtime configuration, validated once at startup."""
 
 from functools import cache
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import (
     AnyHttpUrl,
@@ -11,11 +11,20 @@ from pydantic import (
     field_validator,
     model_validator,
 )
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+from siteless.models import SourceName
 
 LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 SECRET_FIELDS = ("serper_api_key", "llm_api_key", "api_token")
 MIN_TOKEN_LENGTH = 32
+# apps that only read OSM data (see docs/place-sources.md).
+# Public instances whose policies allow use from any project, tried in order; overpass-api.de's
+# policy does not allow apps (see docs/place-sources.md).
+DEFAULT_OVERPASS_URLS = (
+    AnyHttpUrl("https://overpass.private.coffee/api/interpreter"),
+    AnyHttpUrl("https://maps.vk.com/osm/tools/overpass/api/interpreter"),
+)
 
 
 class Settings(BaseSettings):
@@ -46,6 +55,11 @@ class Settings(BaseSettings):
     run_max_usd: PositiveFloat = 1.00
     serper_rps: PositiveFloat = 5.0
 
+    # Where places come from (decision D24): auto is Serper with a key, OpenStreetMap without.
+    place_source: Literal["auto", "osm", "serper"] = "auto"
+    # Comma-separated in the environment; later ones take over when one fails.
+    overpass_url: Annotated[tuple[AnyHttpUrl, ...], NoDecode] = DEFAULT_OVERPASS_URLS
+
     # Who writes pitches (decision D24): templates are free; auto uses the LLM when a key is set.
     pitch_drafter: Literal["template", "llm", "auto"] = "auto"
 
@@ -53,8 +67,27 @@ class Settings(BaseSettings):
 
     @property
     def demo_mode(self) -> bool:
-        """Without a Serper key, runs replay recorded fixtures and spend nothing."""
-        return self.serper_api_key is None
+        """With nothing configured, plans and runs replay recorded fixtures and spend nothing.
+
+        Any key, or an explicit PLACE_SOURCE, makes runs live (decision D24).
+        """
+        return (
+            self.place_source == "auto" and self.serper_api_key is None and self.llm_api_key is None
+        )
+
+    @property
+    def active_place_source(self) -> SourceName:
+        """Where runs get places; demo mode replays recorded Serper responses."""
+        if self.place_source == "osm":
+            return "osm"
+        if self.place_source == "serper" or self.serper_api_key is not None or self.demo_mode:
+            return "serper"
+        return "osm"
+
+    @property
+    def paid_search(self) -> bool:
+        """Whether searches spend Serper credits, so the spend caps apply."""
+        return self.active_place_source == "serper" and not self.demo_mode
 
     @property
     def pitch_uses_llm(self) -> bool:
@@ -67,6 +100,13 @@ class Settings(BaseSettings):
     def _blank_secret_is_absent(cls, value: object) -> object:
         if isinstance(value, str) and not value.strip():
             return None
+        return value
+
+    @field_validator("overpass_url", mode="before")
+    @classmethod
+    def _split_urls(cls, value: object) -> object:
+        if isinstance(value, str):
+            return tuple(url.strip() for url in value.split(",") if url.strip())
         return value
 
     @field_validator("api_host")
@@ -86,6 +126,16 @@ class Settings(BaseSettings):
     def _llm_drafter_needs_key(self) -> Self:
         if self.pitch_drafter == "llm" and self.llm_api_key is None:
             msg = "PITCH_DRAFTER=llm needs LLM_API_KEY; set it, or use PITCH_DRAFTER=template"
+            raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
+    def _serper_source_needs_key(self) -> Self:
+        if self.place_source == "serper" and self.serper_api_key is None:
+            msg = (
+                "PLACE_SOURCE=serper needs SERPER_API_KEY; set it, or use PLACE_SOURCE=osm "
+                "(free, OpenStreetMap) or auto"
+            )
             raise ValueError(msg)
         return self
 

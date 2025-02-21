@@ -1,161 +1,224 @@
-# Design: a map and a lead database
+# Design system
 
-siteless works like a map you search and a lead database you work through. They are two views of the same run. This page describes the shipped web app (`apps/web`); screenshots of every screen and state are in [`screenshots/states/`](screenshots/states/), named `<screen>-<1440|390>-<light|dark>.png`.
+siteless is a maps product for finding leads: a full-bleed calm map, a floating search, a
+results panel on the left and a place card worth acting on. This page is the system those
+screens are built from. The screens themselves are specified in
+[specs/maps-platform.md](specs/maps-platform.md); the decisions behind the look are D19 (two
+colours) and D21 (pins as GL layers) in [decisions.md](decisions.md).
 
-## Direction
+Every component and state is on one page, **`/design`** in the running web app (linked from no
+navigation; `robots: noindex`). Its screenshots at 1440 px are in
+[`screenshots/design-system/`](screenshots/design-system/), regenerated with
+`node scripts/design-screens.mjs` against `pnpm start` (no API needed).
 
-**Map view** follows the Google Maps pattern:
+| Light | Dark |
+| --- | --- |
+| ![The composed results panel and place card, light](screenshots/design-system/composition-light.png) | ![The same, dark](screenshots/design-system/composition-dark.png) |
 
-- The map is full-bleed.
-- The search box reads "Trade in Place" and has an ink Plan button. With no runs it floats top-left over the world map; otherwise it sits at the top of the pane.
-- A pane attached to the left edge holds the recent runs, the plan, a run's results or a place card.
-- Pins and result rows stay in sync: hovering one rings the other.
+Full pages: [light](screenshots/design-system/design-1440-light.png) ·
+[dark](screenshots/design-system/design-1440-dark.png).
 
-**Table view** follows the Apollo pattern:
+## The rule: two colours, two meanings
 
-- The table lists the same run's leads, densely.
-- A rail of collapsible facets with counts sits on the left. Applied filters show as removable chips.
-- Rows have checkboxes, and a floating bulk bar acts on the selection.
-- The header holds a run switcher; the tools hold sort and a column chooser.
+Colour has two jobs and only two.
 
-Only their patterns are taken, not their look: no Google blue, Material elevation, Apollo yellow, round buttons or pill chips. The visual system is siteless's own:
+| Role | Light | Dark | Used for |
+| --- | --- | --- | --- |
+| **Lead** `--lead` | `#cf3b32` | `#ee8b84` | No-website pins (filled), social-only pins (outlined), the words "No website" and "No website listed", the no-website count, the lead-density layer |
+| **Action** `--action` | `#2a63d4` | `#93b4f5` | Buttons, links, the active filter pill and trade chip, the selected view and tab, the focus ring, the place card's row icons |
 
-- IBM Plex Sans and Plex Mono, self-hosted by `next/font` (no runtime font requests).
-- Cool greys, with near-black ink for primary actions.
-- One chart-magenta accent, used only where it means something.
-- Hairlines, 2–6 px radii, rectangular segmented controls.
-- Plain copy that leads with cost.
+Everything else is a neutral grey on white (or on `#202124` in dark). Stars (`#e8a317`) are the
+single exception, because a grey star does not read as a rating.
 
-**Why magenta.** Nautical and aeronautical charts print what is added on top of the base map in magenta. siteless does the same thing: it marks gaps on an existing map. No basemap uses magenta, so a pin never reads as a map feature.
+**Do**
 
-## Board citations
+- Mark a place as a lead with red, and nothing else with red.
+- Mark what can be clicked with blue: a secondary button is a hairline with blue text, a pressed
+  pill is the soft blue fill.
+- Tell categories apart by glyph and stages by word and glyph. A stage is a grey `StatusTag`;
+  the current stage in the stepper is filled in ink.
+- Say what went wrong in grey, with the exact fix and a Retry.
 
-| Decision | Source |
-|---|---|
-| Full-bleed map, search over the map, results pane on the left, place card in the pane, pins synced with the list, quick toggles over the map | **Google Maps** (interaction model) |
-| Facet rail with counts, applied-filter chips, dense table, checkboxes, bulk action bar, column chooser, run switcher | **Apollo.io** (lead database) |
-| Density, j/k and 1–4 keys, aligned numeric columns, hairline rows | **Linear**, **Notion** tables |
-| Two fields, "Trade in Place" | **Airbnb**: the search clarity, not the pill shape |
-| Cool neutrals, one accent, nothing decorative | **Muji** |
-| One family with its mono, a 5-step scale | **Pentagram** |
-| 150–250 ms ease-out, motion only on state change, reduced motion respected | **Apple** HIG |
-| Empty state: one sentence and three numbered steps | **Duolingo** (say what happens next) |
-| Pane content swaps; hovering a row highlights its pin and the reverse | **Framer** |
+**Don't**
+
+- Don't make a red button. Nothing in siteless is removed without an Undo, so a destructive
+  action is a secondary or quiet button with a clear label.
+- Don't colour a category tile, a stage column, a chart series or a status dot.
+- Don't use red for errors or warnings, or blue for decoration (a heading, an illustration).
+- Don't add a third hue for "success": a won lead is a word and a badge glyph.
+
+The logo mark is the one place red appears outside a lead, and it is drawn as a pin, so it means
+the same thing.
 
 ## Tokens
 
-All tokens live in `apps/web/src/app/globals.css`: light on `:root`, dark on `.dark` (next-themes, system by default). Contrast ratios are WCAG 2.x on `--bg` / `--bg-subtle` / `--bg-active`.
+All tokens are CSS custom properties in
+[`apps/web/src/styles/tokens.css`](../apps/web/src/styles/tokens.css), imported by
+`globals.css`. Light is on `:root` and `.light`, dark on `.dark`; next-themes sets the class on
+`<html>`, and any element with either class re-themes its subtree. Tailwind reads them through
+`@theme inline`, and its default colour, text, radius and shadow scales are reset so only the
+system's steps exist (`bg-surface-2`, `text-fg-3`, `rounded-lg`, `shadow-2`, …). The pre-D19
+token names (`--bg`, `--line`, `--ink-fg`, …) are aliased onto the new palette until the screens
+that read them are replaced.
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--bg` | `#ffffff` | `#111214` | panes, tables |
-| `--bg-subtle` | `#f6f7f8` | `#16181b` | facet rail, picked rows |
-| `--bg-hover` | `#eff1f3` | `#1d2024` | hover; the row whose pin is hovered |
-| `--bg-active` | `#e6e9ec` | `#25282d` | selected row, pressed segment |
-| `--line` / `--line-strong` | `#e3e6e9` / `#cdd2d7` | `#26292e` / `#33373d` | hairlines, borders of floating controls |
-| `--line-control` | `#868c95` (3.4:1) | `#6d737c` (3.9:1) | inputs, checkboxes (WCAG 1.4.11) |
-| `--text` | `#121417` | `#e8eaed` | body; the words "No website" |
-| `--text-2` | `#50565e` | `#a4aab2` | secondary; the words "Social only" |
-| `--text-3` | `#61676f` (5.7:1) | `#8d939b` (6.1:1) | meta, column heads |
-| `--ink` / `--ink-fg` | `#121417` / `#fff` | `#e8eaed` / `#111214` | primary button, bulk bar, toast, pressed map toggle, facet badge |
-| `--accent` | `#b8155f` (6.3:1) | `#e0699f` (6.0:1) | pins, progress, live dot, arrival bar, focus ring |
-| `--social` | `#8a5800` | `#d1a253` | the @ icon, "Stopped at limit" |
-| `--won` / `--danger` | `#146c40` / `#b3261e` | `#55c287` / `#ff7a6e` | Won, key set / failed, missing key |
-| map land / water | `#eceff1` / `#d6dfe6` | `#191b1e` / `#0d1115` | match OpenFreeMap positron / dark; the world map paints the ocean in the water tone |
+### Colour
 
-**Accent budget.** The accent appears only on the no-website icon, lead pins, the run progress line and top-bar meter, the live dot and live-run square, the 2 px "found in the last 5 s" bar on result rows, and the focus ring. It never appears on buttons, toggles, chips, links or scores.
+Contrast is WCAG 2.x against `--surface`, with `--surface-2` in brackets where text sits on it.
 
-**Presence never relies on colour alone:**
-
-| Presence | Icon | Word | Pin |
-|---|---|---|---|
-| `none` | slashed circle, in the accent | "No website", 500, `--text` | filled accent dot, r 5.5 |
-| `social_only` | @, in ochre | "Social only", 400, `--text-2` | accent ring, r 4.6 |
-| `has_site` | globe | "Has website", `--text-3` | grey dot, r 3, hidden unless filtered in |
+| Token | Light | Dark | Use | Contrast (light / dark) |
+| --- | --- | --- | --- | --- |
+| `--surface` | `#ffffff` | `#202124` | panels, cards, menus | |
+| `--surface-2` | `#f8f9fa` | `#28292c` | row hover, sunken areas | |
+| `--surface-3` | `#f1f3f4` | `#303134` | glyph tiles, skeletons, tags, menu highlight | |
+| `--surface-4` | `#e8eaed` | `#3c4043` | score ring track, disabled fill | |
+| `--border` | `#e8eaed` | `#3c4043` | hairlines between rows and sections | |
+| `--border-control` | `#dadce0` | `#5f6368` | outlines of pills, buttons, the stepper | |
+| `--border-strong` | `#80868b` | `#9aa0a6` | text inputs (WCAG 1.4.11) | 3.7 / 6.1 |
+| `--fg` | `#202124` | `#e8eaed` | names, body | 16.1 / 13.4 |
+| `--fg-2` | `#5f6368` | `#bdc1c6` | secondary text, "Social page only" | 6.1 / 8.9 |
+| `--fg-3` | `#6a6f74` | `#9aa0a6` | meta lines, captions | 5.1 (4.8) / 6.1 (5.5) |
+| `--lead` | `#cf3b32` | `#ee8b84` | see the rule above | 4.9 (4.6) / 6.6 (6.0) |
+| `--action` | `#2a63d4` | `#93b4f5` | see the rule above | 5.5 / 7.7 |
+| `--on-action` | `#ffffff` | `#202124` | text on a filled action | 5.5 / 7.7 |
+| `--action-soft` | `#e8f0fe` | `#2b3a55` | pressed pill, chip, segment; secondary hover | |
+| `--action-strong` | `#1f4fae` | `#aecbfa` | text on `--action-soft` | 6.6 / 6.9 |
+| `--ink` / `--on-ink` | `#202124` / `#e8eaed` | `#e8eaed` / `#202124` | toast, tooltip, current stage, progress card | 13.4 |
+| `--action-on-ink` | `#93b4f5` | `#2a63d4` | Undo on the toast | 7.7 / 4.5 |
+| `--star` | `#e8a317` | `#e8a317` | rating stars (decorative: the number is the text) | |
+| `--focus` | `--action` | `--action` | the focus outline | |
+| `--scrim` | `rgb(32 33 36 / .32)` | `rgb(0 0 0 / .56)` | behind drawers and dialogs | |
 
 ### Type
 
-Plex Sans 400/500/600 and Plex Mono 400/500, latin and latin-ext. Tabular figures are on globally. No display serif, no italics. Mono is for values only: numbers, ratings, phone numbers, country codes, env names and the plain lowercase "siteless" wordmark.
+Inter, variable, self-hosted by `next/font/google`: the file is downloaded at build time and
+served from the app's own origin, so there is no runtime request to a font host. Tabular figures
+are on everywhere, so ratings, counts and scores line up. There is no webfont mono; token names
+and code use the system monospace stack.
 
-| Size / line height | Use |
-|---|---|
-| 11/16 | kbd, map labels |
-| 12/16 | meta, chips, facets |
-| 13/20 | base, table cells, search input |
-| 15/22 | pane and run titles |
-| 20/28 | place name, page title |
+| Size / line | Class | Use |
+| --- | --- | --- |
+| 22 / 28 | `text-2xl` semibold | place name on the card |
+| 20 / 28 | `text-xl` semibold | run title, drawer title |
+| 16 / 24 | `text-lg` semibold | section headings, a result row's name |
+| 14 / 20 | `text-base` | body, rows, menu items |
+| 13 / 18 | `text-sm` | meta lines, pills, buttons |
+| 12 / 16 | `text-xs` | captions, tags, tooltips, key caps |
 
-### Spacing, radii, shadows, sizes
+### Space, size, radius, elevation, stacking
 
-- A 4 px grid. Pane gutter 16. Map overlays are inset 12.
-- Radii: 2 px tags, chips, checkboxes; 4 px buttons, inputs, map toggles; 6 px search box, menus, toasts, bulk bar, the top corners of the mobile sheet.
-- Hairlines everywhere, except controls floating over the map (search box, toggles, legend, zoom, bulk bar, toast), which get `--float-shadow`. Menus get `--menu-shadow`.
-- Top bar 44, search box 44, pane 408 wide, facet rail 248, controls 28 (36 on mobile), table rows 32 (44 on mobile), result rows 64, map toggles 30, zoom buttons 32.
+- **Space** is Tailwind's 4 px step (`p-4` = 16 px). Panels use 20–24 px side padding, rows 14 px
+  vertical.
+- **Sizes**: `--panel-width` 408 px, `--search-height` 48 px, `--control-height` 36 px,
+  `--pill-height` 32 px.
+- **Radius**: 8 px (`rounded-md`) on inputs, the stepper and menu items; 12 px (`rounded-lg`) on
+  cards, menus and popovers; full on buttons, pills, chips and the search card, as in a maps app.
+- **Elevation**: the soft two-layer maps shadow at three heights. `shadow-1` for tooltips and
+  hover cards; `shadow-2` for anything floating on the map (search, chips, view switch, map
+  controls); `shadow-3` for menus, popovers, the sheet and dialogs; `shadow-panel` for the left
+  panel's edge. Inside a panel, separation is a hairline, never a shadow.
+- **Stacking** (`--z-*`): map chrome 10, panel 20, sheet 30, overlay 40, modal 50, popover 60,
+  toast 70, tooltip 80.
 
 ### Motion
 
-Ease `cubic-bezier(.2,0,0,1)`. 150 ms for hover, press and chevrons; 200 ms for the pane content swap, the bulk bar rising in and the sheet snap; 250 ms for row arrival, progress width and short pans. The arrival bar fades over 5 s. Under `prefers-reduced-motion` everything becomes a fade and map moves are instant.
+| Token | Value | Use |
+| --- | --- | --- |
+| `--duration-fast` | 150 ms | hover, press, colour |
+| `--duration-base` | 180 ms | menus and popovers entering (`animate-enter`: fade and 97 % scale) |
+| `--duration-slow` | 220 ms | panels, drawers, the sheet settling, toasts rising |
+| `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | everything entering or moving |
+| `--ease-exit` | `cubic-bezier(0.4, 0, 1, 1)` | leaving |
 
-## Screens
+Motion only marks a change of state. Under `prefers-reduced-motion: reduce` the durations are
+zero and every animation and transition is cut to a frame, so nothing slides, scales or pulses.
 
-| Screen | What it shows |
-|---|---|
-| Home, first visit | The world map (Equal Earth, Natural Earth 110 m, pre-projected by `scripts/world-land.mjs`). The same pane as with runs, with one sentence and three numbered steps in place of the run list, so the search box never moves (or loses what was typed) when the runs arrive. |
-| Home with runs | **Pane:** search box; a callout when the API is down or the planner key is missing in live mode; "Recent runs" with "All n runs"; one row per run with "trade in Place CC", status, "n leads · n new" and the date. **Map:** an ink square labelled "City n" at each run's `center`; a running run's square is in the accent. |
-| Plan | **Pane:** filled search box; the header confirms region and languages and says "nothing spent yet"; terms grouped by language; dropped terms struck through with the reviewer's reason; cities with region; the cost ledger against the server limits. Footer: "Plan again" and "Start run · n credits" ("free" in demo mode). **Map:** fitted to the plan, each city drawn as a dashed search area labelled with its query count. While planning: spinner, elapsed seconds, one honest line, skeleton sections, Start disabled, Cancel. |
-| Run, map view | **Pane header:** run switcher, country, status, sample-data tag in demo mode; Queries x/N, Credits, Leads, No site; the 2 px progress line; "Last query: '…' · n places · n s ago" from `query_done`. **Tools:** Map/Table, Filters (count), Export; chips with "n of N · by score"; the results list. **Over the map:** toggles No website, Social only, New in this run, each with a count; legend; zoom. |
-| Run, table view | **Header:** switcher, status, when, queries, credits and cost, "Run again", Export. **Facet rail:** Presence, Score, Status, City, New in this run, Rating, Reviews, Category. **Main:** chips with "Clear"; the view toggle, "n of N leads", sort, Columns; the table; the bulk bar. Opening a lead shows the place card in a drawer on the right. |
-| Place card | Back bar ("n results", "3 of n", previous/next, close); name, rating ★ (count) · category · city, presence with its source, score n/100; Call, Copy phone, the social or site link named from its host, Google Maps (each hidden when its data is missing); status as a segmented control and the autosaved note; address, phone, link, category; "Why n" as the scorer's sentences; "Found in this run · first seen · last seen". |
-| Runs | Status segments (All, Running, Done, Problems), country, text filter; columns trade, place, status, leads, new, queries, credits, cost, started, took; a totals row; failures explained inline with "Run again". |
-| Settings | Keys (set or missing, from `/health`) with "Check again"; mode; limits from `/health.limits`; theme; the view runs open in; the default export format. |
-| States | Skeleton rows at the real row height; empty states that say what to do next; error callouts with the exact fix and a retry. |
+## Components
 
-## Mobile (below 760 px)
+All in [`apps/web/src/components/ui/`](../apps/web/src/components/ui/), each tested for its
+roles, names and keys. Icons are [Lucide](https://lucide.dev) (ISC), imported one by one so only
+the icons used ship. Menus, popovers, tooltips, tabs and dialogs are Radix primitives, styled
+here.
 
-- The map fills the screen under the top bar and the search floats at the top. Map toggles scroll sideways; the legend and zoom are hidden (pinch zooms).
-- The pane becomes a bottom sheet with a handle. It opens at 56 % for results and 78 % for a place card or the plan, and snaps to 56 / 78 / 100 % when dragged; a tap on the handle steps through them.
-- When a lead is selected, the map pans so its pin sits above the sheet.
-- **Table:** the rail becomes a "Filters (n)" button that opens a full-screen sheet ending in "Show n leads". Columns are trimmed to checkbox, Score, Name and Presence. The bulk bar is fixed near the bottom edge and wraps; the table has bottom padding so it never hides the last row.
-- History and settings scroll as normal pages.
+| Component | What it is | Accessibility and keys |
+| --- | --- | --- |
+| `Button` | `primary` (filled blue, one per view), `secondary` (hairline, blue text), `quiet` (grey text); `sm` 32 px, `md` 36 px; optional icon; `loading` | Native button, `type="button"` by default; `loading` disables it and sets `aria-busy` while keeping its colours |
+| `IconButton` | Round icon-only button: `quiet`, `floating` (white map control), `action` | `label` is required: it is the accessible name and the tooltip; an optional `shortcut` shows in the tooltip; `aria-pressed` for toggles |
+| `CircleAction` | The place card's labelled circles: Call (filled), Save, Directions, Copy, Maps | A link when given `href` (`external` opens a new tab with `noopener`), a button otherwise; the visible label is the name |
+| `Pill` | Filter pill: pressed turns soft blue and its icon becomes a check; `menu` adds a chevron | `aria-pressed` when it is a toggle, a plain button when it opens a menu |
+| `Chip` | Trade chip floating on the map | Toggle button with `aria-pressed` |
+| `Segmented` | The view switch, Map · Pipeline · Lists | `radiogroup` with one tab stop; arrows move and select; Home and End |
+| `Tabs` | Overview · Pitch · Activity, underlined in blue | Radix tabs: arrows, panels named by their tab |
+| `Stepper` | Pipeline stage, the current one in ink | `radiogroup` like `Segmented`; the app adds keys 1–5 |
+| `Card`, `Panel`, `PanelSection` | 12 px surfaces; the 408 px left panel; a titled band over a hairline | `Panel` is a named `aside` landmark; sections have `h3` headings |
+| `Sheet` | Phone bottom sheet with peek, half and full snaps | A named region. Drag the handle (a fling moves one step), tap it to cycle, or focus it and press ↑ / ↓; the handle's name says the current height |
+| `Drawer` | Modal side drawer (runs history) | Radix dialog: title and description, focus trap, Esc; focus lands on the drawer and returns to the opener |
+| `Menu` | Dropdown with items, radio items, labels, separators and shortcuts | Radix: typeahead, arrows, Esc, focus returns |
+| `Popover` | Non-modal floating panel (layers, the date picker) | Radix: Esc and an outside click close it, focus returns |
+| `Tooltip` | Short ink label | Opens on hover and on keyboard focus; never the only copy of information |
+| `Toast` | Ink snackbar with an action (Undo) and Dismiss | Rendered by the app's `Toaster` in a polite live region; ⌘Z runs the action |
+| `Skeleton`, `SkeletonList` | Pulsing placeholders at the result row's shape | One labelled `status`; the blocks are hidden from screen readers |
+| `EmptyState` | Neutral glyph, title, one line, the way forward | A heading and the actions |
+| `ErrorState` | What failed, the exact fix, Retry | `role="alert"`; Retry shows progress while retrying |
+| `Kbd` | Key cap in the surrounding text colour | `<kbd>` |
+| `Stars` | "4.6 ★★★★½ (128)", to the nearest half star | One `img` named "Rated 4.6 out of 5, 128 reviews" |
+| `ScoreRing` | The lead score as an ink ring | `img` named "Lead score 82 out of 100" |
+| `PresenceLabel` | No website (red) · Social page only · Has a website | Word and glyph; colour is never the only signal |
+| `StatusTag` | Grey stage tag with a glyph; exports `STAGES` and `Stage` | Text |
+| `DatePicker` | Follow-up date: quick picks (tomorrow, in 3 days, next Monday, in 2 weeks), a Monday-first calendar, Clear | The trigger is named "Follow-up: Tue, Dec 22". The calendar is an ARIA grid with one tab stop: arrows by day and week, Home and End to the week's ends, Page Up and Down by month (with Shift by year), Enter picks; past days are `aria-disabled` |
 
-## Behaviour
+Dates are `YYYY-MM-DD` strings calculated in UTC, because a follow-up is a calendar day, not an
+instant ([`calendar.ts`](../apps/web/src/components/ui/calendar.ts)); "today" is the user's local
+date.
 
-- **One filter state** drives the map toggles, facets and chips (`lib/leads.ts`). Facet counts are computed with every other facet applied, so a count says what ticking that option would show. Leads with a website are hidden unless ticked in. Filters chosen in the search URL carry over to the run.
-- **Status changes** are optimistic: an in-flight leads refetch is cancelled so it cannot paint the old status back, a failed save rolls back, and the toast offers Undo (also ⌘Z), which restores each lead's own previous status. Bulk changes are one `PATCH /places` per status.
-- **Live runs** stream over SSE with reconnection and backoff; a terminal status from `GET /runs/{id}` wins over a stale stream. Leads that arrive get the arrival bar on their row and a halo on their pin for 5 s.
-- **Export** downloads CSV, JSON or HubSpot CSV from the API, the default format first; "Export selected" passes `ids=` and is only offered when something is selected.
-- **Focus** moves into the place card on open and back to the lead's row on close. Enter is left to the focused control on buttons, links and fields.
+## The map (`components/map`, D19, D21)
+
+One `LeadMap` draws every tile map. The OpenFreeMap style (liberty for light, dark for dark) is
+restyled at load by `calmStyle(style, theme)`: white roads with grey casings, pale yellow
+motorways, soft green parks, soft blue water, faint buildings and landuse, POI icons hidden. Places
+are one clustered GeoJSON source under GL symbol layers; pins, dots, cluster bubbles and stage
+badges are drawn once to canvas from Lucide paths at the screen's pixel ratio. A no-website place is
+a filled red pin with a white category glyph, a social-only place a white pin with a red outline,
+and a place with a website a small grey dot shown with "Show all places" or from zoom 13. Hover and
+selection are feature-state; names label pins from zoom 12 with a halo of the map's ground. The
+layers button (bottom left) picks Default, Bright or Dark and toggles Lead density and Show all
+places, saved in this browser. Compass, locate, zoom and scale sit bottom right under the legend; on
+a phone, compass, locate and layers move to the top right and zoom is a pinch. The canvas cannot
+read CSS variables, so `components/map/palette.ts` repeats the lead and action values; change both
+together.
 
 ## Keyboard
 
+The app-wide map, from the spec. Shortcuts never fire while typing or inside a menu or dialog.
+Settings can turn single-key shortcuts off (WCAG 2.1.4) while ⌘K and Esc stay on, and every
+shortcut also has a visible control.
+
 | Key | Action |
-|---|---|
-| `/` | focus Trade |
-| `↵` | plan; on the plan, start the run unless a control has focus |
-| `⌘↵` | start the run |
+| --- | --- |
+| `/` | focus the search |
 | `⌘K` | command palette |
-| `?` | shortcuts sheet |
-| `⌘⇧L` | light or dark |
-| `v` | switch Map / Table |
-| `f` | open and focus the filters |
-| `j` / `k` | next / previous lead (the map follows) |
-| `↵` / `Esc` | open / close the place card |
-| `x` | select the lead (table) |
-| `⇧`-click | select a range |
-| `1`–`4` | New, Contacted, Skipped, Won, for the lead or the whole selection |
-| `n` | focus the note |
-| `e` | export in the default format |
-| `⌘Z` | undo the last status change |
+| `j` / `k` | next / previous place (the map follows) |
+| `Enter` / `Esc` | open / close the place card |
+| `1`–`5` | set the stage of the open or focused place: New, Contacted, Meeting, Won, Lost |
+| `s` | save to a list |
+| `f` | set a follow-up |
+| `x` | select the place |
+| `e` | export |
+| `g m` / `g p` / `g l` | go to Map / Pipeline / Lists |
+| `?` | shortcuts help |
+| `⌘Z` | undo the last change while its toast is up |
 
-On screen, the top bar shows ⌘K, the map pane's footer "j k move" and the table's footer "x select · 1–4 status" (desktop only); everything else is in the `?` sheet.
+Inside components the WAI-ARIA patterns apply: arrows in radio groups, tabs, menus and the
+calendar; Esc closes the innermost overlay; Tab moves between groups, not within them.
 
-## What the UI deliberately leaves out
+## Accessibility
 
-| Feature | Why |
-|---|---|
-| Plan edits (term and city checkboxes, "Add term", "Keep anyway") | `POST /runs` takes only a `plan_id`; there is no `PATCH /plans`. The plan is read-only with "Plan again". |
-| Credit balance, monthly cap, delete all data | No endpoint. |
-| Saved lists and a cross-run lead database | No tables or routes; the switcher lists runs and the place card says "Found in this run". |
-| Opening hours, phone type, per-reason points | Not stored or not returned. |
-| "Search this area" | The planner takes a place name, not a bounding box. |
-| Plan progress steps | `POST /plans` is a single request, so loading shows elapsed time and one honest line. |
+- Every control has a role and a name; an icon-only button cannot be built without a label.
+- One focus ring everywhere: a 2 px action-blue outline, offset 2 px (`focusRing` in
+  `class-names.ts`).
+- Focus returns to what opened a dialog, drawer, menu or popover, including dialogs opened from a
+  shortcut (`useReturnFocus`).
+- Text meets AA in both themes (table above); input outlines meet 3:1.
+- Colour is never the only signal: presence has a word and a glyph, stages have words, the
+  selected segment is also `aria-checked`, a pressed pill also shows a check.
+- Under reduced motion nothing animates.
+- The sheet works without dragging: tap or arrow keys on its handle.

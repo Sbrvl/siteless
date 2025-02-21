@@ -36,8 +36,14 @@ describe("TopBar", () => {
       niche: "plumbers",
       region: "Lisbon",
       status: "searching" as const,
-      estimate: { queries: 72, credits: 216, usd: 0.22 },
-      cost: { queries: 38, credits: 114, usd: 0.11 },
+      estimate: {
+        queries: 72,
+        credits: 216,
+        usd: 0.22,
+        source: "serper" as const,
+        label: "216 credits · $0.22",
+      },
+      cost: { queries: 38, credits: 114, usd: 0.11, source: "serper" as const, label: "114 credits · $0.11" },
     };
     const { unmount } = renderBar([live]);
     expect(screen.getByRole("link", { name: "Live run: plumbers in Lisbon" })).toHaveTextContent("38/72");
