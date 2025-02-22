@@ -23,11 +23,9 @@ class PlaceFacts(PitchFacts):
     )
 
 
-# shortcut: every stored place came from Serper until places.source exists (the OpenStreetMap
-# source adds it); select it here then.
 _FACTS = """
     SELECT p.name, p.category, p.city, p.country, p.rating, p.review_count, p.presence,
-           p.signals, 'serper' AS source,
+           p.signals, p.source,
            (SELECT r.plan -> 'sub_niches' -> 0 ->> 'language'
             FROM run_places rp JOIN runs r ON r.id = rp.run_id
             WHERE rp.place_id = p.id

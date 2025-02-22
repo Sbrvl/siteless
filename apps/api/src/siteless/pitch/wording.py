@@ -13,7 +13,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Literal
 
-from siteless.pitch.facts import PitchSource
+from siteless.models import SourceName
 
 # How strong the reviews are: plain is not mentioned at all.
 Tier = Literal["rated", "popular"]
@@ -28,7 +28,7 @@ class Wording:
     thousands: str
     subject: str
     greeting: str
-    found: Mapping[PitchSource, str]
+    found: Mapping[SourceName, str]
     praise: Mapping[Tier, str]
     gap: Mapping[Gap, str]
     why_search: str
@@ -37,7 +37,7 @@ class Wording:
     offer: str
     ask: str
     closing: str
-    call_open: Mapping[PitchSource, str]
+    call_open: Mapping[SourceName, str]
     call_gap: Mapping[Gap, str]
     call_offer: str
     call_ask: str

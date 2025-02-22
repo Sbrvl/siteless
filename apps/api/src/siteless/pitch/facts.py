@@ -5,13 +5,11 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from siteless.models import Country, Frozen, Language, Presence
+from siteless.models import Country, Frozen, Language, Presence, SourceName
 from siteless.planner import TokenUsage
 
 Channel = Literal["email", "call"]
 Drafter = Literal["template", "llm"]
-# Where the place was found; mirrors the places.source values of the OpenStreetMap source (D24).
-PitchSource = Literal["serper", "osm"]
 SUPPORTED_LANGUAGES: tuple[str, ...] = ("en", "fr", "de", "es", "pt", "it", "nl")
 
 # Platforms a pitch may name, by the host the presence signal quotes (see presence.py).
@@ -41,7 +39,7 @@ class PitchFacts(Frozen):
     review_count: int = Field(default=0, ge=0)
     presence: Presence
     signals: tuple[str, ...] = Field(default=(), description="Why the presence label was given")
-    source: PitchSource = "serper"
+    source: SourceName = Field(default="serper", description="Where it was found (D24)")
 
     @property
     def platform(self) -> str | None:

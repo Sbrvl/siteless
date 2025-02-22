@@ -43,6 +43,10 @@ async def test_the_facts_come_from_the_place_and_its_latest_run(conn: Conn, plac
     assert (facts.name, facts.city, facts.category) == ("Plomberie Laurier", "Laval", "plumber")
     assert (facts.rating, facts.review_count, facts.presence) == (4.5, 12, Presence.NONE)
     assert facts.plan_language == "fr"
+    await conn.execute("UPDATE places SET source = 'osm' WHERE id = %s", (place,))
+    found_on_osm = await pitches.place_facts(conn, place)
+    assert found_on_osm is not None
+    assert (facts.source, found_on_osm.source) == ("serper", "osm")
     assert await pitches.place_facts(conn, 10**9) is None
 
 
