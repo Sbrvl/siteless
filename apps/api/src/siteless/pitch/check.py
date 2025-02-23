@@ -20,7 +20,8 @@ TALKING_POINTS = 3
 
 _WORD = re.compile(r"[^\W_]+(?:['\u2019][^\W_]+)*")
 _DIGITS = re.compile(r"\d+")
-_APOSTROPHE = re.compile(r"['\u2019]")
+# Names are compared word by word, split at apostrophes, hyphens and "&" alike on both sides.
+_NAME_PART = re.compile(r"[^\W_]+")
 _PLACEHOLDER = re.compile(r"[\[\]{}<>]|\b(?:TODO|TBD|XXX|lorem ipsum)\b", re.IGNORECASE)
 _MONEY = re.compile(
     r"[$€£¥₹%]|\b(?:usd|eur|gbp|cad|aud|chf|dollars?|euros?|pounds?|reais|pesos?)\b|#\s?1\b",
@@ -174,11 +175,11 @@ def _other_platforms(text: str, facts: PitchFacts) -> list[str]:
 def _strangers(text: str, facts: PitchFacts) -> list[str]:
     """Capitalised words inside a sentence that no fact contains: likely invented names."""
     facts_text = " ".join([*_fact_strings(facts), facts.platform or ""])
-    allowed = _ALLOWED_WORDS | {word.casefold() for word in _WORD.findall(facts_text)}
+    allowed = _ALLOWED_WORDS | {part.casefold() for part in _NAME_PART.findall(facts_text)}
     found = []
-    for match in _WORD.finditer(text):
+    for match in _NAME_PART.finditer(text):
         word = match[0]
-        if not word[0].isupper() or _APOSTROPHE.split(word)[0].casefold() in allowed:
+        if not word[0].isupper() or word.casefold() in allowed:
             continue
         before = text[: match.start()].rstrip(_OPENERS)
         if before and before[-1] not in _SENTENCE_ENDS:

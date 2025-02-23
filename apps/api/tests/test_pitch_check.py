@@ -3,7 +3,8 @@ from test_pitch_templates import FACEBOOK, facts
 
 from siteless.models import Presence
 from siteless.pitch.check import problems, unsupported_claims
-from siteless.pitch.facts import PitchText
+from siteless.pitch.facts import SUPPORTED_LANGUAGES, Channel, PitchText
+from siteless.pitch.templates import template_pitch
 
 PLACE = facts()
 
@@ -100,3 +101,15 @@ def test_length_limits_follow_the_channel() -> None:
 def test_an_unsupported_language_is_checked_with_english_rules() -> None:
     draft = email("Plomberie Laurier in Laval is the best.")
     assert any('"best"' in found for found in problems(draft, PLACE, "email", "ja"))
+
+
+@pytest.mark.parametrize(
+    "name", ["Joe's Plumbing", "L'Atelier Vert", "D\u2019Angelo & Fils", "Jean-Pierre Ltd"]
+)
+@pytest.mark.parametrize("language", SUPPORTED_LANGUAGES)
+@pytest.mark.parametrize("channel", ["email", "call"])
+def test_names_with_apostrophes_hyphens_and_ampersands_pass(
+    name: str, language: str, channel: Channel
+) -> None:
+    place = facts(name=name, city="Toronto")
+    assert problems(template_pitch(place, channel, language), place, channel, language) == []
