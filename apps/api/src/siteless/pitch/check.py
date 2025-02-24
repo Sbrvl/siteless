@@ -153,7 +153,7 @@ def _stray_numbers(text: str, facts: PitchFacts) -> list[str]:
 
 def _fact_strings(facts: PitchFacts) -> list[str]:
     """The facts as any supported language may write them."""
-    strings = [facts.name, facts.city]
+    strings = [facts.name, facts.city, str(facts.review_count) if facts.review_count else ""]
     for code, wording in WORDINGS.items():
         strings.append(search_term(facts, code) or "")
         if facts.rating is not None:

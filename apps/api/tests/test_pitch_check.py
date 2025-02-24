@@ -113,3 +113,8 @@ def test_names_with_apostrophes_hyphens_and_ampersands_pass(
 ) -> None:
     place = facts(name=name, city="Toronto")
     assert problems(template_pitch(place, channel, language), place, channel, language) == []
+
+
+def test_a_review_count_may_be_written_without_separators() -> None:
+    text = "Plomberie Laurier em Laval tem 1240 avaliações."
+    assert claims(text, "pt", review_count=1240) == []
