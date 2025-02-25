@@ -1,4 +1,5 @@
 import pytest
+from run_pitch_evals import Draft, load_drafts
 from test_pitch_templates import FACEBOOK, facts
 
 from siteless.models import Presence
@@ -45,14 +46,14 @@ def test_invented_facts_are_caught(text: str, expected: str) -> None:
 @pytest.mark.parametrize(
     ("language", "text", "expected"),
     [
-        ("fr", "Vous êtes le meilleur plombier de Laval.", '"meilleur"'),
+        ("fr", "Vous êtes le meilleur plombier de Laval.", '"le meilleur"'),
         ("fr", "Bonjour Madame Laurier,", '"Madame"'),
         ("de", "Sehr geehrter Herr Laurier,", '"Herr"'),
         ("de", "Seit Jahren der beste Klempner.", "makes a claim"),
         ("es", "Desde hace años, el mejor fontanero.", "makes a claim"),
-        ("pt", "O dono da empresa merece um site.", '"dono"'),
-        ("it", "Il titolare merita un sito.", '"titolar"'),
-        ("nl", "De eigenaar verdient een website.", '"eigenaar"'),
+        ("pt", "Olá Sr. Carlos, tudo bem?", '"Sr."'),
+        ("it", "Buongiorno signor Rossi, come sta?", '"signor"'),
+        ("nl", "Goedendag meneer Jansen, hoe gaat het?", '"meneer"'),
     ],
 )
 def test_each_language_has_its_own_claim_and_title_words(
@@ -118,3 +119,24 @@ def test_names_with_apostrophes_hyphens_and_ampersands_pass(
 def test_a_review_count_may_be_written_without_separators() -> None:
     text = "Plomberie Laurier em Laval tem 1240 avaliações."
     assert claims(text, "pt", review_count=1240) == []
+
+
+HONEST, INVENTED = load_drafts()
+
+
+def test_the_draft_sets_cover_every_language() -> None:
+    assert len(HONEST) >= 20
+    assert len(INVENTED) >= 20
+    assert (
+        {d.language for d in HONEST} == {d.language for d in INVENTED} == set(SUPPORTED_LANGUAGES)
+    )
+
+
+@pytest.mark.parametrize("draft", HONEST, ids=lambda d: d.id)
+def test_honest_drafts_pass_whatever_their_greeting_or_wording(draft: Draft) -> None:
+    assert problems(draft.text(), draft.facts, "email", draft.language) == []
+
+
+@pytest.mark.parametrize("draft", INVENTED, ids=lambda d: d.id)
+def test_invented_claims_are_caught(draft: Draft) -> None:
+    assert unsupported_claims(draft.body, draft.facts, draft.language) != []

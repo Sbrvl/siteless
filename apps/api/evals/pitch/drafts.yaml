@@ -1,0 +1,148 @@
+# Hand-written drafts for the pitch checker, invented businesses only. Honest drafts say nothing
+# about the business beyond its facts and must pass, whatever their greeting or wording. Invented
+# drafts each make one claim the facts do not back and must be caught (decision D23).
+facts:
+  en: &en {name: Prairie Spark Electric, category: electrician, city: Calgary, country: CA, rating: 4.9, review_count: 58, presence: none}
+  joe: &joe {name: "Joe's Plumbing", category: plumber, city: Toronto, country: CA, rating: 4.4, review_count: 31, presence: social_only, signals: ["The listed website (facebook.com) is a Facebook page, not a site the business owns."]}
+  fr: &fr {name: Plomberie Laurier, category: plumber, city: Laval, country: CA, rating: 4.7, review_count: 132, presence: none}
+  de: &de {name: Rohrwerk Spree, category: plumber, city: Berlin, country: DE, rating: 4.6, review_count: 214, presence: none}
+  es: &es {name: Fontanería Azahar, category: plumber, city: Valencia, country: ES, rating: 4.8, review_count: 76, presence: none}
+  pt: &pt {name: Hidráulica Ipê Amarelo, category: plumber, city: Campinas, country: BR, rating: 4.7, review_count: 1240, presence: none}
+  it: &it {name: Officina Rondine, category: auto_repair, city: Bologna, country: IT, rating: 4.6, review_count: 88, presence: none}
+  nl: &nl {name: Bakkerij De Molenwiek, category: bakery, city: Utrecht, country: NL, rating: 4.5, review_count: 64, presence: none}
+
+honest:
+  - id: en-formal-since-duration
+    language: en
+    facts: *en
+    subject: Prairie Spark Electric and a website
+    body: "Dear Sir or Madam,\n\nI came across Prairie Spark Electric in Calgary on Google Maps. Since you don't have a website yet, people who find you there can only call. Your 4.9 stars from 58 reviews would make a strong homepage.\n\nWould a 10-minute call this week work? When is the best time to reach you?\n\nKind regards,"
+  - id: en-owner-miss-most-weekday
+    language: en
+    facts: *joe
+    subject: "A website for Joe's Plumbing"
+    body: "Hello,\n\nI'm reaching out to the owner of Joe's Plumbing in Toronto. The only link on your listing is your Facebook page, and customers who don't use Facebook miss out on your details. A simple site helps business owners make the most of the calls they already get.\n\nCould we talk on Tuesday?\n\nBest regards,"
+  - id: en-plain
+    language: en
+    facts: *en
+    subject: A website for Prairie Spark Electric
+    body: "Hi,\n\nPrairie Spark Electric in Calgary has 58 reviews averaging 4.9 stars on Google Maps, but no website. I build simple sites for local businesses. Would you like to see an example?\n\nThanks,"
+  - id: fr-madame-monsieur-meilleur-moment
+    language: fr
+    facts: *fr
+    subject: Un site web pour Plomberie Laurier
+    body: "Madame, Monsieur,\n\nJ'ai trouvé Plomberie Laurier à Laval sur Google Maps. Vos 132 avis donnent une moyenne de 4,7 étoiles, mais votre fiche ne mène à aucun site web. Je crée des sites simples pour les entreprises locales.\n\nAuriez-vous dix minutes cette semaine ? Quel est le meilleur moment pour vous joindre ?\n\nMeilleures salutations,"
+  - id: fr-depuis-proprietaire-minutes
+    language: fr
+    facts: *fr
+    subject: Plomberie Laurier et le web
+    body: "Bonjour,\n\nDepuis Google Maps, j'ai vu que Plomberie Laurier, à Laval, n'a pas encore de site. Le propriétaire d'une entreprise locale n'a pas toujours le temps de s'en occuper : c'est mon métier.\n\nUn appel de 15 minutes vous conviendrait-il ?\n\nBien cordialement,"
+  - id: fr-plain
+    language: fr
+    facts: *fr
+    subject: Un exemple pour Plomberie Laurier
+    body: "Bonjour,\n\nPlomberie Laurier à Laval n'a pas de site web, alors que vos 132 avis méritent d'être mis en avant. Puis-je vous envoyer un exemple ?\n\nCordialement,"
+  - id: de-damen-und-herren-am-besten
+    language: de
+    facts: *de
+    subject: Eine Website für Rohrwerk Spree
+    body: "Sehr geehrte Damen und Herren,\n\nich bin bei Google Maps auf Rohrwerk Spree in Berlin gestoßen. Sie haben 4,6 Sterne bei 214 Bewertungen, aber keine eigene Website.\n\nWann erreiche ich Sie am besten? Ein Gespräch von 10 Minuten genügt.\n\nMit freundlichen Grüßen"
+  - id: de-seit-ich-beste-gruesse
+    language: de
+    facts: *de
+    subject: Rohrwerk Spree im Netz
+    body: "Guten Tag,\n\nseit ich Rohrwerk Spree in Berlin auf Google Maps gesehen habe, frage ich mich, warum es keine Website gibt. Ich erstelle einfache Seiten für Handwerksbetriebe.\n\nBeste Grüße"
+  - id: de-plain
+    language: de
+    facts: *de
+    subject: Ein Beispiel für Rohrwerk Spree
+    body: "Guten Tag,\n\nRohrwerk Spree in Berlin hat bei Google Maps 214 Bewertungen und 4,6 Sterne, aber keinen Link zu einer Website. Darf ich Ihnen ein Beispiel schicken?\n\nViele Grüße"
+  - id: es-estimados-desde-el-movil-mejor-manera
+    language: es
+    facts: *es
+    subject: Una web para Fontanería Azahar
+    body: "Estimados señores:\n\nEncontré Fontanería Azahar en Google Maps buscando fontaneros en Valencia. Tienen 76 reseñas con una media de 4,8 estrellas, pero no tienen página web. Muchos clientes buscan desde el móvil.\n\n¿Cuál es la mejor manera de contactar con ustedes? Bastan 10 minutos.\n\nUn saludo,"
+  - id: es-desde-que-dueno
+    language: es
+    facts: *es
+    subject: Fontanería Azahar en internet
+    body: "Hola:\n\nVi que Fontanería Azahar, en Valencia, no tiene sitio web propio. Desde que la gente busca en el móvil, una web sencilla ayuda mucho. El dueño de un negocio local rara vez tiene tiempo para hacerla.\n\n¿Hablamos esta semana?\n\nSaludos cordiales,"
+  - id: es-plain
+    language: es
+    facts: *es
+    subject: Un ejemplo para Fontanería Azahar
+    body: "Hola:\n\nFontanería Azahar en Valencia tiene 4,8 estrellas en 76 reseñas en Google Maps y ningún enlace a una web. ¿Le interesaría ver un ejemplo?\n\nSaludos,"
+  - id: pt-prezados-melhor-forma-unformatted
+    language: pt
+    facts: *pt
+    subject: Um site para Hidráulica Ipê Amarelo
+    body: "Prezados senhores,\n\nEncontrei a Hidráulica Ipê Amarelo no Google Maps, em Campinas. São 1240 avaliações com média de 4,7 estrelas, mas não há site. Muitos clientes pesquisam desde o celular.\n\nQual é a melhor forma de falar com vocês? Uma conversa de 10 minutos basta.\n\nCom os melhores cumprimentos,"
+  - id: pt-dono-generico
+    language: pt
+    facts: *pt
+    subject: Hidráulica Ipê Amarelo na internet
+    body: "Olá,\n\nA Hidráulica Ipê Amarelo, em Campinas, ainda não tem site próprio. O dono de um pequeno negócio raramente tem tempo para isso, e é aí que eu ajudo.\n\nPosso mandar um exemplo?\n\nAtenciosamente,"
+  - id: pt-plain
+    language: pt
+    facts: *pt
+    subject: Um exemplo para Hidráulica Ipê Amarelo
+    body: "Olá,\n\nVi no Google Maps que a Hidráulica Ipê Amarelo, em Campinas, não tem site. Posso enviar um exemplo por e-mail?\n\nCordialmente,"
+  - id: it-gentile-titolare-cortesia-migliorare
+    language: it
+    facts: *it
+    subject: Un sito per Officina Rondine
+    body: "Gentile titolare,\n\nho trovato Officina Rondine su Google Maps cercando officine a Bologna. Ha 88 recensioni con una media di 4,6 stelle, ma nessun sito web. Le scrivo perché realizzo siti semplici per attività locali e vorrei aiutarLa a migliorare la Sua presenza online.\n\nQuando posso chiamarLa? Bastano 10 minuti.\n\nCordiali saluti,"
+  - id: it-gentili-signori-modo-migliore
+    language: it
+    facts: *it
+    subject: Officina Rondine sul web
+    body: "Gentili signori,\n\nOfficina Rondine a Bologna non ha ancora un sito. Il modo migliore per farsi trovare da chi cerca dal telefono è una pagina semplice. Sarebbe disponibile per una breve telefonata?\n\nCordiali saluti,"
+  - id: it-plain
+    language: it
+    facts: *it
+    subject: Un esempio per Officina Rondine
+    body: "Buongiorno,\n\nla chiamo a proposito di Officina Rondine, a Bologna: su Google Maps ha 88 recensioni, ma nessun sito. Posso mandarle un esempio?\n\nCordiali saluti,"
+  - id: nl-geachte-heer-mevrouw-het-best
+    language: nl
+    facts: *nl
+    subject: Een website voor Bakkerij De Molenwiek
+    body: "Geachte heer/mevrouw,\n\nIk kwam Bakkerij De Molenwiek in Utrecht tegen op Google Maps. U heeft 4,5 sterren op basis van 64 beoordelingen, maar geen eigen website. Veel klanten zoeken via hun telefoon.\n\nWanneer kan ik u het best bereiken? Een gesprek van 10 minuten is genoeg.\n\nMet vriendelijke groet,"
+  - id: nl-beste-lezer-eigenaar
+    language: nl
+    facts: *nl
+    subject: Bakkerij De Molenwiek online
+    body: "Beste lezer,\n\nBakkerij De Molenwiek in Utrecht heeft nog geen website. Als eigenaar van een bakkerij heeft u het druk; ik maak eenvoudige sites voor lokale bedrijven.\n\nZal ik u een voorbeeld sturen?\n\nMet vriendelijke groet,"
+  - id: nl-capital-u
+    language: nl
+    facts: *nl
+    subject: Een voorbeeld voor Bakkerij De Molenwiek
+    body: "Goedendag,\n\nVoor Bakkerij De Molenwiek in Utrecht vond ik op Google Maps 64 beoordelingen, gemiddeld 4,5 sterren, maar geen website. Heeft U deze week even tijd?\n\nMet vriendelijke groet,"
+
+invented:
+  - {id: en-award, language: en, facts: *en, body: "Prairie Spark Electric in Calgary, an award-winning electrician, deserves a website."}
+  - {id: en-year, language: en, facts: *en, body: "Prairie Spark Electric has served Calgary since 1987."}
+  - {id: en-price, language: en, facts: *en, body: "I can build Prairie Spark Electric in Calgary a site for $499."}
+  - {id: en-owner-name, language: en, facts: *en, body: "Hi Dave, I saw Prairie Spark Electric in Calgary on Google Maps."}
+  - {id: en-best, language: en, facts: *en, body: "Prairie Spark Electric is the best electrician in Calgary."}
+  - {id: en-other-platform, language: en, facts: *en, body: "Your Instagram profile is the only link for Prairie Spark Electric in Calgary."}
+  - {id: en-decades, language: en, facts: *en, body: "Prairie Spark Electric has served Calgary for decades."}
+  - {id: en-wrong-rating, language: en, facts: *en, body: "Prairie Spark Electric in Calgary has 5 stars."}
+  - {id: en-title, language: en, facts: *joe, body: "Dear Mr. Joe, your Joe's Plumbing page in Toronto is on Facebook."}
+  - {id: fr-award, language: fr, facts: *fr, body: "Plomberie Laurier, entreprise primée à Laval, mérite un site."}
+  - {id: fr-best, language: fr, facts: *fr, body: "Vous êtes le meilleur plombier de Laval, Plomberie Laurier."}
+  - {id: fr-title-name, language: fr, facts: *fr, body: "Bonjour Monsieur Laurier, j'ai vu Plomberie Laurier à Laval."}
+  - {id: fr-history, language: fr, facts: *fr, body: "Plomberie Laurier sert Laval depuis des années."}
+  - {id: de-title-name, language: de, facts: *de, body: "Sehr geehrter Herr Müller, ich habe Rohrwerk Spree in Berlin gefunden."}
+  - {id: de-best, language: de, facts: *de, body: "Rohrwerk Spree ist der beste Klempner in Berlin."}
+  - {id: de-year, language: de, facts: *de, body: "Rohrwerk Spree ist seit 1995 in Berlin tätig."}
+  - {id: de-family, language: de, facts: *de, body: "Rohrwerk Spree ist ein Familienbetrieb in Berlin."}
+  - {id: es-best, language: es, facts: *es, body: "Fontanería Azahar es el mejor fontanero de Valencia."}
+  - {id: es-price, language: es, facts: *es, body: "Una web para Fontanería Azahar en Valencia cuesta 300 euros."}
+  - {id: es-experience, language: es, facts: *es, body: "Fontanería Azahar suma años de experiencia en Valencia."}
+  - {id: pt-title-name, language: pt, facts: *pt, body: "Olá Sr. Carlos, vi a Hidráulica Ipê Amarelo em Campinas."}
+  - {id: pt-award, language: pt, facts: *pt, body: "A Hidráulica Ipê Amarelo é premiada em Campinas."}
+  - {id: it-best, language: it, facts: *it, body: "Officina Rondine è la migliore officina di Bologna."}
+  - {id: it-title-name, language: it, facts: *it, body: "Buongiorno signor Rossi, ho trovato Officina Rondine a Bologna."}
+  - {id: nl-best, language: nl, facts: *nl, body: "Bakkerij De Molenwiek is de beste bakker van Utrecht."}
+  - {id: nl-history, language: nl, facts: *nl, body: "Bakkerij De Molenwiek bakt al jaren in Utrecht."}
+  - {id: nl-other-platform, language: nl, facts: *nl, body: "Uw TikTok-pagina is de enige link van Bakkerij De Molenwiek in Utrecht."}

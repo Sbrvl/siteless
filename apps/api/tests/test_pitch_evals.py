@@ -1,6 +1,6 @@
 import pytest
 import run_pitch_evals
-from run_pitch_evals import Scores, failures, load_cases, main, score
+from run_pitch_evals import Scores, checker_misses, failures, load_cases, load_drafts, main, score
 from test_pitch_templates import facts
 
 from siteless.models import Presence
@@ -54,3 +54,11 @@ def test_the_offline_run_fails_when_a_threshold_is_missed(
         run_pitch_evals, "score", lambda *_: PASS.model_copy(update={"within_length": False})
     )
     assert main([]) == 1
+
+
+def test_the_offline_run_also_scores_the_checker_on_hand_written_drafts() -> None:
+    honest, invented = load_drafts()
+    assert checker_misses(honest, invented) == []
+    assert checker_misses([], honest[:1]) == [f"invented draft {honest[0].id} passed"]
+    rejected = checker_misses(invented[:1], [])
+    assert rejected[0].startswith(f"honest draft {invented[0].id} rejected")

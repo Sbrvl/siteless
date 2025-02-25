@@ -1,9 +1,10 @@
 """Score pitches against 20 synthetic places; exit non-zero when a threshold is missed.
 
 Offline (default, what CI runs) scores the free template pitches, email and call, for every
-case. `--live` drafts them with the configured LLM (LLM_API_KEY, LLM_BASE_URL, LLM_MODEL), as
-PITCH_DRAFTER=llm would, scores the final pitches with the same checks, and asks the model to
-judge how useful each is to a freelancer (decision D23).
+case, and runs the checker over hand-written drafts: every honest one must pass and every
+invented one must be caught. `--live` drafts the cases with the configured LLM (LLM_API_KEY,
+LLM_BASE_URL, LLM_MODEL), as PITCH_DRAFTER=llm would, scores the final pitches with the same
+checks, and asks the model to judge how useful each is to a freelancer (decision D23).
 """
 
 import argparse
@@ -19,15 +20,17 @@ from pydantic import BaseModel, Field, TypeAdapter
 from siteless.pitch.check import (
     missing_facts,
     placeholder_problems,
+    problems,
     shape_problems,
     unsupported_claims,
 )
 from siteless.pitch.drafting import draft_pitch, resolve_language
-from siteless.pitch.facts import Channel, Pitch, PitchFacts
+from siteless.pitch.facts import Channel, Pitch, PitchFacts, PitchText
 from siteless.planner import PlanningError, build_model
 from siteless.settings import Settings, get_settings
 
 CASES = Path(__file__).resolve().parent / "cases.yaml"
+DRAFTS = Path(__file__).resolve().parent / "drafts.yaml"
 CHANNELS: tuple[Channel, ...] = ("email", "call")
 # A pitch that invents a fact, misses the name or city, runs long or leaves a placeholder is
 # never acceptable (D23), so every one of these must hold for every pitch.
@@ -52,6 +55,19 @@ class Case(BaseModel):
     facts: PitchFacts
 
 
+class Draft(BaseModel):
+    """A hand-written draft: honest ones must pass the checker, invented ones must not."""
+
+    id: str
+    language: str
+    facts: PitchFacts
+    subject: str = ""
+    body: str
+
+    def text(self) -> PitchText:
+        return PitchText(subject=self.subject, body=self.body)
+
+
 class Scores(BaseModel):
     no_invented: bool
     names_place: bool
@@ -67,6 +83,28 @@ class Judgement(BaseModel):
 
 def load_cases(path: Path = CASES) -> list[Case]:
     return TypeAdapter(list[Case]).validate_python(yaml.safe_load(path.read_text("utf-8")))
+
+
+def load_drafts(path: Path = DRAFTS) -> tuple[list[Draft], list[Draft]]:
+    """The honest and the invented drafts."""
+    loaded = yaml.safe_load(path.read_text("utf-8"))
+    drafts = TypeAdapter(list[Draft])
+    return drafts.validate_python(loaded["honest"]), drafts.validate_python(loaded["invented"])
+
+
+def checker_misses(honest: list[Draft], invented: list[Draft]) -> list[str]:
+    """Honest drafts the checker rejects and invented ones it lets through."""
+    rejected = [
+        f"honest draft {d.id} rejected: {problems(d.text(), d.facts, 'email', d.language)}"
+        for d in honest
+        if problems(d.text(), d.facts, "email", d.language)
+    ]
+    missed = [
+        f"invented draft {d.id} passed"
+        for d in invented
+        if not unsupported_claims(d.body, d.facts, d.language)
+    ]
+    return rejected + missed
 
 
 def score(pitch: Pitch, facts: PitchFacts) -> Scores:
@@ -153,7 +191,7 @@ def main(argv: list[str] | None = None) -> int:
         sys.stderr.write(f"FAIL {exc}\n")
         return 1
     sys.stdout.write(report(results))
-    misses = failures([scores for _, _, scores in results])
+    misses = failures([scores for _, _, scores in results]) + checker_misses(*load_drafts())
     for miss in misses:
         sys.stderr.write(f"FAIL {miss}\n")
     return 1 if misses else 0

@@ -39,40 +39,75 @@ _ALLOWED_WORDS = frozenset(
 # German capitalises every noun, so a capital says nothing there; its titles are still caught.
 _NO_PROPER_NOUN_CHECK = frozenset({"de"})
 
-# Claims a draft cannot back with the facts: awards, superlatives, history, owners, credentials.
+# Claims about the business a draft cannot back with its facts: awards, superlatives, history,
+# credentials. Ordinary words that only look like claims ("since you have no site", "business
+# owners", "the best time to call", "am besten", "desde el móvil") are left alone: names, years
+# and prices are caught by the name, number and money checks instead.
 _CLAIMS: dict[str, str] = {
-    "en": r"award|\bbest\b(?!\s+(?:regards|wishes))|\bnumber one\b|\bleading\b|top[- ]rated"
-    r"|\bthe most\b|\bmost popular\b|\bfamily[- ](?:owned|run)\b|\bsince\b|\byears of\b"
-    r"|\bowners?\b|\bfounded\b|\bestablished\b|\bcheapest\b|\bfamous\b|\brenowned\b"
-    r"|\bcertified\b|\blicensed\b|\btrusted by\b|\bfavou?rite\b",
-    "fr": r"\bprix\b|\bprimée?s?\b|récompens|\bmeilleure?s?\b|\bnuméro un\b|\bleader\b"
-    r"|\b(?:le|la|les) plus\b|\bdepuis\b|\bans d'expérience|\bpropriétaire|\bfondée?s?\b"
-    r"|\bfamilial|\bcertifiée?s?\b|\bcélèbres?\b|\bréputée?s?\b|\bpréférée?s?\b",
-    "de": r"auszeichnung|ausgezeichnet|preisgekrönt|\bbeste[nrs]?\b(?!\s+grü)|\bam besten\b"
-    r"|\bnummer eins\b|marktführer|\bseit\b|\bjahre(?:n)? erfahrung|\binhaber"
-    r"|\bgegründet|familienbetrieb|\bzertifiziert|\bberühmt|\bbeliebteste",
-    "es": r"\bpremi(?:o|os|ado|ada)\b|\bmejor(?:es)?\b|\bnúmero uno\b|\blíder\b"
-    r"|\b(?:el|la|los|las) más\b|\bdesde\b|\baños de experiencia|\bdueñ[oa]s?\b"
-    r"|\bpropietari|\bfundad[oa]s?\b|\bfamiliar\b|\bcertificad|\bfamos[oa]s?\b",
-    "pt": r"\bpr[éê]mios?\b|\bpremiad|\bmelhor(?:es)?\b|\bnúmero um\b|\blíder\b"
-    r"|\b(?:o|a|os|as) mais\b|\bdesde\b|\banos de experiência|\bdon[oa]s?\b"
-    r"|\bproprietári|\bfundad[oa]s?\b|\bfamiliar\b|\bcertificad|\bfamos[oa]s?\b",
-    "it": r"\bpremi(?:o|ata|ato|ati|ate)?\b|\bmiglior|\bnumero uno\b|\bleader\b"
-    r"|\b(?:il|la|i|le|gli) più\b|\bda (?:oltre )?anni\b|\banni di esperienza|\btitolar"
-    r"|\bproprietari|\bfondat|conduzione familiare|\bcertificat|\bfamos",
-    "nl": r"prijswinnend|onderscheiding|\b(?:de|het) beste?\b|\bnummer (?:één|een)\b"
-    r"|marktleider|\bmeest\b|\bsinds\b|\bjaar ervaring|\beigenaar|\bopgericht"
-    r"|familiebedrijf|\bgecertificeerd|\bberoemd",
+    "en": r"\baward|\bbest\b(?!\s+(?:regards|wishes|time|way|day))|\bnumber one\b|\bleading\b"
+    r"|top[- ]rated|\bmost (?:popular|trusted|reliable|experienced|loved)\b"
+    r"|\bfamily[- ](?:owned|run)\b|\bfor (?:many )?(?:years|decades|generations)\b"
+    r"|\byears of experience\b|\bfounded\b|\bestablished\b|\bcheapest\b|\bfamous\b"
+    r"|\brenowned\b|\bcertified\b|\blicensed\b|\btrusted by\b|\bfavou?rite\b",
+    "fr": r"\bprimée?s?\b|récompens"
+    r"|\b(?:le|la|les) meilleure?s?\b(?!\s+(?:moment|façon|moyen|manière))"
+    r"|\bnuméro un\b|\bleader\b|\b(?:le|la|les) plus (?:réputée?|connue?|populaire|apprécié)"
+    r"|\bdepuis (?:des|de nombreuses|plus de|toujours|longtemps)\b|\bans d'expérience"
+    r"|\bfondée?s?\b|\bentreprise familiale\b|\bcertifiée?s?\b|\bcélèbres?\b|\bréputée?s?\b",
+    "de": r"auszeichnung|ausgezeichnet|preisgekrönt|\b(?:der|die|das|den|dem) beste[nrs]?\b"
+    r"|\bnummer eins\b|marktführer|\bseit (?:vielen |über |mehr als )?(?:jahren|jahrzehnten)"
+    r"|\bjahren? erfahrung|\bgegründet|familienbetrieb|\bzertifiziert|\bberühmt|\bbeliebteste",
+    "es": r"\bpremiad[oa]s?\b|\bpremios?\b"
+    r"|\b(?:el|la|los|las) mejor(?:es)?\b(?!\s+(?:manera|forma|momento|hora|opción))"
+    r"|\bnúmero uno\b|\blíder\b|\b(?:el|la|los|las) más (?:conocid|popular|valorad|recomendad)"
+    r"|\bdesde hace (?:años|décadas)|\baños de experiencia|\bfundad[oa]s?\b"
+    r"|\b(?:negocio|empresa) familiar\b|\bcertificad|\bfamos[oa]s?\b",
+    "pt": r"\bpr[éê]mios?\b|\bpremiad"
+    r"|\b(?:o|a|os|as) melhor(?:es)?\b"
+    r"(?!\s+(?:forma|maneira|altura|hora|momento|opção|cumprimentos))"
+    r"|\bnúmero um\b|\blíder\b|\b(?:o|a|os|as) mais (?:conhecid|popular|recomendad)"
+    r"|\bhá (?:muitos )?(?:anos|décadas)|\banos de experiência|\bfundad[oa]s?\b"
+    r"|\b(?:negócio|empresa) familiar\b|\bcertificad|\bfamos[oa]s?\b",
+    "it": r"\bpremiat[oaie]\b|\bpremio\b|\b(?:il|la|i|le|gli|l')\s?miglior[ei]?\b"
+    r"(?!\s+(?:modo|momento|maniera))|\bnumero uno\b|\bleader\b"
+    r"|\b(?:il|la|i|le|gli) più (?:conosciut|apprezzat|famos)"
+    r"|\bda (?:molti |tanti |oltre )?(?:anni|decenni)\b|\banni di esperienza|\bfondat[oaie]\b"
+    r"|conduzione familiare|\bcertificat|\bfamos[oaie]\b",
+    "nl": r"prijswinnend|onderscheiding|\b(?:de|het) beste\b|\bnummer (?:één|een)\b|marktleider"
+    r"|\bmeest (?:populaire|betrouwbare|ervaren|bekende)\b|\bal (?:jaren|decennia|generaties)\b"
+    r"|\bsinds jaar en dag\b|\bjaar ervaring|\bopgericht|familiebedrijf|\bgecertificeerd|\bberoemd",
 }
+# A title is someone's name about to follow; the standard greetings below are not.
 _TITLES: dict[str, str] = {
-    "en": r"\b(?:mr|mrs|ms|miss|dr|sir|madam)\b\.?",
+    "en": r"\b(?:mr|mrs|ms|dr)\b\.?",
     "fr": r"\b(?:monsieur|madame|mademoiselle|mme|mlle)\b|\bM\.\s",
-    "de": r"\b(?:herr|frau|hr\.|fr\.|dr\.)",
-    "es": r"\b(?:señor|señora|señorita|sr\.|sra\.|srta\.|don|doña)\b",
-    "pt": r"\b(?:senhor|senhora|sr\.|sra\.|dona|dr\.|dra\.)",
-    "it": r"\b(?:signor|signora|signorina|sig\.|sig\.ra|dott\.)",
-    "nl": r"\b(?:meneer|mevrouw|dhr\.|mevr\.|de heer)",
+    "de": r"\b(?:herr|frau|hr|fr|dr)\b\.?",
+    "es": r"\b(?:señor|señora|señorita|sr|sra|srta|don|doña)\b\.?",
+    "pt": r"\b(?:senhor|senhora|sr|sra|dona|dr|dra)\b\.?",
+    "it": r"\b(?:signor|signora|signorina|sig|dott)\b\.?",
+    "nl": r"\b(?:meneer|mevrouw|dhr|mevr)\b\.?|\bde heer\b",
 }
+# Each language's standard greetings to a stranger, read before the title and claim rules.
+_SALUTATIONS: dict[str, str] = {
+    "en": r"dear sir(?: or |/)madam|to whom it may concern",
+    "fr": r"(?:madame|monsieur),\s*(?:madame|monsieur|messieurs)|mesdames,? messieurs",
+    "de": r"(?:sehr geehrte|liebe) damen und herren",
+    "es": r"estimad[oa]s? señor(?:es|as)|muy señores? m[íi]os?",
+    "pt": r"(?:prezad|car|exm)[oa]s?\.? senhor(?:es|as)",
+    "it": r"(?:gentil[ei]|egregi[oe]?|spettabile|gentilissim[oi])"
+    r" (?:titolare|signori|ditta|responsabile)",
+    "nl": r"geachte (?:heer|mevrouw)(?:\s*[/,]\s*(?:heer|mevrouw))?|beste lezer",
+}
+# Courtesy pronouns some languages capitalise mid-sentence.
+_COURTESY: dict[str, frozenset[str]] = {
+    "it": frozenset({"lei", "la", "le", "lo", "sua", "suo", "suoi", "sue", "gli"}),
+    "es": frozenset({"usted", "ustedes", "ud", "uds", "vd", "vds"}),
+    "nl": frozenset({"u", "uw"}),
+}
+# "A 10-minute call" states the sender's time, not a fact about the business.
+_DURATION = re.compile(
+    r"\b\d+\s*-?\s*(?:minutes?|mins?|minuten|minutos|minuti|minuut)\b", re.IGNORECASE
+)
 
 
 def problems(text: PitchText, facts: PitchFacts, channel: Channel, language: str) -> list[str]:
@@ -89,7 +124,9 @@ def problems(text: PitchText, facts: PitchFacts, channel: Channel, language: str
 
 def unsupported_claims(text: str, facts: PitchFacts, language: str) -> list[str]:
     """Statements the facts do not back: numbers, money, claims, titles, names, platforms."""
-    found = [f'states a number not in the facts: "{n}"' for n in _stray_numbers(text, facts)]
+    text = re.sub(_SALUTATIONS[language], " ", text, flags=re.IGNORECASE)
+    numbers = _stray_numbers(_DURATION.sub(" ", text), facts)
+    found = [f'states a number not in the facts: "{n}"' for n in numbers]
     if money := _MONEY.search(text):
         found.append(f'mentions money or a ranking: "{money[0]}"')
     for rule, what in ((_CLAIMS, "makes a claim"), (_TITLES, "addresses a person")):
@@ -99,7 +136,8 @@ def unsupported_claims(text: str, facts: PitchFacts, language: str) -> list[str]
         found.append("says the place is on Google Maps; it was found on OpenStreetMap")
     found += [f'names a platform not in the facts: "{p}"' for p in _other_platforms(text, facts)]
     if language not in _NO_PROPER_NOUN_CHECK:
-        found += [f'names "{word}", which is not in the facts' for word in _strangers(text, facts)]
+        strangers = _strangers(text, facts, _COURTESY.get(language, frozenset()))
+        found += [f'names "{word}", which is not in the facts' for word in strangers]
     return found
 
 
@@ -172,10 +210,12 @@ def _other_platforms(text: str, facts: PitchFacts) -> list[str]:
     ]
 
 
-def _strangers(text: str, facts: PitchFacts) -> list[str]:
+def _strangers(text: str, facts: PitchFacts, courtesy: frozenset[str]) -> list[str]:
     """Capitalised words inside a sentence that no fact contains: likely invented names."""
     facts_text = " ".join([*_fact_strings(facts), facts.platform or ""])
-    allowed = _ALLOWED_WORDS | {part.casefold() for part in _NAME_PART.findall(facts_text)}
+    allowed = (
+        _ALLOWED_WORDS | courtesy | {part.casefold() for part in _NAME_PART.findall(facts_text)}
+    )
     found = []
     for match in _NAME_PART.finditer(text):
         word = match[0]
