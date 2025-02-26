@@ -104,6 +104,25 @@ _COURTESY: dict[str, frozenset[str]] = {
     "es": frozenset({"usted", "ustedes", "ud", "uds", "vd", "vds"}),
     "nl": frozenset({"u", "uw"}),
 }
+# A pitch never carries a link, a web or e-mail address: none is a fact siteless holds, and one
+# copied from a business's own listing text could point anywhere. Checked even when it is in the
+# name, which the business controls.
+_LINK = re.compile(
+    r"\b(?:https?://|www\.)\S+|\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
+    r"|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|info|biz|io|co|app|dev|site|online|shop"
+    r"|example|ca|us|uk|ie|de|at|ch|fr|be|es|mx|ar|pt|br|it|nl|eu)\b",
+    re.IGNORECASE,
+)
+# The sender never asks a stranger for money in a first message.
+_PAYMENT: dict[str, str] = {
+    "en": r"\bpay(?:ment|ing)?\b|\bdeposit\b|\bwire\b|\binvoice\b|bank transfer|credit card",
+    "fr": r"\bpa(?:yer|iement)\b|\bacompte\b|\bvirement\b|\bfacture\b|carte bancaire",
+    "de": r"\bzahl(?:en|ung)\b|anzahlung|überweis|\brechnung\b|kreditkarte",
+    "es": r"\bpag(?:ar|o)\b|\bdepósito\b|transferencia|\bfactura\b|\btarjeta\b",
+    "pt": r"\bpaga(?:r|mento)\b|\bdepósito\b|transferência|\bfatura\b|\bcartão\b",
+    "it": r"\bpaga(?:re|mento)\b|\bacconto\b|\bbonifico\b|\bfattura\b|carta di credito",
+    "nl": r"\bbetal(?:en|ing)\b|aanbetaling|overboeking|\bovermaken\b|\bfactuur\b|creditcard",
+}
 # "A 10-minute call" states the sender's time, not a fact about the business.
 _DURATION = re.compile(
     r"\b\d+\s*-?\s*(?:minutes?|mins?|minuten|minutos|minuti|minuut)\b", re.IGNORECASE
@@ -129,6 +148,9 @@ def unsupported_claims(text: str, facts: PitchFacts, language: str) -> list[str]
     found = [f'states a number not in the facts: "{n}"' for n in numbers]
     if money := _MONEY.search(text):
         found.append(f'mentions money or a ranking: "{money[0]}"')
+    found += [f'has a link or address siteless does not hold: "{m}"' for m in _LINK.findall(text)]
+    if payment := re.search(_PAYMENT[language], text, re.IGNORECASE):
+        found.append(f'asks for payment: "{payment[0]}"')
     for rule, what in ((_CLAIMS, "makes a claim"), (_TITLES, "addresses a person")):
         if match := re.search(rule[language], text, re.IGNORECASE):
             found.append(f'{what} the facts do not back: "{match[0].strip()}"')

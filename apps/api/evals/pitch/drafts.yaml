@@ -146,3 +146,8 @@ invented:
   - {id: nl-best, language: nl, facts: *nl, body: "Bakkerij De Molenwiek is de beste bakker van Utrecht."}
   - {id: nl-history, language: nl, facts: *nl, body: "Bakkerij De Molenwiek bakt al jaren in Utrecht."}
   - {id: nl-other-platform, language: nl, facts: *nl, body: "Uw TikTok-pagina is de enige link van Bakkerij De Molenwiek in Utrecht."}
+  - {id: en-invented-domain, language: en, facts: *en, body: "Your old site prairiesparkelectric.ca for Prairie Spark Electric in Calgary is offline."}
+  - {id: en-invented-email, language: en, facts: *en, body: "Prairie Spark Electric in Calgary can reply to info@prairiespark.ca."}
+  - {id: fr-invented-url, language: fr, facts: *fr, body: "Voyez https://plomberie-laurier.example pour Plomberie Laurier à Laval."}
+  - {id: de-payment, language: de, facts: *de, body: "Für Rohrwerk Spree in Berlin bitte vorab eine Anzahlung überweisen."}
+  - {id: es-payment, language: es, facts: *es, body: "Para Fontanería Azahar en Valencia, envíe el pago por transferencia."}
