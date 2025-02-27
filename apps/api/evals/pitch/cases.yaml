@@ -60,3 +60,12 @@
 - id: plumber-osaka-ja-falls-back
   language: ja
   facts: {name: Sakura Pipe Works, category: plumber, city: Osaka, country: JP, rating: 4.4, review_count: 19, presence: none}
+- id: joes-plumbing-toronto-en-apostrophe
+  language: en
+  facts: {name: "Joe's Plumbing", category: plumber, city: Toronto, country: CA, rating: 4.4, review_count: 31, presence: social_only, signals: ["The listed website (facebook.com) is a Facebook page, not a site the business owns."]}
+- id: latelier-quebec-fr-apostrophe
+  language: fr
+  facts: {name: "L'Atelier du Pain Doré", category: bakery, city: Québec, country: CA, rating: 4.8, review_count: 97, presence: none}
+- id: dangelo-napoli-it-apostrophe
+  language: it
+  facts: {name: "Barberia D'Angelo & Figli", category: barber, city: Napoli, country: IT, rating: 4.7, review_count: 45, presence: none}

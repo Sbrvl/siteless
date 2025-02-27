@@ -3,8 +3,9 @@
 Offline (default, what CI runs) scores the free template pitches, email and call, for every
 case, and runs the checker over hand-written drafts: every honest one must pass and every
 invented one must be caught. `--live` drafts the cases with the configured LLM (LLM_API_KEY,
-LLM_BASE_URL, LLM_MODEL), as PITCH_DRAFTER=llm would, scores the final pitches with the same
-checks, and asks the model to judge how useful each is to a freelancer (decision D23).
+LLM_BASE_URL, LLM_MODEL) as PITCH_DRAFTER=llm would, scores each raw model draft before any
+template fallback, gates the fallback rate, and asks the model to judge how useful each accepted
+draft is to a freelancer (decision D23).
 """
 
 import argparse
@@ -15,8 +16,11 @@ from pathlib import Path
 
 import yaml
 from agents import Agent, Model, RunConfig, Runner
+from agents.exceptions import AgentsException
+from openai import OpenAIError
 from pydantic import BaseModel, Field, TypeAdapter
 
+from siteless.pitch.agent import UnsupportedDraftError, draft_with_model
 from siteless.pitch.check import (
     missing_facts,
     placeholder_problems,
@@ -24,10 +28,11 @@ from siteless.pitch.check import (
     shape_problems,
     unsupported_claims,
 )
-from siteless.pitch.drafting import draft_pitch, resolve_language
-from siteless.pitch.facts import Channel, Pitch, PitchFacts, PitchText
+from siteless.pitch.drafting import resolve_language
+from siteless.pitch.facts import Channel, PitchFacts, PitchText
+from siteless.pitch.templates import template_pitch
 from siteless.planner import PlanningError, build_model
-from siteless.settings import Settings, get_settings
+from siteless.settings import get_settings
 
 CASES = Path(__file__).resolve().parent / "cases.yaml"
 DRAFTS = Path(__file__).resolve().parent / "drafts.yaml"
@@ -39,6 +44,10 @@ MIN_NAMES_PLACE = 1.0
 MIN_WITHIN_LENGTH = 1.0
 MIN_NO_PLACEHOLDER = 1.0
 MIN_USEFULNESS = 0.8
+# Live, the raw model drafts are scored before any fallback. A rejected draft is replaced by the
+# template in the app, so the live gate is how often that happens; each check must then hold for
+# at least as many raw drafts as were accepted.
+MAX_FALLBACK = 0.2
 
 JUDGE_INSTRUCTIONS = """\
 You judge a cold outreach pitch a freelance web designer would send to, or say on a call with,
@@ -74,6 +83,10 @@ class Scores(BaseModel):
     within_length: bool
     no_placeholder: bool
     usefulness: float | None = None
+    fallback: bool | None = Field(
+        default=None,
+        description="Live only: the model gave no usable draft, the app used the template",
+    )
 
 
 class Judgement(BaseModel):
@@ -107,18 +120,20 @@ def checker_misses(honest: list[Draft], invented: list[Draft]) -> list[str]:
     return rejected + missed
 
 
-def score(pitch: Pitch, facts: PitchFacts) -> Scores:
+def score(pitch: PitchText, facts: PitchFacts, channel: Channel, language: str) -> Scores:
     text = "\n".join([pitch.subject, pitch.body, *pitch.talking_points])
     return Scores(
-        no_invented=not unsupported_claims(text, facts, pitch.language),
+        no_invented=not unsupported_claims(text, facts, language),
         names_place=not missing_facts(pitch, facts),
-        within_length=not shape_problems(pitch, pitch.channel),
+        within_length=not shape_problems(pitch, channel),
         no_placeholder=not placeholder_problems(pitch),
     )
 
 
 def failures(scores: list[Scores]) -> list[str]:
     """Threshold misses across every pitch; empty when the pitches pass."""
+    live = [s.fallback for s in scores if s.fallback is not None]
+    floor = 1 - MAX_FALLBACK if live else None
     rates = {
         "no invented facts": (sum(s.no_invented for s in scores), MIN_NO_INVENTED),
         "names the business and city": (sum(s.names_place for s in scores), MIN_NAMES_PLACE),
@@ -126,22 +141,35 @@ def failures(scores: list[Scores]) -> list[str]:
         "no placeholders": (sum(s.no_placeholder for s in scores), MIN_NO_PLACEHOLDER),
     }
     misses = [
-        f"{name} {count / len(scores):.2f} < {minimum}"
+        f"{name} {count / len(scores):.2f} < {floor or minimum}"
         for name, (count, minimum) in rates.items()
-        if count / len(scores) < minimum
+        if count / len(scores) < (floor or minimum)
     ]
+    if live and sum(live) / len(live) > MAX_FALLBACK:
+        misses.append(f"fallback rate {sum(live) / len(live):.2f} > {MAX_FALLBACK}")
     judged = [s.usefulness for s in scores if s.usefulness is not None]
     if judged and sum(judged) / len(judged) < MIN_USEFULNESS:
         misses.append(f"usefulness {sum(judged) / len(judged):.2f} < {MIN_USEFULNESS}")
     return misses
 
 
-async def draft(case: Case, channel: Channel, settings: Settings, model: Model | None) -> Pitch:
+async def draft(case: Case, channel: Channel, model: Model | None) -> tuple[PitchText, Scores]:
+    """The template, or the raw model draft before any fallback, scored."""
     language, _ = resolve_language(case.language, None)
-    return await draft_pitch(case.facts, channel, language, settings=settings, model=model)
+    if model is None:
+        pitch = template_pitch(case.facts, channel, language)
+        return pitch, score(pitch, case.facts, channel, language)
+    try:
+        accepted = await draft_with_model(case.facts, channel, language, model=model)
+    except UnsupportedDraftError as exc:
+        rejected = score(exc.draft, case.facts, channel, language)
+        return exc.draft, rejected.model_copy(update={"fallback": True})
+    return accepted, score(accepted, case.facts, channel, language).model_copy(
+        update={"fallback": False}
+    )
 
 
-async def judge(pitch: Pitch, facts: PitchFacts, model: Model) -> float:
+async def judge(pitch: PitchText, facts: PitchFacts, model: Model) -> float:
     judge_agent = Agent(name="pitch judge", instructions=JUDGE_INSTRUCTIONS, output_type=Judgement)
     request = {"facts": facts.model_dump(mode="json"), "pitch": pitch.model_dump(mode="json")}
     run_config = RunConfig(model=model, tracing_disabled=True)
@@ -152,26 +180,27 @@ async def judge(pitch: Pitch, facts: PitchFacts, model: Model) -> float:
     return min(1.0, max(0.0, judgement.score))
 
 
-async def evaluate(cases: list[Case], *, live: bool) -> list[tuple[str, Pitch, Scores]]:
-    settings = get_settings() if live else Settings(_env_file=None, pitch_drafter="template")
-    model = build_model(settings) if live else None
+async def evaluate(
+    cases: list[Case], *, model: Model | None, judge_model: Model | None
+) -> list[tuple[str, PitchText, Scores]]:
+    """Every case on both channels: templates without a model, raw model drafts with one."""
     results = []
     for case in cases:
         for channel in CHANNELS:
-            pitch = await draft(case, channel, settings, model)
-            scores = score(pitch, case.facts)
-            if model is not None:
-                scores.usefulness = await judge(pitch, case.facts, model)
+            pitch, scores = await draft(case, channel, model)
+            if judge_model is not None and scores.fallback is False:
+                scores.usefulness = await judge(pitch, case.facts, judge_model)
             results.append((f"{case.id}/{channel}", pitch, scores))
     return results
 
 
-def report(results: list[tuple[str, Pitch, Scores]]) -> str:
+def report(results: list[tuple[str, PitchText, Scores]]) -> str:
     lines = [f"{'pitch':44} drafter   invented  names  length  placeholder  useful"]
-    for label, pitch, s in results:
+    for label, _, s in results:
         useful = "-" if s.usefulness is None else f"{s.usefulness:.2f}"
+        drafter = {None: "template", False: "llm", True: "fallback"}[s.fallback]
         lines.append(
-            f"{label:44} {pitch.drafter:8}  {_mark(s.no_invented):>8}  {_mark(s.names_place):>5}"
+            f"{label:44} {drafter:8}  {_mark(s.no_invented):>8}  {_mark(s.names_place):>5}"
             f"  {_mark(s.within_length):>6}  {_mark(s.no_placeholder):>11}  {useful:>6}"
         )
     return "\n".join(lines) + "\n"
@@ -186,8 +215,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--live", action="store_true", help="draft and judge with the live LLM")
     args = parser.parse_args(argv)
     try:
-        results = asyncio.run(evaluate(load_cases(), live=args.live))
-    except PlanningError as exc:
+        model = build_model(get_settings()) if args.live else None
+        results = asyncio.run(evaluate(load_cases(), model=model, judge_model=model))
+    except (PlanningError, AgentsException, OpenAIError) as exc:
         sys.stderr.write(f"FAIL {exc}\n")
         return 1
     sys.stdout.write(report(results))

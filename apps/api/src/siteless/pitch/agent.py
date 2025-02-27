@@ -82,10 +82,11 @@ class CheckerVerdict(BaseModel):
 class UnsupportedDraftError(RuntimeError):
     """Both drafts stated something the facts do not back."""
 
-    def __init__(self, found: list[str], usage: TokenUsage) -> None:
+    def __init__(self, found: list[str], usage: TokenUsage, draft: PitchText) -> None:
         super().__init__("; ".join(found))
         self.found = found
         self.usage = usage
+        self.draft = draft
 
 
 async def draft_with_model(
@@ -100,6 +101,7 @@ async def draft_with_model(
     )
     usage = TokenUsage()
     found: list[str] = []
+    text = PitchText(body="")
     for _ in range(ATTEMPTS):
         request = _request(facts, channel, language, found)
         drafted = await Runner.run(drafter, request, run_config=run_config)
@@ -116,7 +118,7 @@ async def draft_with_model(
             return Pitch(
                 **text.model_dump(), channel=channel, language=language, drafter="llm", usage=usage
             )
-    raise UnsupportedDraftError(found, usage)
+    raise UnsupportedDraftError(found, usage, text)
 
 
 def _request(facts: PitchFacts, channel: Channel, language: str, found: list[str]) -> str:
