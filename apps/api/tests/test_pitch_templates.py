@@ -151,3 +151,11 @@ def test_the_platform_comes_from_the_quoted_host_only() -> None:
     assert facts(signals=(LINKTREE,)).platform is None
     assert facts(signals=("A Facebook page was mentioned in passing",)).platform is None
     assert facts(signals=("(notfacebook.com)",)).platform is None
+
+
+def test_reviewed_wording_reads_naturally() -> None:
+    assert "a fidarsi di lei" in everything("email", "it", category="other", rating=None)
+    assert "Website Interessenten, sich für Sie" in everything("email", "de", rating=None)
+    assert "hilft Interessenten, sich für Sie" in everything("call", "de", rating=None)
+    portuguese = everything("email", "pt", source="osm", rating=4.2, review_count=8)
+    assert portuguese.count("sua empresa") == 1
