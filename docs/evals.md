@@ -110,11 +110,12 @@ must hold for every pitch, not on average.
 
 ## What is measured
 
-The set is [`apps/api/evals/pitch/cases.yaml`](../apps/api/evals/pitch/cases.yaml): 23 invented
-businesses, each drafted twice (email and call), so 46 pitches. They cover all seven template
+The set is [`apps/api/evals/pitch/cases.yaml`](../apps/api/evals/pitch/cases.yaml): 25 invented
+businesses, each drafted twice (email and call), so 50 pitches. They cover all seven template
 languages (en, fr, de, es, pt, it, nl, two to four cases each) and one place searched in
 Japanese, which must fall back to English. Three names have an apostrophe or an ampersand
-(`Joe's Plumbing`, `L'Atelier du Pain Doré`, `Barberia D'Angelo & Figli`). They mix no website and social-only presences
+(`Joe's Plumbing`, `L'Atelier du Pain Doré`, `Barberia D'Angelo & Figli`), and two cities
+take an article ("au Havre", "no Porto"). They mix no website and social-only presences
 (Facebook, Instagram, and links the templates do not name, such as Linktree or WhatsApp), places
 from Google Maps and from OpenStreetMap, strong, thin (one review), weak (3.2 stars) and missing
 ratings, a trade with no search word (`other`), and country variants of the trade word
@@ -171,5 +172,6 @@ the same model to judge the usefulness of the accepted ones. The manual
   near the threshold as noise, and read the pitches.
 - The non-English templates were written and then reviewed for idiom by a second pass, not by
   native speakers in each market. Portuguese names the business after "a sua empresa" to avoid
-  guessing its gender, and French, Italian and Portuguese put "à", "a" or "em" before the city,
-  which is wrong for the few cities that take an article (Le Havre, Porto).
+  guessing its gender. French and Italian contract a city's own article ("au Havre", "alla
+  Spezia"); Portuguese cities that take one are a short list (Porto, Rio de Janeiro, Recife,
+  ...), so a city missing from it gets "em".

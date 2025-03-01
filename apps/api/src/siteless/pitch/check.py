@@ -21,6 +21,7 @@ TALKING_POINTS = 3
 _WORD = re.compile(r"[^\W_]+(?:['\u2019][^\W_]+)*")
 _DIGITS = re.compile(r"\d+")
 # Names are compared word by word, split at apostrophes, hyphens and "&" alike on both sides.
+_LEADING_ARTICLE = re.compile(r"^(?:Les |Le |La |L['\u2019]|Il |Lo )")
 _NAME_PART = re.compile(r"[^\W_]+")
 _PLACEHOLDER = re.compile(r"[\[\]{}<>]|\b(?:TODO|TBD|XXX|lorem ipsum)\b", re.IGNORECASE)
 _MONEY = re.compile(
@@ -199,11 +200,12 @@ def placeholder_problems(text: PitchText) -> list[str]:
 
 def missing_facts(text: PitchText, facts: PitchFacts) -> list[str]:
     said = _all_text(text).casefold()
-    return [
-        f"does not name the {what} ({value})"
-        for what, value in (("business", facts.name), ("city", facts.city))
-        if value.casefold() not in said
-    ]
+    # "au Havre" names Le Havre: a city's leading article may be contracted away.
+    city = _LEADING_ARTICLE.sub("", facts.city)
+    found = [] if facts.name.casefold() in said else [f"does not name the business ({facts.name})"]
+    if city.casefold() not in said:
+        found.append(f"does not name the city ({facts.city})")
+    return found
 
 
 def _stray_numbers(text: str, facts: PitchFacts) -> list[str]:

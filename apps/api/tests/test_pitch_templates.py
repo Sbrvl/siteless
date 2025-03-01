@@ -159,3 +159,28 @@ def test_reviewed_wording_reads_naturally() -> None:
     assert "hilft Interessenten, sich für Sie" in everything("call", "de", rating=None)
     portuguese = everything("email", "pt", source="osm", rating=4.2, review_count=8)
     assert portuguese.count("sua empresa") == 1
+
+
+@pytest.mark.parametrize(
+    ("language", "city", "country", "said"),
+    [
+        ("fr", "Laval", "CA", "à Laval"),
+        ("fr", "Le Havre", "FR", "au Havre"),
+        ("fr", "Les Sables-d'Olonne", "FR", "aux Sables-d'Olonne"),
+        ("fr", "La Rochelle", "FR", "à La Rochelle"),
+        ("it", "La Spezia", "IT", "alla Spezia"),
+        ("it", "L'Aquila", "IT", "all'Aquila"),
+        ("it", "Le Havre", "FR", "a Le Havre"),
+        ("pt", "Porto", "PT", "no Porto"),
+        ("pt", "Rio de Janeiro", "BR", "no Rio de Janeiro"),
+        ("pt", "Lisboa", "PT", "em Lisboa"),
+    ],
+)
+@pytest.mark.parametrize("channel", ["email", "call"])
+def test_cities_that_take_an_article_get_it(
+    language: str, city: str, country: str, said: str, channel: Channel
+) -> None:
+    place = facts(city=city, country=country)
+    text = template_pitch(place, channel, language)
+    assert said in "\n".join([text.subject, text.body, *text.talking_points])
+    assert problems(text, place, channel, language) == []

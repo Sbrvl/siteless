@@ -1,6 +1,7 @@
 """The sentences of the template pitches, per language (decision D24: pitches are free).
 
 Each pitch is assembled from these sentences by templates.py. Placeholders: {name}, {city},
+{in_city} ("in the city" in French, Italian and Portuguese, with its article: au Havre),
 {rating}, {reviews}, {platform} and {search} (a quoted search such as "plumber Laval"). A
 sentence that names a fact is only used when that fact is known. No sentence states anything
 about the business beyond its facts: no prices, years, awards, owners or superlatives.
@@ -156,8 +157,8 @@ FR = Wording(
     subject="Un site web pour {name}",
     greeting="Bonjour,",
     found={
-        "serper": "J'ai découvert {name}, à {city}, sur Google Maps.",
-        "osm": "J'ai découvert {name} en cherchant des entreprises locales à {city}.",
+        "serper": "J'ai découvert {name}, {in_city}, sur Google Maps.",
+        "osm": "J'ai découvert {name} en cherchant des entreprises locales {in_city}.",
     },
     praise={
         "rated": "Vos {reviews} avis vous donnent une moyenne de {rating} étoiles.",
@@ -176,8 +177,8 @@ FR = Wording(
     ask="Seriez-vous disponible pour un court appel cette semaine, afin de voir si cela pourrait vous être utile ?",
     closing="Bien cordialement,",
     call_open={
-        "serper": "Bonjour, je vous appelle au sujet de la fiche Google Maps de {name}, à {city}.",
-        "osm": "Bonjour, je vous appelle au sujet de {name}, à {city}.",
+        "serper": "Bonjour, je vous appelle au sujet de la fiche Google Maps de {name}, {in_city}.",
+        "osm": "Bonjour, je vous appelle au sujet de {name}, {in_city}.",
     },
     call_gap={
         "none_serper": "J'ai remarqué qu'elle ne renvoie vers aucun site web.",
@@ -421,8 +422,8 @@ PT = Wording(
     subject="Um site para {name}",
     greeting="Olá,",
     found={
-        "serper": "Encontrei a sua empresa, {name}, no Google Maps ao procurar negócios locais em {city}.",
-        "osm": "Encontrei a sua empresa, {name}, ao procurar negócios locais em {city}.",
+        "serper": "Encontrei a sua empresa, {name}, no Google Maps ao procurar negócios locais {in_city}.",
+        "osm": "Encontrei a sua empresa, {name}, ao procurar negócios locais {in_city}.",
     },
     praise={
         "rated": "São {rating} estrelas em {reviews} avaliações.",
@@ -441,8 +442,8 @@ PT = Wording(
     ask="Teria disponibilidade para uma conversa rápida por telefone esta semana, para ver se isto lhe pode ser útil?",
     closing="Cordialmente,",
     call_open={
-        "serper": "Olá, ligo por causa do perfil da sua empresa, {name}, no Google Maps, em {city}.",
-        "osm": "Olá, ligo por causa da sua empresa, {name}, em {city}.",
+        "serper": "Olá, ligo por causa do perfil da sua empresa, {name}, no Google Maps, {in_city}.",
+        "osm": "Olá, ligo por causa da sua empresa, {name}, {in_city}.",
     },
     call_gap={
         "none_serper": "Reparei que não tem link para nenhum site.",
@@ -510,8 +511,8 @@ IT = Wording(
     subject="Un sito web per {name}",
     greeting="Buongiorno,",
     found={
-        "serper": "Ho trovato {name} su Google Maps cercando attività locali a {city}.",
-        "osm": "Ho trovato {name} cercando attività locali a {city}.",
+        "serper": "Ho trovato {name} su Google Maps cercando attività locali {in_city}.",
+        "osm": "Ho trovato {name} cercando attività locali {in_city}.",
     },
     praise={
         "rated": "I suoi clienti le danno {rating} stelle su {reviews} recensioni.",
@@ -530,8 +531,8 @@ IT = Wording(
     ask="Sarebbe disponibile per una breve telefonata questa settimana, per capire se può esserle utile?",
     closing="Cordiali saluti,",
     call_open={
-        "serper": "Buongiorno, la chiamo per la scheda Google Maps di {name}, a {city}.",
-        "osm": "Buongiorno, la chiamo a proposito di {name}, a {city}.",
+        "serper": "Buongiorno, la chiamo per la scheda Google Maps di {name}, {in_city}.",
+        "osm": "Buongiorno, la chiamo a proposito di {name}, {in_city}.",
     },
     call_gap={
         "none_serper": "Ho notato che non rimanda a nessun sito web.",

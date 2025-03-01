@@ -51,6 +51,49 @@ def search_term(facts: PitchFacts, language: str) -> str | None:
     return overrides.get(facts.category) or wording.terms.get(facts.category)
 
 
+# Cities whose name takes an article, which "in" contracts with: au Havre, alla Spezia, no Porto.
+# French and Italian articles are read from the name in their own countries; Portuguese ones
+# are not written in the name, so the common cases are listed.
+_FRENCH_COUNTRIES = frozenset({"FR", "BE", "CH", "CA", "LU", "MC"})
+_FRENCH_ARTICLES: tuple[tuple[str, str], ...] = (("Les ", "aux "), ("Le ", "au "))
+_ITALIAN_COUNTRIES = frozenset({"IT", "CH", "SM"})
+_ITALIAN_ARTICLES: tuple[tuple[str, str], ...] = (
+    ("L'", "all'"),
+    ("L\u2019", "all\u2019"),
+    ("La ", "alla "),
+    ("Il ", "al "),
+    ("Lo ", "allo "),
+    ("Le ", "alle "),
+)
+_PORTUGUESE_ARTICLES = {
+    "Porto": "no",
+    "Rio de Janeiro": "no",
+    "Recife": "no",
+    "Funchal": "no",
+    "Crato": "no",
+    "Guarda": "na",
+    "Covilhã": "na",
+    "Amadora": "na",
+    "Figueira da Foz": "na",
+}
+
+
+def in_city(city: str, country: str, language: str) -> str:
+    """ "In the city" in French, Italian or Portuguese, with the city's article where it has one."""
+    if language == "pt":
+        return f"{_PORTUGUESE_ARTICLES.get(city, 'em')} {city}"
+    if language == "fr":
+        articles, local, default = _FRENCH_ARTICLES, _FRENCH_COUNTRIES, "à "
+    elif language == "it":
+        articles, local, default = _ITALIAN_ARTICLES, _ITALIAN_COUNTRIES, "a "
+    else:
+        return city
+    for article, contracted in articles if country in local else ():
+        if city.startswith(article):
+            return contracted + city.removeprefix(article)
+    return default + city
+
+
 def format_rating(rating: float, wording: Wording) -> str:
     return f"{rating:.1f}".replace(".", wording.decimal)
 
@@ -66,6 +109,7 @@ def _values(facts: PitchFacts, language: str) -> dict[str, str]:
     return {
         "name": facts.name,
         "city": facts.city,
+        "in_city": in_city(facts.city, facts.country, language),
         "rating": format_rating(facts.rating or 0.0, wording),
         "reviews": format_count(facts.review_count, wording),
         "platform": facts.platform or "",

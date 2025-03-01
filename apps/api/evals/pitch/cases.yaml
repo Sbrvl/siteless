@@ -69,3 +69,9 @@
 - id: dangelo-napoli-it-apostrophe
   language: it
   facts: {name: "Barberia D'Angelo & Figli", category: barber, city: Napoli, country: IT, rating: 4.7, review_count: 45, presence: none}
+- id: serrurier-le-havre-fr-article-city
+  language: fr
+  facts: {name: Serrurerie des Docks, category: locksmith, city: Le Havre, country: FR, rating: 4.3, review_count: 21, presence: none}
+- id: cabeleireiro-porto-pt-article-city
+  language: pt
+  facts: {name: Cabeleireiro Andorinha, category: hair_salon, city: Porto, country: PT, rating: 4.6, review_count: 140, presence: social_only, signals: ["The listed website (instagram.com) is an Instagram profile, not a site the business owns."]}
