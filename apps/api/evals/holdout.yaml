@@ -1,0 +1,201 @@
+# Held-out planner cases, same format as dataset.yaml. Written after the free planner's rules were
+# set and never used to tune them: no constant, rule, dictionary term or extract city was chosen by
+# looking at these results. The extract gains only the cities these cases read, mechanically, by
+# evals/extract_gazetteer.py. Scored by `run_evals.py --planner deterministic` beside the tuned set.
+
+- id: fontanero-zaragoza
+  niche: fontanero
+  category: plumber
+  region: Zaragoza
+  country: "ES"
+  cities: [[zaragoza]]
+  languages: [es]
+  must_include:
+    - [fontaner]
+  must_exclude: [leroy merlin, electricista]
+
+- id: electricien-bordeaux
+  niche: électricien
+  category: electrician
+  region: Bordeaux
+  country: "FR"
+  cities: [[bordeaux], [merignac], [pessac]]
+  languages: [fr]
+  must_include:
+    - [electricien]
+  must_exclude: [edf, plombier]
+
+- id: plumber-leeds
+  niche: plumber
+  category: plumber
+  region: Leeds
+  country: "GB"
+  cities: [[leeds], [bradford]]
+  languages: [en]
+  must_include:
+    - [plumb]
+  must_exclude: [b&q, screwfix, electrician]
+
+- id: dentist-adelaide
+  niche: dentist
+  category: dentist
+  region: Adelaide
+  country: "AU"
+  province: "SA"
+  cities: [[adelaide]]
+  languages: [en]
+  must_include:
+    - [dentist, dental]
+  must_exclude: [pharmacy, chemist]
+
+- id: hair-salon-austin
+  niche: hair salon
+  category: hair_salon
+  region: Austin, TX
+  country: "US"
+  province: "TX"
+  cities: [[austin], [round rock]]
+  languages: [en]
+  optional_languages: [es]
+  must_include:
+    - [hair salon]
+    - [hairdresser, hair stylist, haircut]
+  must_exclude: [great clips, supercuts, nail]
+
+- id: boulangerie-liege
+  niche: boulangerie
+  category: bakery
+  region: Liège
+  country: "BE"
+  cities: [[liege]]
+  languages: [fr]
+  must_include:
+    - [boulangerie]
+  must_exclude: [delhaize, carrefour]
+
+- id: idraulico-bologna
+  niche: idraulico
+  category: plumber
+  region: Bologna
+  country: "IT"
+  cities: [[bologna]]
+  languages: [it]
+  must_include:
+    - [idraulic]
+  must_exclude: [elettricista, leroy merlin]
+
+- id: loodgieter-utrecht
+  niche: loodgieter
+  category: plumber
+  region: Utrecht
+  country: "NL"
+  cities: [[utrecht]]
+  languages: [nl]
+  must_include:
+    - [loodgieter]
+  must_exclude: [elektricien, gamma, praxis]
+
+- id: hydraulik-krakow
+  niche: hydraulik
+  category: plumber
+  region: Kraków
+  country: "PL"
+  cities: [[krakow]]
+  languages: [pl]
+  must_include:
+    - [hydraulik]
+  must_exclude: [elektryk, castorama]
+
+- id: rormokare-goteborg
+  niche: rörmokare
+  category: plumber
+  region: Göteborg
+  country: "SE"
+  cities: [[goteborg, gothenburg]]
+  languages: [sv]
+  must_include:
+    - [rormokare, ror]
+  must_exclude: [elektriker, bauhaus]
+
+- id: elektriker-aarhus
+  niche: elektriker
+  category: electrician
+  region: Aarhus
+  country: "DK"
+  cities: [[aarhus]]
+  languages: [da]
+  must_include:
+    - [elektriker]
+  must_exclude: [vvs, blikkenslager]
+
+- id: maler-zurich
+  niche: Maler
+  category: painter
+  region: Zürich
+  country: "CH"
+  cities: [[zurich]]
+  languages: [de]
+  must_include:
+    - [maler]
+  must_exclude: [elektriker, sanitar]
+
+- id: pintor-porto
+  niche: pintor
+  category: painter
+  region: Porto
+  country: "PT"
+  cities: [[porto], [vila nova de gaia]]
+  languages: [pt]
+  must_include:
+    - [pintor, pintura]
+  must_exclude: [eletricista, canalizador]
+
+- id: mechanic-halifax
+  niche: mechanic
+  category: auto_repair
+  region: Halifax, NS
+  country: "CA"
+  province: "NS"
+  cities: [[halifax]]
+  languages: [en]
+  optional_languages: [fr]
+  must_include:
+    - [mechanic, auto repair, car repair]
+  must_exclude: [canadian tire, plumber]
+
+- id: tesisatci-izmir
+  niche: tesisatçı
+  category: plumber
+  region: İzmir
+  country: "TR"
+  cities: [[izmir]]
+  languages: [tr]
+  must_include:
+    - [tesisat]
+  must_exclude: [elektrikci]
+
+- id: plumber-london-ontario
+  niche: plumber
+  category: plumber
+  region: London, Ontario
+  country: "CA"
+  province: "ON"
+  cities: [[london]]
+  languages: [en]
+  optional_languages: [fr]
+  must_include:
+    - [plumb]
+  must_exclude: [home depot, electrician]
+
+- id: electrician-victoria-bc
+  niche: electrician
+  category: electrician
+  region: Victoria, BC
+  country: "CA"
+  province: "BC"
+  cities: [[victoria]]
+  languages: [en]
+  optional_languages: [fr]
+  must_include:
+    - [electrician, electrical]
+  must_exclude: [bc hydro, plumber]

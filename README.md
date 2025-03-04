@@ -15,6 +15,9 @@ more small businesses and include reviews.
 The trade-off: OpenStreetMap lists fewer businesses than Google, has no reviews, and its "no
 website" means **no website tagged**, weaker evidence than a Google profile without one. Every
 lead shows its source, and the presence reason says which it is.
+Coverage is best for shop-front trades (restaurants, salons, cafés) and thinnest for trades
+that work from a van (plumbers, electricians): a live check found 2 plumbers tagged within 3 km of
+central Lisbon. See [docs/place-sources.md](docs/place-sources.md#the-trade-off).
 
 | Variable | Default | What it does |
 | --- | --- | --- |
@@ -143,6 +146,26 @@ Details, the public instances' usage policies and self-hosting: [docs/place-sour
 ```
 
 ---
+
+## Free mode: planning without an LLM
+
+The siteless API (`apps/api`) plans searches without any paid service when no `LLM_API_KEY` is
+set: places come from the bundled GeoNames gazetteer and search terms from a built-in dictionary
+of 92 trades in 16 languages. Load the gazetteer once with `siteless gazetteer load`; `docker
+compose up` does it on first start. How it works: [docs/planning.md](docs/planning.md).
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `PLANNER` | `auto` | `auto` plans with the LLM when `LLM_API_KEY` is set, otherwise for free; `llm` always uses the LLM (and needs the key); `deterministic` always plans for free |
+| `LLM_API_KEY` | empty | Optional. Any OpenAI-compatible provider; reads postal codes and writes more tailored terms |
+| `LLM_BASE_URL`, `LLM_MODEL` | OpenAI, `gpt-5-mini` | The LLM's endpoint and model |
+| `DEMO_MODE` | `false` | `true` replays recorded sample plans and listings instead of searching |
+
+With no keys at all, a fresh install plans with the gazetteer and searches OpenStreetMap: real
+leads, nothing paid.
+
+Place data from [GeoNames](https://www.geonames.org/), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Setup
 

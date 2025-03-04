@@ -16,6 +16,7 @@ async def test_migrations_are_recorded_and_idempotent(conn: Conn) -> None:
         "0006_pipeline.sql",
         "0007_pitches.sql",
         "0008_place_source.sql",
+        "0009_gazetteer.sql",
     ]
 
 

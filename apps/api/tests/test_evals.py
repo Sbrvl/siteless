@@ -17,7 +17,8 @@ from run_evals import (
     recall,
 )
 
-from siteless import planner
+from siteless import deterministic_planner, planner
+from siteless.gazetteer import resolve
 from siteless.models import Area
 from siteless.planner import (
     City,
@@ -145,6 +146,26 @@ def test_dataset_spans_continents_countries_and_languages() -> None:
 
 def test_recorded_plans_pass_the_thresholds() -> None:
     assert main([]) == 0
+
+
+def test_the_deterministic_planner_passes_its_thresholds() -> None:
+    assert main(["--planner", "deterministic"]) == 0
+
+
+def test_the_deterministic_gate_fails_when_languages_are_wrong(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(deterministic_planner, "plan_languages", lambda country, admin1: ["en"])
+
+    assert main(["--planner", "deterministic"]) == 1
+
+
+def test_the_deterministic_gate_fails_when_neighbours_cross_into_another_province(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(resolve, "CITY_STATE_SHARE", 0.0)
+
+    assert main(["--planner", "deterministic"]) == 1
 
 
 def test_the_gate_runs_the_planner_and_fails_when_the_critic_is_ignored(

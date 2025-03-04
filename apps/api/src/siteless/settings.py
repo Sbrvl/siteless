@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr | None = None
     llm_base_url: str = "https://api.openai.com/v1"
     llm_model: str = "gpt-5-mini"
+    # llm plans with the model, deterministic with the bundled gazetteer and trade dictionary
+    # (free, decision D24); auto picks llm when LLM_API_KEY is set.
+    planner: Literal["auto", "llm", "deterministic"] = "auto"
 
     database_url: str = "postgresql://siteless:siteless@localhost:5432/siteless"
 
@@ -62,22 +65,17 @@ class Settings(BaseSettings):
 
     # Who writes pitches (decision D24): templates are free; auto uses the LLM when a key is set.
     pitch_drafter: Literal["template", "llm", "auto"] = "auto"
+    # Replay recorded plans and listings instead of searching; never on unless chosen (D25).
+    demo_mode: bool = False
 
     log_json: bool = False
 
     @property
-    def demo_mode(self) -> bool:
-        """With nothing configured, plans and runs replay recorded fixtures and spend nothing.
-
-        Any key, or an explicit PLACE_SOURCE, makes runs live (decision D24).
-        """
-        return (
-            self.place_source == "auto" and self.serper_api_key is None and self.llm_api_key is None
-        )
-
-    @property
     def active_place_source(self) -> SourceName:
-        """Where runs get places; demo mode replays recorded Serper responses."""
+        """Where runs get places: OpenStreetMap unless Serper is chosen or keyed.
+
+        Demo mode replays recorded Serper responses, so it reports serper.
+        """
         if self.place_source == "osm":
             return "osm"
         if self.place_source == "serper" or self.serper_api_key is not None or self.demo_mode:
@@ -94,6 +92,13 @@ class Settings(BaseSettings):
         return self.pitch_drafter == "llm" or (
             self.pitch_drafter == "auto" and self.llm_api_key is not None
         )
+
+    @property
+    def planner_kind(self) -> Literal["llm", "deterministic"]:
+        """The planner live runs use."""
+        if self.planner == "auto":
+            return "llm" if self.llm_api_key is not None else "deterministic"
+        return self.planner
 
     @field_validator(*SECRET_FIELDS, mode="before")
     @classmethod
@@ -126,6 +131,13 @@ class Settings(BaseSettings):
     def _llm_drafter_needs_key(self) -> Self:
         if self.pitch_drafter == "llm" and self.llm_api_key is None:
             msg = "PITCH_DRAFTER=llm needs LLM_API_KEY; set it, or use PITCH_DRAFTER=template"
+            raise ValueError(msg)
+        return self
+
+    @model_validator(mode="after")
+    def _llm_planner_needs_key(self) -> Self:
+        if self.planner == "llm" and self.llm_api_key is None:
+            msg = "PLANNER=llm needs LLM_API_KEY; set it, or use PLANNER=auto to plan for free"
             raise ValueError(msg)
         return self
 

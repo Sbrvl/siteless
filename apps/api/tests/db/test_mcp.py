@@ -29,7 +29,7 @@ MISSING = "00000000-0000-0000-0000-000000000000"
 @pytest.fixture
 def server(conn: Conn, conninfo: str) -> MCPServer[Pool]:
     # A client is opened inside each test: its task group cannot span fixture setup and teardown.
-    return create_server(Settings(database_url=conninfo, serper_api_key=None))
+    return create_server(Settings(database_url=conninfo, demo_mode=True))
 
 
 async def call(client: Client, tool: str, **arguments: Any) -> dict[str, Any]:

@@ -23,3 +23,11 @@ def test_mcp_runs_stdio_by_default_and_http_on_request(monkeypatch: pytest.Monke
     cli.main(["mcp"])
     cli.main(["mcp", "--http", "--port", "9100"])
     assert called == ["stdio", ("http", 9100)]
+
+
+def test_gazetteer_load_passes_force(monkeypatch: pytest.MonkeyPatch) -> None:
+    called: list[bool] = []
+    monkeypatch.setattr(cli, "run_gazetteer_load", lambda _, force: called.append(force))
+    cli.main(["gazetteer", "load"])
+    cli.main(["gazetteer", "load", "--force"])
+    assert called == [False, True]

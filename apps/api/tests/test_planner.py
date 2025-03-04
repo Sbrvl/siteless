@@ -322,7 +322,7 @@ async def test_plan_with_model_wraps_malformed_model_output() -> None:
 
 
 async def test_demo_mode_returns_the_recorded_plan_capped() -> None:
-    settings = Settings(serper_api_key=None, llm_api_key=None, run_max_queries=3)
+    settings = Settings(demo_mode=True, run_max_queries=3)
 
     plan = await plan_search("Plumber", "Montréal", settings=settings)
 
@@ -332,7 +332,7 @@ async def test_demo_mode_returns_the_recorded_plan_capped() -> None:
 
 
 async def test_demo_mode_has_a_plan_outside_canada_in_the_local_language() -> None:
-    plan = await plan_search("Klempner", "Berlin", settings=Settings(serper_api_key=None))
+    plan = await plan_search("Klempner", "Berlin", settings=Settings(demo_mode=True))
 
     assert plan.country == "DE"
     assert {t.language for t in plan.sub_niches} == {"de"}
@@ -340,18 +340,16 @@ async def test_demo_mode_has_a_plan_outside_canada_in_the_local_language() -> No
 
 
 async def test_demo_mode_refuses_unknown_niches_with_a_way_out() -> None:
-    with pytest.raises(PlanningError, match="LLM_API_KEY") as error:
-        await plan_search(
-            "astronaut", "Montreal", settings=Settings(serper_api_key=None, llm_api_key=None)
-        )
+    with pytest.raises(PlanningError, match="DEMO_MODE") as error:
+        await plan_search("astronaut", "Montreal", settings=Settings(demo_mode=True))
 
     assert "Klempner in Berlin, landscaper in Quebec City, plumber in Montreal" in str(error.value)
 
 
-async def test_a_serper_key_without_an_llm_key_refuses_instead_of_replaying() -> None:
+async def test_the_model_planner_without_a_key_says_how_to_plan_for_free() -> None:
     settings = Settings(serper_api_key="serper-test-key", llm_api_key=None)
 
-    with pytest.raises(PlanningError, match="set LLM_API_KEY") as error:
+    with pytest.raises(PlanningError, match=r"LLM_API_KEY is not set.*PLANNER=auto") as error:
         await plan_search("plumber", "Montreal", settings=settings)
 
     assert "Demo mode" not in str(error.value)
@@ -508,7 +506,7 @@ async def test_an_area_plan_is_capped_on_its_terms() -> None:
     assert [c.name for c in plan.cities] == ["Kreuzberg"]
 
 
-DEMO = Settings(serper_api_key=None, llm_api_key=None)
+DEMO = Settings(demo_mode=True)
 
 
 async def test_demo_area_inside_a_recorded_city_searches_that_city() -> None:

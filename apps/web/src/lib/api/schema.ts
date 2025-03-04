@@ -676,6 +676,20 @@ export interface components {
              */
             places: components["schemas"]["PlaceRow"][];
         };
+        /** GazetteerStatus */
+        GazetteerStatus: {
+            /**
+             * State
+             * @description The free planner's city database: loaded, being downloaded and loaded (`siteless gazetteer load`), or missing
+             * @enum {string}
+             */
+            state: "loaded" | "loading" | "missing";
+            /**
+             * Cities
+             * @description Cities loaded; 0 until it is loaded
+             */
+            cities: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -689,6 +703,12 @@ export interface components {
              */
             mode: "demo" | "live";
             /**
+             * Planner
+             * @description What plans searches: recorded demo plans, the LLM, or the free planner (GeoNames gazetteer, CC BY 4.0, and the bundled trade dictionary)
+             * @enum {string}
+             */
+            planner: "demo" | "llm" | "deterministic";
+            /**
              * Place Source
              * @description Where runs get places: serper (Google Maps, paid) or osm (OpenStreetMap, free)
              * @enum {string}
@@ -696,6 +716,7 @@ export interface components {
             place_source: "serper" | "osm";
             /** @description Which keys the server has; never their values */
             keys: components["schemas"]["Keys"];
+            gazetteer: components["schemas"]["GazetteerStatus"];
             limits: components["schemas"]["Limits"];
             /** Version */
             version: string;

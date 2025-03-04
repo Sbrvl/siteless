@@ -34,7 +34,7 @@ export function PlanError({ message, niche, where, examples, filters, onRetry }:
           </li>
         ))}
       </ul>
-      <p>Set LLM_API_KEY and SERPER_API_KEY in .env to plan any search.</p>
+      <p>Set DEMO_MODE=false in .env to plan any search for free.</p>
     </>
   ) : (
     message
