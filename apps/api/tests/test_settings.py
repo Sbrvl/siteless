@@ -167,6 +167,11 @@ def test_pitches_use_the_llm_only_when_chosen_or_keyed(
     assert make(pitch_drafter=drafter, llm_api_key=key).pitch_uses_llm is uses_llm
 
 
+@pytest.mark.parametrize("drafter", ["auto", "llm"])
+def test_demo_mode_pitches_come_from_the_templates(drafter: str) -> None:
+    assert make(demo_mode=True, pitch_drafter=drafter, llm_api_key="sk").pitch_uses_llm is False
+
+
 def test_llm_pitch_drafter_needs_a_key() -> None:
     with pytest.raises(ValidationError, match="PITCH_DRAFTER=llm needs LLM_API_KEY"):
         make(pitch_drafter="llm")

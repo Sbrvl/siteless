@@ -212,8 +212,8 @@ Existing routes keep their contracts except where marked. New and changed:
   awards, claims about the owner) and retries once. Stored in `pitches` (latest per place and
   channel); `GET /places/{id}/pitch?channel=` returns it. Language defaults to the first
   language of the plan of the latest run that found the place (D17), else English.
-- Demo mode uses the templates: they are deterministic and free, so demo leads need no
-  recorded pitches.
+- Demo mode (DEMO_MODE=true) always uses the templates, whatever PITCH_DRAFTER says: they are
+  deterministic and free, so demo leads need no recorded pitches.
 - Evals (`evals/pitch/`): 20 cases, thresholds in CI: no invented facts 100%, uses the business
   name and city 100%, length within channel limits 100%, LLM-judged usefulness ≥ 0.8 (live only).
 - MCP: `draft_pitch`.

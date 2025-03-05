@@ -89,6 +89,9 @@ class Settings(BaseSettings):
 
     @property
     def pitch_uses_llm(self) -> bool:
+        """Demo mode always uses the templates: free, deterministic, no recorded pitches."""
+        if self.demo_mode:
+            return False
         return self.pitch_drafter == "llm" or (
             self.pitch_drafter == "auto" and self.llm_api_key is not None
         )
