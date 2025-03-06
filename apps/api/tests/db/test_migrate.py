@@ -14,6 +14,7 @@ async def test_migrations_are_recorded_and_idempotent(conn: Conn) -> None:
         "0004_country.sql",
         "0005_place_details.sql",
         "0006_pipeline.sql",
+        "0007_pitches.sql",
         "0008_place_source.sql",
         "0009_gazetteer.sql",
     ]
@@ -35,6 +36,7 @@ async def test_schema_has_core_tables(conn: Conn) -> None:
         "activity",
         "lists",
         "list_places",
+        "pitches",
     } <= tables
 
 

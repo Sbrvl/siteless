@@ -446,6 +446,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/places/{place_id}/pitch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pitch
+         * @description The latest pitch drafted for the place on that channel.
+         */
+        get: operations["get_pitch_places__place_id__pitch_get"];
+        put?: never;
+        /**
+         * Draft Pitch
+         * @description Draft an email or call pitch from the place's facts only; it replaces the previous one
+         *     for that channel. Templates by default (free); the LLM when PITCH_DRAFTER allows it.
+         */
+        post: operations["draft_pitch_places__place_id__pitch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -456,7 +481,7 @@ export interface components {
              * Items
              * @description Newest first
              */
-            items: (components["schemas"]["StatusEntry"] | components["schemas"]["NoteEntry"] | components["schemas"]["FollowUpEntry"] | components["schemas"]["ListEntry"] | components["schemas"]["CallEntry"])[];
+            items: (components["schemas"]["StatusEntry"] | components["schemas"]["NoteEntry"] | components["schemas"]["FollowUpEntry"] | components["schemas"]["ListEntry"] | components["schemas"]["CallEntry"] | components["schemas"]["PitchEntry"])[];
             /**
              * Next Cursor
              * @description Pass as cursor for the next, older page; null on the last page
@@ -959,6 +984,55 @@ export interface components {
              */
             next_cursor: string | null;
         };
+        /** PitchDetail */
+        PitchDetail: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "email" | "call";
+            /**
+             * Language
+             * @description BCP-47 primary language code the pitch is written in
+             */
+            language: string;
+            /**
+             * Drafter
+             * @enum {string}
+             */
+            drafter: "template" | "llm";
+        };
+        /** PitchEntry */
+        PitchEntry: {
+            /** Id */
+            id: number;
+            /** Place Id */
+            place_id: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "pitch";
+            detail: components["schemas"]["PitchDetail"];
+        };
+        /** PitchRequest */
+        PitchRequest: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "email" | "call";
+            /**
+             * Language
+             * @description BCP-47 code; default: the first language of the plan of the latest run that found the place, else en. Unsupported languages get English, with a note.
+             */
+            language?: string | null;
+        };
         /** PlaceCounts */
         PlaceCounts: {
             /**
@@ -1459,6 +1533,53 @@ export interface components {
              */
             kind: "status";
             detail: components["schemas"]["StatusDetail"];
+        };
+        /** StoredPitch */
+        StoredPitch: {
+            /**
+             * Subject
+             * @description Email subject line; empty for a call
+             * @default
+             */
+            subject: string;
+            /**
+             * Body
+             * @description The email body, or what to say when the call is answered
+             */
+            body: string;
+            /**
+             * Talking Points
+             * @description For a call: three points to make; empty for an email
+             */
+            talking_points?: string[];
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "email" | "call";
+            /** Language */
+            language: string;
+            /**
+             * Drafter
+             * @description template (free) or llm
+             * @enum {string}
+             */
+            drafter: "template" | "llm";
+            /**
+             * Notes
+             * @description What the user should know, e.g. a language fallback
+             */
+            notes?: string[];
+            /** @description LLM tokens spent */
+            usage?: components["schemas"]["TokenUsage"];
+            /** Place Id */
+            place_id: number;
+            /**
+             * Created At
+             * Format: date-time
+             * @description When this draft was made; a new one replaces it
+             */
+            created_at: string;
         };
         /** StoredPlan */
         StoredPlan: {
@@ -2083,7 +2204,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["StatusEntry"] | components["schemas"]["NoteEntry"] | components["schemas"]["FollowUpEntry"] | components["schemas"]["ListEntry"] | components["schemas"]["CallEntry"];
+                    "application/json": components["schemas"]["StatusEntry"] | components["schemas"]["NoteEntry"] | components["schemas"]["FollowUpEntry"] | components["schemas"]["ListEntry"] | components["schemas"]["CallEntry"] | components["schemas"]["PitchEntry"];
                 };
             };
             /** @description Validation Error */
@@ -2488,6 +2609,74 @@ export interface operations {
                 content: {
                     "text/csv": unknown;
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pitch_places__place_id__pitch_get: {
+        parameters: {
+            query: {
+                channel: "email" | "call";
+            };
+            header?: never;
+            path: {
+                place_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredPitch"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_pitch_places__place_id__pitch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PitchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredPitch"];
                 };
             };
             /** @description Validation Error */

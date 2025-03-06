@@ -1,4 +1,5 @@
-"""What happened to a place: status, note, follow-up and list changes, and logged calls (D20)."""
+"""What happened to a place: status, note, follow-up and list changes, logged calls and drafted
+pitches (D20, D23)."""
 
 from collections.abc import Sequence
 from datetime import date, datetime
@@ -44,7 +45,13 @@ class CallDetail(BaseModel):
     note: str = Field(default="", max_length=2000)
 
 
-type Detail = StatusDetail | NoteDetail | FollowUpDetail | ListDetail | CallDetail
+class PitchDetail(BaseModel):
+    channel: Literal["email", "call"]
+    language: str = Field(description="BCP-47 primary language code the pitch is written in")
+    drafter: Literal["template", "llm"]
+
+
+type Detail = StatusDetail | NoteDetail | FollowUpDetail | ListDetail | CallDetail | PitchDetail
 
 KINDS: dict[type[BaseModel], str] = {
     StatusDetail: "status",
@@ -52,6 +59,7 @@ KINDS: dict[type[BaseModel], str] = {
     FollowUpDetail: "follow_up",
     ListDetail: "list",
     CallDetail: "call",
+    PitchDetail: "pitch",
 }
 
 
@@ -86,8 +94,14 @@ class CallEntry(Entry):
     detail: CallDetail
 
 
+class PitchEntry(Entry):
+    kind: Literal["pitch"]
+    detail: PitchDetail
+
+
 Activity = Annotated[
-    StatusEntry | NoteEntry | FollowUpEntry | ListEntry | CallEntry, Field(discriminator="kind")
+    StatusEntry | NoteEntry | FollowUpEntry | ListEntry | CallEntry | PitchEntry,
+    Field(discriminator="kind"),
 ]
 _ACTIVITY: TypeAdapter[Activity] = TypeAdapter(Activity)
 

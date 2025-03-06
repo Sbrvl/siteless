@@ -17,7 +17,7 @@ from siteless.db.leads import PlaceChanges, update_places
 from siteless.db.pool import Conn
 from siteless.db.queue import TERMINAL, append_event, claim_next_run, enqueue_run
 from siteless.mcp_server import Pool, api_base_url, create_server, require_bearer
-from siteless.models import PlaceStatus
+from siteless.models import PlaceStatus, Presence
 from siteless.runner import RunDeps
 from siteless.settings import Settings
 from siteless.worker import work_once
@@ -60,6 +60,7 @@ async def test_lists_the_tools_and_plan_first_guidance(server: MCPServer[Pool]) 
             "export_run",
             "get_pipeline",
             "add_to_list",
+            "draft_pitch",
         }
         assert "plan_leads" in (tools["find_leads"].description or "")
         assert "estimate" in (tools["plan_leads"].description or "")
@@ -273,6 +274,27 @@ async def test_add_to_list_names_unknown_places_and_changes_nothing(
     assert "No place with id 999999" in text_of(result)
     assert empty.is_error
     assert await lists.all_lists(conn) == []
+
+
+async def test_draft_pitch_writes_a_template_pitch_and_logs_it(
+    server: MCPServer[Pool], conn: Conn
+) -> None:
+    place, site = await seed(
+        conn, make_lead("Plomberie Une"), make_lead("Site Complet", presence=Presence.HAS_SITE)
+    )
+    async with Client(server, raise_exceptions=True) as client:
+        email = await call(client, "draft_pitch", place_id=place)
+        pitch = await call(client, "draft_pitch", place_id=place, channel="call", language="pt")
+        refused = await client.call_tool("draft_pitch", {"place_id": site})
+        missing = await client.call_tool("draft_pitch", {"place_id": 999999})
+    assert (email["channel"], email["language"], email["drafter"]) == ("email", "en", "template")
+    assert "Plomberie Une" in email["subject"]
+    assert (pitch["language"], len(pitch["talking_points"])) == ("pt", 3)
+    assert refused.is_error
+    assert "has its own website" in text_of(refused)
+    assert "No place 999999" in text_of(missing)
+    cursor = await conn.execute("SELECT count(*) FROM activity WHERE kind = 'pitch'")
+    assert await cursor.fetchone() == (2,)
 
 
 async def test_top_leads_carry_place_ids_for_add_to_list(
