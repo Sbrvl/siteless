@@ -35,6 +35,8 @@ export function describeEntry(entry: Entry): string {
       return `${entry.detail.action === "added" ? "Saved to" : "Removed from"} ${entry.detail.list_name}`;
     case "call":
       return `Call: ${OUTCOME_WORDS[entry.detail.outcome]}${entry.detail.note ? `, ${entry.detail.note}` : ""}`;
+    case "pitch":
+      return `Drafted ${entry.detail.channel === "email" ? "an email" : "a call script"} (${entry.detail.language})`;
   }
 }
 
