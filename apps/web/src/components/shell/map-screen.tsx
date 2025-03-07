@@ -32,6 +32,9 @@ import { shortcutHandler } from "./shortcut-handler";
 const LeadMap = dynamic(() => import("@/components/map/lead-map"), { ssr: false });
 
 const PANEL_WIDTH = 408;
+// The floating chrome over the map's top edge: on a desktop the chips and view switch (12 + 44 px plus a
+// margin); on a phone the search card, the view switch and the Layers and compass row below them.
+const TOP_CHROME = { desktop: 72, phone: 180 };
 
 /**
  * The map screen: a full-bleed map, the floating search card, trade chips and view switch, and the
@@ -239,7 +242,11 @@ export function MapScreen({ children }: { children?: ReactNode }) {
           initialBounds={initialBounds}
           fit={data.areas.length ? "areas" : mode === "run" || state.bbox === null ? "places" : null}
           revealSelected={state.place !== null}
-          inset={{ left: paneWidth, bottom: sheetHeight }}
+          inset={{
+            top: mobile ? TOP_CHROME.phone : TOP_CHROME.desktop,
+            left: paneWidth,
+            bottom: sheetHeight,
+          }}
           planAreas={data.areas}
         />
       </div>

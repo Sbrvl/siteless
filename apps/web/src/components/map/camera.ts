@@ -21,7 +21,8 @@ export function cameraMove(change: CameraChange): "reveal" | "follow" | null {
 
 /** The map's padding: what a panel covers plus a margin, so pins never sit under the chrome. */
 export type Padding = { top: number; right: number; bottom: number; left: number };
-export type Inset = { left: number; bottom: number };
+/** What floating chrome covers: the top bar (search card, chips, switch), a side panel, a sheet. */
+export type Inset = { top: number; left: number; bottom: number };
 
 /** Below this map width the controls stack top-right and the legend is hidden (globals.css). */
 export const NARROW_MAP = 760;
@@ -30,7 +31,7 @@ const CONTROLS_COLUMN = 140;
 const BUTTONS_COLUMN = 64;
 
 export const paddingFor = (inset: Inset, mapWidth: number): Padding => ({
-  top: 64,
+  top: inset.top + 16,
   right: mapWidth > NARROW_MAP ? CONTROLS_COLUMN : BUTTONS_COLUMN,
   left: inset.left + 48,
   bottom: inset.bottom + 48,

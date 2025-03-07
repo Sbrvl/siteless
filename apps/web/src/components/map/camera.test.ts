@@ -16,7 +16,7 @@ describe("cameraMove", () => {
 
 describe("isInView", () => {
   const size = { width: 1000, height: 800 };
-  const padding = paddingFor({ left: 408, bottom: 0 }, 1032);
+  const padding = paddingFor({ top: 72, left: 408, bottom: 0 }, 1032);
   it("treats the part under the panel as hidden", () => {
     expect(isInView({ x: 300, y: 400 }, size, padding)).toBe(false);
     expect(isInView({ x: 700, y: 400 }, size, padding)).toBe(true);
@@ -26,14 +26,19 @@ describe("isInView", () => {
 
 describe("paddingFor", () => {
   it("keeps pins clear of the legend and controls column on a wide map", () =>
-    expect(paddingFor({ left: 408, bottom: 0 }, 1032)).toEqual({
-      top: 64,
+    expect(paddingFor({ top: 72, left: 408, bottom: 0 }, 1032)).toEqual({
+      top: 88,
       right: 140,
       left: 456,
       bottom: 48,
     }));
-  it("needs only the button column on a phone, where the sheet covers the bottom", () =>
-    expect(paddingFor({ left: 0, bottom: 400 }, 390)).toEqual({ top: 64, right: 64, left: 48, bottom: 448 }));
+  it("keeps pins below the phone's search card, view switch and Layers row, and above the sheet", () =>
+    expect(paddingFor({ top: 180, left: 0, bottom: 400 }, 390)).toEqual({
+      top: 196,
+      right: 64,
+      left: 48,
+      bottom: 448,
+    }));
 });
 
 describe("roundBbox", () => {
