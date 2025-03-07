@@ -9,6 +9,25 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const [out = "screens", only = ""] = process.argv.slice(2);
 const SIZES = { 1440: { width: 1440, height: 900 }, 390: { width: 390, height: 844 } };
 
+async function openPitch(page) {
+  await runPage(page);
+  await firstRow(page).getByRole("heading").getByRole("button").click();
+  await page.getByRole("tab", { name: "Pitch" }).click();
+}
+
+/** The pitch tab with a draft on the channel: drafts one through the real API when none exists yet. */
+async function drafted(page, channel) {
+  await openPitch(page);
+  await page.getByRole("radio", { name: channel }).click();
+  const draft = page.getByRole("button", { name: "Draft pitch" });
+  const card = page.getByRole("article", { name: channel === "Email" ? "Email" : "Call script" });
+  await draft.or(card).waitFor();
+  if (await draft.isVisible()) await draft.click();
+  await card.waitFor();
+  // Show the end of the draft: its source note and the Copy, mail and Redraft actions.
+  await page.getByRole("button", { name: "Redraft" }).scrollIntoViewIfNeeded();
+}
+
 const json = (body) => ({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 const hang = () => new Promise(() => {});
 
@@ -106,6 +125,18 @@ const SHOTS = [
       await page.getByRole("tab", { name: "Activity" }).click();
     },
   ],
+  [
+    "place-card-pitch-empty",
+    async (page) => {
+      await page.route("**/api/places/*/pitch?**", (route) =>
+        route.fulfill({ status: 404, contentType: "application/json", body: '{"detail":"No pitch yet"}' }),
+      );
+      await openPitch(page);
+      await page.getByRole("button", { name: "Draft pitch" }).waitFor();
+    },
+  ],
+  ["place-card-pitch", async (page) => drafted(page, "Email")],
+  ["place-card-pitch-call", async (page) => drafted(page, "Call")],
   [
     "run-empty",
     async (page) => {
