@@ -1,8 +1,7 @@
 "use client";
 
-import { ArrowLeft, ChevronDown, ChevronUp, MessageSquareText } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { IconButton } from "@/components/ui/icon-button";
 import { PresenceLabel } from "@/components/ui/presence-label";
@@ -15,6 +14,7 @@ import { categoryLabel } from "@/components/results/category";
 import { ActivityTab } from "./activity-tab";
 import { PipelineSection } from "./pipeline-section";
 import { PlaceOverview } from "./place-overview";
+import { PitchTab } from "./pitch-tab";
 import { PlacePhoto } from "./place-photo";
 
 const DOTS = "radial-gradient(var(--border-control) 1.2px, transparent 1.3px) 0 0 / 18px 18px";
@@ -122,11 +122,7 @@ export function PlaceCard({ id, row, position, onBack, onStep }: PlaceCardProps)
                 <PipelineSection key={place.id} place={place} />
               </TabPanel>
               <TabPanel value="pitch">
-                <EmptyState
-                  icon={MessageSquareText}
-                  title="Pitches arrive in a later version"
-                  description="A drafted email and call script for this place, from its own facts, will appear here."
-                />
+                <PitchTab place={place} />
               </TabPanel>
               <TabPanel value="activity">
                 <ActivityTab placeId={place.id} />
