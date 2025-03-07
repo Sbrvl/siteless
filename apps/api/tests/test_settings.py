@@ -155,3 +155,23 @@ def test_overpass_url_is_an_ordered_list_of_http_endpoints() -> None:
 def test_overpass_url_list_is_read_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("OVERPASS_URL", "https://a.test/api/interpreter,https://b.test/x")
     assert len(make().overpass_url) == 2
+
+
+@pytest.mark.parametrize(
+    ("drafter", "key", "uses_llm"),
+    [("auto", None, False), ("auto", "sk", True), ("template", "sk", False), ("llm", "sk", True)],
+)
+def test_pitches_use_the_llm_only_when_chosen_or_keyed(
+    drafter: str, key: str | None, uses_llm: bool
+) -> None:
+    assert make(pitch_drafter=drafter, llm_api_key=key).pitch_uses_llm is uses_llm
+
+
+@pytest.mark.parametrize("drafter", ["auto", "llm"])
+def test_demo_mode_pitches_come_from_the_templates(drafter: str) -> None:
+    assert make(demo_mode=True, pitch_drafter=drafter, llm_api_key="sk").pitch_uses_llm is False
+
+
+def test_llm_pitch_drafter_needs_a_key() -> None:
+    with pytest.raises(ValidationError, match="PITCH_DRAFTER=llm needs LLM_API_KEY"):
+        make(pitch_drafter="llm")

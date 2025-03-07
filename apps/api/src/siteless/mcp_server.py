@@ -31,7 +31,8 @@ from siteless.db.places import PresenceFilter
 from siteless.db.pool import Conn, create_pool
 from siteless.db.queue import TERMINAL, Run, RunStatus
 from siteless.exporters import EXPORTS, ExportFormat
-from siteless.models import PlaceStatus, Presence
+from siteless.models import Language, PlaceStatus, Presence
+from siteless.pitch.facts import Channel
 from siteless.planner import PlanningError
 from siteless.runner import RunCost
 from siteless.settings import Settings
@@ -55,7 +56,9 @@ siteless finds local businesses with no real website (no site, or only a social 
 Google Maps, and explains each lead. Always call plan_leads first, show the user the plan and \
 its cost estimate, and only call find_leads after they agree to spend it. \
 {POLL_UNTIL_FINISHED} Use export_run for the full list. get_pipeline shows where every \
-place stands (new, contacted, meeting, won, lost); add_to_list saves places to a named list."""
+place stands (new, contacted, meeting, won, lost); add_to_list saves places to a named list. \
+draft_pitch writes an email or call pitch for a place from its facts only; show it to the user \
+to copy and send themselves (siteless never sends)."""
 
 
 class PlanOut(BaseModel):
@@ -315,6 +318,42 @@ def _register_tools(server: MCPServer[Pool], settings: Settings) -> None:
             already_on_list=sorted(set(place_ids) - set(change.changed)),
             place_count=change.list.place_count,
         )
+
+    @server.tool()
+    async def draft_pitch(
+        place_id: int,
+        ctx: Context[Pool, Any],
+        channel: Channel = "email",
+        language: Language | None = None,
+    ) -> PitchOut:
+        """Draft an outreach pitch for a place from the facts siteless holds about it only.
+
+        It replaces the place's previous pitch for that channel and is logged in its activity.
+        siteless never sends it: show it to the user to copy.
+
+        Args:
+            place_id: A place id from get_run's top_leads or get_pipeline's cards.
+            channel: email (subject and body) or call (an opener and three talking points).
+            language: A language code such as fr; by default the language the place was
+                searched in. en, fr, de, es, pt, it and nl are supported; others get English.
+        """
+        async with _pool(ctx).connection() as conn:
+            try:
+                pitch = await service.draft_pitch(conn, settings, place_id, channel, language)
+            except (service.NotFoundError, service.HasWebsiteError) as exc:
+                raise ToolError(str(exc)) from exc
+        return PitchOut.model_validate(pitch.model_dump())
+
+
+class PitchOut(BaseModel):
+    place_id: int
+    channel: Channel
+    language: str
+    subject: str = Field(description="Email subject; empty for a call")
+    body: str = Field(description="The email body, or what to say when the call is answered")
+    talking_points: list[str]
+    drafter: Literal["template", "llm"]
+    notes: list[str]
 
 
 def _card(place: PlaceRow) -> Card:

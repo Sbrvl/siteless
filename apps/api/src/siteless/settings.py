@@ -63,6 +63,8 @@ class Settings(BaseSettings):
     # Comma-separated in the environment; later ones take over when one fails.
     overpass_url: Annotated[tuple[AnyHttpUrl, ...], NoDecode] = DEFAULT_OVERPASS_URLS
 
+    # Who writes pitches (decision D24): templates are free; auto uses the LLM when a key is set.
+    pitch_drafter: Literal["template", "llm", "auto"] = "auto"
     # Replay recorded plans and listings instead of searching; never on unless chosen (D25).
     demo_mode: bool = False
 
@@ -84,6 +86,15 @@ class Settings(BaseSettings):
     def paid_search(self) -> bool:
         """Whether searches spend Serper credits, so the spend caps apply."""
         return self.active_place_source == "serper" and not self.demo_mode
+
+    @property
+    def pitch_uses_llm(self) -> bool:
+        """Demo mode always uses the templates: free, deterministic, no recorded pitches."""
+        if self.demo_mode:
+            return False
+        return self.pitch_drafter == "llm" or (
+            self.pitch_drafter == "auto" and self.llm_api_key is not None
+        )
 
     @property
     def planner_kind(self) -> Literal["llm", "deterministic"]:
@@ -118,6 +129,13 @@ class Settings(BaseSettings):
             msg = f"API_TOKEN must be at least {MIN_TOKEN_LENGTH} characters"
             raise ValueError(msg)
         return token
+
+    @model_validator(mode="after")
+    def _llm_drafter_needs_key(self) -> Self:
+        if self.pitch_drafter == "llm" and self.llm_api_key is None:
+            msg = "PITCH_DRAFTER=llm needs LLM_API_KEY; set it, or use PITCH_DRAFTER=template"
+            raise ValueError(msg)
+        return self
 
     @model_validator(mode="after")
     def _llm_planner_needs_key(self) -> Self:
