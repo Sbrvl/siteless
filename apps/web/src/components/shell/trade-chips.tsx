@@ -21,7 +21,9 @@ export function TradeChips({ current, onSearch }: TradeChipsProps) {
   return (
     <nav
       aria-label="Search a trade in this area"
-      className="pointer-events-auto flex min-w-0 [scrollbar-width:none] gap-2 overflow-x-auto p-0.5"
+      // Scrolls sideways in the room left of the view switch, fading out at the right edge so a cut
+      // chip reads as "more this way", never as a chip tucked under the switch.
+      className="pointer-events-auto flex min-w-0 flex-1 [scrollbar-width:none] gap-2 overflow-x-auto [mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)] p-0.5 pr-8"
     >
       {TRADES.map(({ niche, label, icon }) => (
         <Chip
