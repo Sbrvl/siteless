@@ -10,7 +10,7 @@ import { formatNumber } from "@/lib/format";
 import { isTyping } from "@/lib/keyboard";
 import { PlanError } from "./plan-error";
 import { overLimit, PlanBody, PlanHeader, PlanSkeleton, StartButton } from "./plan-panel";
-import type { usePlan } from "./use-plan";
+import { startingPlan, type usePlan } from "./use-plan";
 
 type PlanPaneProps = {
   title: string;
@@ -29,8 +29,7 @@ export function PlanPane({ title, where, planning, mobile }: PlanPaneProps) {
   const ready =
     settled &&
     stored !== undefined &&
-    !start.isPending &&
-    !start.isSuccess &&
+    !startingPlan(start, stored.id) &&
     !overLimit(stored, demo, health.data?.limits);
   const startRun = () => {
     if (ready && stored) start.mutate(stored.id);
@@ -71,7 +70,7 @@ export function PlanPane({ title, where, planning, mobile }: PlanPaneProps) {
     );
   }
   const label =
-    start.isPending || start.isSuccess
+    stored && startingPlan(start, stored.id)
       ? "Starting…"
       : `Start run · ${demo ? "free" : stored ? `${formatNumber(stored.estimate.credits)} credits` : ""}`;
   const footer = (

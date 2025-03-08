@@ -19,6 +19,17 @@ export function planAreas(plan: StoredPlan["plan"]): PlanArea[] {
   );
 }
 
+/**
+ * Whether Start run is busy for this plan: being started, or started and on its way to the run. The
+ * mutation outlives the plan (the panel stays mounted), so a later plan must not inherit its state.
+ */
+export function startingPlan(
+  start: { isPending: boolean; isSuccess: boolean; variables: string | undefined },
+  planId: string,
+): boolean {
+  return (start.isPending || start.isSuccess) && start.variables === planId;
+}
+
 export type PlanRequest = { niche: string; where: string; area: Area | null };
 
 /** The plan for a trade in a named place or a circle on the map, and the button that starts it. */
