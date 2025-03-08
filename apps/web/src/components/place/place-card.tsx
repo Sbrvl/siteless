@@ -1,7 +1,8 @@
 "use client";
 
 import { ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { cx } from "@/components/ui/class-names";
 import { ErrorState } from "@/components/ui/error-state";
 import { IconButton } from "@/components/ui/icon-button";
 import { PresenceLabel } from "@/components/ui/presence-label";
@@ -50,19 +51,35 @@ export function PlaceCard({ id, row, position, onBack, onStep }: PlaceCardProps)
   const loaded = place !== undefined;
   useEffect(() => heading.current?.focus(), [id, loaded]);
 
+  // The bar over the hero turns solid and shows the name once the name has scrolled under it.
+  const [compact, setCompact] = useState(false);
+
   return (
-    <section aria-label={place?.name ?? "Place"} className="flex h-full flex-col bg-surface">
-      <div className="relative h-44 shrink-0" style={{ background: `${DOTS}, var(--surface-3)` }}>
-        {place && <PlacePhoto place={place} glyph={64} className="absolute inset-0 bg-transparent" />}
+    <section aria-label={place?.name ?? "Place"} className="relative flex h-full flex-col bg-surface">
+      <div
+        data-compact={compact || undefined}
+        className={cx(
+          "absolute inset-x-0 top-0 z-20 flex h-14 items-center gap-2 px-3 transition-colors duration-(--duration-fast)",
+          compact && "border-b border-border bg-surface",
+        )}
+      >
         <IconButton
           label="Back to the list"
           icon={ArrowLeft}
-          variant="floating"
-          className="absolute top-3 left-3"
+          variant={compact ? "quiet" : "floating"}
           onClick={onBack}
         />
+        <p
+          aria-hidden="true"
+          className={cx(
+            "min-w-0 flex-1 truncate text-base font-semibold text-fg transition-opacity duration-(--duration-fast)",
+            !compact && "opacity-0",
+          )}
+        >
+          {place?.name}
+        </p>
         {position && position.total > 1 && (
-          <div className="absolute top-3 right-3 flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5">
             <span className="rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-fg-2 tabular-nums shadow-1">
               {position.index + 1} of {position.total}
             </span>
@@ -85,7 +102,21 @@ export function PlaceCard({ id, row, position, onBack, onStep }: PlaceCardProps)
           </div>
         )}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        onScroll={(event) => {
+          const scroller = event.currentTarget;
+          // Once the hero has scrolled under the 56 px bar, the name below it goes next.
+          const hero = (scroller.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0;
+          setCompact(scroller.scrollTop > hero - 56);
+        }}
+      >
+        <div
+          className="relative h-32 shrink-0 min-[761px]:h-44"
+          style={{ background: `${DOTS}, var(--surface-3)` }}
+        >
+          {place && <PlacePhoto place={place} glyph={64} className="absolute inset-0 bg-transparent" />}
+        </div>
         {!place && detail.isError && (
           <div className="p-4">
             <ErrorState
@@ -112,7 +143,8 @@ export function PlaceCard({ id, row, position, onBack, onStep }: PlaceCardProps)
               <PresenceLabel presence={place.presence} className="mt-1.5" />
             </div>
             <Tabs defaultValue="overview">
-              <TabList aria-label="Place details">
+              {/* The tabs stay reachable under the compact bar however far the tab is scrolled. */}
+              <TabList aria-label="Place details" className="sticky top-14 z-10 bg-surface">
                 <Tab value="overview">Overview</Tab>
                 <Tab value="pitch">Pitch</Tab>
                 <Tab value="activity">Activity</Tab>
