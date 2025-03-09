@@ -53,21 +53,6 @@ export function usePlan({ niche, where, area }: PlanRequest, enabled: boolean) {
     },
   });
   const settled = plan.data !== undefined && !plan.isFetching;
-  const areas = useMemo<PlanArea[]>(() => {
-    if (!settled || !plan.data) return [];
-    const queries = formatCount(plan.data.plan.sub_niches.length, "search", "searches");
-    return plan.data.plan.cities.flatMap((city) =>
-      city.lat != null && city.lng != null
-        ? [
-            {
-              lat: city.lat,
-              lng: city.lng,
-              radius_km: city.radius_km ?? 8,
-              label: `${city.name}\n${queries}`,
-            },
-          ]
-        : [],
-    );
-  }, [settled, plan.data]);
+  const areas = useMemo(() => (settled && plan.data ? planAreas(plan.data.plan) : []), [settled, plan.data]);
   return { plan, start, settled, areas };
 }
