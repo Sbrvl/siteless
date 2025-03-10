@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { dismissToast, runToastAction } from "@/lib/toast";
+import { dismissToast, runToastAction, useToast } from "@/lib/toast";
 import { makeBoard, makePlace } from "@/test/place";
 import type { Board } from "./board";
 import { api } from "./client";
@@ -160,6 +160,33 @@ describe("useMoveCards with overlapping moves", () => {
     await act(async () => held[1].settle(true));
     await waitFor(() => expect(held).toHaveLength(3));
     expect(held[2].body).toEqual({ ids: [1], status: "new" });
+  });
+});
+
+describe("useMoveCards when only part of a save commits", () => {
+  it("refetches the board in view after an Undo that half failed, with one toast", async () => {
+    const alpha = makePlace({ id: 1, name: "Alpha", status: "new" });
+    const bravo = makePlace({ id: 2, name: "Bravo", status: "contacted" });
+    const start = makeBoard([alpha, bravo]);
+    // Undo sends one request per original stage: the server takes Bravo's and refuses Alpha's.
+    const server = makeBoard([{ ...alpha, status: "lost" }, bravo]);
+    vi.spyOn(api, "PATCH").mockImplementation(((_path: string, init: { body: { status: string } }) =>
+      Promise.resolve(init.body.status === "new" ? fail("Database is down") : ok([]))) as never);
+    const get = vi.spyOn(api, "GET").mockResolvedValue(ok(start) as never);
+    const { wrapper, board } = setup(start);
+    const { result } = renderHook(
+      () => ({ move: useMoveCards(filters), view: usePipeline(filters), toast: useToast() }),
+      { wrapper },
+    );
+    await waitFor(() => expect(result.current.view.isFetching).toBe(false));
+
+    await act(async () => void (await result.current.move([alpha, bravo], "lost")));
+    get.mockClear().mockResolvedValue(ok(server) as never);
+    await act(async () => void runToastAction());
+
+    await waitFor(() => expect(get).toHaveBeenCalledWith("/pipeline", expect.anything()));
+    await waitFor(() => expect(board()).toEqual(server));
+    expect(result.current.toast?.message).toMatch(/^Could not undo: Database is down/);
   });
 });
 
