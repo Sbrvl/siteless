@@ -164,7 +164,7 @@ describe("useMoveCards with overlapping moves", () => {
 });
 
 describe("useMoveCards when only part of a save commits", () => {
-  it("refetches the board in view after an Undo that half failed, with one toast", async () => {
+  it("refetches the board in view after an Undo that half failed and names the failure", async () => {
     const alpha = makePlace({ id: 1, name: "Alpha", status: "new" });
     const bravo = makePlace({ id: 2, name: "Bravo", status: "contacted" });
     const start = makeBoard([alpha, bravo]);
