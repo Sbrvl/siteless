@@ -140,6 +140,7 @@ export function useMoveCards(filters: BoardFilters) {
         if (queue.writes === 1 && results.every((result) => result.status === "rejected"))
           client.setQueryData<Board>(queryKey, (board) => board && moveCards(board, before));
         else queue.stale = true;
+        // The toast names the first failure only: one message is enough to say the move did not stick.
         const error: unknown = failed.reason;
         return error instanceof Error ? error.message : String(error);
       } finally {
