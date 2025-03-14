@@ -2,7 +2,7 @@
 
 import { Map as MapIcon, SearchX } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { DueStrip, useDueNow } from "@/components/followups/due-strip";
 import { FollowUpsList } from "@/components/followups/follow-ups-list";
 import { useToday } from "@/components/followups/use-today";
@@ -19,6 +19,7 @@ import { CardSkeletons } from "./board-column";
 import { BulkBar } from "./bulk-bar";
 import { PipelineHeader } from "./pipeline-header";
 import { useBoardParams, type BoardView } from "./use-board-params";
+import { useSelection } from "./use-selection";
 
 function BoardSkeleton() {
   return (
@@ -47,18 +48,7 @@ export function PipelineView() {
   const board = usePipeline(filters);
   const move = useMoveCards(filters);
   const due = useDueNow();
-  const [selected, setSelected] = useState<ReadonlySet<number>>(new Set());
-
-  const clear = useCallback(() => setSelected(new Set()), []);
-  const toggle = useCallback(
-    (card: Card) =>
-      setSelected((current) => {
-        const next = new Set(current);
-        if (!next.delete(card.id)) next.add(card.id);
-        return next;
-      }),
-    [],
-  );
+  const { selected, toggle, clear } = useSelection(filters);
   const onMove = useCallback((card: Card, stage: Stage) => void move([card], stage), [move]);
   const moveSelected = (stage: Stage) => {
     const cards = board.data?.columns.flatMap((column) =>
