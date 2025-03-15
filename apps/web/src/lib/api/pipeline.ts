@@ -107,9 +107,9 @@ function queueOf(client: QueryClient): WriteQueue {
 /**
  * Moves cards between stages on the board in view: at once, then one bulk request per stage, queued
  * behind any earlier move so the server sees them in order (2 then 3 ends on 3; Undo waits for the
- * move it undoes). A failure moves the cards back when nothing else changed since; otherwise the
- * board is refetched once the queue is empty, so a stale snapshot is never replayed. The toast offers
- * Undo (⌘Z), which puts each card back in its own stage.
+ * move it undoes). A failure moves the cards back when no request committed and nothing else changed
+ * since; otherwise the board is refetched once the queue is empty, so a stale snapshot is never
+ * replayed. The toast offers Undo (⌘Z), which puts each card back in its own stage.
  */
 export function useMoveCards(filters: BoardFilters) {
   const client = useQueryClient();
@@ -125,20 +125,23 @@ export function useMoveCards(filters: BoardFilters) {
       const groups = new Map<Stage, number[]>();
       for (const [id, stage] of moves) groups.set(stage, [...(groups.get(stage) ?? []), id]);
       const send = () =>
-        Promise.all(
+        Promise.allSettled(
           [...groups].map(async ([status, ids]) =>
             unwrap(await api.PATCH("/places", { body: { ids, status } })),
           ),
         );
       const sent = queue.tail.then(send);
-      queue.tail = sent.catch(() => undefined);
+      queue.tail = sent;
       try {
-        await sent;
-        return null;
-      } catch (error) {
-        if (queue.writes === 1)
+        const results = await sent;
+        const failed = results.find((result) => result.status === "rejected");
+        if (!failed) return null;
+        // Put the cards back only when nothing committed and nothing else moved since; else refetch.
+        if (queue.writes === 1 && results.every((result) => result.status === "rejected"))
           client.setQueryData<Board>(queryKey, (board) => board && moveCards(board, before));
         else queue.stale = true;
+        // The toast names the first failure only: one message is enough to say the move did not stick.
+        const error: unknown = failed.reason;
         return error instanceof Error ? error.message : String(error);
       } finally {
         queue.writes -= 1;
