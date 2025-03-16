@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Bbox } from "@/components/map/lead-map";
 import { PlaceCard } from "@/components/place/place-card";
@@ -14,7 +14,7 @@ import { useStatusChange } from "@/lib/api/status";
 import { isTerminal, runLabel } from "@/lib/format";
 import { stepId, toggle } from "@/lib/results";
 import { runNumbers } from "@/lib/run-numbers";
-import { bboxParam, hrefWith, pillsParam, readShell } from "@/lib/shell-url";
+import { bboxParam, hrefWith, pillsParam } from "@/lib/shell-url";
 import { ProgressCard } from "./progress-card";
 import { ExplorePane, RunPane } from "./results-pane";
 import { RunsDrawer } from "./runs-drawer";
@@ -25,6 +25,7 @@ import { TradeChips } from "./trade-chips";
 import { useIsMobile } from "./use-mobile";
 import { useMapKeys } from "./use-map-keys";
 import { useScreenData } from "./use-screen-data";
+import { useShellState } from "./use-shell-state";
 import { useSearchActions } from "./use-search-actions";
 import { shortcutHandler } from "./shortcut-handler";
 
@@ -42,9 +43,8 @@ const TOP_CHROME = { desktop: 72, phone: 180 };
  * it reads the URL, so reload, back and forward restore what was on screen.
  */
 export function MapScreen({ children }: { children?: ReactNode }) {
-  const params = useSearchParams();
   const router = useRouter();
-  const state = readShell(params);
+  const state = useShellState();
   const data = useScreenData(state);
   const { mode, rows, results } = data;
   const health = useHealth().data;
