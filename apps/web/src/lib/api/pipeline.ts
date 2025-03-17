@@ -94,11 +94,14 @@ export function markPlacesStale(client: QueryClient) {
     void client.invalidateQueries({ queryKey: key, refetchType: "none" });
 }
 
-/** Board writes in flight, per query client: they reach the server one after another, in order. */
+/**
+ * Place writes in flight, per query client: board moves and the map's stage, note and follow-up
+ * changes reach the server one after another, in order.
+ */
 type WriteQueue = { tail: Promise<unknown>; writes: number; stale: boolean };
 const queues = new WeakMap<QueryClient, WriteQueue>();
 
-function queueOf(client: QueryClient): WriteQueue {
+export function queueOf(client: QueryClient): WriteQueue {
   let queue = queues.get(client);
   if (!queue) queues.set(client, (queue = { tail: Promise.resolve(), writes: 0, stale: false }));
   return queue;

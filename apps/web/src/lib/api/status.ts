@@ -4,6 +4,7 @@ import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { showToast } from "@/lib/toast";
 import { api, unwrap, type PlaceStatus } from "./client";
+import { boardKeys, markPlacesStale, queueOf } from "./pipeline";
 import {
   cachedPlace,
   cancelPlaceQueries,
@@ -42,21 +43,31 @@ async function send({ change, ids }: { change: PlaceChange; ids: number[] }) {
 
 /**
  * Shows the changes at once in every list, the map and the card, sends them, and puts the old values
- * back if the server refuses. Either way every place cache is refetched afterwards. Returns the values
+ * back if the server refuses and no newer change is in flight. Either way every place cache, the board and
+ * the follow-ups are refetched afterwards. Returns the values
  * from before, for an Undo, and the error message when it failed.
  */
 export async function savePlaces(client: QueryClient, changes: PlaceChanges) {
+  const queue = queueOf(client);
+  queue.writes += 1;
   await cancelPlaceQueries(client);
   const before = previousValues(client, changes);
   patchPlaceCaches(client, changes);
+  // Behind any earlier write from the map or the board, so 2 then 3 ends on 3 and Undo follows its change.
+  const sent = queue.tail.then(() => Promise.all(bulkRequests(changes).map(send)));
+  queue.tail = sent.catch(() => undefined);
   try {
-    await Promise.all(bulkRequests(changes).map(send));
+    await sent;
     return { before, error: null };
   } catch (error) {
-    patchPlaceCaches(client, before);
+    // Rolling back over a newer optimistic change would be wrong; the refetch below sets it right.
+    if (queue.writes === 1) patchPlaceCaches(client, before);
     return { before, error: message(error) };
   } finally {
+    queue.writes -= 1;
     void refreshPlaces(client);
+    void client.invalidateQueries({ queryKey: boardKeys.all });
+    markPlacesStale(client);
   }
 }
 

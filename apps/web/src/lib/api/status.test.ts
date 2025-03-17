@@ -46,3 +46,32 @@ describe("savePlaces", () => {
     expect(result.before).toEqual(new Map([[1, { status: "new" }]]));
   });
 });
+
+describe("savePlaces in order", () => {
+  it("sends a change only after the previous one answered, and refreshes the board and follow-ups", async () => {
+    const client = new QueryClient();
+    client.setQueryData(["leads", "r"], [makeLead({ id: 1, status: "new" })]);
+    client.setQueryData(["pipeline", { presence: "lead" }], { columns: [] });
+    client.setQueryData(["follow-ups", "today"], []);
+    const sent: string[] = [];
+    const answers: (() => void)[] = [];
+    vi.spyOn(api, "PATCH").mockImplementation(
+      (_path, init) =>
+        new Promise((resolve) => {
+          sent.push((init as { body: { status: string } }).body.status);
+          answers.push(() => resolve({ data: {}, response: new Response(null, { status: 200 }) } as never));
+        }),
+    );
+    const first = savePlaces(client, new Map([[1, { status: "contacted" as const }]]));
+    const second = savePlaces(client, new Map([[1, { status: "meeting" as const }]]));
+    await vi.waitFor(() => expect(sent).toEqual(["contacted"]));
+    answers[0]();
+    await first;
+    await vi.waitFor(() => expect(sent).toEqual(["contacted", "meeting"]));
+    answers[1]();
+    await second;
+    expect(statusOf(client, 1)).toBe("meeting");
+    expect(client.getQueryState(["pipeline", { presence: "lead" }])?.isInvalidated).toBe(true);
+    expect(client.getQueryState(["follow-ups", "today"])?.isInvalidated).toBe(true);
+  });
+});
