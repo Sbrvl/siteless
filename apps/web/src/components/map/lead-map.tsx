@@ -6,7 +6,7 @@ import { setWorkerUrl, type GeoJSONSource, type Map as MapLibre } from "maplibre
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Map, { Layer, Source, type MapLayerMouseEvent, type MapRef } from "react-map-gl/maplibre";
 import { usePrefs } from "@/lib/prefs";
-import type { Inset } from "./camera";
+import { movedByUser, USER_MOVE, type Inset } from "./camera";
 import { startDrawing, type DrawnArea } from "./draw-circle";
 import { provideIcons } from "./draw-icons";
 import { circleRing } from "./geo";
@@ -129,7 +129,7 @@ export default function LeadMap(props: LeadMapProps) {
     void source
       ?.getClusterExpansionZoom(feature.properties.cluster_id as number)
       .then((zoom) =>
-        map.easeTo({ center: (feature.geometry as Point).coordinates as [number, number], zoom }),
+        map.easeTo({ center: (feature.geometry as Point).coordinates as [number, number], zoom }, USER_MOVE),
       );
   };
   const hovered = hoveredId === null ? undefined : places.find((place) => place.id === hoveredId);
@@ -161,7 +161,7 @@ export default function LeadMap(props: LeadMapProps) {
       onMouseLeave={() => hoveredId !== null && onHover(null)}
       onClick={onClick}
       onMoveEnd={(event) =>
-        props.onMoveEnd?.(event.target.getBounds().toArray().flat() as Bbox, Boolean(event.originalEvent))
+        props.onMoveEnd?.(event.target.getBounds().toArray().flat() as Bbox, movedByUser(event))
       }
       attributionControl={{ compact: true }}
       style={{ width: "100%", height: "100%" }}

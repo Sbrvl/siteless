@@ -2,7 +2,7 @@
 
 import type { Map as MapLibre } from "maplibre-gl";
 import { useEffect, useMemo, useRef } from "react";
-import { cameraMove, isInView, paddingFor, type Inset } from "./camera";
+import { cameraMove, isInView, movedByUser, paddingFor, type Inset } from "./camera";
 import { boundsOf, circleRing, type LatLng } from "./geo";
 import type { MapPlace } from "./places";
 
@@ -45,8 +45,8 @@ export function useFit(map: MapLibre | null, { fit, places, areas, selectedId, r
 
   useEffect(() => {
     if (!map) return;
-    const onStart = (event: { originalEvent?: unknown }) => {
-      if (event.originalEvent) userMoved.current = true;
+    const onStart = (event: { originalEvent?: unknown; byUser?: boolean }) => {
+      if (movedByUser(event)) userMoved.current = true;
     };
     map.on("movestart", onStart);
     return () => {

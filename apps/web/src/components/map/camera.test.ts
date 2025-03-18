@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cameraMove, isInView, paddingFor, roundBbox } from "./camera";
+import { cameraMove, isInView, movedByUser, paddingFor, roundBbox, USER_MOVE } from "./camera";
 
 describe("cameraMove", () => {
   const still = { reveal: false, placesChanged: false, paddingChanged: false, hasSelection: false };
@@ -44,4 +44,12 @@ describe("paddingFor", () => {
 describe("roundBbox", () => {
   it("keeps five decimals", () =>
     expect(roundBbox([-73.123456789, 45.987654321, -73.1, 46])).toEqual([-73.12346, 45.98765, -73.1, 46]));
+});
+
+describe("movedByUser", () => {
+  it("counts drags and the camera calls made for a user (zoom buttons, clusters, Locate)", () => {
+    expect(movedByUser({ originalEvent: new Event("mouseup") })).toBe(true);
+    expect(movedByUser({ ...USER_MOVE })).toBe(true);
+    expect(movedByUser({})).toBe(false);
+  });
 });
