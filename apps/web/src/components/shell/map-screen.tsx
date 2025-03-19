@@ -241,6 +241,13 @@ export function MapScreen({ children }: { children?: ReactNode }) {
           onMoveEnd={onMoveEnd}
           initialBounds={initialBounds}
           fit={data.areas.length ? "areas" : mode === "run" || state.bbox === null ? "places" : null}
+          fitKey={
+            mode === "run"
+              ? `run:${state.run}`
+              : mode === "plan"
+                ? `plan:${state.niche}|${state.where}|${JSON.stringify(state.area)}`
+                : "explore"
+          }
           revealSelected={state.place !== null}
           inset={{
             top: mobile ? TOP_CHROME.phone : TOP_CHROME.desktop,

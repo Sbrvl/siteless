@@ -25,13 +25,18 @@ type FitOptions = {
   /** The selected place's card is open, so its pin must stay visible. */
   reveal: boolean;
   inset: Inset;
+  /** The search being framed (a run or plan); a new one frames again even after the user moved. */
+  fitKey: string;
 };
 
 /**
  * Frames the places as a search fills the map, until the user moves the camera themselves, and
  * keeps an open place in the part of the map the panel leaves visible.
  */
-export function useFit(map: MapLibre | null, { fit, places, areas, selectedId, reveal, inset }: FitOptions) {
+export function useFit(
+  map: MapLibre | null,
+  { fit, places, areas, selectedId, reveal, inset, fitKey }: FitOptions,
+) {
   const userMoved = useRef(false);
   // What is framed, as a key: a stage change keeps it, an arrival or a new plan changes it.
   const shownIds = useMemo(
@@ -53,6 +58,11 @@ export function useFit(map: MapLibre | null, { fit, places, areas, selectedId, r
       map.off("movestart", onStart);
     };
   }, [map]);
+
+  // Declared before the framing effect so it runs first for the same render.
+  useEffect(() => {
+    userMoved.current = false;
+  }, [fitKey]);
 
   useEffect(() => {
     if (!map) return;

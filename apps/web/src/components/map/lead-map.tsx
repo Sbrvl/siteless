@@ -42,6 +42,8 @@ export type LeadMapProps = {
   initialBounds?: Bbox;
   /** What the camera frames on its own; it stops once the user moves the map. */
   fit: Fit;
+  /** The search being framed; a new one frames again even after the user moved the map. */
+  fitKey: string;
   /** The selected place's card is open: keep its pin in view. */
   revealSelected?: boolean;
   /** The part of the map a panel or sheet covers. */
@@ -105,6 +107,7 @@ export default function LeadMap(props: LeadMapProps) {
     selectedId,
     reveal: props.revealSelected ?? false,
     inset: props.inset,
+    fitKey: props.fitKey,
   });
   const { onDrawn, onDrawCancel } = props;
   useEffect(() => {
