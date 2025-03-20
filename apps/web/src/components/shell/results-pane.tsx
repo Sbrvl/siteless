@@ -47,7 +47,7 @@ export function ExplorePane({ list, rows, query, inView, status, onStatus, demoS
       <EmptyState
         icon={MapPinned}
         title="Your map is empty"
-        description="Search a trade in a place, like “plumbers in Montreal”. Every place a search finds stays on this map."
+        description="Search a trade in a place, like “plumbers in Montreal”."
       >
         {demoSearches.map(({ niche, region }) => (
           <Link
@@ -82,7 +82,13 @@ export function ExplorePane({ list, rows, query, inView, status, onStatus, demoS
   }
   return (
     <>
-      <ExplorerHeader counts={counts} inView={inView} status={status} onStatus={onStatus} />
+      <ExplorerHeader
+        counts={counts}
+        failed={Boolean(query.error)}
+        inView={inView}
+        status={status}
+        onStatus={onStatus}
+      />
       <SetupNote />
       <ResultList
         {...list}
