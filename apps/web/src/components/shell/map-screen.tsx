@@ -180,6 +180,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
       setPicked((current) => new Set(on ? [...current, id] : [...current].filter((each) => each !== id))),
     onOpen: openPlace,
     onHover: setHovered,
+    barShown: pickedIds.length > 0 && state.place === null,
   };
   const position = state.place !== null ? rows.findIndex((place) => place.id === state.place) : -1;
 

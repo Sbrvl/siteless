@@ -2,6 +2,7 @@
 
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useRef, type ReactNode } from "react";
+import { cx } from "@/components/ui/class-names";
 import { ErrorState } from "@/components/ui/error-state";
 import { SkeletonList } from "@/components/ui/skeleton";
 import type { Place } from "@/lib/api/client";
@@ -23,6 +24,8 @@ export type ResultListProps = {
   onPick: (id: number, picked: boolean) => void;
   onOpen: (id: number) => void;
   onHover: (id: number | null) => void;
+  /** The bulk bar floats over the end of the list: the last row must scroll out from under it. */
+  barShown: boolean;
 };
 
 /**
@@ -88,7 +91,10 @@ export function ResultList(props: ResultListProps) {
     );
   }
   return (
-    <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+    <div
+      ref={scroller}
+      className={cx("min-h-0 flex-1 overflow-y-auto overscroll-contain", props.barShown && "pb-20")}
+    >
       {body}
     </div>
   );
