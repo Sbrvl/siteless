@@ -64,3 +64,7 @@ export const USER_MOVE = { byUser: true } as const;
 /** Whether a camera move came from the user: a drag or wheel, or a call tagged with USER_MOVE. */
 export const movedByUser = (event: { originalEvent?: unknown; byUser?: boolean }) =>
   Boolean(event.originalEvent) || event.byUser === true;
+
+/** Whether two bboxes show the same view, allowing for the URL's rounding (about 10 m). */
+export const sameBbox = (a: readonly number[], b: readonly number[]) =>
+  a.length === b.length && a.every((value, index) => Math.abs(value - b[index]) < 1e-4);

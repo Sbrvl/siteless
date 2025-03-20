@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cameraMove, isInView, movedByUser, paddingFor, roundBbox, USER_MOVE } from "./camera";
+import { cameraMove, isInView, movedByUser, paddingFor, roundBbox, sameBbox, USER_MOVE } from "./camera";
 
 describe("cameraMove", () => {
   const still = { reveal: false, placesChanged: false, paddingChanged: false, hasSelection: false };
@@ -51,5 +51,12 @@ describe("movedByUser", () => {
     expect(movedByUser({ originalEvent: new Event("mouseup") })).toBe(true);
     expect(movedByUser({ ...USER_MOVE })).toBe(true);
     expect(movedByUser({})).toBe(false);
+  });
+});
+
+describe("sameBbox", () => {
+  it("treats the URL's rounded bbox as the view it came from", () => {
+    expect(sameBbox([-73.70001, 45.5, -73.5, 45.6], [-73.7, 45.50004, -73.5, 45.6])).toBe(true);
+    expect(sameBbox([-73.7, 45.5, -73.5, 45.6], [-73.6, 45.5, -73.4, 45.6])).toBe(false);
   });
 });

@@ -240,6 +240,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
           onHover={setHovered}
           onMoveEnd={onMoveEnd}
           initialBounds={initialBounds}
+          bounds={mode === "explore" ? state.bbox : null}
           fit={data.areas.length ? "areas" : mode === "run" || state.bbox === null ? "places" : null}
           fitKey={
             mode === "run"

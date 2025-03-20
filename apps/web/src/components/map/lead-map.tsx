@@ -6,7 +6,7 @@ import { setWorkerUrl, type GeoJSONSource, type Map as MapLibre } from "maplibre
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Map, { Layer, Source, type MapLayerMouseEvent, type MapRef } from "react-map-gl/maplibre";
 import { usePrefs } from "@/lib/prefs";
-import { movedByUser, USER_MOVE, type Inset } from "./camera";
+import { movedByUser, sameBbox, USER_MOVE, type Inset } from "./camera";
 import { startDrawing, type DrawnArea } from "./draw-circle";
 import { provideIcons } from "./draw-icons";
 import { circleRing } from "./geo";
@@ -40,6 +40,8 @@ export type LeadMapProps = {
   onMoveEnd?: (bbox: Bbox, byUser: boolean) => void;
   /** Where the camera starts, e.g. a viewport restored from the URL; the world otherwise. */
   initialBounds?: Bbox;
+  /** The view the URL asks for: when it changes to one not on screen (Back, Forward), the camera jumps there. */
+  bounds?: Bbox | null;
   /** What the camera frames on its own; it stops once the user moves the map. */
   fit: Fit;
   /** The search being framed; a new one frames again even after the user moved the map. */
@@ -109,6 +111,13 @@ export default function LeadMap(props: LeadMapProps) {
     inset: props.inset,
     fitKey: props.fitKey,
   });
+  const { bounds } = props;
+  const boundsKey = bounds?.join(",");
+  useEffect(() => {
+    if (!map || !bounds) return;
+    if (!sameBbox(map.getBounds().toArray().flat(), bounds)) map.fitBounds(bounds, { duration: 0 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the bbox is compared by value through boundsKey
+  }, [map, boundsKey]);
   const { onDrawn, onDrawCancel } = props;
   useEffect(() => {
     if (!map || !drawing) return;
