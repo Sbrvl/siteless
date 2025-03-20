@@ -146,6 +146,8 @@ export function MapScreen({ children }: { children?: ReactNode }) {
     },
   });
 
+  // A move that lands after leaving the map must not pull the user back to it.
+  useEffect(() => () => clearTimeout(moveTimer.current), []);
   const onMoveEnd = useCallback(
     (bbox: Bbox, byUser: boolean) => {
       view.current = bbox;
