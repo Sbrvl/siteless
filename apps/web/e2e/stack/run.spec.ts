@@ -38,7 +38,7 @@ test("search, plan, run, open a place, change its stage, undo, note, save to a l
   await searchBox(page).press("Enter");
   await expect(page).toHaveURL(/\/\?niche=plumber&where=Montreal$/);
   const plan = page.getByRole("complementary", { name: "Plan" });
-  await expect(plan.getByRole("heading", { level: 1, name: "plumber in Montreal" })).toBeVisible();
+  await expect(plan.getByRole("heading", { level: 1, name: "Plumber in Montreal" })).toBeVisible();
   await expect(plan.getByText("56 searches", { exact: true })).toBeVisible();
   await expect(plan.getByText("free: sample data")).toBeVisible();
   await expect(plan.getByRole("list", { name: "Terms and cities left out of the plan" })).toContainText(

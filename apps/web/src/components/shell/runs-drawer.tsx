@@ -35,7 +35,7 @@ function RunItem({ run, onOpen }: { run: Run; onOpen: () => void }) {
   const state = isTerminal(run.status) ? STATE[run.status] : "Running";
   return (
     <li className="border-b border-border px-6 py-3.5">
-      <p className="text-base font-semibold text-fg first-letter:uppercase">{runLabel(run)}</p>
+      <p className="text-base font-semibold text-fg">{runLabel(run)}</p>
       <p className="mt-0.5 text-sm text-fg-3">
         {formatWhen(run.created_at)} · {run.country} · {formatNumber(run.leads)} places
         {run.counts ? (

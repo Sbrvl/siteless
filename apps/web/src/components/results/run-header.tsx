@@ -2,7 +2,7 @@
 
 import { Tag, SAMPLE_DATA_TITLE } from "./tag";
 import type { Run } from "@/lib/api/client";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, runLabel } from "@/lib/format";
 
 const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
 const listFormat = new Intl.ListFormat("en", { type: "conjunction" });
@@ -18,8 +18,6 @@ export function planSummary(plan: Run["plan"], queries: number): string {
   const words = languages.length ? ` in ${listFormat.format(languages)}` : "";
   return `${formatNumber(queries)} ${queries === 1 ? "search" : "searches"}${words} · ${towns}`;
 }
-
-const title = (run: Run) => `${run.niche[0]?.toUpperCase() ?? ""}${run.niche.slice(1)} in ${run.region}`;
 
 type RunHeaderProps = {
   run: Run;
@@ -45,7 +43,7 @@ export function RunHeader({ run, demo, counts, percent, failed }: RunHeaderProps
         {demo && <Tag title={SAMPLE_DATA_TITLE}>Sample data</Tag>}
         <span>{planSummary(run.plan, run.estimate.queries)}</span>
       </p>
-      <h1 className="mt-1 text-xl font-semibold tracking-tight text-fg">{title(run)}</h1>
+      <h1 className="mt-1 text-xl font-semibold tracking-tight text-fg">{runLabel(run)}</h1>
       {failed && (
         <p role="alert" className="mt-1 text-sm text-fg-2">
           {failed}
@@ -55,7 +53,9 @@ export function RunHeader({ run, demo, counts, percent, failed }: RunHeaderProps
         {stats.map(([value, label], index) => (
           <div key={label} className="flex flex-col-reverse rounded-[10px] border border-border px-2 py-2">
             <dt className="text-xs whitespace-nowrap text-fg-3">{label}</dt>
-            <dd className={`text-lg font-semibold tabular-nums ${index === 0 ? "text-lead" : "text-fg"}`}>
+            <dd
+              className={`text-lg font-semibold tabular-nums ${index === 0 && value > 0 ? "text-lead" : "text-fg"}`}
+            >
               {formatNumber(value)}
             </dd>
           </div>

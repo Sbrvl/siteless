@@ -42,7 +42,11 @@ export function ExplorerHeader({ counts, failed, inView, status, onStatus }: Exp
               · {formatNumber(social)} social only · {inView ? "in this area" : "everywhere you searched"}
             </>
           ) : unknown ? (
-            inView ? "In this area" : "Everywhere you searched"
+            inView ? (
+              "In this area"
+            ) : (
+              "Everywhere you searched"
+            )
           ) : (
             "Counting the places on the map…"
           )}

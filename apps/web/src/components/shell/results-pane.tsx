@@ -14,7 +14,7 @@ import { SkeletonList } from "@/components/ui/skeleton";
 import { ApiError, type Place, type PlaceStatus } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { STATUS_WORDS } from "@/lib/api/status";
-import { isTerminal } from "@/lib/format";
+import { isTerminal, runLabel } from "@/lib/format";
 import { runCounts } from "@/lib/results";
 import { runNumbers } from "@/lib/run-numbers";
 import { planHref, type Pills, type Sort } from "@/lib/shell-url";
@@ -55,7 +55,7 @@ export function ExplorePane({ list, rows, query, inView, status, onStatus, demoS
             href={planHref(niche, region)}
             className={buttonClasses("secondary", "sm")}
           >
-            {niche} in {region}
+            {runLabel({ niche, region })}
           </Link>
         ))}
       </EmptyState>

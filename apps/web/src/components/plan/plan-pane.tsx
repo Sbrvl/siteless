@@ -14,6 +14,8 @@ import { startingPlan, type usePlan } from "./use-plan";
 
 type PlanPaneProps = {
   title: string;
+  /** The trade as typed, for the question asked when no place is given. */
+  niche: string;
   where: string;
   planning: ReturnType<typeof usePlan>;
   /** On a phone the sheet can hide its foot, so Start run sits on the screen's bottom edge. */
@@ -21,7 +23,7 @@ type PlanPaneProps = {
 };
 
 /** The plan step in the panel: what will be searched, what it costs, and the one button that spends. */
-export function PlanPane({ title, where, planning, mobile }: PlanPaneProps) {
+export function PlanPane({ title, niche, where, planning, mobile }: PlanPaneProps) {
   const { plan, start, settled } = planning;
   const health = useHealth();
   const demo = health.data?.mode === "demo";
@@ -53,7 +55,7 @@ export function PlanPane({ title, where, planning, mobile }: PlanPaneProps) {
     return (
       <EmptyState
         icon={MapPin}
-        title={`Where should ${title.split(" in ")[0]} be searched?`}
+        title={`Where should ${niche} be searched?`}
         description="Add a place, like “plumbers in Lisbon”, or zoom the map to a town and pick a trade."
       />
     );

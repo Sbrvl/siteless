@@ -162,12 +162,14 @@ export function MapScreen({ children }: { children?: ReactNode }) {
   const run = results.run.data;
   const numbers = run ? runNumbers(run, results.progress) : null;
   const running = numbers !== null && !isTerminal(numbers.status);
-  const searchText =
+  // The search as the box shows it, as typed; titles use runLabel's sentence case.
+  const searched =
     mode === "run" && run
-      ? runLabel(run)
+      ? { niche: run.niche, region: run.region }
       : mode === "plan"
-        ? `${state.niche} in ${state.area ? "this area" : state.where}`
-        : "";
+        ? { niche: state.niche, region: state.area ? "this area" : state.where }
+        : null;
+  const searchText = searched ? `${searched.niche} in ${searched.region}` : "";
   const paneWidth = mobile || collapsed ? 0 : PANEL_WIDTH;
   const sheetHeight = mobile && typeof window !== "undefined" ? snapHeights(window.innerHeight)[snap] : 0;
   const list = {
@@ -194,7 +196,8 @@ export function MapScreen({ children }: { children?: ReactNode }) {
   if (mode === "plan")
     pane = (
       <PlanPane
-        title={searchText}
+        title={searched ? runLabel(searched) : ""}
+        niche={state.niche}
         where={state.where || "the area"}
         planning={data.planning}
         mobile={mobile}

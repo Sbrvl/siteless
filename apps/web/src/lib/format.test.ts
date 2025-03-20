@@ -14,8 +14,10 @@ describe("formatCount", () => {
 });
 
 describe("runLabel", () => {
-  it("reads like the search, as typed", () =>
-    expect(runLabel({ niche: "plumbers", region: "Lisbon" })).toBe("plumbers in Lisbon"));
+  it("reads like the search, in sentence case wherever a search is named", () => {
+    expect(runLabel({ niche: "plumbers", region: "Lisbon" })).toBe("Plumbers in Lisbon");
+    expect(runLabel({ niche: "Klempner", region: "Berlin" })).toBe("Klempner in Berlin");
+  });
 });
 
 describe("formatWhen", () => {
