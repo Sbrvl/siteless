@@ -3,8 +3,9 @@
 import { useTheme } from "next-themes";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { isPlainKey, isTextEntry } from "@/lib/keyboard";
+import { usePrefs } from "@/lib/prefs";
 import { runToastAction } from "@/lib/toast";
+import { appKey } from "./app-keys";
 import { CommandPalette } from "./command-palette";
 import { PageFrame } from "./page-frame";
 import { ShortcutSheet } from "./shortcut-sheet";
@@ -26,31 +27,25 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { setTheme } = useTheme();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const { singleKeys } = usePrefs();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const mod = event.metaKey || event.ctrlKey;
-      const key = event.key.toLowerCase();
-      if (mod && key === "k") {
-        event.preventDefault();
-        setPaletteOpen((open) => !open);
-      } else if (mod && event.shiftKey && key === "l") {
-        event.preventDefault();
-        setTheme(oppositeTheme());
-      } else if (mod && key === "z" && !event.shiftKey && !isTextEntry(event.target)) {
+      const action = appKey(event, singleKeys);
+      if (action === "undo") {
         // Outside text fields, ⌘Z undoes the last status change while its toast is up.
         if (runToastAction()) event.preventDefault();
-      } else if (isPlainKey(event) && event.key === "/") {
-        event.preventDefault();
-        focusSearch(router.push);
-      } else if (isPlainKey(event) && event.key === "?") {
-        event.preventDefault();
-        setSheetOpen(true);
+        return;
       }
+      if (action) event.preventDefault();
+      if (action === "palette") setPaletteOpen((open) => !open);
+      else if (action === "theme") setTheme(oppositeTheme());
+      else if (action === "search") focusSearch(router.push);
+      else if (action === "shortcuts") setSheetOpen(true);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [router, setTheme]);
+  }, [router, setTheme, singleKeys]);
 
   return (
     <>
