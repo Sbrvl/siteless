@@ -15,8 +15,10 @@ import { categoryLabel } from "./category";
 
 type ResultRowProps = {
   place: Place;
-  /** The keyboard cursor or the hovered pin. */
+  /** The keyboard cursor or the open place: the row 1–5, s and Enter act on. */
   active: boolean;
+  /** Its pin is hovered on the map: highlighted, but not the current row. */
+  hovered: boolean;
   /** Checkboxes show on hover, and on every row once selecting (x) or anything is selected. */
   selecting: boolean;
   picked: boolean;
@@ -32,6 +34,7 @@ type ResultRowProps = {
 export function ResultRow({
   place,
   active,
+  hovered,
   selecting,
   picked,
   onPick,
@@ -53,7 +56,7 @@ export function ResultRow({
       onMouseLeave={() => onHover(false)}
       className={cx(
         "group absolute inset-x-0 top-0 flex gap-3 border-b border-border px-5 py-3.5",
-        active || picked ? "bg-action-soft/50" : "hover:bg-surface-2",
+        active || hovered || picked ? "bg-action-soft/50" : "hover:bg-surface-2",
       )}
     >
       <div className="min-w-0 flex-1">

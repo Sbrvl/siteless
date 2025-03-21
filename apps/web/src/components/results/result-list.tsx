@@ -18,7 +18,10 @@ export type ResultListProps = {
   error?: { message: string; retry: () => void; retrying: boolean };
   /** What to show when nothing matches: a designed empty state. */
   empty: ReactNode;
+  /** The keyboard cursor or the open place. */
   activeId: number | null;
+  /** The place whose pin is hovered on the map. */
+  hoveredId: number | null;
   picked: ReadonlySet<number>;
   selecting: boolean;
   onPick: (id: number, picked: boolean) => void;
@@ -33,7 +36,7 @@ export type ResultListProps = {
  * into view; the list keeps its scroll position while a place card covers it.
  */
 export function ResultList(props: ResultListProps) {
-  const { places, activeId } = props;
+  const { places, activeId, hoveredId } = props;
   const scroller = useRef<HTMLDivElement>(null);
   // The compiler skips this component; TanStack Virtual's functions change identity on purpose.
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -45,7 +48,9 @@ export function ResultList(props: ResultListProps) {
     overscan: 6,
   });
 
-  const activeIndex = activeId === null ? -1 : places.findIndex((place) => place.id === activeId);
+  // The cursor scrolls into view, and so does the row of a pin hovered on the map.
+  const shownId = activeId ?? hoveredId;
+  const activeIndex = shownId === null ? -1 : places.findIndex((place) => place.id === shownId);
   useEffect(() => {
     if (activeIndex >= 0) virtualizer.scrollToIndex(activeIndex, { align: "auto" });
   }, [activeIndex, virtualizer]);
@@ -79,6 +84,7 @@ export function ResultList(props: ResultListProps) {
               style={{ transform: `translateY(${item.start}px)` }}
               place={place}
               active={place.id === activeId}
+              hovered={place.id === hoveredId}
               selecting={props.selecting}
               picked={props.picked.has(place.id)}
               onPick={(picked) => props.onPick(place.id, picked)}

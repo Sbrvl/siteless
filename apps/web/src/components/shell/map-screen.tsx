@@ -100,7 +100,16 @@ export function MapScreen({ children }: { children?: ReactNode }) {
     );
     if (next === null) return;
     if (state.place !== null) navigate({ place: String(next) }, "replace");
-    else setCursor(next);
+    else {
+      setCursor(next);
+      // Focus follows j and k, so a screen reader names the place 1–5, s and Enter act on. Two
+      // frames: the list scrolls the row into view, then the virtualiser renders it.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() =>
+          document.querySelector<HTMLElement>(`[data-place="${next}"] h3 button`)?.focus(),
+        ),
+      );
+    }
   };
   // `s` opens the list picker the user would click: the bulk bar's, the card's or the row's.
   const save = (ids: number[]) => {
@@ -173,7 +182,8 @@ export function MapScreen({ children }: { children?: ReactNode }) {
   const paneWidth = mobile || collapsed ? 0 : PANEL_WIDTH;
   const sheetHeight = mobile && typeof window !== "undefined" ? snapHeights(window.innerHeight)[snap] : 0;
   const list = {
-    activeId: state.place ?? cursor ?? hovered,
+    activeId: state.place ?? cursor,
+    hoveredId: hovered,
     picked,
     selecting,
     onPick: (id: number, on: boolean) =>

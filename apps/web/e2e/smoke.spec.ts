@@ -59,7 +59,7 @@ test("settings turn single-key shortcuts off, and the choice survives a reload",
   await expect(page.getByRole("switch", { name: "Single-key shortcuts" })).toHaveAttribute(
     "aria-checked",
     "false",
-  );  // With the switch off, ? no longer opens the shortcut sheet; ⌘K still opens the palette.
+  ); // With the switch off, ? no longer opens the shortcut sheet; ⌘K still opens the palette.
   await page.locator("body").press("?");
   await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeHidden();
   await page.locator("body").press("ControlOrMeta+k");
