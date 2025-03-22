@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  searchKey,
   areaOfView,
   areaPlanHref,
   hrefWith,
@@ -95,5 +96,16 @@ describe("areaOfView", () => {
 
   it("crosses the antimeridian", () => {
     expect(Math.abs(areaOfView([170, -10, -170, 10]).lng)).toBeCloseTo(180, 0);
+  });
+});
+
+describe("searchKey", () => {
+  const at = (query: string) => searchKey(readShell(new URLSearchParams(query)));
+  it("names the search on screen: a run, a plan, or the explorer", () => {
+    expect(at("run=r1&place=4&f=rated")).toBe("run:r1");
+    expect(at("run=r2")).not.toBe(at("run=r1"));
+    expect(at("niche=plumbers&where=Laval")).not.toBe(at("niche=plumbers&where=Lisbon"));
+    expect(at("niche=plumbers&area=45.5,-73.6,5.0")).not.toBe(at("niche=plumbers&area=45.6,-73.6,5.0"));
+    expect(at("bbox=1,2,3,4&status=won")).toBe("explore");
   });
 });

@@ -78,6 +78,14 @@ export function readShell(params: URLSearchParams): ShellState {
 export const shellMode = (state: Pick<ShellState, "run" | "niche">): ShellMode =>
   state.run ? "run" : state.niche ? "plan" : "explore";
 
+/** The search on screen as a key: a new one frames the map again and drops the cursor and selection. */
+export function searchKey(state: ShellState): string {
+  const mode = shellMode(state);
+  if (mode === "run") return `run:${state.run}`;
+  if (mode === "plan") return `plan:${state.niche}|${state.area ? areaParam(state.area) : state.where}`;
+  return "explore";
+}
+
 /** The pills as the `f` parameter, or null when they are the default (leads only). */
 export function pillsParam(pills: Pills): string | null {
   const flags = [

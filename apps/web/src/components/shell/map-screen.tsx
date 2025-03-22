@@ -14,7 +14,7 @@ import { useStatusChange } from "@/lib/api/status";
 import { isTerminal, runLabel } from "@/lib/format";
 import { stepId, toggle } from "@/lib/results";
 import { runNumbers } from "@/lib/run-numbers";
-import { bboxParam, hrefWith, pillsParam } from "@/lib/shell-url";
+import { bboxParam, hrefWith, pillsParam, searchKey } from "@/lib/shell-url";
 import { ProgressCard } from "./progress-card";
 import { ExplorePane, RunPane } from "./results-pane";
 import { RunsDrawer } from "./runs-drawer";
@@ -55,10 +55,20 @@ export function MapScreen({ children }: { children?: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [snap, setSnap] = useState<Snap>("half");
   const [hovered, setHovered] = useState<number | null>(null);
-  const [cursor, setCursor] = useState<number | null>(null);
+  const [cursorId, setCursor] = useState<number | null>(null);
   const [picked, setPicked] = useState<ReadonlySet<number>>(new Set());
   const [selecting, setSelecting] = useState(false);
   const [runsOpen, setRunsOpen] = useState(false);
+  // A new search starts with no cursor and nothing selected: they named places of the last one.
+  // Keys act only on a place that is on screen; a cursor whose row was filtered away is dropped.
+  const cursor = cursorId !== null && rows.some((place) => place.id === cursorId) ? cursorId : null;
+  const [searchShown, setSearchShown] = useState(() => searchKey(state));
+  if (searchShown !== searchKey(state)) {
+    setSearchShown(searchKey(state));
+    setCursor(null);
+    setPicked(new Set());
+    setSelecting(false);
+  }
   const [initialBounds] = useState(() => state.bbox ?? undefined);
   const view = useRef<Bbox | null>(state.bbox);
   const moveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -258,13 +268,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
           initialBounds={initialBounds}
           bounds={mode === "explore" ? state.bbox : null}
           fit={data.areas.length ? "areas" : mode === "run" || state.bbox === null ? "places" : null}
-          fitKey={
-            mode === "run"
-              ? `run:${state.run}`
-              : mode === "plan"
-                ? `plan:${state.niche}|${state.where}|${JSON.stringify(state.area)}`
-                : "explore"
-          }
+          fitKey={searchKey(state)}
           revealSelected={state.place !== null}
           inset={{
             top: mobile ? TOP_CHROME.phone : TOP_CHROME.desktop,
