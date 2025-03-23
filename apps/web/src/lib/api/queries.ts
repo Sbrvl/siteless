@@ -9,7 +9,7 @@ import {
 } from "@tanstack/react-query";
 import { isTerminal } from "@/lib/format";
 import type { Bbox } from "@/lib/shell-url";
-import { api, unwrap } from "./client";
+import { api, unwrap, type PlaceStatus } from "./client";
 import type { components } from "./schema";
 
 export type CallOutcome = components["schemas"]["CallOutcome"];
@@ -20,7 +20,7 @@ export const keys = {
   runs: ["runs"] as const,
   run: (id: string) => ["run", id] as const,
   leads: (id: string) => ["leads", id] as const,
-  places: (bbox: string | null) => ["places", bbox] as const,
+  places: (bbox: string | null, status: string | null) => ["places", bbox, status] as const,
   place: (id: number) => ["place", id] as const,
   activity: (id: number) => ["activity", id] as const,
 };
@@ -66,17 +66,22 @@ export function useLeads(id: string | null) {
 
 /**
  * The best 500 leads from every run in the viewport (everywhere before the user has moved the map),
- * with counts by presence and stage. The stage filter applies in the browser, so the counts stay
- * whole. The previous page stays on screen while the next one loads.
+ * of one stage when a stage is picked, with counts by presence and stage for the same filters. The
+ * previous page stays on screen while the next one loads; a superseded request is cancelled.
  */
 export const PLACES_LIMIT = 500;
 
-export function usePlaces(bbox: Bbox | null, enabled = true) {
+export function usePlaces(bbox: Bbox | null, status: PlaceStatus | null, enabled = true) {
   const box = bbox ? bbox.join(",") : null;
   return useQuery({
-    queryKey: keys.places(box),
-    queryFn: async () =>
-      unwrap(await api.GET("/places", { params: { query: { bbox: box, limit: PLACES_LIMIT } } })),
+    queryKey: keys.places(box, status),
+    queryFn: async ({ signal }) =>
+      unwrap(
+        await api.GET("/places", {
+          params: { query: { bbox: box, status, limit: PLACES_LIMIT } },
+          signal,
+        }),
+      ),
     enabled,
     placeholderData: keepPreviousData,
   });

@@ -31,7 +31,9 @@ const errorOf = (query: Query) =>
 type ExplorePaneProps = {
   list: ListProps;
   rows: Place[];
-  query: Query & { data?: components["schemas"]["PlacesPage"] };
+  query: Query;
+  /** Every stage's count in view, whichever stage the list shows. */
+  counts: components["schemas"]["PlaceCounts"] | undefined;
   inView: boolean;
   status: PlaceStatus | null;
   onStatus: (status: PlaceStatus | null) => void;
@@ -39,8 +41,16 @@ type ExplorePaneProps = {
 };
 
 /** "Your places": every place found so far, in the part of the map on screen. */
-export function ExplorePane({ list, rows, query, inView, status, onStatus, demoSearches }: ExplorePaneProps) {
-  const counts = query.data?.counts;
+export function ExplorePane({
+  list,
+  rows,
+  query,
+  counts,
+  inView,
+  status,
+  onStatus,
+  demoSearches,
+}: ExplorePaneProps) {
   let empty;
   if (counts && counts.total === 0 && !inView) {
     empty = (

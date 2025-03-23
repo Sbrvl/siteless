@@ -243,6 +243,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
         list={list}
         rows={rows}
         query={data.explorer}
+        counts={data.explorerCounts}
         inView={state.bbox !== null}
         status={state.status}
         onStatus={(status) => navigate({ status }, "replace")}

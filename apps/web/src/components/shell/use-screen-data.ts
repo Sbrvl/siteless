@@ -18,7 +18,12 @@ const NO_PLACES: Place[] = [];
 export function useScreenData(state: ShellState) {
   const mode = shellMode(state);
   const prefs = usePrefs();
-  const explorer = usePlaces(state.bbox, mode === "explore");
+  // The stage pills count every stage in view, so the counts come from the unfiltered page (cached
+  // from before a stage was picked) while the list asks the API for the stage's best 500.
+  const everyStage = usePlaces(state.bbox, null, mode === "explore");
+  const oneStage = usePlaces(state.bbox, state.status, mode === "explore" && state.status !== null);
+  const explorer = state.status ? oneStage : everyStage;
+  const explorerCounts = everyStage.data?.counts;
   const results = useRunResults(mode === "run" ? state.run : null);
   const planning = usePlan(state, mode === "plan");
 
@@ -26,11 +31,10 @@ export function useScreenData(state: ShellState) {
   const runRows = results.leads.data ?? NO_PLACES;
   const centre = results.run.data?.center ?? null;
   const rows = useMemo(() => {
-    if (mode === "explore")
-      return state.status ? explorerRows.filter((place) => place.status === state.status) : explorerRows;
+    if (mode === "explore") return explorerRows;
     if (mode === "run") return applyResults(runRows, state.pills, state.sort, centre);
     return NO_PLACES;
-  }, [mode, explorerRows, runRows, state.status, state.pills, state.sort, centre]);
+  }, [mode, explorerRows, runRows, state.pills, state.sort, centre]);
 
   // "Show all places" adds the run's places that have a website to the map, as grey dots.
   const showSites = mode === "run" && prefs.showAll && state.pills.leads;
@@ -58,6 +62,7 @@ export function useScreenData(state: ShellState) {
     areas,
     mode,
     explorer,
+    explorerCounts,
     results,
     planning,
     rows,
