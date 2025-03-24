@@ -270,6 +270,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
           bounds={mode === "explore" ? state.bbox : null}
           fit={data.areas.length ? "areas" : mode === "run" || state.bbox === null ? "places" : null}
           fitKey={searchKey(state)}
+          allPlaces={mode === "run"}
           revealSelected={state.place !== null}
           inset={{
             top: mobile ? TOP_CHROME.phone : TOP_CHROME.desktop,

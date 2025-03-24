@@ -71,4 +71,12 @@ describe("LayersMenu", () => {
     expect(screen.getByRole("radio", { name: "Bright" })).toBeInTheDocument();
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
   });
+
+  it("leaves out Show all places where there are no website places to add (the explorer)", async () => {
+    const user = userEvent.setup();
+    render(<LayersMenu allPlaces={false} />);
+    await user.click(screen.getByRole("button", { name: "Layers" }));
+    expect(screen.getByRole("checkbox", { name: "Lead density" })).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "Show all places" })).not.toBeInTheDocument();
+  });
 });

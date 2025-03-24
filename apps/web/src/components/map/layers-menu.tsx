@@ -14,7 +14,13 @@ const ARROW_STEPS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, Arrow
  * density shading and has-site places. Choices are saved in this browser.
  */
 /** `basemapOnly` hides the place toggles where there are no places (the plan map). */
-export function LayersMenu({ basemapOnly = false }: { basemapOnly?: boolean }) {
+type LayersMenuProps = {
+  basemapOnly?: boolean;
+  /** Whether "Show all places" can add anything: a run has its website places; the explorer has none. */
+  allPlaces?: boolean;
+};
+
+export function LayersMenu({ basemapOnly = false, allPlaces = true }: LayersMenuProps) {
   const prefs = usePrefs();
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -97,14 +103,16 @@ export function LayersMenu({ basemapOnly = false }: { basemapOnly?: boolean }) {
                 />
                 Lead density
               </label>
-              <label className="map-toggle">
-                <input
-                  type="checkbox"
-                  checked={prefs.showAll}
-                  onChange={(event) => setPrefs({ showAll: event.target.checked })}
-                />
-                Show all places
-              </label>
+              {allPlaces && (
+                <label className="map-toggle">
+                  <input
+                    type="checkbox"
+                    checked={prefs.showAll}
+                    onChange={(event) => setPrefs({ showAll: event.target.checked })}
+                  />
+                  Show all places
+                </label>
+              )}
             </>
           )}
         </div>

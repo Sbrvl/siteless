@@ -46,6 +46,8 @@ export type LeadMapProps = {
   fit: Fit;
   /** The search being framed; a new one frames again even after the user moved the map. */
   fitKey: string;
+  /** Whether the places have website places to show ("Show all places"); the explorer lists leads only. */
+  allPlaces?: boolean;
   /** The selected place's card is open: keep its pin in view. */
   revealSelected?: boolean;
   /** The part of the map a panel or sheet covers. */
@@ -96,7 +98,8 @@ export default function LeadMap(props: LeadMapProps) {
     () => areasGeoJson(preview ? [{ ...preview, label: "" }] : planAreas),
     [planAreas, preview],
   );
-  const layers = placeLayers(theme, { showAll: prefs.showAll, density: prefs.density, selectedId });
+  const showAll = prefs.showAll && (props.allPlaces ?? true);
+  const layers = placeLayers(theme, { showAll, density: prefs.density, selectedId });
   const areaStyle = areaLayers(theme);
 
   useFeatureFlag(map, "hover", hoveredId, style.data);
@@ -206,12 +209,12 @@ export default function LeadMap(props: LeadMapProps) {
           Press at the centre and drag outwards to draw the area. Esc cancels.
         </p>
       )}
-      <LayersMenu basemapOnly={places.length === 0} />
+      <LayersMenu basemapOnly={places.length === 0} allPlaces={props.allPlaces ?? true} />
       <div className="map-corner">
         <MapLegend
           pins={places.length > 0}
           areas={planAreas.length > 0}
-          showAll={prefs.showAll}
+          showAll={showAll}
           density={prefs.density}
         />
         <MapControls theme={theme} />
