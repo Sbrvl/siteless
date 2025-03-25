@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 export type SaveState = "idle" | "saving" | "saved" | "failed";
 
 /**
- * A text field that saves itself a moment after typing stops, and once more when it is left or the
- * card closes. Typing is never overwritten by the server's copy while a save is pending.
+ * A text field that saves itself a moment after typing stops, and once more when it is left, the
+ * card closes or the tab is hidden. Typing is never overwritten by the server's copy while a save is pending.
  */
 export function useAutosave(saved: string, save: (text: string) => Promise<boolean>, delay = 800) {
   const [text, setText] = useState(saved);
@@ -39,6 +39,23 @@ export function useAutosave(saved: string, save: (text: string) => Promise<boole
 
   // The card closing (or moving to the next place) saves what was typed.
   useEffect(() => () => void flush(), []);
+
+  // Leaving the page: a hidden tab saves at once; a reload or close with text still unsaved asks first,
+  // since a request started while the page unloads may never arrive.
+  useEffect(() => {
+    const onHidden = () => {
+      if (document.visibilityState === "hidden") void flush();
+    };
+    const onLeave = (event: BeforeUnloadEvent) => {
+      if (latest.current.text !== latest.current.saved) event.preventDefault();
+    };
+    document.addEventListener("visibilitychange", onHidden);
+    window.addEventListener("beforeunload", onLeave);
+    return () => {
+      document.removeEventListener("visibilitychange", onHidden);
+      window.removeEventListener("beforeunload", onLeave);
+    };
+  }, []);
 
   return { text, setText, state, flush };
 }

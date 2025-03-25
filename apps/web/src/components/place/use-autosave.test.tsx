@@ -36,4 +36,17 @@ describe("useAutosave", () => {
     rerender({ saved: "from elsewhere" });
     expect(result.current.text).toBe("typing");
   });
+
+  it("saves when the tab is hidden, and asks before a reload would drop unsaved text", async () => {
+    const save = vi.fn(async () => true);
+    const { result } = renderHook(() => useAutosave("", save));
+    act(() => result.current.setText("Owner is Marc"));
+    const leave = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(leave);
+    expect(leave.defaultPrevented).toBe(true);
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    await act(async () => document.dispatchEvent(new Event("visibilitychange")));
+    expect(save).toHaveBeenCalledWith("Owner is Marc");
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+  });
 });
