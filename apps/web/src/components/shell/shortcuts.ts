@@ -25,7 +25,7 @@ export const SHORTCUTS: { group: string; items: Shortcut[] }[] = [
       { keys: ["s"], label: "Save to a list" },
       { keys: ["f"], label: "Set a follow-up" },
       { keys: ["x"], label: "Select the place" },
-      { keys: ["e"], label: "Export the results, or the selection" },
+      { keys: ["e"], label: "Export the selected places" },
       { keys: ["⌘", "Z"], label: "Undo the last stage change" },
     ],
   },

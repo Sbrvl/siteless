@@ -48,6 +48,8 @@ export function shortcutHandler(targets: ShortcutTargets) {
         targets.select(target);
         return true;
       case "export":
+        // Like the bulk bar's Export, the one control it stands for: nothing selected, nothing to export.
+        if (pickedIds.length === 0) return false;
         targets.exportNow(pickedIds);
         return true;
       case "go":

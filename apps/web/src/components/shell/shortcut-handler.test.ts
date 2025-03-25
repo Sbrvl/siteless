@@ -36,4 +36,13 @@ describe("shortcutHandler", () => {
   it("does not take f without an open card", () => {
     expect(setup(4).act({ type: "followUp" })).toBe(false);
   });
+
+  it("exports the selection only, and does nothing with nothing selected", () => {
+    const none = setup(4);
+    expect(none.act({ type: "export" })).toBe(false);
+    expect(none.targets.exportNow).not.toHaveBeenCalled();
+    const some = setup(4, [7]);
+    expect(some.act({ type: "export" })).toBe(true);
+    expect(some.targets.exportNow).toHaveBeenCalledWith([7]);
+  });
 });
