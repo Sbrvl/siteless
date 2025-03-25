@@ -59,8 +59,8 @@ export function useLeads(id: string | null) {
     queryKey: keys.leads(id ?? ""),
     queryFn: async () =>
       unwrap(await api.GET("/runs/{run_id}/leads", { params: { path: { run_id: id ?? "" } } })),
+    // No placeholder: another run's places must not show under this run's header while it loads.
     enabled: id !== null,
-    placeholderData: keepPreviousData,
   });
 }
 
