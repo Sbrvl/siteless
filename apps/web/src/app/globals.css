@@ -3,7 +3,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Component classes of the pre-D19 screens. Tokens live in styles/tokens.css. */
+/* Base styles and the map engine's chrome (components/map). Tokens live in styles/tokens.css. */
 @layer base {
   html,
   body {
@@ -60,13 +60,6 @@
     flex: none;
   }
 
-  /* ---------- Shell ---------- */
-  .main {
-    min-height: 0;
-    overflow: hidden;
-    position: relative;
-  }
-
   /* ---------- Buttons ---------- */
   .btn {
     display: inline-flex;
@@ -99,203 +92,6 @@
     height: 24px;
     padding: 0 8px;
     font-size: var(--fs-2);
-  }
-
-  /* ---------- Inputs ---------- */
-  .select {
-    width: 100%;
-    height: var(--h-control);
-    padding: 0 8px;
-    border: 1px solid var(--line-control);
-    border-radius: var(--r-2);
-    background: var(--bg);
-    color: var(--fg);
-    font: 400 var(--fs-3) / 1 var(--font-sans);
-  }
-  .select:focus {
-    outline: 2px solid var(--focus);
-    outline-offset: -1px;
-    border-color: transparent;
-  }
-  .select {
-    appearance: none;
-    padding-right: 24px;
-    background-image:
-      linear-gradient(45deg, transparent 50%, var(--fg-2) 50%),
-      linear-gradient(135deg, var(--fg-2) 50%, transparent 50%);
-    background-position:
-      calc(100% - 13px) 50%,
-      calc(100% - 9px) 50%;
-    background-size: 4px 4px;
-    background-repeat: no-repeat;
-  }
-
-  /* checkbox: a native input drawn in the system */
-  .check {
-    appearance: none;
-    margin: 0;
-    vertical-align: middle;
-    width: 14px;
-    height: 14px;
-    border: 1px solid var(--line-control);
-    border-radius: var(--r-1);
-    display: inline-grid;
-    place-items: center;
-    flex: none;
-    background: var(--bg);
-    cursor: pointer;
-  }
-  .check:checked,
-  .check:indeterminate {
-    background: var(--ink);
-    border-color: var(--ink);
-  }
-  .check:checked::after {
-    content: "";
-    width: 7px;
-    height: 4px;
-    border: 1.5px solid var(--ink-fg);
-    border-top: 0;
-    border-right: 0;
-    transform: rotate(-45deg) translate(1px, -1px);
-  }
-  .check:indeterminate::after {
-    content: "";
-    width: 7px;
-    height: 1.5px;
-    background: var(--ink-fg);
-    border: 0;
-    transform: none;
-  }
-
-  /* ---------- Presence, score, status ---------- */
-  .presence {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: var(--fs-2);
-    font-weight: 500;
-    white-space: nowrap;
-  }
-  .presence.none {
-    color: var(--fg);
-  }
-  .presence.none .icon {
-    color: var(--lead);
-  }
-  .presence.social {
-    color: var(--fg-2);
-    font-weight: 400;
-  }
-  .presence.social .icon {
-    color: var(--social);
-  }
-  .presence.site {
-    color: var(--fg-3);
-    font-weight: 400;
-  }
-  .score {
-    display: inline-block;
-    min-width: 20px;
-    text-align: right;
-    font: 400 12px/1 var(--font-mono);
-    color: var(--fg-2);
-  }
-  .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    display: inline-block;
-    background: currentColor;
-    flex: none;
-  }
-  .progress i {
-    display: block;
-    height: 100%;
-    background: var(--action);
-    transition: width var(--dur-3) var(--ease);
-  }
-
-  /* ---------- Map shell: full-bleed map, floating search, results pane ---------- */
-  .float {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    width: calc(408px - 24px);
-    z-index: 3;
-  }
-  /* the place card over the table view: the same pane, on the right */
-  .drawer {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: var(--pane-w);
-    background: var(--bg);
-    border-left: 1px solid var(--line-strong);
-    box-shadow: var(--float-shadow);
-    display: flex;
-    flex-direction: column;
-    z-index: 5;
-    animation: slide-in var(--dur-2) var(--ease) both;
-  }
-  .progress {
-    height: 2px;
-    background: var(--line);
-    margin-top: 8px;
-  }
-
-  /* applied-filter chips: removable tags */
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-  }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 22px;
-    padding: 0 2px 0 7px;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-1);
-    background: var(--bg);
-    font-size: var(--fs-2);
-    color: var(--fg);
-    white-space: nowrap;
-  }
-  .chip .k {
-    color: var(--fg-3);
-  }
-  .chip button {
-    border: 0;
-    background: transparent;
-    color: var(--fg-3);
-    width: 18px;
-    height: 18px;
-    display: grid;
-    place-items: center;
-    cursor: pointer;
-    padding: 0;
-  }
-  .chip button:hover {
-    color: var(--fg);
-  }
-
-  /* result rows */
-  .results {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .stars {
-    font: 400 12px/1 var(--font-mono);
-    color: var(--fg);
-  }
-  .stars i {
-    font-style: normal;
-    color: var(--fg-3);
   }
 
   /* map overlays: the toggles are one solid group, so no basemap label shows between them */
@@ -593,112 +389,10 @@
     color: var(--fg-2);
     text-align: center;
   }
-
-  /* world map */
-  svg.map {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-
-  /* lead database: facet rail, dense table, bulk bar */
-  .range {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: var(--fs-2);
-    color: var(--fg-3);
-    padding: 2px 0 4px;
-  }
-
-  /* menus */
-  .menu {
-    position: absolute;
-    min-width: 200px;
-    background: var(--bg);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--r-3);
-    padding: 4px;
-    z-index: 20;
-    box-shadow: var(--menu-shadow);
-  }
-  .menu hr {
-    border: 0;
-    border-top: 1px solid var(--line);
-    margin: 4px 0;
-  }
-  .menu .label {
-    font-size: var(--fs-2);
-    color: var(--fg-3);
-    padding: 6px 8px 2px;
-  }
-
-  /* plan pane */
-  .terms {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 16px;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .term {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 28px;
-    min-width: 0;
-  }
-  .term > .icon {
-    color: var(--fg-3);
-  }
-  .dropped {
-    display: grid;
-    grid-template-columns: 14px minmax(0, 1fr);
-    gap: 8px;
-    align-items: start;
-    padding: 8px;
-    background: var(--bg-subtle);
-    border: 1px solid var(--line);
-    border-radius: var(--r-2);
-    margin-top: 8px;
-  }
-  .dropped s {
-    color: var(--fg-2);
-    text-decoration-color: var(--fg-3);
-  }
-  .dropped .icon {
-    color: var(--fg-3);
-    margin-top: 3px;
-  }
-
-  /* history and settings */
-  .toolbar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
-    border-bottom: 1px solid var(--line);
-    flex-wrap: wrap;
-  }
 }
 
-/* ---------- Mobile (<= 760px): the map fills the screen and the pane becomes a bottom sheet ---------- */
+/* ---------- Mobile (<= 760px): the map fills the screen under a bottom sheet ---------- */
 @media (max-width: 760px) {
-  .drawer {
-    position: fixed;
-    inset: 0;
-    width: auto;
-    z-index: 30;
-  }
-  .float {
-    left: 12px;
-    right: 12px;
-    width: auto;
-  }
-  /* The group keeps a margin from the screen edge and scrolls sideways if it ever runs out of room. */
   /* On a phone the sheet covers the bottom: zoom is a pinch, and layers and locate move up top. */
   .map-legend,
   .map-zoom,
@@ -733,56 +427,8 @@
     padding: 0;
   }
 }
-
-@keyframes arrived-bar {
-  from {
-    box-shadow: inset 2px 0 0 var(--lead);
-  }
-  to {
-    box-shadow: inset 2px 0 0 transparent;
-  }
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    translate: 0 8px;
-  }
-}
-@keyframes slide-in {
-  from {
-    opacity: 0;
-    translate: 12px 0;
-  }
-}
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes skel {
-  50% {
-    opacity: 0.5;
-  }
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes live-pulse {
-  50% {
-    opacity: 0.4;
-  }
-}
-.swap {
-  animation: slide-in var(--dur-2) var(--ease) both;
-}
-
-/* Under reduced motion every movement becomes a fade. */
+/* Under reduced motion nothing slides or fades. */
 @media (prefers-reduced-motion: reduce) {
-  .swap {
-    animation: fade var(--dur-1) linear both;
-  }
   *,
   *::before,
   *::after {
