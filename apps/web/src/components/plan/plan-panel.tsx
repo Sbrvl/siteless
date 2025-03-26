@@ -169,7 +169,7 @@ export function StartButton({
       aria-keyshortcuts="Meta+Enter Control+Enter"
     >
       {label}
-      <Kbd className="ml-1 border-white/30 text-on-action max-[760px]:hidden">⌘↵</Kbd>
+      <Kbd className="ml-1 border-white/30 text-on-action max-[760px]:hidden pointer-coarse:hidden">⌘↵</Kbd>
     </Button>
   );
 }
