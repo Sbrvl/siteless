@@ -6,7 +6,7 @@ import { setWorkerUrl, type GeoJSONSource, type Map as MapLibre } from "maplibre
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Map, { Layer, Source, type MapLayerMouseEvent, type MapRef } from "react-map-gl/maplibre";
 import { usePrefs } from "@/lib/prefs";
-import { movedByUser, sameBbox, USER_MOVE, type Inset } from "./camera";
+import { movedByUser, NARROW_MAP, sameBbox, USER_MOVE, type Inset } from "./camera";
 import { startDrawing, type DrawnArea } from "./draw-circle";
 import { provideIcons } from "./draw-icons";
 import { circleRing } from "./geo";
@@ -58,6 +58,18 @@ export type LeadMapProps = {
   onDrawCancel?: () => void;
   planAreas?: readonly PlanArea[];
 };
+
+/**
+ * On a narrow map the open credit pill sits over the map just above the sheet and can hide a pin. It
+ * shows at first, as OpenStreetMap asks, then folds into its ⓘ button (the credit stays one tap away).
+ */
+function collapseCredit(container: HTMLElement) {
+  if (container.clientWidth > NARROW_MAP) return;
+  setTimeout(
+    () => container.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"),
+    4000,
+  );
+}
 
 function areasGeoJson(areas: readonly PlanArea[]) {
   const shapes: FeatureCollection<Polygon> = {
@@ -166,7 +178,10 @@ export default function LeadMap(props: LeadMapProps) {
       ref={iconsRef}
       initialViewState={props.initialBounds ? { bounds: props.initialBounds } : WORLD}
       mapStyle={style.data}
-      onLoad={(event) => setMap(event.target)}
+      onLoad={(event) => {
+        setMap(event.target);
+        collapseCredit(event.target.getContainer());
+      }}
       interactiveLayerIds={drawing ? [] : INTERACTIVE}
       cursor={drawing ? "crosshair" : hovered ? "pointer" : "grab"}
       onMouseMove={(event) => {
