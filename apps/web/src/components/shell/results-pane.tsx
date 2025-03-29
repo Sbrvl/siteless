@@ -20,7 +20,7 @@ import { runNumbers } from "@/lib/run-numbers";
 import { planHref, type Pills, type Sort } from "@/lib/shell-url";
 import type { useRunResults } from "./use-run-results";
 
-type ListProps = Omit<ResultListProps, "label" | "places" | "loading" | "error" | "empty">;
+export type ListProps = Omit<ResultListProps, "label" | "places" | "loading" | "error" | "empty">;
 type Query = { isPending: boolean; isFetching: boolean; error: Error | null; refetch: () => unknown };
 
 const errorOf = (query: Query) =>
