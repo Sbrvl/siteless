@@ -121,9 +121,7 @@ test("keyboard only: step, open, set a stage, undo, close and select", async ({ 
   await finishedRun(page);
   await page.keyboard.press("j");
   // Focus follows the cursor, so a screen reader hears which place the keys act on.
-  await expect(
-    results(page).getByRole("listitem").first().getByRole("heading").getByRole("button"),
-  ).toBeFocused();
+  await expect(results(page).first().getByRole("heading").getByRole("button")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/&place=\d+$/);
   const name = (await page.getByRole("heading", { level: 2 }).first().textContent()) ?? "";
