@@ -27,17 +27,17 @@ describe("isInView", () => {
 describe("paddingFor", () => {
   it("keeps pins clear of the legend and controls column on a wide map", () =>
     expect(paddingFor({ top: 72, left: 408, bottom: 0 }, 1032)).toEqual({
-      top: 88,
+      top: 112,
       right: 140,
       left: 456,
-      bottom: 48,
+      bottom: 72,
     }));
   it("keeps pins below the phone's search card, view switch and Layers row, and above the sheet", () =>
     expect(paddingFor({ top: 180, left: 0, bottom: 400 }, 390)).toEqual({
-      top: 196,
+      top: 220,
       right: 64,
       left: 48,
-      bottom: 448,
+      bottom: 472,
     }));
 });
 

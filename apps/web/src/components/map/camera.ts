@@ -31,10 +31,11 @@ const CONTROLS_COLUMN = 140;
 const BUTTONS_COLUMN = 64;
 
 export const paddingFor = (inset: Inset, mapWidth: number): Padding => ({
-  top: inset.top + 16,
+  // A pin stands about 40 px above its point; the Layers button sits in the bottom-left corner.
+  top: inset.top + 40,
   right: mapWidth > NARROW_MAP ? CONTROLS_COLUMN : BUTTONS_COLUMN,
   left: inset.left + 48,
-  bottom: inset.bottom + 48,
+  bottom: inset.bottom + 72,
 });
 
 /** Whether a screen point lies inside the part of the map that the padding leaves visible. */
