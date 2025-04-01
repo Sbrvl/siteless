@@ -1,3 +1,4 @@
+import { runLabel } from "@/lib/format";
 import Link from "next/link";
 import { buttonClasses } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
@@ -24,7 +25,7 @@ export function PlanError({ message, examples, onRetry }: PlanErrorProps) {
         {examples.map(({ niche, region }) => (
           <li key={`${niche}|${region}`}>
             <Link className={buttonClasses("secondary", "sm")} href={planHref(niche, region)}>
-              {niche} in {region}
+              {runLabel({ niche, region })}
             </Link>
           </li>
         ))}

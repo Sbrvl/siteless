@@ -18,7 +18,7 @@ describe("PlanError", () => {
       "href",
       "/?niche=Klempner&where=Berlin",
     );
-    expect(screen.getByRole("list", { name: "Recorded searches" })).toHaveTextContent("plumber in Montreal");
+    expect(screen.getByRole("list", { name: "Recorded searches" })).toHaveTextContent("Plumber in Montreal");
     expect(screen.queryByText(/Try one of/)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument();
   });

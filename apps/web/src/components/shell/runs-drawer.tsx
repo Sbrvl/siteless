@@ -41,7 +41,9 @@ function RunItem({ run, onOpen }: { run: Run; onOpen: () => void }) {
         {run.counts ? (
           <>
             {" · "}
-            <span className="font-semibold text-lead">{formatNumber(run.counts.none)} no website</span>
+            <span className={run.counts.none > 0 ? "font-semibold text-lead" : "font-semibold"}>
+              {formatNumber(run.counts.none)} no website
+            </span>
           </>
         ) : null}
         {state && <> · {state}</>}
