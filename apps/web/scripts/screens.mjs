@@ -183,7 +183,8 @@ for (const [name, go] of SHOTS) {
       try {
         await go(page);
         await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
-        await page.waitForTimeout(1200);
+        // On a phone the map credit folds into its button after four seconds; shoot it folded.
+        await page.waitForTimeout(width === "390" ? 4200 : 1200);
         await page.screenshot({ path: `${out}/${name}-${width}-${scheme}.png` });
         console.log(`${name}-${width}-${scheme}`);
       } catch (error) {
