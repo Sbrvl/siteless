@@ -21,12 +21,14 @@ async function finishedRun(page: Page) {
 
 /** Opens the first result's card and returns the place's name. */
 async function openFirst(page: Page) {
-  const button = results(page).first().getByRole("heading").getByRole("button");
-  const name = (await button.textContent()) ?? "";
-  await button.click();
+  await results(page).first().getByRole("heading").getByRole("button").click();
   await expect(page).toHaveURL(/&place=\d+$/);
-  const card = page.getByRole("region", { name });
-  await expect(card.getByRole("heading", { level: 2, name })).toBeFocused();
+  // The run's last refetch can reorder the rows, so the name comes from the card, whose name takes focus.
+  const heading = page.getByRole("heading", { level: 2 }).and(page.locator(":focus"));
+  await expect(heading).toBeVisible();
+  const name = (await heading.textContent()) ?? "";
+  const card = page.getByRole("region", { name, exact: true });
+  await expect(card.getByRole("heading", { level: 2, name, exact: true })).toBeFocused();
   return { name, card };
 }
 
