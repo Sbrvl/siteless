@@ -48,6 +48,9 @@ export function usePlan({ niche, where, area }: PlanRequest, enabled: boolean) {
   const start = useMutation({
     mutationFn: async (planId: string) => unwrap(await api.POST("/runs", { body: { plan_id: planId } })),
     onSuccess: (run) => {
+      // The run screen opens on this queued run: a demo run can end before its first fetch lands,
+      // and the progress card must still show that the search started.
+      client.setQueryData(keys.run(run.id), run);
       void client.invalidateQueries({ queryKey: keys.runs });
       router.push(runHref(run.id));
     },
