@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Route } from "@playwright/test";
 
 // Runs against the real stack in demo mode (DEMO_MODE=true): Postgres, the API, the worker and this web app.
 // Each test runs a whole demo search, so they get more than the default 30 s.
@@ -17,6 +17,24 @@ async function finishedRun(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: "Plumber in Montreal" })).toBeVisible();
   await expect(page.getByRole("progressbar", { name: "Search progress" })).toBeHidden({ timeout: 30_000 });
   await expect(results(page).first()).toBeVisible();
+}
+
+/**
+ * Holds the browser's reads of a run (the run and its live events) until released. A demo run can end
+ * within a second, before a slow page first fetches it; holding the answers keeps the run as Start run
+ * returned it (queued), so a test can see the running state, then let the real answers through.
+ */
+async function holdRunReads(page: Page) {
+  const held: Route[] = [];
+  let open = false;
+  const pattern = /\/api\/runs\/[0-9a-f-]{36}(\/events)?(\?.*)?$/;
+  await page.route(pattern, (route) =>
+    open || route.request().method() !== "GET" ? route.continue() : void held.push(route),
+  );
+  return async () => {
+    open = true;
+    await Promise.all(held.map((route) => route.continue()));
+  };
 }
 
 /** Opens the first result's card and returns the place's name. */
@@ -47,9 +65,11 @@ test("search, plan, run, open a place, change its stage, undo, note, save to a l
     "Home Depot",
   );
 
+  const release = await holdRunReads(page);
   await page.getByRole("button", { name: /^Start run · free/ }).click();
   await expect(page).toHaveURL(/\/\?run=[0-9a-f-]{36}$/);
   await expect(page.getByRole("region", { name: "Search in progress" })).toBeVisible();
+  await release();
   await expect(page.getByRole("region", { name: "Search in progress" })).toBeHidden({ timeout: 30_000 });
   // The last places arrive with the run's final refetch, just after the progress card goes.
   await expect.poll(() => results(page).count()).toBeGreaterThan(5);
