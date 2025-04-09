@@ -1,8 +1,8 @@
 import type { MapMouseEvent, MapTouchEvent } from "maplibre-gl";
 import { distanceKm, type LatLng } from "./geo";
 
-/** A drawn search area, in the shape the API's area search takes (D22). */
-export type DrawnArea = { lat: number; lng: number; radius_km: number };
+/** A drawn search area, in the shape the API's area search takes (D22), and the shape drawn, if not a circle. */
+export type DrawnArea = { lat: number; lng: number; radius_km: number; shape?: LatLng[] };
 
 /** The part of a MapLibre map the draw interaction touches, so tests can pass a fake. */
 export type DrawableMap = {
