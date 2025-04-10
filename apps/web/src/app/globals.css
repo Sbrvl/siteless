@@ -357,14 +357,20 @@
     color: var(--lead);
     font-weight: 600;
   }
+  /* Below the top chrome (chips and view switch; on a phone the search card and its row). */
   .map-hint {
     position: absolute;
-    top: 12px;
+    top: 72px;
     left: calc(var(--pane-w) + (100% - var(--pane-w)) / 2);
     translate: -50% 0;
     z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    max-width: calc(100% - var(--pane-w) - 24px);
     margin: 0;
-    padding: 8px 14px;
+    padding: 4px;
+    padding-left: 8px;
     border-radius: 999px;
     background: var(--bg);
     box-shadow: var(--map-shadow);
@@ -393,6 +399,10 @@
 
 /* ---------- Mobile (<= 760px): the map fills the screen under a bottom sheet ---------- */
 @media (max-width: 760px) {
+  .map-hint {
+    top: 184px;
+    font-size: var(--fs-2);
+  }
   /* On a phone the sheet covers the bottom: zoom is a pinch, and layers and locate move up top. */
   .map-legend,
   .map-zoom,

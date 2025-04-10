@@ -1,15 +1,15 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { FeatureCollection, Point, Polygon } from "geojson";
+import type { Point } from "geojson";
 import { setWorkerUrl, type GeoJSONSource, type Map as MapLibre } from "maplibre-gl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Map, { Layer, Source, type MapLayerMouseEvent, type MapRef } from "react-map-gl/maplibre";
 import { usePrefs } from "@/lib/prefs";
 import { movedByUser, NARROW_MAP, sameBbox, USER_MOVE, type Inset } from "./camera";
-import { startDrawing, type DrawnArea } from "./draw-circle";
+import type { DrawnArea } from "./draw-circle";
+import { DrawHint } from "./draw-hint";
 import { provideIcons } from "./draw-icons";
-import { circleRing } from "./geo";
 import { HoverCard } from "./hover-card";
 import { areaLayers, CLUSTER_MAX_ZOOM, drawLayers, INTERACTIVE, placeLayers, PLACES } from "./layers";
 import { LayersMenu } from "./layers-menu";
@@ -17,6 +17,8 @@ import { MapControls } from "./map-controls";
 import { MapLegend } from "./map-legend";
 import { placesGeoJson, type MapPlace } from "./places";
 import { useBasemapStyle } from "./use-basemap";
+import { useDraw, type DrawTool } from "./use-draw";
+import { areasGeoJson } from "./plan-areas";
 import { useFit, type Fit, type PlanArea } from "./use-fit";
 import { useAppear, useFeatureFlag } from "./use-place-state";
 
@@ -27,7 +29,7 @@ setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url)
 const WORLD = { longitude: 0, latitude: 30, zoom: 1.5 };
 const NO_AREAS: PlanArea[] = [];
 
-export type { DrawnArea, Fit, MapPlace, PlanArea };
+export type { DrawnArea, DrawTool, Fit, MapPlace, PlanArea };
 export type Bbox = [west: number, south: number, east: number, north: number];
 
 export type LeadMapProps = {
@@ -52,8 +54,8 @@ export type LeadMapProps = {
   revealSelected?: boolean;
   /** The part of the map a panel or sheet covers. */
   inset: Inset;
-  /** A press-and-drag draws a search circle; Escape cancels. */
-  drawing?: boolean;
+  /** Draws a search area with this tool (a press-and-drag circle, or a shape's corners); Escape cancels. */
+  drawing?: DrawTool | null;
   onDrawn?: (area: DrawnArea) => void;
   onDrawCancel?: () => void;
   planAreas?: readonly PlanArea[];
@@ -71,45 +73,24 @@ function collapseCredit(container: HTMLElement) {
   );
 }
 
-function areasGeoJson(areas: readonly PlanArea[]) {
-  const shapes: FeatureCollection<Polygon> = {
-    type: "FeatureCollection",
-    features: areas.map((area) => ({
-      type: "Feature",
-      properties: {},
-      geometry: { type: "Polygon", coordinates: [circleRing(area, area.radius_km)] },
-    })),
-  };
-  const labels: FeatureCollection<Point> = {
-    type: "FeatureCollection",
-    features: areas.map((area) => ({
-      type: "Feature",
-      properties: { label: area.label },
-      geometry: { type: "Point", coordinates: [area.lng, area.lat] },
-    })),
-  };
-  return { shapes, labels };
-}
-
 /**
  * The one map every screen uses (D21): places as GL layers over one clustered GeoJSON source, pins
  * drawn to canvas once, hover and selection in feature-state, a calm restyled basemap (D19), plan
  * areas, a draw-a-circle mode, and the map chrome (layers, controls, legend, hover card).
  */
 export default function LeadMap(props: LeadMapProps) {
-  const { places, selectedId, hoveredId, onSelect, onHover, planAreas = NO_AREAS, drawing = false } = props;
+  const { places, selectedId, hoveredId, onSelect, onHover, planAreas = NO_AREAS } = props;
+  const drawing = props.drawing ?? null;
   const prefs = usePrefs();
   const { theme, style } = useBasemapStyle(prefs.basemap);
   const [map, setMap] = useState<MapLibre | null>(null);
   // Stable, so the image resolver is set once when the map is created, before its style loads.
   const iconsRef = useCallback((ref: MapRef | null) => (ref ? provideIcons(ref.getMap()) : undefined), []);
-  const [preview, setPreview] = useState<DrawnArea | null>(null);
+  const draw = useDraw(map, drawing, props.onDrawn, props.onDrawCancel);
+  const preview = draw.preview?.ring ?? null;
 
   const data = useMemo(() => placesGeoJson(places, theme), [places, theme]);
-  const areas = useMemo(
-    () => areasGeoJson(preview ? [{ ...preview, label: "" }] : planAreas),
-    [planAreas, preview],
-  );
+  const areas = useMemo(() => areasGeoJson(planAreas, preview), [planAreas, preview]);
   const showAll = prefs.showAll && (props.allPlaces ?? true);
   const layers = placeLayers(theme, { showAll, density: prefs.density, selectedId });
   const areaStyle = areaLayers(theme);
@@ -133,15 +114,6 @@ export default function LeadMap(props: LeadMapProps) {
     if (!sameBbox(map.getBounds().toArray().flat(), bounds)) map.fitBounds(bounds, { duration: 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the bbox is compared by value through boundsKey
   }, [map, boundsKey]);
-  const { onDrawn, onDrawCancel } = props;
-  useEffect(() => {
-    if (!map || !drawing) return;
-    return startDrawing(map, {
-      onPreview: setPreview,
-      onDrawn: (area) => onDrawn?.(area),
-      onCancel: () => onDrawCancel?.(),
-    });
-  }, [map, drawing, onDrawn, onDrawCancel]);
 
   const idAt = (event: MapLayerMouseEvent) => {
     const feature = event.features?.[0];
@@ -220,9 +192,13 @@ export default function LeadMap(props: LeadMapProps) {
       </Source>
       {hovered && !drawing && <HoverCard place={hovered} />}
       {drawing && (
-        <p className="map-hint" role="status">
-          Press at the centre and drag outwards to draw the area. Esc cancels.
-        </p>
+        <DrawHint
+          tool={drawing}
+          corners={draw.preview?.corners ?? 0}
+          onFinish={draw.finish}
+          onUndo={draw.undo}
+          onCancel={() => props.onDrawCancel?.()}
+        />
       )}
       <LayersMenu basemapOnly={places.length === 0} allPlaces={props.allPlaces ?? true} />
       <div className="map-corner">

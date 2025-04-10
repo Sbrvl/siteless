@@ -6,7 +6,8 @@ import { cameraMove, isInView, movedByUser, paddingFor, type Inset } from "./cam
 import { boundsOf, circleRing, type LatLng } from "./geo";
 import type { MapPlace } from "./places";
 
-export type PlanArea = { lat: number; lng: number; radius_km: number; label: string };
+/** A circle a plan searches; a drawn shape's plan also carries the shape, drawn in its place. */
+export type PlanArea = { lat: number; lng: number; radius_km: number; label: string; shape?: LatLng[] };
 
 /** What the camera frames: the places as they arrive, the plan's areas, or nothing (the user drives). */
 export type Fit = "places" | "areas" | null;
