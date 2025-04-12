@@ -24,7 +24,7 @@ export function useScreenData(state: ShellState) {
   const oneStage = usePlaces(state.bbox, state.status, mode === "explore" && state.status !== null);
   const explorer = state.status ? oneStage : everyStage;
   const explorerCounts = everyStage.data?.counts;
-  const results = useRunResults(mode === "run" ? state.run : null);
+  const results = useRunResults(mode === "run" ? state.run : null, state.shape);
   const planning = usePlan(state, mode === "plan");
 
   const explorerRows = explorer.data?.places ?? NO_PLACES;
@@ -53,9 +53,9 @@ export function useScreenData(state: ShellState) {
       mode === "plan"
         ? planning.areas
         : mode === "run" && runPlan && !runRows.length
-          ? planAreas(runPlan)
+          ? planAreas(runPlan, state.shape)
           : [],
-    [mode, planning.areas, runPlan, runRows.length],
+    [mode, planning.areas, runPlan, runRows.length, state.shape],
   );
 
   return {

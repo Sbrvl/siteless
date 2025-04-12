@@ -5,12 +5,16 @@ import { api, unwrap } from "@/lib/api/client";
 import { keys, useLeads, useRun } from "@/lib/api/queries";
 import { useRunEvents } from "@/lib/api/run-events";
 import { isTerminal } from "@/lib/format";
+import type { Shape } from "@/lib/shell-url";
 
-/** A run, its places, its live progress over SSE, and Cancel. Nothing is fetched without a run. */
-export function useRunResults(runId: string | null) {
+/**
+ * A run, its places (inside the shape it was drawn as, if any), its live progress over SSE, and
+ * Cancel. Nothing is fetched without a run.
+ */
+export function useRunResults(runId: string | null, shape: Shape | null = null) {
   const client = useQueryClient();
   const run = useRun(runId);
-  const leads = useLeads(runId);
+  const leads = useLeads(runId, shape);
   const id = runId ?? "";
   const progress = useRunEvents(
     runId,
