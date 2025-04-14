@@ -1,9 +1,11 @@
 "use client";
 
+import type { DrawTool } from "@/components/map/lead-map";
+import { AreaControls } from "@/components/plan/area-controls";
 import { PlanPane } from "@/components/plan/plan-pane";
 import type { Health } from "@/lib/api/client";
 import { runLabel } from "@/lib/format";
-import { pillsParam, type ShellState } from "@/lib/shell-url";
+import { areaParam, pillsParam, type ShellState } from "@/lib/shell-url";
 import { ExplorePane, RunPane, type ListProps } from "./results-pane";
 import type { Navigate } from "./use-map-selection";
 import type { useScreenData } from "./use-screen-data";
@@ -17,11 +19,23 @@ type ScreenPaneProps = {
   /** The search as typed, for the plan's title. */
   searched: { niche: string; region: string } | null;
   navigate: Navigate;
+  /** Draws the plan's area again with this tool. */
+  onRedraw: (tool: DrawTool) => void;
 };
 
 /** What the panel shows for the URL's mode: the explorer, a plan, or a run's results. */
-export function ScreenPane({ state, data, list, health, mobile, searched, navigate }: ScreenPaneProps) {
+export function ScreenPane({
+  state,
+  data,
+  list,
+  health,
+  mobile,
+  searched,
+  navigate,
+  onRedraw,
+}: ScreenPaneProps) {
   const demo = health?.mode === "demo";
+  const { area, shape } = state;
   if (data.mode === "plan")
     return (
       <PlanPane
@@ -30,6 +44,17 @@ export function ScreenPane({ state, data, list, health, mobile, searched, naviga
         where={state.where || "the area"}
         planning={data.planning}
         mobile={mobile}
+        areaControls={
+          area && (
+            <AreaControls
+              area={area}
+              shape={shape}
+              onRadius={(radius_km) => navigate({ area: areaParam({ ...area, radius_km }) }, "replace")}
+              onRedraw={() => onRedraw(shape ? "shape" : "circle")}
+              onClear={() => navigate({ area: null, shape: null })}
+            />
+          )
+        }
       />
     );
   if (data.mode === "run")

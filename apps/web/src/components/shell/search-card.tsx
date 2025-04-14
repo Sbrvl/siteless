@@ -1,9 +1,11 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Circle, LassoSelect, Pentagon, Scan, Search } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import type { DrawTool } from "@/components/map/lead-map";
 import { IconButton } from "@/components/ui/icon-button";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { parseSearch } from "@/lib/parse-search";
 
 type SearchCardProps = {
@@ -11,6 +13,8 @@ type SearchCardProps = {
   text: string;
   /** Plans the search, or returns why it cannot (no place, and the map is too wide to search). */
   onSearch: (search: { niche: string; where: string }) => string | null;
+  /** Draws an area for the trade in the box, or plans it in the visible map ("view"). */
+  onDraw: (tool: DrawTool | "view", niche: string) => void;
 };
 
 /** The red pin mark: red means a lead, so the logo is a lead's pin. */
@@ -26,7 +30,7 @@ export function LogoMark() {
  * The floating search card. It stays mounted on every screen of the map, so what is being typed is
  * never lost when the panel below it changes. Before hydration, Enter submits it to the server.
  */
-export function SearchCard({ text, onSearch }: SearchCardProps) {
+export function SearchCard({ text, onSearch, onDraw }: SearchCardProps) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(text);
@@ -54,6 +58,22 @@ export function SearchCard({ text, onSearch }: SearchCardProps) {
     const problem = parsed.niche ? onSearch(parsed) : "Type a trade, like “plumbers in Lisbon”.";
     setError(problem);
     if (problem) input.current?.focus();
+  };
+
+  // The menu returns focus to its button as it closes; when a trade is missing, the box gets it.
+  const askTrade = useRef(false);
+  // The trade comes from the box; the place, if typed, gives way to the area drawn.
+  const draw = (tool: DrawTool | "view") => {
+    const { niche } = parseSearch(value);
+    if (niche) return onDraw(tool, niche);
+    setError("Type a trade first, like “plumbers”, then draw where to search.");
+    askTrade.current = true;
+  };
+  const closeFocus = (event: Event) => {
+    if (!askTrade.current) return;
+    askTrade.current = false;
+    event.preventDefault();
+    input.current?.focus();
   };
 
   return (
@@ -96,6 +116,22 @@ export function SearchCard({ text, onSearch }: SearchCardProps) {
           className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-fg outline-none placeholder:text-fg-3 [&::-webkit-search-cancel-button]:hidden"
         />
         <IconButton type="submit" label="Search" icon={Search} variant="action" shortcut="/" />
+        <Menu>
+          <MenuTrigger asChild>
+            <IconButton label="Draw an area" icon={LassoSelect} />
+          </MenuTrigger>
+          <MenuContent align="end" onCloseAutoFocus={closeFocus}>
+            <MenuItem icon={Circle} onSelect={() => draw("circle")}>
+              Draw a circle
+            </MenuItem>
+            <MenuItem icon={Pentagon} onSelect={() => draw("shape")}>
+              Draw a shape
+            </MenuItem>
+            <MenuItem icon={Scan} onSelect={() => draw("view")}>
+              Search the visible map
+            </MenuItem>
+          </MenuContent>
+        </Menu>
       </form>
       <p
         id={`${id}-error`}

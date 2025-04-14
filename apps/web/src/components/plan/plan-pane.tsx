@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -20,10 +20,12 @@ type PlanPaneProps = {
   planning: ReturnType<typeof usePlan>;
   /** On a phone the sheet can hide its foot, so Start run sits on the screen's bottom edge. */
   mobile: boolean;
+  /** For a plan of an area on the map: its radius, Redraw and Clear, above the plan. */
+  areaControls?: ReactNode;
 };
 
 /** The plan step in the panel: what will be searched, what it costs, and the one button that spends. */
-export function PlanPane({ title, niche, where, planning, mobile }: PlanPaneProps) {
+export function PlanPane({ title, niche, where, planning, mobile, areaControls }: PlanPaneProps) {
   const { plan, start, settled } = planning;
   const health = useHealth();
   const demo = health.data?.mode === "demo";
@@ -62,12 +64,15 @@ export function PlanPane({ title, niche, where, planning, mobile }: PlanPaneProp
   }
   if (plan.isError && !plan.isFetching) {
     return (
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">
-        <PlanError
-          message={plan.error.message}
-          examples={demo ? (health.data?.demo_searches ?? []) : []}
-          onRetry={() => plan.refetch()}
-        />
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        {areaControls}
+        <div className="p-4">
+          <PlanError
+            message={plan.error.message}
+            examples={demo ? (health.data?.demo_searches ?? []) : []}
+            onRetry={() => plan.refetch()}
+          />
+        </div>
       </div>
     );
   }
@@ -86,6 +91,7 @@ export function PlanPane({ title, niche, where, planning, mobile }: PlanPaneProp
   return (
     <>
       <div className="min-h-0 flex-1 overflow-y-auto" aria-busy={!settled}>
+        {areaControls}
         {settled && stored ? (
           <>
             <PlanHeader stored={stored} demo={demo} title={title} />

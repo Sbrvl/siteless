@@ -14,10 +14,12 @@ import { runNumbers } from "@/lib/run-numbers";
 import { searchKey } from "@/lib/shell-url";
 import { ProgressCard } from "./progress-card";
 import { RunsDrawer } from "./runs-drawer";
+import { SearchAreaPill } from "./search-area-pill";
 import { ScreenPane } from "./screen-pane";
 import { shortcutHandler } from "./shortcut-handler";
 import { SidePanel } from "./side-panel";
 import { TopChrome } from "./top-chrome";
+import { useAreaSearch } from "./use-area-search";
 import { useMapKeys } from "./use-map-keys";
 import { useMapSelection } from "./use-map-selection";
 import { useIsMobile } from "./use-mobile";
@@ -52,6 +54,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
   const { cursor, picked, pickedIds, selecting, closeCard, step, clearSelection } = selection;
   const viewport = useViewportUrl(state.bbox, navigate);
   const search = useSearchActions(viewport.view);
+  const area = useAreaSearch(searchKey(state), viewport.view);
 
   const [collapsed, setCollapsed] = useState(false);
   const [snap, setSnap] = useState<Snap>("half");
@@ -109,6 +112,8 @@ export function MapScreen({ children }: { children?: ReactNode }) {
     onHover: setHovered,
     barShown: pickedIds.length > 0 && state.place === null,
   };
+  // The trade on screen, for "Search this area": the plan's, or the run's.
+  const trade = mode === "plan" ? state.niche : mode === "run" ? (run?.niche ?? "") : "";
   const position = state.place !== null ? rows.findIndex((place) => place.id === state.place) : -1;
 
   const bulkBar = state.place === null && (
@@ -134,7 +139,10 @@ export function MapScreen({ children }: { children?: ReactNode }) {
           hoveredId={hovered}
           onSelect={openPlace}
           onHover={setHovered}
-          onMoveEnd={viewport.onMoveEnd}
+          onMoveEnd={(bbox, byUser) => {
+            viewport.onMoveEnd(bbox, byUser);
+            if (byUser) area.onUserMove();
+          }}
           initialBounds={viewport.initialBounds}
           bounds={mode === "explore" ? state.bbox : null}
           fit={data.areas.length ? "areas" : mode === "run" || state.bbox === null ? "places" : null}
@@ -147,6 +155,9 @@ export function MapScreen({ children }: { children?: ReactNode }) {
             bottom: sheetHeight,
           }}
           planAreas={data.areas}
+          drawing={area.drawing}
+          onDrawn={area.onDrawn}
+          onDrawCancel={area.onDrawCancel}
         />
       </div>
       <SidePanel
@@ -166,6 +177,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
             mobile={mobile}
             searched={searched}
             navigate={navigate}
+            onRedraw={(tool) => area.draw(tool, state.niche)}
           />
         </div>
         {state.place !== null && (
@@ -187,7 +199,12 @@ export function MapScreen({ children }: { children?: ReactNode }) {
         text={searched ? `${searched.niche} in ${searched.region}` : ""}
         niche={state.niche}
         search={search}
+        onDraw={(tool, niche) => (tool === "view" ? area.searchHere(niche) : area.draw(tool, niche))}
         onRuns={() => setRunsOpen(true)}
+      />
+      <SearchAreaPill
+        shown={area.moved && trade !== "" && area.drawing === null && state.place === null}
+        onSearch={() => area.searchHere(trade)}
       />
       {running && run && numbers && (
         <div className="pointer-events-none absolute top-[116px] left-1/2 z-(--z-map-chrome) -translate-x-1/2 min-[761px]:top-auto min-[761px]:bottom-6 min-[761px]:left-[calc(50%+var(--pane-w)/2)]">
