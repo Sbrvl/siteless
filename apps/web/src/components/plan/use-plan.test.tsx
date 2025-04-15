@@ -74,5 +74,7 @@ describe("a drawn shape's plan", () => {
     } as never;
     expect(planAreas(plan, shape)[0]).toMatchObject({ radius_km: 8, shape });
     expect(planAreas(plan)[0].shape).toBeUndefined();
+    const recorded = { ...(plan as object), area: null } as never;
+    expect(planAreas(recorded, shape).map((area) => area.shape)).toEqual([undefined, shape]);
   });
 });

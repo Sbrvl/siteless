@@ -91,14 +91,17 @@ export function PlanPane({ title, niche, where, planning, mobile, areaControls }
   return (
     <>
       <div className="min-h-0 flex-1 overflow-y-auto" aria-busy={!settled}>
-        {areaControls}
         {settled && stored ? (
           <>
             <PlanHeader stored={stored} demo={demo} title={title} />
+            {areaControls}
             <PlanBody stored={stored} demo={demo} limits={health.data?.limits} />
           </>
         ) : (
-          <PlanSkeleton title={title} where={where} />
+          <>
+            <PlanSkeleton title={title} where={where} />
+            {areaControls}
+          </>
         )}
         {start.isError && (
           <p role="alert" className="px-5 py-3 text-sm text-fg-2">

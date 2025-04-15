@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
+import { circleAround } from "@/components/map/geo";
 import type { PlanArea } from "@/components/map/lead-map";
 import { api, unwrap, type StoredPlan } from "@/lib/api/client";
 import { keys } from "@/lib/api/queries";
@@ -16,7 +17,9 @@ import { areaParam, runHref, type Area, type Shape } from "@/lib/shell-url";
  */
 export function planAreas(plan: StoredPlan["plan"], shape: Shape | null = null): PlanArea[] {
   const queries = formatCount(plan.sub_niches.length, "search", "searches");
-  return plan.cities.flatMap((city) =>
+  // A plan that did not keep the area (demo mode replays a recorded city plan) still shows the shape.
+  const drawn = shape && !plan.area ? [{ ...circleAround(shape), label: "", shape }] : [];
+  const circles = plan.cities.flatMap((city) =>
     city.lat != null && city.lng != null
       ? [
           {
@@ -29,6 +32,7 @@ export function planAreas(plan: StoredPlan["plan"], shape: Shape | null = null):
         ]
       : [],
   );
+  return [...circles, ...drawn];
 }
 
 /**

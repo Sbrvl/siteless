@@ -10,7 +10,7 @@ const RADII = [1, 2, 5, 10, 25, 50];
 export const radiusSteps = (radius: number) =>
   [...new Set([...RADII, radius])]
     .sort((a, b) => a - b)
-    .map((km) => ({ value: String(km), label: `${km} km` }));
+    .map((km) => ({ value: String(km), label: String(km) }));
 
 type AreaControlsProps = {
   area: Area;
@@ -45,13 +45,16 @@ export function AreaControls({ area, shape, onRadius, onRedraw, onClear }: AreaC
           Searches the {area.radius_km} km circle around the shape and keeps the places inside it.
         </p>
       ) : (
-        <div className="mt-2">
+        <div className="mt-2 flex items-center gap-2">
           <Stepper
-            label="Radius"
+            label="Radius in km"
             steps={radiusSteps(area.radius_km)}
             value={String(area.radius_km)}
             onValueChange={(value) => onRadius(Number(value))}
           />
+          <span aria-hidden="true" className="shrink-0 text-sm text-fg-3">
+            km
+          </span>
         </div>
       )}
     </section>
