@@ -18,6 +18,18 @@ describe("runLabel", () => {
     expect(runLabel({ niche: "plumbers", region: "Lisbon" })).toBe("Plumbers in Lisbon");
     expect(runLabel({ niche: "Klempner", region: "Berlin" })).toBe("Klempner in Berlin");
   });
+
+  it("names an area run after its main town", () => {
+    const city = { name: "Laval", region: "QC" };
+    const area = { lat: 45.6, lng: -73.7, radius_km: 5 };
+    expect(runLabel({ niche: "roofers", region: "Laval", plan: { area, cities: [city] } })).toBe(
+      "Roofers near Laval",
+    );
+    const recorded = { area: null, cities: [city, { name: "Longueuil", region: "QC" }] };
+    expect(runLabel({ niche: "roofers", region: "Laval, Longueuil", plan: recorded }, true)).toBe(
+      "Roofers near Laval",
+    );
+  });
 });
 
 describe("formatWhen", () => {
