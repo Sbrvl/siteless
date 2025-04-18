@@ -399,9 +399,20 @@
 
 /* ---------- Mobile (<= 760px): the map fills the screen under a bottom sheet ---------- */
 @media (max-width: 760px) {
+  /* Text on one row, the buttons under it, so a tap meant for the map never lands on Cancel. */
   .map-hint {
     top: 184px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    padding: 6px 8px;
+    border-radius: 16px;
     font-size: var(--fs-2);
+  }
+  .map-hint > p {
+    flex-basis: 100%;
+    text-align: center;
   }
   /* On a phone the sheet covers the bottom: zoom is a pinch, and layers and locate move up top. */
   .map-legend,

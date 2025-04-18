@@ -62,20 +62,7 @@ export function PlanPane({ title, niche, where, planning, mobile, areaControls }
       />
     );
   }
-  if (plan.isError && !plan.isFetching) {
-    return (
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {areaControls}
-        <div className="p-4">
-          <PlanError
-            message={plan.error.message}
-            examples={demo ? (health.data?.demo_searches ?? []) : []}
-            onRetry={() => plan.refetch()}
-          />
-        </div>
-      </div>
-    );
-  }
+  const failed = plan.isError && !plan.isFetching;
   const label =
     stored && startingPlan(start, stored.id)
       ? "Starting…"
@@ -90,18 +77,24 @@ export function PlanPane({ title, niche, where, planning, mobile, areaControls }
   );
   return (
     <>
-      <div className="min-h-0 flex-1 overflow-y-auto" aria-busy={!settled}>
-        {settled && stored ? (
-          <>
-            <PlanHeader stored={stored} demo={demo} title={title} />
-            {areaControls}
-            <PlanBody stored={stored} demo={demo} limits={health.data?.limits} />
-          </>
+      <div className="min-h-0 flex-1 overflow-y-auto" aria-busy={!settled && !failed}>
+        {/* One place for the area controls in every state, so a new plan keeps their focus. */}
+        {failed ? null : settled && stored ? (
+          <PlanHeader stored={stored} demo={demo} title={title} />
         ) : (
-          <>
-            <PlanSkeleton title={title} where={where} />
-            {areaControls}
-          </>
+          <PlanSkeleton title={title} where={where} />
+        )}
+        {areaControls}
+        {failed ? (
+          <div className="p-4">
+            <PlanError
+              message={plan.error.message}
+              examples={demo ? (health.data?.demo_searches ?? []) : []}
+              onRetry={() => plan.refetch()}
+            />
+          </div>
+        ) : (
+          settled && stored && <PlanBody stored={stored} demo={demo} limits={health.data?.limits} />
         )}
         {start.isError && (
           <p role="alert" className="px-5 py-3 text-sm text-fg-2">
@@ -109,12 +102,14 @@ export function PlanPane({ title, niche, where, planning, mobile, areaControls }
           </p>
         )}
       </div>
-      {mobile
-        ? createPortal(
-            <div className="fixed inset-x-0 bottom-0 z-40 bg-surface shadow-3">{footer}</div>,
-            document.body,
-          )
-        : footer}
+      {failed
+        ? null
+        : mobile
+          ? createPortal(
+              <div className="fixed inset-x-0 bottom-0 z-40 bg-surface shadow-3">{footer}</div>,
+              document.body,
+            )
+          : footer}
     </>
   );
 }

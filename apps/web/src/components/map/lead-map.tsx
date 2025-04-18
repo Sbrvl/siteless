@@ -84,8 +84,13 @@ export default function LeadMap(props: LeadMapProps) {
   const prefs = usePrefs();
   const { theme, style } = useBasemapStyle(prefs.basemap);
   const [map, setMap] = useState<MapLibre | null>(null);
-  // Stable, so the image resolver is set once when the map is created, before its style loads.
-  const iconsRef = useCallback((ref: MapRef | null) => (ref ? provideIcons(ref.getMap()) : undefined), []);
+  // Stable, so the image resolver is set once when the map is created, before its style loads. The
+  // map is busy (aria-busy) until it has loaded and framed what it shows.
+  const iconsRef = useCallback((ref: MapRef | null) => {
+    if (!ref) return;
+    ref.getMap().getContainer().setAttribute("aria-busy", "true");
+    return provideIcons(ref.getMap());
+  }, []);
   const draw = useDraw(map, drawing, props.onDrawn, props.onDrawCancel);
   const preview = draw.preview?.ring ?? null;
 
@@ -114,6 +119,8 @@ export default function LeadMap(props: LeadMapProps) {
     if (!sameBbox(map.getBounds().toArray().flat(), bounds)) map.fitBounds(bounds, { duration: 0 });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the bbox is compared by value through boundsKey
   }, [map, boundsKey]);
+  // After the camera effects above, so the map is framed by the time it stops being busy.
+  useEffect(() => map?.getContainer().removeAttribute("aria-busy"), [map]);
 
   const idAt = (event: MapLayerMouseEvent) => {
     const feature = event.features?.[0];

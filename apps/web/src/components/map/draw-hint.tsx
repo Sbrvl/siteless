@@ -21,7 +21,7 @@ export function DrawHint({ tool, corners, onFinish, onUndo, onCancel }: DrawHint
       ? "Press at the centre and drag outwards."
       : corners < 3
         ? "Click or tap each corner of the area."
-        : "Click the first corner, or Finish.";
+        : "Close it on the first corner, or Finish.";
   return (
     <div role="group" aria-label="Drawing an area" className="map-hint">
       <p role="status" className="m-0 px-2">

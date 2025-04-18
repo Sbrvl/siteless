@@ -13,8 +13,9 @@ export function SearchAreaPill({ shown, onSearch }: { shown: boolean; onSearch: 
       inert={!shown}
       className={cx(
         "absolute top-[72px] left-[calc(var(--pane-w)+(100%-var(--pane-w))/2)] z-(--z-map-chrome) -translate-x-1/2 max-[760px]:top-[184px]",
-        "transition-[opacity,translate] duration-(--duration-base) ease-out",
-        shown ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0",
+        // Visibility flips at the end of the fade out, so the hidden pill is gone for everyone.
+        "transition-[opacity,translate,visibility] duration-(--duration-base) ease-out",
+        shown ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0",
       )}
     >
       <button
