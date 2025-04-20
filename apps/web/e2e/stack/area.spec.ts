@@ -111,7 +111,7 @@ test("keyboard only: the visible map as the area, a radius, and Start run", asyn
   await montrealPlan(page);
   const box = page.getByRole("searchbox", { name: "Search a trade in a place" });
   await box.focus();
-  await box.fill("roofer");
+  await box.fill("plumber");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Draw an area" })).toBeFocused();
@@ -123,11 +123,11 @@ test("keyboard only: the visible map as the area, a radius, and Start run", asyn
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("menuitem", { name: "Search the visible map" })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/\?niche=roofer&area=/);
+  await expect(page).toHaveURL(/\/\?niche=plumber&area=/);
   const radius = plan(page).getByRole("radiogroup", { name: "Radius in km" });
   await radius.getByRole("radio", { checked: true }).focus();
   await page.keyboard.press("ArrowLeft");
-  await expect(page).toHaveURL(/niche=roofer&area=/);
+  await expect(page).toHaveURL(/niche=plumber&area=/);
   await expect(radius.getByRole("radio", { checked: true })).toBeFocused();
   await expect(startRun(page)).toBeEnabled();
   await page.keyboard.press("ControlOrMeta+Enter");
