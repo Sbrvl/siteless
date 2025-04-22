@@ -60,16 +60,23 @@ export function SearchCard({ text, onSearch, onDraw }: SearchCardProps) {
     if (problem) input.current?.focus();
   };
 
-  // The menu returns focus to its button as it closes; when a trade is missing, the box gets it.
+  // The menu returns focus to its button as it closes. When a trade is missing the box gets it
+  // instead, and when drawing starts the drawing hint takes it.
   const askTrade = useRef(false);
+  const drawing = useRef(false);
   // The trade comes from the box; the place, if typed, gives way to the area drawn.
   const draw = (tool: DrawTool | "view") => {
     const { niche } = parseSearch(value);
-    if (niche) return onDraw(tool, niche);
+    if (niche) {
+      drawing.current = tool !== "view";
+      return onDraw(tool, niche);
+    }
     setError("Type a trade first, like “plumbers”, then draw where to search.");
     askTrade.current = true;
   };
   const closeFocus = (event: Event) => {
+    if (drawing.current) event.preventDefault();
+    drawing.current = false;
     if (!askTrade.current) return;
     askTrade.current = false;
     event.preventDefault();
@@ -118,7 +125,7 @@ export function SearchCard({ text, onSearch, onDraw }: SearchCardProps) {
         <IconButton type="submit" label="Search" icon={Search} variant="action" shortcut="/" />
         <Menu>
           <MenuTrigger asChild>
-            <IconButton label="Draw an area" icon={LassoSelect} />
+            <IconButton label="Draw an area" icon={LassoSelect} data-draw-trigger />
           </MenuTrigger>
           <MenuContent align="end" onCloseAutoFocus={closeFocus}>
             <MenuItem icon={Circle} onSelect={() => draw("circle")}>

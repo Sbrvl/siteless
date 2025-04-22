@@ -45,8 +45,101 @@ async function runPage(page, query = "") {
 const firstRow = (page) => page.getByRole("list", { name: "Results" }).getByRole("listitem").first();
 const EMPTY_PAGE = { places: [], next_cursor: null, counts: { total: 0, presence: {}, status: {} } };
 
+// Area searches (PR G): the map is aria-busy until it has loaded and framed what it shows.
+const SHAPE = "45.65374,-73.68644;45.66570,-73.51524;45.53394,-73.47244;45.52795,-73.66932";
+const shapePlan = `/?niche=plumber&area=45.59682,-73.57944,10.9&shape=${encodeURIComponent(SHAPE)}`;
+
+async function mapReady(page, url = "/?niche=plumber&where=Montreal") {
+  await page.goto(url);
+  await page.locator(".maplibregl-map:not([aria-busy])").waitFor();
+  await page.waitForTimeout(600);
+}
+
+/** A point on the part of the map the panel leaves free, as fractions of it. */
+async function mapPoint(page, x, y) {
+  const { width, height } = page.viewportSize();
+  const left = width > 760 ? 408 : 0;
+  return { x: left + (width - left) * x, y: height * y };
+}
+
+async function dragMap(page, from, to) {
+  const start = await mapPoint(page, ...from);
+  const end = await mapPoint(page, ...to);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 10 });
+  await page.mouse.up();
+}
+
+async function drawShapeCorners(page, corners) {
+  await page.getByRole("button", { name: "Draw an area" }).click();
+  await page.getByRole("menuitem", { name: "Draw a shape" }).click();
+  for (const [x, y] of corners) {
+    const point = await mapPoint(page, x, y);
+    await page.mouse.click(point.x, point.y);
+  }
+}
+
+const AREA_SHOTS = [
+  [
+    "area-search-this-area",
+    async (page) => {
+      await mapReady(page);
+      await dragMap(page, [0.5, 0.3], [0.45, 0.28]);
+      await page.getByRole("button", { name: "Search this area" }).waitFor();
+    },
+  ],
+  [
+    "area-draw-menu",
+    async (page) => {
+      await mapReady(page);
+      await page.getByRole("button", { name: "Draw an area" }).click();
+      await page.getByRole("menuitem", { name: "Search the visible map" }).waitFor();
+    },
+  ],
+  [
+    "area-drawing-shape",
+    async (page) => {
+      await mapReady(page);
+      const narrow = page.viewportSize().width <= 760;
+      await drawShapeCorners(
+        page,
+        narrow
+          ? [
+              [0.25, 0.3],
+              [0.75, 0.3],
+              [0.7, 0.45],
+            ]
+          : [
+              [0.3, 0.3],
+              [0.65, 0.28],
+              [0.7, 0.65],
+            ],
+      );
+      const pointer = await mapPoint(page, narrow ? 0.3 : 0.35, narrow ? 0.46 : 0.68);
+      await page.mouse.move(pointer.x, pointer.y);
+    },
+  ],
+  ["area-shape-plan", async (page) => mapReady(page, shapePlan)],
+  ["area-circle-plan", async (page) => mapReady(page, "/?niche=plumber&area=45.55,-73.62,12")],
+  [
+    "area-runs-drawer",
+    async (page) => {
+      await mapReady(page, shapePlan);
+      await page.getByRole("button", { name: /^Start run/ }).click();
+      await page.waitForURL(/run=.*shape=/);
+      await page
+        .getByRole("progressbar", { name: "Search progress" })
+        .waitFor({ state: "hidden", timeout: 60_000 });
+      await page.getByRole("button", { name: "Runs" }).click();
+      await page.locator("[data-area-outline]").first().waitFor();
+    },
+  ],
+];
+
 /** name, then a function that takes the page to the state to capture. */
 const SHOTS = [
+  ...AREA_SHOTS,
   [
     "explore-empty",
     async (page) => {
