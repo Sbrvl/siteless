@@ -114,6 +114,8 @@ export function ExplorePane({
 
 type RunPaneProps = {
   list: ListProps;
+  /** The run was drawn as a shape. */
+  drawn: boolean;
   rows: Place[];
   results: ReturnType<typeof useRunResults>;
   demo: boolean;
@@ -124,7 +126,7 @@ type RunPaneProps = {
 };
 
 /** A run's results: the header with its numbers, the pills and sort, and the list. */
-export function RunPane({ list, rows, results, demo, pills, onPills, sort, onSort }: RunPaneProps) {
+export function RunPane({ list, drawn, rows, results, demo, pills, onPills, sort, onSort }: RunPaneProps) {
   const { run, leads, progress } = results;
   if (run.isError) {
     const missing = run.error instanceof ApiError && run.error.status === 404;
@@ -172,6 +174,7 @@ export function RunPane({ list, rows, results, demo, pills, onPills, sort, onSor
     <>
       <RunHeader
         run={run.data}
+        drawn={drawn}
         demo={demo}
         counts={runCounts(all)}
         percent={running ? numbers.percent : null}

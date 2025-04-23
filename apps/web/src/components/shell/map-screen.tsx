@@ -9,10 +9,9 @@ import { exportHref } from "@/components/results/export";
 import { snapHeights, type Snap } from "@/components/ui/sheet-snap";
 import { useHealth } from "@/lib/api/queries";
 import { useStatusChange } from "@/lib/api/status";
-import { isTerminal } from "@/lib/format";
-import { runNumbers } from "@/lib/run-numbers";
+import { searchText } from "@/lib/format";
 import { searchKey } from "@/lib/shell-url";
-import { ProgressCard } from "./progress-card";
+import { RunningSearch } from "./progress-card";
 import { RunsDrawer } from "./runs-drawer";
 import { SearchAreaPill } from "./search-area-pill";
 import { ScreenPane } from "./screen-pane";
@@ -91,15 +90,15 @@ export function MapScreen({ children }: { children?: ReactNode }) {
   });
 
   const run = results.run.data;
-  const numbers = run ? runNumbers(run, results.progress) : null;
-  const running = numbers !== null && !isTerminal(numbers.status);
   // The search as the box shows it, as typed; the plan's title puts it in sentence case.
   const searched =
+    mode === "plan" ? { niche: state.niche, region: state.area ? "this area" : state.where } : null;
+  const boxText =
     mode === "run" && run
-      ? { niche: run.niche, region: run.region }
-      : mode === "plan"
-        ? { niche: state.niche, region: state.area ? "this area" : state.where }
-        : null;
+      ? searchText(run, state.shape !== null)
+      : searched
+        ? `${searched.niche} in ${searched.region}`
+        : "";
   const paneWidth = mobile || collapsed ? 0 : PANEL_WIDTH;
   const sheetHeight = mobile && typeof window !== "undefined" ? snapHeights(window.innerHeight)[snap] : 0;
   const list = {
@@ -196,7 +195,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
       </SidePanel>
       <TopChrome
         mobile={mobile}
-        text={searched ? `${searched.niche} in ${searched.region}` : ""}
+        text={boxText}
         niche={state.niche}
         search={search}
         onDraw={(tool, niche) => (tool === "view" ? area.searchHere(niche) : area.draw(tool, niche))}
@@ -206,18 +205,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
         shown={area.moved && trade !== "" && area.drawing === null && state.place === null}
         onSearch={() => area.searchHere(trade)}
       />
-      {running && run && numbers && (
-        <div className="pointer-events-none absolute top-[116px] left-1/2 z-(--z-map-chrome) -translate-x-1/2 min-[761px]:top-auto min-[761px]:bottom-6 min-[761px]:left-[calc(50%+var(--pane-w)/2)]">
-          <ProgressCard
-            where={run.region}
-            done={numbers.done}
-            total={numbers.total}
-            progress={results.progress}
-            cancelling={results.cancel.isPending || run.cancel_requested}
-            onCancel={() => results.cancel.mutate()}
-          />
-        </div>
-      )}
+      <RunningSearch results={results} />
       {/* The sheet moves with a transform, so on a phone the bar sits on the screen instead. */}
       {mobile && <div className="absolute inset-x-0 bottom-0 z-40">{bulkBar}</div>}
       {children}

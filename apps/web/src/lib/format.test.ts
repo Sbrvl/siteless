@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { formatCount, formatDuration, formatUsd, formatWhen, isTerminal, runLabel, timeAgo } from "./format";
+import {
+  formatCount,
+  formatDuration,
+  formatUsd,
+  formatWhen,
+  isTerminal,
+  runLabel,
+  searchText,
+  timeAgo,
+} from "./format";
 
 describe("formatUsd", () => {
   it("shows cents", () => expect(formatUsd(0.17)).toBe("$0.17"));
@@ -28,6 +37,9 @@ describe("runLabel", () => {
     const recorded = { area: null, cities: [city, { name: "Longueuil", region: "QC" }] };
     expect(runLabel({ niche: "roofers", region: "Laval, Longueuil", plan: recorded }, true)).toBe(
       "Roofers near Laval",
+    );
+    expect(searchText({ niche: "roofers", region: "Laval, Longueuil", plan: recorded }, true)).toBe(
+      "roofers near Laval",
     );
   });
 });

@@ -61,6 +61,7 @@ export function ScreenPane({
     return (
       <RunPane
         list={list}
+        drawn={shape !== null}
         rows={data.rows}
         results={data.results}
         demo={demo}
