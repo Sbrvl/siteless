@@ -46,8 +46,9 @@ const firstRow = (page) => page.getByRole("list", { name: "Results" }).getByRole
 const EMPTY_PAGE = { places: [], next_cursor: null, counts: { total: 0, presence: {}, status: {} } };
 
 // Area searches (PR G): the map is aria-busy until it has loaded and framed what it shows.
-const SHAPE = "45.65374,-73.68644;45.66570,-73.51524;45.53394,-73.47244;45.52795,-73.66932";
-const shapePlan = `/?niche=plumber&area=45.59682,-73.57944,10.9&shape=${encodeURIComponent(SHAPE)}`;
+// A shape over Laval, where the demo's recorded plumbers are; it leaves a few of them outside.
+const SHAPE = "45.645,-73.8;45.62,-73.68;45.55,-73.66;45.51,-73.76;45.56,-73.85";
+const shapePlan = `/?niche=plumber&area=45.5775,-73.755,8.4&shape=${encodeURIComponent(SHAPE)}`;
 
 async function mapReady(page, url = "/?niche=plumber&where=Montreal") {
   await page.goto(url);

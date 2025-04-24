@@ -40,22 +40,24 @@ function RunItem({ run, onOpen }: { run: Run; onOpen: () => void }) {
   const state = isTerminal(run.status) ? STATE[run.status] : "Running";
   return (
     <li className="border-b border-border px-6 py-3.5">
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-base font-semibold text-fg">{runLabel(run, shape !== null)}</p>
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-semibold text-fg">{runLabel(run, shape !== null)}</p>
+          <p className="mt-0.5 text-sm text-fg-3">
+            {formatWhen(run.created_at)} · {run.country} · {formatNumber(run.leads)} places
+            {run.counts ? (
+              <>
+                {" · "}
+                <span className={run.counts.none > 0 ? "font-semibold text-lead" : "font-semibold"}>
+                  {formatNumber(run.counts.none)} no website
+                </span>
+              </>
+            ) : null}
+            {state && <> · {state}</>}
+          </p>
+        </div>
         {area && <AreaOutline shape={shape} />}
       </div>
-      <p className="mt-0.5 text-sm text-fg-3">
-        {formatWhen(run.created_at)} · {run.country} · {formatNumber(run.leads)} places
-        {run.counts ? (
-          <>
-            {" · "}
-            <span className={run.counts.none > 0 ? "font-semibold text-lead" : "font-semibold"}>
-              {formatNumber(run.counts.none)} no website
-            </span>
-          </>
-        ) : null}
-        {state && <> · {state}</>}
-      </p>
       <div className="mt-2 flex gap-2">
         <Link href={runHref(run.id, shape)} onClick={onOpen} className={buttonClasses("secondary", "sm")}>
           Open
