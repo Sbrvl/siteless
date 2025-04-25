@@ -13,7 +13,8 @@ async function montrealPlan(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: "Plumber in Montreal" })).toBeVisible();
   // The map is busy until it has loaded and framed the plan; a drag before that would race the fit.
   await expect(canvas(page)).toBeVisible();
-  await expect(page.locator(".maplibregl-map:not([aria-busy])")).toHaveCount(1);
+  // MapLibre loads once its first tiles have come over the network, slower with many browsers at once.
+  await expect(page.locator(".maplibregl-map:not([aria-busy])")).toHaveCount(1, { timeout: 20_000 });
 }
 
 /** A point on the map, as a fraction of the part the panel leaves free. */
