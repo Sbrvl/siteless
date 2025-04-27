@@ -73,6 +73,23 @@ describe("startShape", () => {
     expect(h.onDrawn.mock.calls[0][0].shape).toHaveLength(3);
   });
 
+  it("leaves Enter on a focused button to the button", () => {
+    const map = fakeMap();
+    const h = handlers();
+    startShape(map, h);
+    map.fire("click", 45, -73);
+    map.fire("click", 45, -72.9);
+    map.fire("click", 45.1, -72.95);
+    const button = document.body.appendChild(document.createElement("button"));
+    const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    button.dispatchEvent(event);
+    button.remove();
+    expect(h.onDrawn).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+    key("Enter");
+    expect(h.onDrawn).toHaveBeenCalled();
+  });
+
   it("removes the last corner with Backspace and cancels with Escape", () => {
     const map = fakeMap();
     const h = handlers();

@@ -1,5 +1,5 @@
 import type { MapMouseEvent } from "maplibre-gl";
-import { isTextEntry } from "@/lib/keyboard";
+import { isTextEntry, isTyping } from "@/lib/keyboard";
 import type { DrawnArea } from "./draw-circle";
 import { circleAround, type LatLng } from "./geo";
 
@@ -67,6 +67,8 @@ export function startShape(map: ShapeMap, handlers: ShapeHandlers): ShapeControl
   };
   const key = (event: KeyboardEvent) => {
     if (event.key !== "Escape" && isTextEntry(event.target)) return;
+    // Enter on a focused button or link (the hint's Cancel or Undo) is that control's own click.
+    if (event.key === "Enter" && isTyping(event.target)) return;
     if (event.key === "Enter") finish();
     else if (event.key === "Backspace") undo();
     else if (event.key === "Escape") {
