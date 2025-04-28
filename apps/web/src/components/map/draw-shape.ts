@@ -1,5 +1,6 @@
 import type { MapMouseEvent } from "maplibre-gl";
 import { isTextEntry, isTyping } from "@/lib/keyboard";
+import { MAX_CORNERS } from "@/lib/shell-url";
 import type { DrawnArea } from "./draw-circle";
 import { circleAround, type LatLng } from "./geo";
 
@@ -29,7 +30,7 @@ const SNAP_PX = 12;
 
 /**
  * Click (or tap) a corner at a time; click the first corner, double-click, press Enter or call
- * finish() to close it. Backspace or undo() takes the last corner back; Escape cancels. The map
+ * finish() to close it; the MAX_CORNERS-th corner closes it too. Backspace or undo() takes the last corner back; Escape cancels. The map
  * still pans between clicks. The drawn area is the circle around the shape, with the shape.
  */
 export function startShape(map: ShapeMap, handlers: ShapeHandlers): ShapeControl {
@@ -57,6 +58,8 @@ export function startShape(map: ShapeMap, handlers: ShapeHandlers): ShapeControl
     if (corners.length > 0 && near(point, corners[corners.length - 1])) return;
     corners.push(point);
     show();
+    // A longer shape would not survive the URL, so the last corner allowed closes it.
+    if (corners.length === MAX_CORNERS) finish();
   };
   const doubleClick = (event: PointLike) => {
     event.preventDefault();

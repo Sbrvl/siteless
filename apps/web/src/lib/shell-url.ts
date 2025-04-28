@@ -55,7 +55,8 @@ function parseArea(text: string | null): Area | null {
   return { lat, lng, radius_km: radius };
 }
 
-const MAX_CORNERS = 64;
+/** The most corners a shape in a URL may have; the shape tool closes a shape when it reaches it. */
+export const MAX_CORNERS = 64;
 
 function parseShape(text: string | null): Shape | null {
   const pairs = (text ?? "").split(";");

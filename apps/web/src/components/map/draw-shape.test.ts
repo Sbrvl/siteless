@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { MAX_CORNERS } from "@/lib/shell-url";
 import { startShape, type ShapeMap } from "./draw-shape";
 
 type Listener = Parameters<ShapeMap["on"]>[1];
@@ -71,6 +72,18 @@ describe("startShape", () => {
     map.fire("click", 45.1, -72.95);
     map.fire("dblclick", 45.1, -72.95);
     expect(h.onDrawn.mock.calls[0][0].shape).toHaveLength(3);
+  });
+
+  it("closes the shape at the most corners a URL can carry", () => {
+    const map = fakeMap();
+    const h = handlers();
+    startShape(map, h);
+    for (let i = 0; i < MAX_CORNERS; i++) {
+      const angle = (i / MAX_CORNERS) * 2 * Math.PI;
+      map.fire("click", 45 + 0.2 * Math.sin(angle), -73 + 0.2 * Math.cos(angle));
+    }
+    expect(h.onDrawn).toHaveBeenCalledTimes(1);
+    expect(h.onDrawn.mock.calls[0][0].shape).toHaveLength(MAX_CORNERS);
   });
 
   it("leaves Enter on a focused button to the button", () => {
