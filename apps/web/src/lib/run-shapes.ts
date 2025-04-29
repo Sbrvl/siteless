@@ -20,7 +20,12 @@ function saved(): Record<string, string> {
 
 export function rememberShape(runId: string, shape: Shape) {
   const entries = Object.entries({ ...saved(), [runId]: shapeParam(shape) }).slice(-KEEP);
-  localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(entries)));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(entries)));
+  } catch (error) {
+    // Storage full or turned off: the run has started and its URL still carries the shape.
+    console.warn("Could not keep the run's shape in this browser", error);
+  }
 }
 
 export function shapeOf(runId: string): Shape | null {
