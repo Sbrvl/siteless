@@ -131,6 +131,9 @@ describe("shapes", () => {
     expect(read("shape=45.5,-73.8;45.6,-73.7").shape).toBeNull();
     expect(read("shape=45.5,-73.8;45.6,-73.7;95,-73").shape).toBeNull();
     expect(read("shape=a,b;c,d;e,f").shape).toBeNull();
+    expect(read("shape=,;,;,").shape).toBeNull();
+    expect(read("shape=1,;2,;3,").shape).toBeNull();
+    expect(read("area=45.5,,5").area).toBeNull();
   });
 
   it("makes a new shape a new search, so the map frames it again", () => {

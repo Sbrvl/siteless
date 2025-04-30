@@ -35,8 +35,11 @@ const STATUSES: readonly string[] = ["new", "contacted", "meeting", "won", "lost
 const SORTS: readonly string[] = ["best", "rating", "reviews", "distance"];
 
 const numbers = (text: string | null, count: number) => {
-  const parts = (text ?? "").split(",").map(Number);
-  return parts.length === count && parts.every(Number.isFinite) ? parts : null;
+  const words = (text ?? "").split(",");
+  // Number("") and Number(" ") are 0, so an empty part would read as a real coordinate.
+  if (words.length !== count || words.some((word) => !word.trim())) return null;
+  const parts = words.map(Number);
+  return parts.every(Number.isFinite) ? parts : null;
 };
 
 function parseBbox(text: string | null): Bbox | null {
