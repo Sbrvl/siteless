@@ -8,6 +8,7 @@ import { Modal } from "@/components/ui/modal";
 import { useRuns } from "@/lib/api/queries";
 import { runLabel } from "@/lib/format";
 import { parseSearch } from "@/lib/parse-search";
+import { shapeOf } from "@/lib/run-shapes";
 import { planHref, runHref } from "@/lib/shell-url";
 
 type CommandPaletteProps = {
@@ -121,7 +122,7 @@ export function CommandPalette({
                 <PaletteItem
                   key={item.id}
                   value={`run ${item.id} ${runLabel(item)}`}
-                  onSelect={() => run(() => router.push(runHref(item.id)))}
+                  onSelect={() => run(() => router.push(runHref(item.id, shapeOf(item.id))))}
                 >
                   {runLabel(item)}
                 </PaletteItem>
