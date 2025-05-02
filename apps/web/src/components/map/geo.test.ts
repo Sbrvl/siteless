@@ -82,7 +82,8 @@ describe("circleAround", () => {
       { lat: 40, lng: -70 },
       { lat: 45, lng: -75 },
     ]);
-    expect(huge.radius_km).toBe(50);
+    expect(huge).toMatchObject({ radius_km: 50, capped: true });
+    expect(tiny.capped).toBe(false);
   });
 });
 

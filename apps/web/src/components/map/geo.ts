@@ -55,8 +55,9 @@ const MAX_AREA_KM = 50;
 /**
  * The circle an area plan takes for a drawn shape (the API searches circles, D22): centred on the
  * shape's box, reaching its farthest corner, rounded up to 0.1 km and kept within 0.5 to 50 km.
+ * `capped` says the shape reaches past 50 km, so the circle does not cover all of it.
  */
-export function circleAround(points: readonly LatLng[]): LatLng & { radius_km: number } {
+export function circleAround(points: readonly LatLng[]): LatLng & { radius_km: number; capped: boolean } {
   const [[west, south], [east, north]] = boundsOf(points) ?? [
     [0, 0],
     [0, 0],
@@ -64,7 +65,7 @@ export function circleAround(points: readonly LatLng[]): LatLng & { radius_km: n
   const centre = { lat: (south + north) / 2, lng: (west + east) / 2 };
   const reach = Math.max(...points.map((point) => distanceKm(centre, point)));
   const radius_km = Math.min(MAX_AREA_KM, Math.max(MIN_AREA_KM, Math.ceil(reach * 10) / 10));
-  return { ...centre, radius_km };
+  return { ...centre, radius_km, capped: reach > MAX_AREA_KM };
 }
 
 /** Whether a point lies inside a shape (even-odd ray casting; the ring need not be closed). */

@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { MAX_CORNERS } from "@/lib/shell-url";
+import { showToast } from "@/lib/toast";
 import { startShape, type ShapeMap } from "./draw-shape";
+
+vi.mock("@/lib/toast", () => ({ showToast: vi.fn() }));
 
 type Listener = Parameters<ShapeMap["on"]>[1];
 
@@ -84,6 +87,19 @@ describe("startShape", () => {
     }
     expect(h.onDrawn).toHaveBeenCalledTimes(1);
     expect(h.onDrawn.mock.calls[0][0].shape).toHaveLength(MAX_CORNERS);
+  });
+
+  it("refuses a shape wider than one search, and keeps its corners", () => {
+    const map = fakeMap();
+    const h = handlers();
+    startShape(map, h);
+    map.fire("click", 45, -74);
+    map.fire("click", 45, -72);
+    map.fire("click", 46, -73);
+    key("Enter");
+    expect(h.onDrawn).not.toHaveBeenCalled();
+    expect(showToast).toHaveBeenCalledWith({ message: expect.stringContaining("50 km") });
+    expect(h.onPreview).toHaveBeenLastCalledWith(expect.arrayContaining([{ lat: 46, lng: -73 }]), null);
   });
 
   it("leaves Enter on a focused button to the button", () => {

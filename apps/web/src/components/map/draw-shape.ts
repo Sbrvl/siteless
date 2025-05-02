@@ -1,6 +1,7 @@
 import type { MapMouseEvent } from "maplibre-gl";
 import { isTextEntry, isTyping } from "@/lib/keyboard";
 import { MAX_CORNERS } from "@/lib/shell-url";
+import { showToast } from "@/lib/toast";
 import type { DrawnArea } from "./draw-circle";
 import { circleAround, type LatLng } from "./geo";
 
@@ -27,6 +28,7 @@ export type ShapeControl = { finish(): void; undo(): void; stop(): void };
 // A click this close to the first corner closes the shape; a click this close to the last is the
 // first half of a double-click.
 const SNAP_PX = 12;
+const TOO_WIDE = "That shape is wider than one search (50 km from its middle). Undo corners or draw a smaller one.";
 
 /**
  * Click (or tap) a corner at a time; click the first corner, double-click, press Enter or call
@@ -44,9 +46,12 @@ export function startShape(map: ShapeMap, handlers: ShapeHandlers): ShapeControl
 
   const finish = () => {
     if (corners.length < 3) return;
+    const { capped, ...circle } = circleAround(corners);
+    // One search reaches 50 km at most; a wider shape would be searched only in part.
+    if (capped) return showToast({ message: TOO_WIDE });
     const shape = corners.splice(0);
     show();
-    handlers.onDrawn({ ...circleAround(shape), shape });
+    handlers.onDrawn({ ...circle, shape });
   };
   const undo = () => {
     corners.pop();
@@ -56,8 +61,10 @@ export function startShape(map: ShapeMap, handlers: ShapeHandlers): ShapeControl
     const point = { lat: lngLat.lat, lng: lngLat.lng };
     if (corners.length >= 3 && near(point, corners[0])) return finish();
     if (corners.length > 0 && near(point, corners[corners.length - 1])) return;
-    corners.push(point);
-    show();
+    if (corners.length < MAX_CORNERS) {
+      corners.push(point);
+      show();
+    }
     // A longer shape would not survive the URL, so the last corner allowed closes it.
     if (corners.length === MAX_CORNERS) finish();
   };
