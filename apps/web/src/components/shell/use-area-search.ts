@@ -16,7 +16,10 @@ export const planCircle = ({ lat, lng, radius_km }: DrawnArea): Area => ({
  * Searching by area: "Search this area" once the user moves the map away from a search, and drawing
  * a circle or a shape for a trade. Both plan first (D22); nothing is spent until Start run.
  */
-export function useAreaSearch(searchKey: string, view: RefObject<Bbox | null>) {
+export function useAreaSearch(
+  searchKey: string,
+  { view, onMoveEnd }: { view: RefObject<Bbox | null>; onMoveEnd: (bbox: Bbox, byUser: boolean) => void },
+) {
   const router = useRouter();
   const [drawing, setDrawing] = useState<{ tool: DrawTool; niche: string } | null>(null);
   // The search the user moved the map away from; a new search hides the pill again.
@@ -35,7 +38,11 @@ export function useAreaSearch(searchKey: string, view: RefObject<Bbox | null>) {
   return {
     drawing: drawing?.tool ?? null,
     moved: movedFrom === searchKey,
-    onUserMove: () => setMovedFrom(searchKey),
+    /** The viewport's own move handler, noting when the user moves the map away from the search. */
+    onMoveEnd: (bbox: Bbox, byUser: boolean) => {
+      onMoveEnd(bbox, byUser);
+      if (byUser) setMovedFrom(searchKey);
+    },
     draw: (tool: DrawTool, trade: string) => setDrawing({ tool, niche: trade }),
     onDrawn,
     onDrawCancel,

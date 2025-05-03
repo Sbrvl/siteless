@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { planAreas, usePlan } from "@/components/plan/use-plan";
 import type { Place } from "@/lib/api/client";
 import { usePlaces } from "@/lib/api/queries";
+import { searchText } from "@/lib/format";
 import { usePrefs } from "@/lib/prefs";
 import { applyResults, mapPlaces } from "@/lib/results";
 import { shellMode, type ShellState } from "@/lib/shell-url";
@@ -13,7 +14,7 @@ const NO_PLACES: Place[] = [];
 
 /**
  * What the screen lists and draws, for the mode the URL is in: the explorer's places in view, a
- * run's results through the pills and sort, or a plan's areas.
+ * run's results through the pills and sort, or a plan's areas; and the search the box shows.
  */
 export function useScreenData(state: ShellState) {
   const mode = shellMode(state);
@@ -58,8 +59,24 @@ export function useScreenData(state: ShellState) {
     [mode, planning.areas, runPlan, runRows.length, state.shape],
   );
 
+  const run = results.run.data;
+  // The search as the box shows it, as typed; the plan's title puts it in sentence case.
+  const searched =
+    mode === "plan" ? { niche: state.niche, region: state.area ? "this area" : state.where } : null;
+  const boxText =
+    mode === "run" && run
+      ? searchText(run, state.shape !== null)
+      : searched
+        ? `${searched.niche} in ${searched.region}`
+        : "";
+  // The trade on screen, for "Search this area": the plan's, or the run's.
+  const trade = mode === "plan" ? state.niche : mode === "run" ? (run?.niche ?? "") : "";
+
   return {
     areas,
+    searched,
+    boxText,
+    trade,
     mode,
     explorer,
     explorerCounts,

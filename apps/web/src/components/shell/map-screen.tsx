@@ -9,7 +9,6 @@ import { exportHref } from "@/components/results/export";
 import { snapHeights, type Snap } from "@/components/ui/sheet-snap";
 import { useHealth } from "@/lib/api/queries";
 import { useStatusChange } from "@/lib/api/status";
-import { searchText } from "@/lib/format";
 import { searchKey } from "@/lib/shell-url";
 import { RunningSearch } from "./progress-card";
 import { RunsDrawer } from "./runs-drawer";
@@ -45,7 +44,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
   const navigate = useNavigate();
   const state = useShellState();
   const data = useScreenData(state);
-  const { mode, rows, results } = data;
+  const { mode, rows, results, searched, boxText, trade } = data;
   const health = useHealth().data;
   const mobile = useIsMobile();
   const mark = useStatusChange();
@@ -53,7 +52,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
   const { cursor, picked, pickedIds, selecting, closeCard, step, clearSelection } = selection;
   const viewport = useViewportUrl(state.bbox, navigate);
   const search = useSearchActions(viewport.view);
-  const area = useAreaSearch(searchKey(state), viewport.view);
+  const area = useAreaSearch(searchKey(state), viewport);
 
   const [collapsed, setCollapsed] = useState(false);
   const [snap, setSnap] = useState<Snap>("half");
@@ -89,16 +88,6 @@ export function MapScreen({ children }: { children?: ReactNode }) {
     },
   });
 
-  const run = results.run.data;
-  // The search as the box shows it, as typed; the plan's title puts it in sentence case.
-  const searched =
-    mode === "plan" ? { niche: state.niche, region: state.area ? "this area" : state.where } : null;
-  const boxText =
-    mode === "run" && run
-      ? searchText(run, state.shape !== null)
-      : searched
-        ? `${searched.niche} in ${searched.region}`
-        : "";
   const paneWidth = mobile || collapsed ? 0 : PANEL_WIDTH;
   const sheetHeight = mobile && typeof window !== "undefined" ? snapHeights(window.innerHeight)[snap] : 0;
   const list = {
@@ -111,8 +100,6 @@ export function MapScreen({ children }: { children?: ReactNode }) {
     onHover: setHovered,
     barShown: pickedIds.length > 0 && state.place === null,
   };
-  // The trade on screen, for "Search this area": the plan's, or the run's.
-  const trade = mode === "plan" ? state.niche : mode === "run" ? (run?.niche ?? "") : "";
   const position = state.place !== null ? rows.findIndex((place) => place.id === state.place) : -1;
 
   const bulkBar = state.place === null && (
@@ -138,10 +125,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
           hoveredId={hovered}
           onSelect={openPlace}
           onHover={setHovered}
-          onMoveEnd={(bbox, byUser) => {
-            viewport.onMoveEnd(bbox, byUser);
-            if (byUser) area.onUserMove();
-          }}
+          onMoveEnd={area.onMoveEnd}
           initialBounds={viewport.initialBounds}
           bounds={mode === "explore" ? state.bbox : null}
           fit={data.areas.length ? "areas" : mode === "run" || state.bbox === null ? "places" : null}

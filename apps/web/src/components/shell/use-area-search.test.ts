@@ -9,34 +9,37 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 beforeEach(() => push.mockClear());
 
 const montreal: Bbox = [-73.8, 45.4, -73.4, 45.6];
+const viewOf = (bbox: Bbox | null) => ({ view: { current: bbox }, onMoveEnd: vi.fn() });
 
 describe("useAreaSearch", () => {
   it("shows Search this area once the user moves away from the search, until a new search", () => {
-    const view = { current: montreal };
-    const { result, rerender } = renderHook(({ key }) => useAreaSearch(key, view), {
+    const viewport = { view: { current: montreal }, onMoveEnd: vi.fn() };
+    const { result, rerender } = renderHook(({ key }) => useAreaSearch(key, viewport), {
       initialProps: { key: "plan:plumber|Montreal|" },
     });
+    act(() => result.current.onMoveEnd(montreal, false));
     expect(result.current.moved).toBe(false);
-    act(() => result.current.onUserMove());
+    act(() => result.current.onMoveEnd(montreal, true));
+    expect(viewport.onMoveEnd).toHaveBeenCalledWith(montreal, true);
     expect(result.current.moved).toBe(true);
     rerender({ key: "plan:plumber|45.5,-73.6,11.1|" });
     expect(result.current.moved).toBe(false);
   });
 
   it("plans the trade in the circle that fits the visible map", () => {
-    const { result } = renderHook(() => useAreaSearch("explore", { current: montreal }));
+    const { result } = renderHook(() => useAreaSearch("explore", viewOf(montreal)));
     act(() => result.current.searchHere("plumber"));
     expect(push).toHaveBeenCalledWith("/?niche=plumber&area=45.50000%2C-73.60000%2C11.1");
   });
 
   it("caps a wide view at the 50 km circle in its middle", () => {
-    const { result } = renderHook(() => useAreaSearch("explore", { current: [-80, 40, -60, 50] }));
+    const { result } = renderHook(() => useAreaSearch("explore", viewOf([-80, 40, -60, 50])));
     act(() => result.current.searchHere("plumber"));
     expect(push).toHaveBeenCalledWith(expect.stringContaining("%2C50.0"));
   });
 
   it("plans a drawn circle or shape for the trade it was drawn for", () => {
-    const { result } = renderHook(() => useAreaSearch("explore", { current: null }));
+    const { result } = renderHook(() => useAreaSearch("explore", viewOf(null)));
     act(() => result.current.draw("shape", "roofers"));
     expect(result.current.drawing).toBe("shape");
     const shape = [
@@ -52,7 +55,7 @@ describe("useAreaSearch", () => {
   });
 
   it("cancels drawing without planning", () => {
-    const { result } = renderHook(() => useAreaSearch("explore", { current: null }));
+    const { result } = renderHook(() => useAreaSearch("explore", viewOf(null)));
     act(() => result.current.draw("circle", "roofers"));
     act(() => result.current.onDrawCancel());
     expect(result.current.drawing).toBeNull();
