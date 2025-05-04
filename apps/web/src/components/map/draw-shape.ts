@@ -28,7 +28,8 @@ export type ShapeControl = { finish(): void; undo(): void; stop(): void };
 // A click this close to the first corner closes the shape; a click this close to the last is the
 // first half of a double-click.
 const SNAP_PX = 12;
-const TOO_WIDE = "That shape is wider than one search (50 km from its middle). Undo corners or draw a smaller one.";
+const TOO_WIDE =
+  "That shape is wider than one search (50 km from its middle). Undo corners or draw a smaller one.";
 
 /**
  * Click (or tap) a corner at a time; click the first corner, double-click, press Enter or call
