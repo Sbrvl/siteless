@@ -173,6 +173,18 @@ test("on a phone the results are a sheet and a place opens in it", async ({ page
   await expect(searchBox(page)).toBeVisible();
 });
 
+test("on a phone, stepping through the sheet with the keys never scrolls the map off the screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await finishedRun(page);
+  for (const key of ["j", "x", "j", "x", "j"]) await page.keyboard.press(key);
+  await expect(page.getByRole("toolbar", { name: "Selected places" })).toContainText("2 selected");
+  expect(await page.locator("main").evaluate((main) => main.scrollTop)).toBe(0);
+  const bar = await page.getByRole("toolbar", { name: "Selected places" }).boundingBox();
+  expect(bar!.y + bar!.height).toBeGreaterThan(844 - 40);
+});
+
 test("the API refuses calls without the token, and the web origin adds it without leaking it", async ({
   page,
   request,

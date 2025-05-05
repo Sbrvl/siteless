@@ -115,7 +115,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
     <main
       id="main"
       tabIndex={-1}
-      className="fixed inset-0 overflow-hidden bg-surface-3 outline-none"
+      className="fixed inset-0 overflow-clip bg-surface-3 outline-none"
       style={{ "--pane-w": `${paneWidth}px` } as CSSProperties}
     >
       <div className="absolute inset-0">
