@@ -173,6 +173,16 @@ test("on a phone the results are a sheet and a place opens in it", async ({ page
   await expect(searchBox(page)).toBeVisible();
 });
 
+test("on a phone a row's presence label stays on one line beside the phone number", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await finishedRun(page);
+  const labels = page.getByRole("list", { name: "Results" }).locator("[data-presence]");
+  await expect(labels.first()).toBeVisible();
+  for (const label of await labels.all()) {
+    expect((await label.boundingBox())!.height).toBeLessThan(24);
+  }
+});
+
 test("on a phone, stepping through the sheet with the keys never scrolls the map off the screen", async ({
   page,
 }) => {
