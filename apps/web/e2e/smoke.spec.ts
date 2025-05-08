@@ -104,6 +104,11 @@ test("the design gallery renders every section and its controls work from the ke
   await page.keyboard.press("ArrowRight");
   await expect(view.getByRole("radio", { name: "Pipeline" })).toBeChecked();
   await expect(view.getByRole("radio", { name: "Pipeline" })).toBeFocused();
+  // The shared focus ring must draw: outline-none alone would leave keyboard focus invisible.
+  const ring = await view
+    .getByRole("radio", { name: "Pipeline" })
+    .evaluate((radio) => getComputedStyle(radio).outlineStyle);
+  expect(ring).toBe("solid");
 });
 
 test("the sheet handle answers a real drag, then Enter, then a tap", async ({ page }) => {
