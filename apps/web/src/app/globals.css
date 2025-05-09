@@ -400,8 +400,9 @@
 /* ---------- Mobile (<= 760px): the map fills the screen under a bottom sheet ---------- */
 @media (max-width: 760px) {
   /* Text on one row, the buttons under it, so a tap meant for the map never lands on Cancel. */
+  /* Under the compass and locate buttons (128px + two 40px buttons), so it covers neither. */
   .map-hint {
-    top: 184px;
+    top: 216px;
     flex-wrap: wrap;
     justify-content: center;
     width: max-content;

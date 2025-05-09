@@ -142,6 +142,10 @@ test.describe("on a phone", () => {
     await montrealPlan(page);
     await page.getByRole("button", { name: "Draw an area" }).click();
     await page.getByRole("menuitem", { name: "Draw a shape" }).click();
+    // The hint sits under the map buttons, not over them.
+    const hint = (await page.getByRole("group", { name: "Drawing an area" }).boundingBox())!;
+    const locate = (await page.getByRole("button", { name: "Show my location" }).boundingBox())!;
+    expect(hint.y).toBeGreaterThanOrEqual(locate.y + locate.height);
     // Between the drawing hint at the top and the sheet below.
     for (const [x, y] of [
       [0.3, 0.38],
