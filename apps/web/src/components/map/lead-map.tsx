@@ -6,7 +6,7 @@ import { setWorkerUrl, type GeoJSONSource, type Map as MapLibre } from "maplibre
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Map, { Layer, Source, type MapLayerMouseEvent, type MapRef } from "react-map-gl/maplibre";
 import { usePrefs } from "@/lib/prefs";
-import type { Inset } from "./camera";
+import { movedByUser, NARROW_MAP, sameBbox, USER_MOVE, type Inset } from "./camera";
 import { startDrawing, type DrawnArea } from "./draw-circle";
 import { provideIcons } from "./draw-icons";
 import { circleRing } from "./geo";
@@ -36,9 +36,18 @@ export type LeadMapProps = {
   hoveredId: number | null;
   onSelect: (id: number) => void;
   onHover: (id: number | null) => void;
-  onMoveEnd?: (bbox: Bbox) => void;
+  /** Every move that settles; `byUser` is false for the camera's own moves (fit, reveal). */
+  onMoveEnd?: (bbox: Bbox, byUser: boolean) => void;
+  /** Where the camera starts, e.g. a viewport restored from the URL; the world otherwise. */
+  initialBounds?: Bbox;
+  /** The view the URL asks for: when it changes to one not on screen (Back, Forward), the camera jumps there. */
+  bounds?: Bbox | null;
   /** What the camera frames on its own; it stops once the user moves the map. */
   fit: Fit;
+  /** The search being framed; a new one frames again even after the user moved the map. */
+  fitKey: string;
+  /** Whether the places have website places to show ("Show all places"); the explorer lists leads only. */
+  allPlaces?: boolean;
   /** The selected place's card is open: keep its pin in view. */
   revealSelected?: boolean;
   /** The part of the map a panel or sheet covers. */
@@ -49,6 +58,18 @@ export type LeadMapProps = {
   onDrawCancel?: () => void;
   planAreas?: readonly PlanArea[];
 };
+
+/**
+ * On a narrow map the open credit pill sits over the map just above the sheet and can hide a pin. It
+ * shows at first, as OpenStreetMap asks, then folds into its ⓘ button (the credit stays one tap away).
+ */
+function collapseCredit(container: HTMLElement) {
+  if (container.clientWidth > NARROW_MAP) return;
+  setTimeout(
+    () => container.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"),
+    4000,
+  );
+}
 
 function areasGeoJson(areas: readonly PlanArea[]) {
   const shapes: FeatureCollection<Polygon> = {
@@ -89,7 +110,8 @@ export default function LeadMap(props: LeadMapProps) {
     () => areasGeoJson(preview ? [{ ...preview, label: "" }] : planAreas),
     [planAreas, preview],
   );
-  const layers = placeLayers(theme, { showAll: prefs.showAll, density: prefs.density, selectedId });
+  const showAll = prefs.showAll && (props.allPlaces ?? true);
+  const layers = placeLayers(theme, { showAll, density: prefs.density, selectedId });
   const areaStyle = areaLayers(theme);
 
   useFeatureFlag(map, "hover", hoveredId, style.data);
@@ -102,7 +124,15 @@ export default function LeadMap(props: LeadMapProps) {
     selectedId,
     reveal: props.revealSelected ?? false,
     inset: props.inset,
+    fitKey: props.fitKey,
   });
+  const { bounds } = props;
+  const boundsKey = bounds?.join(",");
+  useEffect(() => {
+    if (!map || !bounds) return;
+    if (!sameBbox(map.getBounds().toArray().flat(), bounds)) map.fitBounds(bounds, { duration: 0 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the bbox is compared by value through boundsKey
+  }, [map, boundsKey]);
   const { onDrawn, onDrawCancel } = props;
   useEffect(() => {
     if (!map || !drawing) return;
@@ -126,7 +156,7 @@ export default function LeadMap(props: LeadMapProps) {
     void source
       ?.getClusterExpansionZoom(feature.properties.cluster_id as number)
       .then((zoom) =>
-        map.easeTo({ center: (feature.geometry as Point).coordinates as [number, number], zoom }),
+        map.easeTo({ center: (feature.geometry as Point).coordinates as [number, number], zoom }, USER_MOVE),
       );
   };
   const hovered = hoveredId === null ? undefined : places.find((place) => place.id === hoveredId);
@@ -146,9 +176,12 @@ export default function LeadMap(props: LeadMapProps) {
   return (
     <Map
       ref={iconsRef}
-      initialViewState={WORLD}
+      initialViewState={props.initialBounds ? { bounds: props.initialBounds } : WORLD}
       mapStyle={style.data}
-      onLoad={(event) => setMap(event.target)}
+      onLoad={(event) => {
+        setMap(event.target);
+        collapseCredit(event.target.getContainer());
+      }}
       interactiveLayerIds={drawing ? [] : INTERACTIVE}
       cursor={drawing ? "crosshair" : hovered ? "pointer" : "grab"}
       onMouseMove={(event) => {
@@ -157,7 +190,9 @@ export default function LeadMap(props: LeadMapProps) {
       }}
       onMouseLeave={() => hoveredId !== null && onHover(null)}
       onClick={onClick}
-      onMoveEnd={(event) => props.onMoveEnd?.(event.target.getBounds().toArray().flat() as Bbox)}
+      onMoveEnd={(event) =>
+        props.onMoveEnd?.(event.target.getBounds().toArray().flat() as Bbox, movedByUser(event))
+      }
       attributionControl={{ compact: true }}
       style={{ width: "100%", height: "100%" }}
     >
@@ -189,12 +224,12 @@ export default function LeadMap(props: LeadMapProps) {
           Press at the centre and drag outwards to draw the area. Esc cancels.
         </p>
       )}
-      <LayersMenu basemapOnly={places.length === 0} />
+      <LayersMenu basemapOnly={places.length === 0} allPlaces={props.allPlaces ?? true} />
       <div className="map-corner">
         <MapLegend
           pins={places.length > 0}
           areas={planAreas.length > 0}
-          showAll={prefs.showAll}
+          showAll={showAll}
           density={prefs.density}
         />
         <MapControls theme={theme} />

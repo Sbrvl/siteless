@@ -1,12 +1,21 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useState } from "react";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useCallback } from "react";
 import { showToast } from "@/lib/toast";
-import { api, unwrap, type Lead, type PlaceStatus } from "./client";
-import { keys } from "./queries";
+import { api, unwrap, type PlaceStatus } from "./client";
+import { boardKeys, markPlacesStale, queueOf } from "./pipeline";
+import {
+  cachedPlace,
+  cancelPlaceQueries,
+  patchPlaceCaches,
+  previousValues,
+  refreshPlaces,
+  type PlaceChange,
+  type PlaceChanges,
+} from "./place-cache";
 
-const WORDS: Record<PlaceStatus, string> = {
+export const STATUS_WORDS: Record<PlaceStatus, string> = {
   new: "New",
   contacted: "Contacted",
   meeting: "Meeting",
@@ -14,86 +23,98 @@ const WORDS: Record<PlaceStatus, string> = {
   lost: "Lost",
 };
 
-/** What is being saved right now, for "Marking 8 Contacted…". */
-export type StatusSaving = { count: number; status: PlaceStatus } | null;
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+/** Groups the changes so places sharing one change go in one bulk request. */
+export function bulkRequests(changes: PlaceChanges) {
+  const groups = new Map<string, { change: PlaceChange; ids: number[] }>();
+  for (const [id, change] of changes) {
+    const key = JSON.stringify(change);
+    groups.set(key, { change, ids: [...(groups.get(key)?.ids ?? []), id] });
+  }
+  return [...groups.values()];
+}
+
+async function send({ change, ids }: { change: PlaceChange; ids: number[] }) {
+  if (ids.length > 1) return unwrap(await api.PATCH("/places", { body: { ids, ...change } }));
+  const path = { place_id: ids[0] };
+  return unwrap(await api.PATCH("/places/{place_id}", { params: { path }, body: change }));
+}
 
 /**
- * Sets the triage status of one lead or a selection with one bulk request. The change shows at once;
- * a leads refetch that started before it is cancelled so it cannot paint the old status back; a failed
- * save rolls back. Either way the leads are refetched afterwards, so a partly failed save and any SSE
- * refetch the save cancelled are corrected from the server. The toast offers Undo (⌘Z), which puts back
- * each lead's own previous status. Resolves true when the save succeeded.
+ * Shows the changes at once in every list, the map and the card, sends them, and puts the old values
+ * back if the server refuses and no newer change is in flight. Either way every place cache, the board and
+ * the follow-ups are refetched afterwards. Returns the values
+ * from before, for an Undo, and the error message when it failed.
  */
-export function useStatusChange(runId: string) {
+export async function savePlaces(client: QueryClient, changes: PlaceChanges) {
+  const queue = queueOf(client);
+  queue.writes += 1;
+  await cancelPlaceQueries(client);
+  const before = previousValues(client, changes);
+  patchPlaceCaches(client, changes);
+  // Behind any earlier write from the map or the board, so 2 then 3 ends on 3 and Undo follows its change.
+  const sent = queue.tail.then(() => Promise.all(bulkRequests(changes).map(send)));
+  queue.tail = sent.catch(() => undefined);
+  try {
+    await sent;
+    return { before, error: null };
+  } catch (error) {
+    // Rolling back over a newer optimistic change would be wrong; the refetch below sets it right.
+    if (queue.writes === 1) patchPlaceCaches(client, before);
+    return { before, error: message(error) };
+  } finally {
+    queue.writes -= 1;
+    void refreshPlaces(client);
+    void client.invalidateQueries({ queryKey: boardKeys.all });
+    markPlacesStale(client);
+  }
+}
+
+/**
+ * Sets the stage of one place or a selection. The toast offers Undo (also ⌘Z), which puts back each
+ * place's own previous stage; a failure offers Retry. Resolves true when the save succeeded.
+ */
+export function useStatusChange() {
   const client = useQueryClient();
-  const queryKey = keys.leads(runId);
-  const [saving, setSaving] = useState<StatusSaving>(null);
-
-  const write = useCallback(
-    (statuses: Map<number, PlaceStatus>) =>
-      client.setQueryData<Lead[]>(queryKey, (leads) =>
-        leads?.map((lead) => (statuses.has(lead.id) ? { ...lead, status: statuses.get(lead.id)! } : lead)),
-      ),
-    [client, queryKey],
-  );
-
-  /** Saves the statuses, one request per status; on failure every lead goes back to what it was. */
-  const save = useCallback(
-    async (statuses: Map<number, PlaceStatus>) => {
-      await client.cancelQueries({ queryKey });
-      const leads = client.getQueryData<Lead[]>(queryKey) ?? [];
-      const before = new Map(leads.filter((l) => statuses.has(l.id)).map((l) => [l.id, l.status]));
-      write(statuses);
-      const groups = new Map<PlaceStatus, number[]>();
-      for (const [id, status] of statuses) groups.set(status, [...(groups.get(status) ?? []), id]);
-      try {
-        await Promise.all(
-          [...groups].map(async ([status, ids]) =>
-            unwrap(await api.PATCH("/places", { body: { ids, status } })),
-          ),
-        );
-        return { before, error: null };
-      } catch (error) {
-        write(before);
-        return { before, error: error instanceof Error ? error.message : String(error) };
-      } finally {
-        // Cancels a refetch that started during the save (it may carry the old status) and starts a fresh one.
-        void client.invalidateQueries({ queryKey });
-      }
-    },
-    [client, queryKey, write],
-  );
-
-  const change = useCallback(
+  return useCallback(
     async function mark(ids: number[], status: PlaceStatus): Promise<boolean> {
       if (ids.length === 0) return false;
-      const leads = client.getQueryData<Lead[]>(queryKey);
       const who =
-        ids.length === 1 ? (leads?.find((l) => l.id === ids[0])?.name ?? "1 lead") : `${ids.length} leads`;
-      setSaving({ count: ids.length, status });
-      const { before, error } = await save(new Map(ids.map((id) => [id, status])));
-      setSaving(null);
+        ids.length === 1 ? (cachedPlace(client, ids[0])?.name ?? "1 place") : `${ids.length} places`;
+      const { before, error } = await savePlaces(client, new Map(ids.map((id) => [id, { status }])));
       if (error) {
         showToast({
-          message: `Could not mark ${who} ${WORDS[status]}: ${error}`,
+          message: `Could not mark ${who} ${STATUS_WORDS[status]}: ${error}`,
           action: { label: "Retry", run: () => void mark(ids, status) },
         });
         return false;
       }
       showToast({
-        message: `${who} marked ${WORDS[status]}`,
+        message: `${who} marked ${STATUS_WORDS[status]}`,
         action: {
           label: "Undo",
           run: async () => {
-            const undo = await save(before);
+            const undo = await savePlaces(client, before);
             if (undo.error) showToast({ message: `Could not undo: ${undo.error}` });
           },
         },
       });
       return true;
     },
-    [client, queryKey, save],
+    [client],
   );
+}
 
-  return { change, saving };
+/** Saves a note or a follow-up date of one place; a failure puts the old value back and says why. */
+export function usePlaceField() {
+  const client = useQueryClient();
+  return useCallback(
+    async (id: number, change: Pick<PlaceChange, "note" | "follow_up_at">) => {
+      const { error } = await savePlaces(client, new Map([[id, change]]));
+      if (error) showToast({ message: `Could not save: ${error}` });
+      return error === null;
+    },
+    [client],
+  );
 }

@@ -66,6 +66,19 @@ describe("useRunEvents", () => {
     });
   });
 
+  it("starts from nothing when another run opens, not from the last run's numbers", () => {
+    const { result, rerender } = renderHook(({ id }) => useRunEvents(id), { initialProps: { id: "run-a" } });
+    FakeEventSource.last.emit("status", { status: "done", queries: 56 });
+    FakeEventSource.last.emit("cost", { queries: 56, credits: 56, usd: 0.05, done: 56 });
+    expect(result.current).toMatchObject({ status: "done", done: 56 });
+    rerender({ id: "run-b" });
+    expect(result.current).toMatchObject({
+      status: INITIAL_PROGRESS.status,
+      done: 0,
+      total: INITIAL_PROGRESS.total,
+    });
+  });
+
   it("asks for a refetch when leads are stored", () => {
     const onLeads = vi.fn();
     renderHook(() => useRunEvents("abc", { onLeads }));

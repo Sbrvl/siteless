@@ -7,6 +7,7 @@ import { showToast } from "@/lib/toast";
 import { metresPerPixel, scaleBar, type LatLng } from "./geo";
 import { Glyph } from "./glyph";
 import { PALETTE, type MapTheme } from "./palette";
+import { USER_MOVE } from "./camera";
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const duration = (ms: number) => (reducedMotion() ? 0 : ms);
@@ -56,7 +57,7 @@ function LocateButton({ theme }: { theme: MapTheme }) {
         setBusy(false);
         const point = { lat: coords.latitude, lng: coords.longitude };
         setHere(point);
-        map?.flyTo({ center: point, zoom: Math.max(map.getZoom(), 13), duration: duration(800) });
+        map?.flyTo({ center: point, zoom: Math.max(map.getZoom(), 13), duration: duration(800) }, USER_MOVE);
       },
       (error) => {
         setBusy(false);
@@ -124,7 +125,7 @@ export function MapControls({ theme }: { theme: MapTheme }) {
           type="button"
           className="map-btn"
           aria-label="Zoom in"
-          onClick={() => map.zoomIn({ duration: duration(200) })}
+          onClick={() => map.zoomIn({ duration: duration(200) }, USER_MOVE)}
         >
           <Glyph node={Plus} />
         </button>
@@ -132,7 +133,7 @@ export function MapControls({ theme }: { theme: MapTheme }) {
           type="button"
           className="map-btn"
           aria-label="Zoom out"
-          onClick={() => map.zoomOut({ duration: duration(200) })}
+          onClick={() => map.zoomOut({ duration: duration(200) }, USER_MOVE)}
         >
           <Glyph node={Minus} />
         </button>

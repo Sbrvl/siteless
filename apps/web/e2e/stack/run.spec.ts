@@ -1,101 +1,156 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-// Runs against the real stack in demo mode (DEMO_MODE=true in CI): Postgres, the API, the worker and this web app.
+// Runs against the real stack in demo mode (DEMO_MODE=true): Postgres, the API, the worker and this web app.
+// Each test runs a whole demo search, so they get more than the default 30 s.
+test.describe.configure({ timeout: 90_000 });
 
-test("search, review the plan, follow the run live, triage a lead and export", async ({ page }) => {
+const searchBox = (page: Page) => page.getByRole("searchbox", { name: "Search a trade in a place" });
+const results = (page: Page) => page.getByRole("list", { name: "Results" }).getByRole("listitem");
+
+/** Plans plumbers in Montreal, starts the run and waits for it to finish. */
+async function finishedRun(page: Page) {
+  await page.goto("/?niche=plumber&where=Montreal");
+  await page.getByRole("button", { name: /^Start run · free/ }).click();
+  await expect(page).toHaveURL(/\/\?run=[0-9a-f-]{36}$/);
+  // The run header is in once the run has loaded; its progress bar goes when the run ends.
+  await expect(page.getByRole("heading", { level: 1, name: "Plumber in Montreal" })).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: "Search progress" })).toBeHidden({ timeout: 30_000 });
+  await expect(results(page).first()).toBeVisible();
+}
+
+/** Opens the first result's card and returns the place's name. */
+async function openFirst(page: Page) {
+  await results(page).first().getByRole("heading").getByRole("button").click();
+  await expect(page).toHaveURL(/&place=\d+$/);
+  // The run's last refetch can reorder the rows, so the name comes from the card, whose name takes focus.
+  const heading = page.getByRole("heading", { level: 2 }).and(page.locator(":focus"));
+  await expect(heading).toBeVisible();
+  const name = (await heading.textContent()) ?? "";
+  const card = page.getByRole("region", { name, exact: true });
+  await expect(card.getByRole("heading", { level: 2, name, exact: true })).toBeFocused();
+  return { name, card };
+}
+
+test("search, plan, run, open a place, change its stage, undo, note, save to a list and export", async ({
+  page,
+}) => {
   await page.goto("/");
-  await page.getByRole("textbox", { name: "Trade" }).fill("plumber in Montreal");
-  await page.keyboard.press("Enter");
-
-  await expect(page).toHaveURL(/\/plan\?niche=plumber&where=Montreal/);
+  await searchBox(page).fill("plumber in Montreal");
+  await searchBox(page).press("Enter");
+  await expect(page).toHaveURL(/\/\?niche=plumber&where=Montreal$/);
   const plan = page.getByRole("complementary", { name: "Plan" });
-  await expect(plan.getByRole("heading", { level: 1, name: "plumber in Montreal" })).toBeVisible();
-  await expect(plan.getByText("56 queries", { exact: true })).toBeVisible();
+  await expect(plan.getByRole("heading", { level: 1, name: "Plumber in Montreal" })).toBeVisible();
+  await expect(plan.getByText("56 searches", { exact: true })).toBeVisible();
   await expect(plan.getByText("free: sample data")).toBeVisible();
   await expect(plan.getByRole("list", { name: "Terms and cities left out of the plan" })).toContainText(
     "Home Depot",
   );
 
-  await page.getByRole("button", { name: "Start run · free" }).click();
-  await expect(page).toHaveURL(/\/runs\/[0-9a-f-]{36}$/);
-  await expect(page.getByRole("progressbar", { name: "Run progress" })).toHaveAttribute(
-    "aria-valuenow",
-    "100",
-    { timeout: 30_000 },
-  );
-  await expect(page.getByRole("definition").filter({ hasText: "/56" })).toHaveText("56/56");
+  await page.getByRole("button", { name: /^Start run · free/ }).click();
+  await expect(page).toHaveURL(/\/\?run=[0-9a-f-]{36}$/);
+  await expect(page.getByRole("region", { name: "Search in progress" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Search in progress" })).toBeHidden({ timeout: 30_000 });
+  // The last places arrive with the run's final refetch, just after the progress card goes.
+  await expect.poll(() => results(page).count()).toBeGreaterThan(5);
 
-  const rows = page.getByRole("list", { name: "Leads" }).getByRole("button");
-  await expect(rows.first()).toBeVisible();
-  expect(await rows.count()).toBeGreaterThan(5);
-
-  const name = (await rows.first().locator(".n").textContent()) ?? "";
-  await rows.first().click();
-  const card = page.getByRole("region", { name });
-  await expect(card.getByRole("heading", { level: 2, name })).toBeFocused();
-  await expect(card.getByRole("heading", { name: /^Why \d+$/ })).toBeVisible();
+  const { name, card } = await openFirst(page);
+  await expect(card.getByRole("heading", { name: "Why it's a lead" })).toBeVisible();
   await expect(card.getByRole("link", { name: "Call" })).toHaveAttribute("href", /^tel:\+/);
-  // Places are shared across runs, so an earlier run may have triaged this one already.
-  await card.getByRole("radio", { name: "Lost" }).click();
-  await expect(card.getByRole("radio", { name: "Lost" })).toHaveAttribute("aria-checked", "true");
-  await card.getByRole("radio", { name: "Contacted" }).click();
+
+  // Places are shared across runs, so an earlier test may have moved this one already.
+  const stage = card.getByRole("radiogroup", { name: "Stage" });
+  await stage.getByRole("radio", { name: "Lost" }).click();
+  await expect(stage.getByRole("radio", { name: "Lost" })).toHaveAttribute("aria-checked", "true");
+  await stage.getByRole("radio", { name: "Contacted" }).click();
   await expect(page.getByText(`${name} marked Contacted`)).toBeVisible();
-  await expect(card.getByRole("radio", { name: "Contacted" })).toHaveAttribute("aria-checked", "true");
+  await expect(stage.getByRole("radio", { name: "Contacted" })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(stage.getByRole("radio", { name: "Lost" })).toHaveAttribute("aria-checked", "true");
+  await stage.getByRole("radio", { name: "Contacted" }).click();
 
-  await page.keyboard.press("Escape");
-  await expect(card).toBeHidden();
-  await expect(rows.first()).toBeFocused();
+  const note = `Called the owner, wants a quote ${Date.now()}`;
+  await card.getByRole("textbox", { name: "Note" }).fill(note);
+  await expect(card.getByText("Saved", { exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: "Export" }).click();
+  await card.getByRole("button", { name: "Save" }).click();
+  const picker = page.getByRole("dialog", { name: "Add to a list" });
+  const list = `Montreal calls ${Date.now()}`;
+  await picker.getByRole("textbox", { name: "New list" }).fill(list);
+  await picker.getByRole("button", { name: "Create" }).click();
+  await expect(page.getByText(`Added 1 place to ${list}`)).toBeVisible();
+  await expect(picker).toBeHidden();
+
+  // The note, stage and activity survive a reload of the card's URL.
+  await page.reload();
+  const reloaded = page.getByRole("region", { name });
+  await expect(reloaded.getByRole("textbox", { name: "Note" })).toHaveValue(note);
+  await expect(reloaded.getByRole("radio", { name: "Contacted" })).toHaveAttribute("aria-checked", "true");
+  await reloaded.getByRole("tab", { name: "Activity" }).click();
+  await expect(reloaded.getByRole("list", { name: "Activity" })).toContainText(list);
+
+  await reloaded.getByRole("button", { name: "Back to the list" }).click();
+  await expect(reloaded).toBeHidden();
+  await results(page).first().getByRole("checkbox").check();
+  await results(page).nth(1).getByRole("checkbox").check();
+  const bulk = page.getByRole("toolbar", { name: "Selected places" });
+  await expect(bulk).toContainText("2 selected");
+  await bulk.getByRole("button", { name: "Export" }).click();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("menuitem", { name: /^CSV/ }).click(),
+    page.getByRole("menuitem", { name: "CSV" }).click(),
   ]);
   const csv = await readFile((await download.path()) ?? "", "utf-8");
   expect(csv.charCodeAt(0)).toBe(0xfeff);
   expect(csv).toContain(name);
-  expect(csv).toContain("contacted");
-
-  await page.getByRole("link", { name: "Runs", exact: true }).click();
-  await expect(page.getByRole("link", { name: "plumber" }).first()).toBeVisible();
+  expect(csv.trim().split("\n")).toHaveLength(3);
 });
 
-test("the table view selects leads and marks them in one go", async ({ page }) => {
-  await page.goto("/plan?niche=plumber&where=Montreal");
-  await page.getByRole("button", { name: "Start run · free" }).click();
-  await expect(page).toHaveURL(/\/runs\/[0-9a-f-]{36}$/);
-  await expect(page.getByRole("progressbar", { name: "Run progress" })).toHaveAttribute(
-    "aria-valuenow",
-    "100",
-    {
-      timeout: 30_000,
-    },
-  );
-  await page.getByRole("radio", { name: "Table" }).click();
-  await expect(page).toHaveURL(/view=table/);
-
-  const boxes = page.locator("tbody").getByRole("checkbox");
-  await boxes.nth(0).click();
-  await boxes.nth(2).click({ modifiers: ["Shift"] });
-  const bulk = page.getByRole("toolbar", { name: "Bulk actions" });
-  await expect(bulk).toContainText("3 selected");
-  await bulk.getByRole("button", { name: "Lost" }).click();
-  await expect(page.getByText("3 leads marked Lost")).toBeVisible();
-  await expect(bulk).toBeHidden();
-
-  await page.reload();
-  await page.getByRole("complementary", { name: "Filters" }).getByRole("checkbox", { name: /^Lost/ }).check();
-  await expect(page.locator("tbody").getByRole("checkbox")).toHaveCount(3);
+test("the explorer lists every place found so far, by stage", async ({ page }) => {
+  await finishedRun(page);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Your places" })).toBeVisible();
+  await expect(page.getByText(/\d+ without a website/)).toBeVisible();
+  const places = page.getByRole("list", { name: "Your places" }).getByRole("listitem");
+  await expect(places.first()).toBeVisible();
+  const stages = page.getByRole("group", { name: "Stage" });
+  await stages.getByRole("button", { name: /^Won/ }).click();
+  await expect(page).toHaveURL(/status=won/);
+  await expect(page.getByText(/No won places here|Won/).first()).toBeVisible();
 });
 
-test("filters chosen with the search open the run's leads already applied", async ({ page }) => {
-  await page.goto("/plan?niche=plumber&where=Montreal&presence=none&minReviews=10");
-  await expect(page.getByText("Leads filtered to No site · Any rating · 10+ reviews")).toBeVisible();
-  await page.getByRole("button", { name: "Start run · free" }).click();
-  await expect(page).toHaveURL(/\/runs\/[0-9a-f-]{36}\?presence=none&minReviews=10$/);
-  await expect(page.getByRole("button", { name: /^No website/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("Reviews≥ 10")).toBeVisible();
+test("keyboard only: step, open, set a stage, undo, close and select", async ({ page }) => {
+  await finishedRun(page);
+  await page.keyboard.press("j");
+  // Focus follows the cursor, so a screen reader hears which place the keys act on.
+  await expect(results(page).first().getByRole("heading").getByRole("button")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/&place=\d+$/);
+  const name = (await page.getByRole("heading", { level: 2 }).first().textContent()) ?? "";
+  await page.keyboard.press("5");
+  await expect(page.getByText(`${name} marked Lost`)).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(page.getByText(`${name} marked Lost`)).toBeHidden();
+  await page.keyboard.press("j");
+  await expect(page.getByRole("heading", { level: 2 }).first()).not.toHaveText(name);
+  const second = (await page.getByRole("heading", { level: 2 }).first().textContent()) ?? "";
+  await page.keyboard.press("Escape");
+  await expect(page).not.toHaveURL(/place=/);
+  await expect(results(page).getByRole("button", { name: second, exact: true })).toBeFocused();
+  await page.keyboard.press("x");
+  await expect(page.getByRole("toolbar", { name: "Selected places" })).toContainText("1 selected");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("toolbar", { name: "Selected places" })).toBeHidden();
+});
+
+test("on a phone the results are a sheet and a place opens in it", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await finishedRun(page);
+  const sheet = page.getByRole("region", { name: "Results" });
+  await expect(sheet).toHaveAttribute("data-snap", "half");
+  const { card } = await openFirst(page);
+  await expect(card.getByRole("link", { name: "Call" })).toBeVisible();
+  await expect(searchBox(page)).toBeVisible();
 });
 
 test("the API refuses calls without the token, and the web origin adds it without leaking it", async ({
@@ -112,67 +167,39 @@ test("the API refuses calls without the token, and the web origin adds it withou
   }
 });
 
-test("the plan step shows the API's reason when it cannot plan", async ({ page }) => {
-  await page.goto("/plan?niche=astronaut&where=Mars");
+test("the plan shows the API's reason when it cannot plan", async ({ page }) => {
+  await page.goto("/?niche=astronaut&where=Mars");
   const alert = page.getByRole("alert").filter({ hasText: "Could not plan" });
-  await expect(alert).toContainText("Could not plan this search");
   await expect(alert).toContainText("Demo mode has no recorded plan");
   await alert.getByRole("link", { name: "Klempner in Berlin" }).click();
-  await expect(page).toHaveURL(/\/plan\?niche=Klempner&where=Berlin$/);
+  await expect(page).toHaveURL(/\/\?niche=Klempner&where=Berlin$/);
   await expect(page.getByRole("heading", { level: 1, name: "Klempner in Berlin" })).toBeVisible();
 });
 
-test("a run that does not exist explains itself, whatever the id looks like", async ({ page }) => {
-  for (const id of ["00000000-0000-0000-0000-000000000000", "not-a-uuid"]) {
-    await page.goto(`/runs/${id}`);
-    const alert = page.getByRole("alert").filter({ hasText: "does not exist" });
-    await expect(alert.getByRole("heading", { name: "This run does not exist" })).toBeVisible();
-    await expect(alert).not.toContainText("valid UUID");
-    await expect(alert.getByRole("link", { name: "All runs" })).toHaveAttribute("href", "/runs");
-  }
+test("a run that does not exist explains itself", async ({ page }) => {
+  await page.goto("/?run=00000000-0000-0000-0000-000000000000");
+  const alert = page.getByRole("alert").filter({ hasText: "does not exist" });
+  await expect(alert.getByRole("heading", { name: "This run does not exist" })).toBeVisible();
+  await expect(alert.getByRole("link", { name: "Back to your places" })).toHaveAttribute("href", "/");
 });
 
-test("the map toggles are one solid group, the legend shows once, and on a phone they scroll", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/plan?niche=plumber&where=Montreal");
-  await page.getByRole("button", { name: "Start run · free" }).click();
-  await expect(page.getByRole("progressbar", { name: "Run progress" })).toHaveAttribute(
-    "aria-valuenow",
-    "100",
-    { timeout: 30_000 },
-  );
-  const group = page.getByRole("group", { name: "Show on the map" });
-  const boxes = await group
-    .getByRole("button")
-    .evaluateAll((buttons) => buttons.map((b) => b.getBoundingClientRect().toJSON() as DOMRect));
-  expect(boxes).toHaveLength(3);
-  // No gap between chips for a basemap label to show through, and one row.
-  for (let i = 1; i < boxes.length; i++) {
-    expect(Math.abs(boxes[i].x - (boxes[i - 1].x + boxes[i - 1].width))).toBeLessThanOrEqual(1);
-    expect(boxes[i].y).toBe(boxes[0].y);
-  }
-  expect(await group.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
-  await expect(page.locator(".lg-pin.none").filter({ visible: true })).toHaveCount(1);
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  const phone = await group.evaluate((el) => ({
-    inside: el.getBoundingClientRect().right <= 390 - 12,
-    overflow: getComputedStyle(el).overflowX,
-    rows: new Set([...el.children].map((c) => c.getBoundingClientRect().y)).size,
-  }));
-  expect(phone).toEqual({ inside: true, overflow: "auto", rows: 1 });
-  await expect(page.locator(".lg-pin.none").filter({ visible: true })).toHaveCount(1);
+test("Pipeline and Lists keep the view switch, and g m goes back to the map", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("radiogroup", { name: "View" }).getByRole("radio", { name: "Pipeline" }).click();
+  await expect(page).toHaveURL(/\/pipeline$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Pipeline" })).toBeVisible();
+  await page.getByRole("radiogroup", { name: "View" }).getByRole("radio", { name: "Lists" }).click();
+  await expect(page).toHaveURL(/\/lists$/);
+  await page.keyboard.press("g");
+  await page.keyboard.press("m");
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("the layers menu changes the basemap, and the choice survives a reload", async ({ page }) => {
-  await page.goto("/plan?niche=plumber&where=Montreal");
+  await page.goto("/?niche=plumber&where=Montreal");
   const layers = page.getByRole("button", { name: "Layers" });
   await layers.click();
   await page.getByRole("radio", { name: "Dark" }).click();
-  // The plan map has no places, so only the basemap is offered.
-  await expect(page.getByRole("checkbox", { name: "Lead density" })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(layers).toBeFocused();
 

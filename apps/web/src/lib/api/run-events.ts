@@ -34,13 +34,16 @@ export const INITIAL_PROGRESS: RunProgress = {
 
 type Payload = Record<string, unknown>;
 export type RunEvent =
-  { kind: string; payload: Payload; at?: number } | { kind: "connection"; connection: Connection };
+  | { kind: string; payload: Payload; at?: number }
+  | { kind: "connection"; connection: Connection }
+  | { kind: "reset" };
 
 const num = (value: unknown, fallback: number) => (typeof value === "number" ? value : fallback);
 
 /** Fold one server event into the progress; unknown kinds are ignored so the API can add more. */
 export function applyRunEvent(progress: RunProgress, event: RunEvent): RunProgress {
   if ("connection" in event) return { ...progress, connection: event.connection };
+  if (!("payload" in event)) return INITIAL_PROGRESS;
   const { kind, payload, at = 0 } = event;
   switch (kind) {
     case "status":
@@ -85,8 +88,9 @@ type Handlers = {
  * Follows a run over SSE. The browser reconnects on its own after a dropped stream and sends
  * Last-Event-ID; after an error response it gives up, so the hook opens a new stream with backoff and
  * skips the events it has already seen. `settled` (the run fetch says the run ended) stops the retries.
+ * With no run (the explorer, a plan) it opens nothing.
  */
-export function useRunEvents(runId: string, handlers: Handlers = {}, settled = false): RunProgress {
+export function useRunEvents(runId: string | null, handlers: Handlers = {}, settled = false): RunProgress {
   const [progress, dispatch] = useReducer(applyRunEvent, INITIAL_PROGRESS);
   const handlersRef = useRef(handlers);
   const settledRef = useRef(settled);
@@ -96,6 +100,9 @@ export function useRunEvents(runId: string, handlers: Handlers = {}, settled = f
   });
 
   useEffect(() => {
+    // The hook outlives a run (the map screen stays mounted): another run starts from nothing.
+    dispatch({ kind: "reset" });
+    if (runId === null) return;
     let source: EventSource | null = null;
     let retry: ReturnType<typeof setTimeout> | undefined;
     let failures = 0;

@@ -9,33 +9,81 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const [out = "screens", only = ""] = process.argv.slice(2);
 const SIZES = { 1440: { width: 1440, height: 900 }, 390: { width: 390, height: 844 } };
 
+async function openPitch(page) {
+  await runPage(page);
+  await firstRow(page).getByRole("heading").getByRole("button").click();
+  await page.getByRole("tab", { name: "Pitch" }).click();
+}
+
+/** The pitch tab with a draft on the channel: drafts one through the real API when none exists yet. */
+async function drafted(page, channel) {
+  await openPitch(page);
+  await page.getByRole("radio", { name: channel }).click();
+  const draft = page.getByRole("button", { name: "Draft pitch" });
+  const card = page.getByRole("article", { name: channel === "Email" ? "Email" : "Call script" });
+  await draft.or(card).waitFor();
+  if (await draft.isVisible()) await draft.click();
+  await card.waitFor();
+  // Show the end of the draft: its source note and the Copy, mail and Redraft actions.
+  await page.getByRole("button", { name: "Redraft" }).scrollIntoViewIfNeeded();
+}
+
 const json = (body) => ({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 const hang = () => new Promise(() => {});
-const LIMITS = { run_max_usd: 1, run_max_queries: 150, serper_rps: 5 };
 
 async function firstRun(page, niche) {
   const runs = await (await page.request.get(`${BASE}/api/runs`)).json();
   return runs.find((run) => run.niche.toLowerCase() === niche && run.leads > 0) ?? runs[0];
 }
 
+async function runPage(page, query = "") {
+  await page.goto(`/?run=${(await firstRun(page, "plumber")).id}${query}`);
+  // Keys only work once the page has hydrated and the results are in.
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("list", { name: "Results" }).waitFor();
+}
+const firstRow = (page) => page.getByRole("list", { name: "Results" }).getByRole("listitem").first();
+const EMPTY_PAGE = { places: [], next_cursor: null, counts: { total: 0, presence: {}, status: {} } };
+
 /** name, then a function that takes the page to the state to capture. */
 const SHOTS = [
   [
-    "home-empty",
+    "explore-empty",
     async (page) => {
-      await page.route("**/api/runs?**", (route) => route.fulfill(json([])));
+      await page.route("**/api/places?**", (route) => route.fulfill(json(EMPTY_PAGE)));
       await page.goto("/");
     },
   ],
-  ["home", async (page) => page.goto("/")],
+  ["explore", async (page) => page.goto("/")],
   [
-    "home-error-key",
+    "explore-free-mode",
     async (page) => {
-      await page.route("**/api/health", (route) =>
-        route.fulfill(
-          json({ mode: "live", keys: { serper: true, llm: false }, limits: LIMITS, version: "0.1.0" }),
-        ),
-      );
+      await page.route("**/api/health", async (route) => {
+        const health = await (await route.fetch()).json();
+        await route.fulfill(
+          json({
+            ...health,
+            mode: "live",
+            planner: "deterministic",
+            place_source: "osm",
+            gazetteer: { state: "loaded", cities: 34298 },
+          }),
+        );
+      });
+      await page.goto("/");
+    },
+  ],
+  [
+    "explore-loading",
+    async (page) => {
+      await page.route("**/api/places?**", hang);
+      await page.goto("/");
+    },
+  ],
+  [
+    "explore-error",
+    async (page) => {
+      await page.route("**/api/places?**", (route) => route.fulfill({ status: 503, body: "{}" }));
       await page.goto("/");
     },
   ],
@@ -43,41 +91,70 @@ const SHOTS = [
     "plan-loading",
     async (page) => {
       await page.route("**/api/plans", hang);
-      await page.goto("/plan?niche=plumber&where=Montreal");
+      await page.goto("/?niche=plumber&where=Montreal");
       await page.waitForTimeout(1600);
     },
   ],
-  ["plan", async (page) => page.goto("/plan?niche=plumber&where=Montreal")],
-  ["plan-error", async (page) => page.goto("/plan?niche=astronaut&where=Mars")],
-  ["run-map", async (page) => page.goto(`/runs/${(await firstRun(page, "plumber")).id}?view=map`)],
-  ["run-table", async (page) => page.goto(`/runs/${(await firstRun(page, "plumber")).id}?view=table`)],
+  ["plan", async (page) => page.goto("/?niche=plumber&where=Montreal")],
+  ["plan-error", async (page) => page.goto("/?niche=astronaut&where=Mars")],
+  ["run", async (page) => runPage(page)],
+  ["run-sorted", async (page) => runPage(page, "&f=all,rated&sort=reviews")],
   [
-    "run-table-selected",
+    "run-selected",
     async (page) => {
-      await page.goto(`/runs/${(await firstRun(page, "plumber")).id}?view=table`);
-      const boxes = page.locator("tbody").getByRole("checkbox");
-      await boxes.nth(0).click();
-      await boxes.nth(1).click();
-      await boxes.nth(3).click();
+      await runPage(page);
+      await page.keyboard.press("j");
+      await page.keyboard.press("x");
+      await page.keyboard.press("j");
+      await page.keyboard.press("x");
     },
   ],
   [
     "place-card",
     async (page) => {
-      await page.goto(`/runs/${(await firstRun(page, "plumber")).id}?view=map`);
-      await page.getByRole("list", { name: "Leads" }).getByRole("button").first().click();
+      await runPage(page);
+      await firstRow(page).getByRole("heading").getByRole("button").click();
+      await page.getByRole("tab", { name: "Overview" }).waitFor();
     },
   ],
   [
-    "run-empty",
+    "place-card-activity",
     async (page) => {
-      const runs = await (await page.request.get(`${BASE}/api/runs`)).json();
-      const empty = runs.find((run) => run.leads === 0 && run.status === "done");
-      await page.goto(`/runs/${empty?.id ?? runs[0].id}`);
+      await runPage(page);
+      await firstRow(page).getByRole("heading").getByRole("button").click();
+      await page.getByRole("tab", { name: "Activity" }).click();
     },
   ],
-  ["runs", async (page) => page.goto("/runs")],
+  [
+    "place-card-pitch-empty",
+    async (page) => {
+      await page.route("**/api/places/*/pitch?**", (route) =>
+        route.fulfill({ status: 404, contentType: "application/json", body: '{"detail":"No pitch yet"}' }),
+      );
+      await openPitch(page);
+      await page.getByRole("button", { name: "Draft pitch" }).waitFor();
+    },
+  ],
+  ["place-card-pitch", async (page) => drafted(page, "Email")],
+  ["place-card-pitch-call", async (page) => drafted(page, "Call")],
+  [
+    "run-empty",
+    async (page) => {
+      await page.route("**/api/runs/*/leads**", (route) => route.fulfill(json([])));
+      await runPage(page).catch(() => {});
+    },
+  ],
+  [
+    "runs",
+    async (page) => {
+      await page.goto("/");
+      await page.getByRole("button", { name: "Runs" }).click();
+      await page.getByRole("dialog", { name: "Runs" }).waitFor();
+    },
+  ],
   ["settings", async (page) => page.goto("/settings")],
+  ["pipeline", async (page) => page.goto("/pipeline")],
+  ["lists", async (page) => page.goto("/lists")],
   [
     "palette",
     async (page) => {
@@ -106,7 +183,8 @@ for (const [name, go] of SHOTS) {
       try {
         await go(page);
         await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
-        await page.waitForTimeout(1200);
+        // On a phone the map credit folds into its button after four seconds; shoot it folded.
+        await page.waitForTimeout(width === "390" ? 4200 : 1200);
         await page.screenshot({ path: `${out}/${name}-${width}-${scheme}.png` });
         console.log(`${name}-${width}-${scheme}`);
       } catch (error) {

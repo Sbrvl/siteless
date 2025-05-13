@@ -4,32 +4,29 @@ import { useSyncExternalStore } from "react";
 import { BASEMAPS, type Basemap } from "@/components/map/basemap";
 
 /**
- * Choices saved in this browser: the view runs open in, the export format, the table's columns,
- * and the map's layers menu (basemap, lead density, show all places).
+ * Choices saved in this browser: the export format, the map's layers menu (basemap, lead density,
+ * show all places), and whether single-key shortcuts are on (WCAG 2.1.4 lets people turn them off).
  */
 export type Prefs = {
-  view: "map" | "table";
   exportFormat: "csv" | "json" | "hubspot";
-  columns: string[] | null;
   basemap: Basemap;
   density: boolean;
   showAll: boolean;
+  singleKeys: boolean;
 };
 
 export const DEFAULT_PREFS: Prefs = {
-  view: "map",
   exportFormat: "csv",
-  columns: null,
   basemap: "default",
   density: false,
   showAll: false,
+  singleKeys: true,
 };
 
 const KEY = "siteless:prefs";
 const listeners = new Set<() => void>();
 let cached: { raw: string | null; value: Prefs } = { raw: null, value: DEFAULT_PREFS };
 
-const VIEWS: readonly unknown[] = ["map", "table"];
 const FORMATS: readonly unknown[] = ["csv", "json", "hubspot"];
 
 /**
@@ -44,21 +41,17 @@ export function parsePrefs(raw: string | null): Prefs {
   } catch {
     // Corrupt JSON: every field takes its default below.
   }
-  const { view, exportFormat, columns, basemap, density, showAll } = saved;
+  const { exportFormat, basemap, density, showAll, singleKeys } = saved;
   return {
-    view: VIEWS.includes(view) ? (view as Prefs["view"]) : DEFAULT_PREFS.view,
     exportFormat: FORMATS.includes(exportFormat)
       ? (exportFormat as Prefs["exportFormat"])
       : DEFAULT_PREFS.exportFormat,
-    columns:
-      Array.isArray(columns) && columns.every((id) => typeof id === "string")
-        ? columns
-        : DEFAULT_PREFS.columns,
     basemap: (BASEMAPS as readonly unknown[]).includes(basemap)
       ? (basemap as Basemap)
       : DEFAULT_PREFS.basemap,
     density: typeof density === "boolean" ? density : DEFAULT_PREFS.density,
     showAll: typeof showAll === "boolean" ? showAll : DEFAULT_PREFS.showAll,
+    singleKeys: typeof singleKeys === "boolean" ? singleKeys : DEFAULT_PREFS.singleKeys,
   };
 }
 

@@ -186,6 +186,30 @@ a phone, compass, locate and layers move to the top right and zoom is a pinch. T
 read CSS variables, so `components/map/palette.ts` repeats the lead and action values; change both
 together.
 
+## The shell (`components/shell`, D19, D20)
+
+One screen, `/`, over a full-bleed map. Top left floats the search card (logo pin, one input, blue
+search button); it never unmounts, so typing survives every change below it, and before hydration
+it is a plain GET form that the server splits into trade and place. Under it sits the 408 px
+panel, collapsible to a tab; on a phone (below 760 px) the panel is a three-height bottom sheet and
+the view switch moves under the search card. Top right: trade chips (desktop only), the
+Map · Pipeline · Lists switch, the runs drawer and settings.
+
+The panel shows one of four things, all read from the URL so reload, back and forward restore it:
+
+| URL | Panel |
+| --- | --- |
+| `/` | Your places: every place found so far in the viewport (`bbox` once the user moves the map), stage pills with counts (`status`) |
+| `/?niche=&where=` or `&area=lat,lng,km` | the plan, its areas on the map, and Start run |
+| `/?run=` | the run: header with four numbers (no website first, in red), filter pills (`f`), sort, the list |
+| `&place=` | the place card over the list, which keeps its scroll; `j`/`k` step through the list |
+
+A trade chip, or a trade typed with no place, plans the visible area as a circle when the view is
+50 km or less across; wider, it asks to zoom in. A running search shows a dark progress card bottom
+centre (top on a phone) with Cancel. Rows select with a hover checkbox or `x`; the selection gets a
+dark bulk bar at the panel's foot: stage, save to a list, export. Old `/plan` and `/runs/{id}` links
+redirect into the shell.
+
 ## Keyboard
 
 The app-wide map, from the spec. Shortcuts never fire while typing or inside a menu or dialog.

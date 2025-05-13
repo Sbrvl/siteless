@@ -21,7 +21,8 @@ export function cameraMove(change: CameraChange): "reveal" | "follow" | null {
 
 /** The map's padding: what a panel covers plus a margin, so pins never sit under the chrome. */
 export type Padding = { top: number; right: number; bottom: number; left: number };
-export type Inset = { left: number; bottom: number };
+/** What floating chrome covers: the top bar (search card, chips, switch), a side panel, a sheet. */
+export type Inset = { top: number; left: number; bottom: number };
 
 /** Below this map width the controls stack top-right and the legend is hidden (globals.css). */
 export const NARROW_MAP = 760;
@@ -30,10 +31,11 @@ const CONTROLS_COLUMN = 140;
 const BUTTONS_COLUMN = 64;
 
 export const paddingFor = (inset: Inset, mapWidth: number): Padding => ({
-  top: 64,
+  // A pin stands about 40 px above its point; the Layers button sits in the bottom-left corner.
+  top: inset.top + 40,
   right: mapWidth > NARROW_MAP ? CONTROLS_COLUMN : BUTTONS_COLUMN,
   left: inset.left + 48,
-  bottom: inset.bottom + 48,
+  bottom: inset.bottom + 72,
 });
 
 /** Whether a screen point lies inside the part of the map that the padding leaves visible. */
@@ -53,3 +55,17 @@ export function isInView(
 /** Rounded to 5 decimals (about a metre), so a bbox in a URL or query key stays short and stable. */
 export const roundBbox = (bbox: [number, number, number, number]) =>
   bbox.map((value) => Math.round(value * 1e5) / 1e5) as [number, number, number, number];
+
+/**
+ * Event data for camera moves made on the user's behalf (zoom buttons, a cluster click, Locate):
+ * MapLibre passes it on to `movestart` and `moveend`, which have no `originalEvent` for these.
+ */
+export const USER_MOVE = { byUser: true } as const;
+
+/** Whether a camera move came from the user: a drag or wheel, or a call tagged with USER_MOVE. */
+export const movedByUser = (event: { originalEvent?: unknown; byUser?: boolean }) =>
+  Boolean(event.originalEvent) || event.byUser === true;
+
+/** Whether two bboxes show the same view, allowing for the URL's rounding (about 10 m). */
+export const sameBbox = (a: readonly number[], b: readonly number[]) =>
+  a.length === b.length && a.every((value, index) => Math.abs(value - b[index]) < 1e-4);

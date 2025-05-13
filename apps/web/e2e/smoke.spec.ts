@@ -1,46 +1,41 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-test("a typed phrase becomes a plan URL", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("search", { name: "Plan a search" })).toBeVisible();
-  // The shortcut listener attaches on hydration, so retry until the page answers it.
+const searchBox = (page: Page) => page.getByRole("searchbox", { name: "Search a trade in a place" });
+
+/** Key listeners attach on hydration, so retry until the page answers the key. */
+async function focusSearch(page: Page) {
   await expect(async () => {
     await page.keyboard.press("/");
-    await expect(page.getByRole("textbox", { name: "Trade" })).toBeFocused({ timeout: 500 });
+    await expect(searchBox(page)).toBeFocused({ timeout: 500 });
   }).toPass();
+}
+
+test("a typed phrase plans that trade in that place, on the map", async ({ page }) => {
+  await page.goto("/");
+  await focusSearch(page);
   await page.keyboard.type("plumbers in Laval");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/plan\?niche=plumbers&where=Laval$/);
+  await expect(page).toHaveURL(/\/\?niche=plumbers&where=Laval$/);
+  // The same search card stays on the plan screen, with the search in it.
+  await expect(searchBox(page)).toHaveValue("plumbers in Laval");
 });
 
-test("text typed before the runs load survives their arrival", async ({ page }) => {
-  // Hold the runs until the user is mid-search, then answer with none: the first-visit state.
-  let answerRuns!: () => void;
-  const runsAnswered = new Promise<void>((resolve) => (answerRuns = resolve));
-  await page.route("**/api/runs?*", async (route) => {
-    await runsAnswered;
-    await route.fulfill({ json: [] });
-  });
+test("an empty search says what to type, and a trade alone on the whole world asks to zoom in", async ({
+  page,
+}) => {
   await page.goto("/");
-  const trade = page.getByRole("textbox", { name: "Trade" });
-  await expect(async () => {
-    await page.keyboard.press("/");
-    await expect(trade).toBeFocused({ timeout: 500 });
-  }).toPass();
-  await page.keyboard.type("plumbers");
-  const runsLoaded = page.waitForResponse("**/api/runs?*");
-  answerRuns();
-  await runsLoaded;
-  await expect(page.getByText("Plan: terms in the local language")).toBeVisible();
-  await expect(page.getByRole("complementary", { name: "Getting started" })).toBeVisible();
-  await page.keyboard.type(" in Laval");
+  await focusSearch(page);
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/plan\?niche=plumbers&where=Laval$/);
+  await expect(searchBox(page)).toHaveAccessibleDescription("Type a trade, like “plumbers in Lisbon”.");
+  await expect(searchBox(page)).toBeFocused();
+  await page.keyboard.type("roofers");
+  await page.keyboard.press("Enter");
+  await expect(searchBox(page)).toHaveAccessibleDescription(/Zoom in to a town/);
+  await expect(page).toHaveURL(/\/$/);
 });
 
-test("the command palette opens from the keyboard", async ({ page }) => {
+test("the command palette opens from the keyboard and goes to settings", async ({ page }) => {
   await page.goto("/");
-  // The shortcut listener attaches on hydration, so retry until the page answers it.
   await expect(async () => {
     await page.keyboard.press("ControlOrMeta+k");
     await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible({ timeout: 500 });
@@ -48,54 +43,44 @@ test("the command palette opens from the keyboard", async ({ page }) => {
   await page.keyboard.type("settings");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/settings$/);
-});
-
-test("closing the palette with Esc returns focus to the button that opened it", async ({ page }) => {
-  await page.goto("/");
-  const commands = page.getByRole("button", { name: /^Commands/ });
-  await commands.click();
-  await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(commands).toBeFocused();
-});
-
-test("an empty search names the missing field under the box and focuses it", async ({ page }) => {
-  await page.goto("/");
-  const trade = page.getByRole("textbox", { name: "Trade" });
-  const place = page.getByRole("textbox", { name: "Place" });
-  // The submit handler attaches on hydration, so retry until the page answers it.
-  await expect(async () => {
-    await page.getByRole("button", { name: "Plan", exact: true }).click();
-    await expect(page.getByText("Add a trade, like plumbers.")).toBeVisible({ timeout: 500 });
-  }).toPass();
-  await expect(trade).toBeFocused();
-  await expect(trade).toHaveAttribute("aria-invalid", "true");
-  await expect(trade).toHaveAccessibleDescription("Add a trade, like plumbers.");
-
-  await trade.fill("plumbers");
-  await page.getByRole("button", { name: "Plan", exact: true }).click();
-  await expect(page.getByText("Add a place, like Lisbon or 75011.")).toBeVisible();
-  await expect(place).toBeFocused();
-  await expect(place).toHaveAccessibleDescription("Add a place, like Lisbon or 75011.");
+  await page.getByRole("link", { name: "Map" }).click();
   await expect(page).toHaveURL(/\/$/);
+});
+
+test("settings turn single-key shortcuts off, and the choice survives a reload", async ({ page }) => {
+  await page.goto("/settings");
+  const keys = page.getByRole("switch", { name: "Single-key shortcuts" });
+  await expect(keys).toHaveAttribute("aria-checked", "true");
+  await expect(async () => {
+    await keys.click();
+    await expect(keys).toHaveAttribute("aria-checked", "false", { timeout: 500 });
+  }).toPass();
+  await page.reload();
+  await expect(page.getByRole("switch", { name: "Single-key shortcuts" })).toHaveAttribute(
+    "aria-checked",
+    "false",
+  ); // With the switch off, ? no longer opens the shortcut sheet; ⌘K still opens the palette.
+  await page.locator("body").press("?");
+  await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeHidden();
+  await page.locator("body").press("ControlOrMeta+k");
+  await expect(page.getByRole("dialog")).toBeVisible();
+});
+
+test("old plan and run links open on the map", async ({ page }) => {
+  await page.goto("/plan?niche=plumbers&where=Laval");
+  await expect(page).toHaveURL(/\/\?niche=plumbers&where=Laval$/);
+  await page.goto("/runs/0b0c2f2e-0000-4000-8000-000000000000");
+  await expect(page).toHaveURL(/\/\?run=0b0c2f2e-0000-4000-8000-000000000000$/);
 });
 
 test.describe("before the page has hydrated", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("a search typed into one field still opens its plan", async ({ page }) => {
+  test("a search typed into the box still opens its plan", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("textbox", { name: "Trade" }).fill("plumbers in Laval");
-    await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/plan\?niche=plumbers&where=Laval$/);
-  });
-
-  test("a search sent from a filtered plan keeps its filters", async ({ page }) => {
-    await page.goto("/plan?niche=plumbers&where=Laval&presence=none&minReviews=10");
-    await page.getByRole("textbox", { name: "Trade" }).fill("roofers in Lisbon");
-    await page.getByRole("textbox", { name: "Place" }).fill("");
-    await page.getByRole("textbox", { name: "Trade" }).press("Enter");
-    await expect(page).toHaveURL(/\/plan\?niche=roofers&where=Lisbon&presence=none&minReviews=10$/);
+    await searchBox(page).fill("plumbers in Laval");
+    await searchBox(page).press("Enter");
+    await expect(page).toHaveURL(/\/\?niche=plumbers&where=Laval$/);
   });
 });
 

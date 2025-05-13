@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Path, Query, Response
 from fastapi import status as http
 
 from siteless.api.deps import ConnDep
-from siteless.api.routes import PlaceId
+from siteless.api.routes import PlaceId, SelectedIds
 from siteless.api.schemas import CallLog, IsoDate, ListCreate, PlaceSelection, StatusInput
 from siteless.db import activity, lists, pipeline
 from siteless.db import leads as lead_store
@@ -75,9 +75,13 @@ async def export_pipeline(
     filters: Filters,
     status: StatusInput | None = None,
     format: ExportFormat = "csv",
+    ids: SelectedIds = None,
 ) -> Response:
-    """The places on the board (one status, or all) with the board's filters."""
+    """The board's places (one status, or all) with its filters, or only the selected ones."""
     places = await pipeline.matching_places(conn, filters, status)
+    if ids is not None:
+        picked = set(ids)
+        places = [place for place in places if place.id in picked]
     return _download(places, format, f"siteless-pipeline-{status or 'all'}")
 
 

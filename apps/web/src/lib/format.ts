@@ -14,7 +14,9 @@ export function formatCount(value: number, noun: string, plural = `${noun}s`): s
 }
 
 /** "plumbers in Lisbon": the trade and place as typed, so the run reads like the search that made it. */
-export const runLabel = ({ niche, region }: Pick<Run, "niche" | "region">) => `${niche} in ${region}`;
+/** A search as titles, lists and the palette name it: "Plumbers in Lisbon", in sentence case. */
+export const runLabel = ({ niche, region }: Pick<Run, "niche" | "region">) =>
+  `${niche.charAt(0).toUpperCase()}${niche.slice(1)} in ${region}`;
 
 const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
 const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
