@@ -20,6 +20,7 @@ describe("readShell", () => {
       niche: "",
       where: "",
       area: null,
+      shape: null,
       place: null,
       status: null,
       pills: { leads: true, rated: false, phone: false, fresh: false },
@@ -107,5 +108,39 @@ describe("searchKey", () => {
     expect(at("niche=plumbers&where=Laval")).not.toBe(at("niche=plumbers&where=Lisbon"));
     expect(at("niche=plumbers&area=45.5,-73.6,5.0")).not.toBe(at("niche=plumbers&area=45.6,-73.6,5.0"));
     expect(at("bbox=1,2,3,4&status=won")).toBe("explore");
+  });
+});
+
+describe("shapes", () => {
+  const shape = [
+    { lat: 45.5, lng: -73.8 },
+    { lat: 45.5, lng: -73.66 },
+    { lat: 45.6, lng: -73.7 },
+  ];
+  const area = { lat: 45.55, lng: -73.73, radius_km: 7.5 };
+
+  it("round-trips a drawn shape through a plan link and a run link", () => {
+    const plan = new URL(areaPlanHref("roofers", area, shape), "http://x").searchParams;
+    expect(readShell(plan)).toMatchObject({ niche: "roofers", area, shape });
+    const run = new URL(runHref("abc", shape), "http://x").searchParams;
+    expect(readShell(run)).toMatchObject({ run: "abc", shape });
+    expect(runHref("abc")).toBe("/?run=abc");
+  });
+
+  it("drops a malformed shape", () => {
+    expect(read("shape=45.5,-73.8;45.6,-73.7").shape).toBeNull();
+    expect(read("shape=45.5,-73.8;45.6,-73.7;95,-73").shape).toBeNull();
+    expect(read("shape=a,b;c,d;e,f").shape).toBeNull();
+    expect(read("shape=,;,;,").shape).toBeNull();
+    expect(read("shape=1,;2,;3,").shape).toBeNull();
+    expect(read("area=45.5,,5").area).toBeNull();
+  });
+
+  it("makes a new shape a new search, so the map frames it again", () => {
+    const one = readShell(new URL(areaPlanHref("roofers", area, shape), "http://x").searchParams);
+    const two = readShell(
+      new URL(areaPlanHref("roofers", area, shape.slice(1).concat(shape[0])), "http://x").searchParams,
+    );
+    expect(searchKey(one)).not.toBe(searchKey(two));
   });
 });

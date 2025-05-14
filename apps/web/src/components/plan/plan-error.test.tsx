@@ -23,6 +23,13 @@ describe("PlanError", () => {
     expect(screen.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument();
   });
 
+  it("keeps an area's coordinates whole in the reason", () => {
+    const area =
+      "Demo mode has no recorded plan for 'plumber' in the area around 45.5012, -73.6123. Try one of: x.";
+    renderInApp(<PlanError message={area} examples={examples} onRetry={vi.fn()} />);
+    expect(screen.getByRole("alert")).toHaveTextContent("in the area around 45.5012, -73.6123. It replays");
+  });
+
   it("shows any other reason as the API wrote it, with Retry", () => {
     renderInApp(<PlanError message="The LLM timed out." examples={[]} onRetry={vi.fn()} />);
     expect(screen.getByRole("alert")).toHaveTextContent("The LLM timed out.");

@@ -1,7 +1,7 @@
 import type { MapPlace } from "@/components/map/places";
-import { distanceKm, type LatLng } from "@/components/map/geo";
+import { distanceKm, insideRing, type LatLng } from "@/components/map/geo";
 import type { Place, PlaceStatus } from "@/lib/api/client";
-import type { Pills, Sort } from "@/lib/shell-url";
+import type { Pills, Shape, Sort } from "@/lib/shell-url";
 
 export const SORT_LABELS: Record<Sort, string> = {
   best: "Best match",
@@ -87,3 +87,13 @@ export function stepId(ids: readonly number[], id: number | null, by: 1 | -1): n
 /** Adds the value when absent, removes it when present. */
 export const toggle = <T>(values: readonly T[], value: T): T[] =>
   values.includes(value) ? values.filter((v) => v !== value) : [...values, value];
+
+/**
+ * A drawn shape's places: the API searched the circle around the shape, so the ones outside the
+ * shape go. A place with no position cannot be placed either way, and stays.
+ */
+export const insideShape = <T extends Place>(places: T[], shape: Shape): T[] =>
+  places.filter(
+    (place) =>
+      place.lat === null || place.lng === null || insideRing({ lat: place.lat, lng: place.lng }, shape),
+  );

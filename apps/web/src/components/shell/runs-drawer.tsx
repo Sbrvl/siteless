@@ -12,7 +12,9 @@ import { SkeletonList } from "@/components/ui/skeleton";
 import { api, unwrap, type Run } from "@/lib/api/client";
 import { keys, useRuns } from "@/lib/api/queries";
 import { formatNumber, formatWhen, isTerminal, runLabel } from "@/lib/format";
+import { rememberShape, shapeOf } from "@/lib/run-shapes";
 import { runHref } from "@/lib/shell-url";
+import { AreaOutline } from "./area-outline";
 
 const STATE: Partial<Record<Run["status"], string>> = {
   failed: "Failed",
@@ -23,33 +25,41 @@ const STATE: Partial<Record<Run["status"], string>> = {
 function RunItem({ run, onOpen }: { run: Run; onOpen: () => void }) {
   const router = useRouter();
   const client = useQueryClient();
+  const shape = shapeOf(run.id);
+  const area = shape !== null || Boolean(run.plan.area);
   const again = useMutation({
     mutationFn: async () =>
       unwrap(await api.POST("/runs/{run_id}/rerun", { params: { path: { run_id: run.id } } })),
     onSuccess: (next) => {
+      if (shape) rememberShape(next.id, shape);
       void client.invalidateQueries({ queryKey: keys.runs });
       onOpen();
-      router.push(runHref(next.id));
+      router.push(runHref(next.id, shape));
     },
   });
   const state = isTerminal(run.status) ? STATE[run.status] : "Running";
   return (
     <li className="border-b border-border px-6 py-3.5">
-      <p className="text-base font-semibold text-fg">{runLabel(run)}</p>
-      <p className="mt-0.5 text-sm text-fg-3">
-        {formatWhen(run.created_at)} · {run.country} · {formatNumber(run.leads)} places
-        {run.counts ? (
-          <>
-            {" · "}
-            <span className={run.counts.none > 0 ? "font-semibold text-lead" : "font-semibold"}>
-              {formatNumber(run.counts.none)} no website
-            </span>
-          </>
-        ) : null}
-        {state && <> · {state}</>}
-      </p>
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-semibold text-fg">{runLabel(run, shape !== null)}</p>
+          <p className="mt-0.5 text-sm text-fg-3">
+            {formatWhen(run.created_at)} · {run.country} · {formatNumber(run.leads)} places
+            {run.counts ? (
+              <>
+                {" · "}
+                <span className={run.counts.none > 0 ? "font-semibold text-lead" : "font-semibold"}>
+                  {formatNumber(run.counts.none)} no website
+                </span>
+              </>
+            ) : null}
+            {state && <> · {state}</>}
+          </p>
+        </div>
+        {area && <AreaOutline shape={shape} />}
+      </div>
       <div className="mt-2 flex gap-2">
-        <Link href={runHref(run.id)} onClick={onOpen} className={buttonClasses("secondary", "sm")}>
+        <Link href={runHref(run.id, shape)} onClick={onOpen} className={buttonClasses("secondary", "sm")}>
           Open
         </Link>
         <Button

@@ -9,15 +9,15 @@ import { exportHref } from "@/components/results/export";
 import { snapHeights, type Snap } from "@/components/ui/sheet-snap";
 import { useHealth } from "@/lib/api/queries";
 import { useStatusChange } from "@/lib/api/status";
-import { isTerminal } from "@/lib/format";
-import { runNumbers } from "@/lib/run-numbers";
 import { searchKey } from "@/lib/shell-url";
-import { ProgressCard } from "./progress-card";
+import { RunningSearch } from "./progress-card";
 import { RunsDrawer } from "./runs-drawer";
+import { SearchAreaPill } from "./search-area-pill";
 import { ScreenPane } from "./screen-pane";
 import { shortcutHandler } from "./shortcut-handler";
 import { SidePanel } from "./side-panel";
 import { TopChrome } from "./top-chrome";
+import { useAreaSearch } from "./use-area-search";
 import { useMapKeys } from "./use-map-keys";
 import { useMapSelection } from "./use-map-selection";
 import { useIsMobile } from "./use-mobile";
@@ -44,7 +44,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
   const navigate = useNavigate();
   const state = useShellState();
   const data = useScreenData(state);
-  const { mode, rows, results } = data;
+  const { mode, rows, results, searched, boxText, trade } = data;
   const health = useHealth().data;
   const mobile = useIsMobile();
   const mark = useStatusChange();
@@ -52,6 +52,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
   const { cursor, picked, pickedIds, selecting, closeCard, step, clearSelection } = selection;
   const viewport = useViewportUrl(state.bbox, navigate);
   const search = useSearchActions(viewport.view);
+  const area = useAreaSearch(searchKey(state), viewport);
 
   const [collapsed, setCollapsed] = useState(false);
   const [snap, setSnap] = useState<Snap>("half");
@@ -87,16 +88,6 @@ export function MapScreen({ children }: { children?: ReactNode }) {
     },
   });
 
-  const run = results.run.data;
-  const numbers = run ? runNumbers(run, results.progress) : null;
-  const running = numbers !== null && !isTerminal(numbers.status);
-  // The search as the box shows it, as typed; the plan's title puts it in sentence case.
-  const searched =
-    mode === "run" && run
-      ? { niche: run.niche, region: run.region }
-      : mode === "plan"
-        ? { niche: state.niche, region: state.area ? "this area" : state.where }
-        : null;
   const paneWidth = mobile || collapsed ? 0 : PANEL_WIDTH;
   const sheetHeight = mobile && typeof window !== "undefined" ? snapHeights(window.innerHeight)[snap] : 0;
   const list = {
@@ -134,7 +125,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
           hoveredId={hovered}
           onSelect={openPlace}
           onHover={setHovered}
-          onMoveEnd={viewport.onMoveEnd}
+          onMoveEnd={area.onMoveEnd}
           initialBounds={viewport.initialBounds}
           bounds={mode === "explore" ? state.bbox : null}
           fit={data.areas.length ? "areas" : mode === "run" || state.bbox === null ? "places" : null}
@@ -147,6 +138,9 @@ export function MapScreen({ children }: { children?: ReactNode }) {
             bottom: sheetHeight,
           }}
           planAreas={data.areas}
+          drawing={area.drawing}
+          onDrawn={area.onDrawn}
+          onDrawCancel={area.onDrawCancel}
         />
       </div>
       <SidePanel
@@ -166,6 +160,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
             mobile={mobile}
             searched={searched}
             navigate={navigate}
+            onRedraw={(tool) => area.draw(tool, state.niche)}
           />
         </div>
         {state.place !== null && (
@@ -184,23 +179,17 @@ export function MapScreen({ children }: { children?: ReactNode }) {
       </SidePanel>
       <TopChrome
         mobile={mobile}
-        text={searched ? `${searched.niche} in ${searched.region}` : ""}
+        text={boxText}
         niche={state.niche}
         search={search}
+        onDraw={(tool, niche) => (tool === "view" ? area.searchHere(niche) : area.draw(tool, niche))}
         onRuns={() => setRunsOpen(true)}
       />
-      {running && run && numbers && (
-        <div className="pointer-events-none absolute top-[116px] left-1/2 z-(--z-map-chrome) -translate-x-1/2 min-[761px]:top-auto min-[761px]:bottom-6 min-[761px]:left-[calc(50%+var(--pane-w)/2)]">
-          <ProgressCard
-            where={run.region}
-            done={numbers.done}
-            total={numbers.total}
-            progress={results.progress}
-            cancelling={results.cancel.isPending || run.cancel_requested}
-            onCancel={() => results.cancel.mutate()}
-          />
-        </div>
-      )}
+      <SearchAreaPill
+        shown={area.moved && trade !== "" && area.drawing === null && state.place === null}
+        onSearch={() => area.searchHere(trade)}
+      />
+      <RunningSearch results={results} />
       {/* The sheet moves with a transform, so on a phone the bar sits on the screen instead. */}
       {mobile && <div className="absolute inset-x-0 bottom-0 z-40">{bulkBar}</div>}
       {children}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeLead } from "@/test/lead";
-import { applyResults, mapPlaces, runCounts, stepId } from "./results";
+import { applyResults, insideShape, mapPlaces, runCounts, stepId } from "./results";
 
 const DEFAULT = { leads: true, rated: false, phone: false, fresh: false };
 const places = [
@@ -63,5 +63,19 @@ describe("stepId", () => {
     expect(stepId([5, 6, 7], null, 1)).toBe(5);
     expect(stepId([5, 6, 7], null, -1)).toBe(7);
     expect(stepId([], null, 1)).toBeNull();
+  });
+});
+
+describe("insideShape", () => {
+  it("keeps the places inside a drawn shape, and those with no position", () => {
+    const triangle = [
+      { lat: 45.5, lng: -73.8 },
+      { lat: 45.5, lng: -73.6 },
+      { lat: 45.7, lng: -73.7 },
+    ];
+    const inside = makeLead({ id: 1, lat: 45.55, lng: -73.7 });
+    const outside = makeLead({ id: 2, lat: 45.65, lng: -73.62 });
+    const nowhere = makeLead({ id: 3, lat: null, lng: null });
+    expect(insideShape([inside, outside, nowhere], triangle).map((place) => place.id)).toEqual([1, 3]);
   });
 });

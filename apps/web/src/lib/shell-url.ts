@@ -2,6 +2,8 @@ import type { PlaceStatus } from "@/lib/api/client";
 
 export type Bbox = [west: number, south: number, east: number, north: number];
 export type Area = { lat: number; lng: number; radius_km: number };
+/** A drawn shape's corners; its plan searches the circle around it and keeps the places inside. */
+export type Shape = { lat: number; lng: number }[];
 
 /** The result pills: leads only is on unless turned off; the others are off unless turned on. */
 export type Pills = { leads: boolean; rated: boolean; phone: boolean; fresh: boolean };
@@ -15,6 +17,8 @@ export type ShellState = {
   niche: string;
   where: string;
   area: Area | null;
+  /** The shape the area was drawn as; null for a circle. Also kept on the run it started. */
+  shape: Shape | null;
   /** The open place card. */
   place: number | null;
   /** The stage filter of "Your places". */
@@ -31,8 +35,11 @@ const STATUSES: readonly string[] = ["new", "contacted", "meeting", "won", "lost
 const SORTS: readonly string[] = ["best", "rating", "reviews", "distance"];
 
 const numbers = (text: string | null, count: number) => {
-  const parts = (text ?? "").split(",").map(Number);
-  return parts.length === count && parts.every(Number.isFinite) ? parts : null;
+  const words = (text ?? "").split(",");
+  // Number("") and Number(" ") are 0, so an empty part would read as a real coordinate.
+  if (words.length !== count || words.some((word) => !word.trim())) return null;
+  const parts = words.map(Number);
+  return parts.every(Number.isFinite) ? parts : null;
 };
 
 function parseBbox(text: string | null): Bbox | null {
@@ -51,6 +58,21 @@ function parseArea(text: string | null): Area | null {
   return { lat, lng, radius_km: radius };
 }
 
+/** The most corners a shape in a URL may have; the shape tool closes a shape when it reaches it. */
+export const MAX_CORNERS = 64;
+
+function parseShape(text: string | null): Shape | null {
+  const pairs = (text ?? "").split(";");
+  if (pairs.length < 3 || pairs.length > MAX_CORNERS) return null;
+  const shape: Shape = [];
+  for (const pair of pairs) {
+    const [lat, lng] = numbers(pair, 2) ?? [NaN, NaN];
+    if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) return null;
+    shape.push({ lat, lng });
+  }
+  return shape;
+}
+
 /** The screen from the URL; anything missing or malformed takes its default. */
 export function readShell(params: URLSearchParams): ShellState {
   const flags = new Set((params.get("f") ?? "").split(","));
@@ -62,6 +84,7 @@ export function readShell(params: URLSearchParams): ShellState {
     niche: params.get("niche")?.trim() ?? "",
     where: params.get("where")?.trim() ?? "",
     area: parseArea(params.get("area")),
+    shape: parseShape(params.get("shape")),
     place: Number.isSafeInteger(place) && place > 0 ? place : null,
     status: STATUSES.includes(status) ? (status as PlaceStatus) : null,
     pills: {
@@ -82,7 +105,10 @@ export const shellMode = (state: Pick<ShellState, "run" | "niche">): ShellMode =
 export function searchKey(state: ShellState): string {
   const mode = shellMode(state);
   if (mode === "run") return `run:${state.run}`;
-  if (mode === "plan") return `plan:${state.niche}|${state.area ? areaParam(state.area) : state.where}`;
+  if (mode === "plan") {
+    const where = state.area ? areaParam(state.area) : state.where;
+    return `plan:${state.niche}|${where}|${state.shape ? shapeParam(state.shape) : ""}`;
+  }
   return "explore";
 }
 
@@ -102,6 +128,9 @@ export const bboxParam = (bbox: Bbox) => bbox.map((value) => Math.round(value * 
 export const areaParam = (area: Area) =>
   [area.lat.toFixed(5), area.lng.toFixed(5), area.radius_km.toFixed(1)].join(",");
 
+export const shapeParam = (shape: Shape) =>
+  shape.map(({ lat, lng }) => `${lat.toFixed(5)},${lng.toFixed(5)}`).join(";");
+
 /** The current URL with some parameters set (a string) or removed (null). */
 export function hrefWith(params: URLSearchParams, change: Record<string, string | null>): string {
   const next = new URLSearchParams(params);
@@ -116,11 +145,12 @@ export function hrefWith(params: URLSearchParams, change: Record<string, string 
 /** A fresh plan for a trade in a named place: everything else about the screen is left behind. */
 export const planHref = (niche: string, where: string) => `/?${new URLSearchParams({ niche, where })}`;
 
-/** A fresh plan for a trade in a circle on the map. */
-export const areaPlanHref = (niche: string, area: Area) =>
-  `/?${new URLSearchParams({ niche, area: areaParam(area) })}`;
+/** A fresh plan for a trade in a circle on the map, or in a shape drawn there. */
+export const areaPlanHref = (niche: string, area: Area, shape: Shape | null = null) =>
+  `/?${new URLSearchParams({ niche, area: areaParam(area), ...(shape && { shape: shapeParam(shape) }) })}`;
 
-export const runHref = (id: string) => `/?run=${encodeURIComponent(id)}`;
+export const runHref = (id: string, shape: Shape | null = null) =>
+  `/?run=${encodeURIComponent(id)}${shape ? `&shape=${encodeURIComponent(shapeParam(shape))}` : ""}`;
 
 const KM_PER_DEGREE = 111.32;
 

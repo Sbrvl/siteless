@@ -1,7 +1,9 @@
 "use client";
 
 import type { RunProgress } from "@/lib/api/run-events";
-import { connectionNotice } from "@/lib/run-numbers";
+import { isTerminal } from "@/lib/format";
+import { connectionNotice, runNumbers } from "@/lib/run-numbers";
+import type { useRunResults } from "./use-run-results";
 
 type ProgressCardProps = {
   where: string;
@@ -57,5 +59,24 @@ export function ProgressCard({ where, done, total, progress, cancelling, onCance
         </button>
       </div>
     </section>
+  );
+}
+
+/** The card while the open run is going: bottom centre on a desktop, under the search on a phone. */
+export function RunningSearch({ results }: { results: ReturnType<typeof useRunResults> }) {
+  const run = results.run.data;
+  const numbers = run ? runNumbers(run, results.progress) : null;
+  if (!run || !numbers || isTerminal(numbers.status)) return null;
+  return (
+    <div className="pointer-events-none absolute top-[116px] left-1/2 z-(--z-map-chrome) -translate-x-1/2 min-[761px]:top-auto min-[761px]:bottom-6 min-[761px]:left-[calc(50%+var(--pane-w)/2)]">
+      <ProgressCard
+        where={run.region}
+        done={numbers.done}
+        total={numbers.total}
+        progress={results.progress}
+        cancelling={results.cancel.isPending || run.cancel_requested}
+        onCancel={() => results.cancel.mutate()}
+      />
+    </div>
   );
 }

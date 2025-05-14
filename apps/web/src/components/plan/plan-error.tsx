@@ -20,7 +20,7 @@ export function PlanError({ message, examples, onRetry }: PlanErrorProps) {
   const unrecorded = examples.length > 0 && message.startsWith("Demo mode has no recorded");
   const fix = unrecorded ? (
     <>
-      <p>{message.split(".")[0]}. It replays these searches:</p>
+      <p>{message.split(". ")[0]}. It replays these searches:</p>
       <ul className="flex flex-wrap gap-2" aria-label="Recorded searches">
         {examples.map(({ niche, region }) => (
           <li key={`${niche}|${region}`}>

@@ -7,9 +7,11 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useCallback } from "react";
 import { isTerminal } from "@/lib/format";
-import type { Bbox } from "@/lib/shell-url";
-import { api, unwrap, type PlaceStatus } from "./client";
+import { insideShape } from "@/lib/results";
+import type { Bbox, Shape } from "@/lib/shell-url";
+import { api, unwrap, type Lead, type PlaceStatus } from "./client";
 import type { components } from "./schema";
 
 export type CallOutcome = components["schemas"]["CallOutcome"];
@@ -53,9 +55,14 @@ export function useRun(id: string | null) {
   });
 }
 
-/** Every lead of the run; pills and sort apply in the browser so they are instant. */
-export function useLeads(id: string | null) {
+/**
+ * Every lead of the run, inside the shape it was drawn as if any; pills and sort apply in the
+ * browser so they are instant.
+ */
+export function useLeads(id: string | null, shape: Shape | null = null) {
+  const select = useCallback((leads: Lead[]) => (shape ? insideShape(leads, shape) : leads), [shape]);
   return useQuery({
+    select,
     queryKey: keys.leads(id ?? ""),
     queryFn: async () =>
       unwrap(await api.GET("/runs/{run_id}/leads", { params: { path: { run_id: id ?? "" } } })),

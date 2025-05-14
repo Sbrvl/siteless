@@ -48,3 +48,36 @@ export function scaleBar(metresPerPx: number, maxWidth: number): { label: string
   const label = step >= 1000 ? `${step / 1000} km` : `${step} m`;
   return { label, width: Math.round(step / metresPerPx) };
 }
+
+const MIN_AREA_KM = 0.5;
+const MAX_AREA_KM = 50;
+
+/**
+ * The circle an area plan takes for a drawn shape (the API searches circles, D22): centred on the
+ * shape's box, reaching its farthest corner, rounded up to 0.1 km and kept within 0.5 to 50 km.
+ * `capped` says the shape reaches past 50 km, so the circle does not cover all of it.
+ */
+export function circleAround(points: readonly LatLng[]): LatLng & { radius_km: number; capped: boolean } {
+  const [[west, south], [east, north]] = boundsOf(points) ?? [
+    [0, 0],
+    [0, 0],
+  ];
+  const centre = { lat: (south + north) / 2, lng: (west + east) / 2 };
+  const reach = Math.max(...points.map((point) => distanceKm(centre, point)));
+  const radius_km = Math.min(MAX_AREA_KM, Math.max(MIN_AREA_KM, Math.ceil(reach * 10) / 10));
+  return { ...centre, radius_km, capped: reach > MAX_AREA_KM };
+}
+
+/** Whether a point lies inside a shape (even-odd ray casting; the ring need not be closed). */
+export function insideRing(point: LatLng, ring: readonly LatLng[]): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i];
+    const b = ring[j];
+    const crosses =
+      a.lat > point.lat !== b.lat > point.lat &&
+      point.lng < ((b.lng - a.lng) * (point.lat - a.lat)) / (b.lat - a.lat) + a.lng;
+    if (crosses) inside = !inside;
+  }
+  return inside;
+}

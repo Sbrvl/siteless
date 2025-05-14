@@ -26,10 +26,12 @@ type RunHeaderProps = {
   /** 0–100 while the run is going; null once it has ended. */
   percent: number | null;
   failed: string | null;
+  /** The run was drawn as a shape in this browser, so it is an area run even if its plan is not. */
+  drawn?: boolean;
 };
 
 /** The run: where and what was searched, then four numbers, the first in the lead red. */
-export function RunHeader({ run, demo, counts, percent, failed }: RunHeaderProps) {
+export function RunHeader({ run, demo, counts, percent, failed, drawn = false }: RunHeaderProps) {
   const stats = [
     [counts.none, "No website"],
     [counts.social, "Social only"],
@@ -43,7 +45,7 @@ export function RunHeader({ run, demo, counts, percent, failed }: RunHeaderProps
         {demo && <Tag title={SAMPLE_DATA_TITLE}>Sample data</Tag>}
         <span>{planSummary(run.plan, run.estimate.queries)}</span>
       </p>
-      <h1 className="mt-1 text-xl font-semibold tracking-tight text-fg">{runLabel(run)}</h1>
+      <h1 className="mt-1 text-xl font-semibold tracking-tight text-fg">{runLabel(run, drawn)}</h1>
       {failed && (
         <p role="alert" className="mt-1 text-sm text-fg-2">
           {failed}

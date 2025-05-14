@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { formatCount, formatDuration, formatUsd, formatWhen, isTerminal, runLabel, timeAgo } from "./format";
+import {
+  formatCount,
+  formatDuration,
+  formatUsd,
+  formatWhen,
+  isTerminal,
+  runLabel,
+  searchText,
+  timeAgo,
+} from "./format";
 
 describe("formatUsd", () => {
   it("shows cents", () => expect(formatUsd(0.17)).toBe("$0.17"));
@@ -17,6 +26,21 @@ describe("runLabel", () => {
   it("reads like the search, in sentence case wherever a search is named", () => {
     expect(runLabel({ niche: "plumbers", region: "Lisbon" })).toBe("Plumbers in Lisbon");
     expect(runLabel({ niche: "Klempner", region: "Berlin" })).toBe("Klempner in Berlin");
+  });
+
+  it("names an area run after its main town", () => {
+    const city = { name: "Laval", region: "QC" };
+    const area = { lat: 45.6, lng: -73.7, radius_km: 5 };
+    expect(runLabel({ niche: "roofers", region: "Laval", plan: { area, cities: [city] } })).toBe(
+      "Roofers near Laval",
+    );
+    const recorded = { area: null, cities: [city, { name: "Longueuil", region: "QC" }] };
+    expect(runLabel({ niche: "roofers", region: "Laval, Longueuil", plan: recorded }, true)).toBe(
+      "Roofers near Laval",
+    );
+    expect(searchText({ niche: "roofers", region: "Laval, Longueuil", plan: recorded }, true)).toBe(
+      "roofers near Laval",
+    );
   });
 });
 
