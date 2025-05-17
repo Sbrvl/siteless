@@ -20,7 +20,8 @@ The database tests need a Postgres with the `pg_trgm` extension. Point `TEST_DAT
 (default `postgresql://localhost/siteless_test`; `make db` starts one in Docker). Each test runs in
 its own schema, so the database can be shared. Postgres 17 or 18 both work.
 
-No API keys are needed: without a Serper key, siteless runs on recorded sample data.
+No API keys are needed: without them siteless plans and searches for free, and `DEMO_MODE=true`
+replays recorded sample data.
 
 ## Standards
 
