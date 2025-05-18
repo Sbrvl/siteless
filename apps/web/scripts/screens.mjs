@@ -107,9 +107,9 @@ const AREA_SHOTS = [
         page,
         narrow
           ? [
-              [0.25, 0.3],
-              [0.75, 0.3],
-              [0.7, 0.45],
+              [0.25, 0.38],
+              [0.75, 0.38],
+              [0.7, 0.47],
             ]
           : [
               [0.3, 0.3],
@@ -117,7 +117,7 @@ const AREA_SHOTS = [
               [0.7, 0.65],
             ],
       );
-      const pointer = await mapPoint(page, narrow ? 0.3 : 0.35, narrow ? 0.46 : 0.68);
+      const pointer = await mapPoint(page, narrow ? 0.3 : 0.35, narrow ? 0.48 : 0.68);
       await page.mouse.move(pointer.x, pointer.y);
     },
   ],
