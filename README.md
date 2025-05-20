@@ -1,187 +1,169 @@
-# Google Maps Lead Scraper
+<h1 align="center">siteless</h1>
 
-Finds Canadian businesses on Google Maps that have **no website** — ready-to-contact leads exported as a CRM-ready CSV.
+<p align="center">
+  <strong>Find local businesses with no website, anywhere in the world, with the reason for every lead.</strong>
+</p>
 
----
+<p align="center">
+  <a href="https://github.com/Sbrvl/siteless/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Sbrvl/siteless/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/Sbrvl/siteless/actions/workflows/evals.yml"><img alt="Evals" src="https://github.com/Sbrvl/siteless/actions/workflows/evals.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-informational"></a>
+  <img alt="Python 3.13+" src="https://img.shields.io/badge/python-3.13%2B-informational">
+  <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-informational">
+</p>
 
-## Free mode: OpenStreetMap, no paid service
+<p align="center">
+  <img src="docs/demo.gif" alt="A search for plumbers in Montreal: the plan is drawn on the map, leads stream in, a lead's card opens, a pitch is drafted, and the lead is dragged to Contacted on the pipeline board" width="880">
+  <br><em>Demo mode, synthetic sample data. <a href="docs/demo.mp4">Watch it as a video</a>.</em>
+</p>
 
-siteless runs without paying anyone (decision D24). With no `SERPER_API_KEY`, places come from
-OpenStreetMap through the Overpass API: each search asks for the trade's OSM tags (plumber is
-`craft=plumber`) around the city's centre, or the area drawn on the map, and costs nothing; runs
-show their cost as "free (OpenStreetMap)". Add a Serper key for Google Maps listings, which cover
-more small businesses and include reviews.
+siteless is a self-hosted lead finder for web designers and small agencies. Type a trade and a
+place ("plumbers in Lisbon"), or draw an area on the map. siteless plans the searches a local
+would make, in the languages people there search in, across the towns that cover the area. It
+then finds the businesses, keeps the ones with no website or only a social page, scores each one
+with plain-language reasons, and puts them on a map. From there you open a lead, draft a pitch
+from its facts, and track it on a pipeline board.
 
-The trade-off: OpenStreetMap lists fewer businesses than Google, has no reviews, and its "no
-website" means **no website tagged**, weaker evidence than a Google profile without one. Every
-lead shows its source, and the presence reason says which it is.
-Coverage is best for shop-front trades (restaurants, salons, cafés) and thinnest for trades
-that work from a van (plumbers, electricians): a live check found 2 plumbers tagged within 3 km of
-central Lisbon. See [docs/place-sources.md](docs/place-sources.md#the-trade-off).
+It needs no paid service: places come from OpenStreetMap, plans from a bundled gazetteer and
+trade dictionary, pitches from templates. Google Maps listings (through Serper) and an LLM are
+optional upgrades.
+
+## Screens
+
+The map is the product: one calm map with panels over it, and two colours with one meaning each,
+red for a lead and blue for what you can click ([design system](docs/design.md)). Every screen
+has a dark theme and a phone layout, and works from the keyboard (`?` lists the shortcuts).
+
+| | |
+| --- | --- |
+| <img src="docs/screenshots/run.png" alt="A finished run: leads ranked by score in the panel, red pins on the map of Laval" width="430"><br>**A run:** leads ranked by score, on the map | <img src="docs/screenshots/plan-dark.png" alt="The plan for plumbers in Montreal in dark mode: search terms in English and French, and the towns drawn as circles" width="430"><br>**The plan:** terms and towns, priced before anything runs |
+| <img src="docs/screenshots/place-card-pitch.png" alt="A place card on its Pitch tab with a drafted email" width="430"><br>**A lead and its pitch:** drafted only from the place's facts | <img src="docs/screenshots/pipeline-dark.png" alt="The pipeline board in dark mode with New, Contacted, Meeting, Won and Lost columns" width="430"><br>**The pipeline:** drag a card, or press 1 to 5 |
+| <img src="docs/screenshots/area-shape-dark.png" alt="A shape drawn over Laval in dark mode, with the plan for that area in the panel" width="430"><br>**An area:** draw a shape, or search the visible map | <img src="docs/screenshots/run-phone.png" alt="The same run on a phone: the map on top, the results in a bottom sheet" width="200"> <img src="docs/screenshots/place-card-phone-dark.png" alt="A place card on a phone in dark mode" width="200"><br>**On a phone** |
+
+Each screenshot exists in light and dark in [docs/screenshots](docs/screenshots), taken from the
+app in demo mode on a fresh database.
+
+## Free by default
+
+| Step | Free, built in | Optional upgrade |
+| --- | --- | --- |
+| Where to search | [GeoNames](https://www.geonames.org/) gazetteer: 34,000 cities, loaded once into Postgres | An LLM, which also reads postal codes and addresses |
+| What to search for | [`trades.yaml`](apps/api/src/siteless/trades.yaml): 92 trades in 16 languages | An LLM, which writes more tailored terms |
+| Finding places | OpenStreetMap through the [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) | [Serper](https://serper.dev) Google Maps listings, with ratings and reviews |
+| Pitches | Templates in English, French, German, Spanish, Portuguese, Italian and Dutch | An LLM drafter, held to the same facts by a checker |
+
+With no keys, a fresh install plans with the gazetteer and searches OpenStreetMap: real leads,
+nothing paid. The trade-off is coverage. OpenStreetMap lists fewer small businesses than Google
+and has no reviews, and its "no website" means no website is tagged, which is weaker evidence
+than a Google profile without one. Every lead shows its source, and its reasons say which it is.
+Details: [docs/planning.md](docs/planning.md) and [docs/place-sources.md](docs/place-sources.md).
+
+## Quickstart
+
+Requires Docker.
+
+```bash
+git clone https://github.com/Sbrvl/siteless.git
+cd siteless
+docker compose up --build
+```
+
+Open <http://localhost:3000>. The first start downloads the GeoNames gazetteer (about 3 MB) in
+the background; until it is loaded, plans answer that it is not ready yet. Ports are published
+on `127.0.0.1` only.
+
+To try it offline on recorded sample data instead, copy [`.env.example`](.env.example) to `.env`,
+set `DEMO_MODE=true`, and start it again.
+
+### From source
+
+Requires Python 3.13 with [uv](https://docs.astral.sh/uv/), Node 22 with pnpm, and Docker for
+Postgres.
+
+```bash
+make setup                                                   # Python dependencies and git hooks
+make db                                                      # Postgres 18 on 127.0.0.1:5432
+(cd apps/web && pnpm install)
+(cd apps/api && uv run siteless migrate && uv run siteless gazetteer load)
+make dev                                                     # the API, the worker and the web app
+```
+
+## Configuration
+
+Every variable is optional and documented in [`.env.example`](.env.example). The API reads them
+once at startup and refuses to start on a contradictory setting, with a message that says what
+to change ([`settings.py`](apps/api/src/siteless/settings.py)).
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `PLACE_SOURCE` | `auto` | `auto` (Serper with a key, else OpenStreetMap), `osm` or `serper` |
-| `OVERPASS_URL` | two public instances that allow any project | Overpass endpoints, comma-separated, tried in order; self-host for heavy use |
+| `DEMO_MODE` | `false` | `true` replays recorded, synthetic plans and listings: no network, nothing spent |
+| `PLACE_SOURCE` | `auto` | `auto` (Serper when `SERPER_API_KEY` is set, else OpenStreetMap), `osm` or `serper` |
+| `OVERPASS_URL` | two public instances | Overpass endpoints, comma-separated, tried in order; self-host for heavy use |
+| `PLANNER` | `auto` | `auto` (the LLM when `LLM_API_KEY` is set, else free), `llm` or `deterministic` |
+| `PITCH_DRAFTER` | `auto` | `auto` (the LLM when `LLM_API_KEY` is set, else templates), `llm` or `template` |
+| `SERPER_API_KEY` | empty | Optional. Google Maps listings through [Serper](https://serper.dev), 3 credits a query |
+| `LLM_API_KEY` | empty | Optional. Key for any OpenAI-compatible API, used by the planner and the pitch drafter |
+| `LLM_BASE_URL`, `LLM_MODEL` | `https://api.openai.com/v1`, `gpt-5-mini` | The LLM's endpoint and model |
+| `RUN_MAX_QUERIES` | `150` | Most searches one run may make |
+| `RUN_MAX_USD`, `SERPER_RPS` | `1.00`, `5` | Serper spend cap per run, enforced by the worker, and requests per second |
+| `API_TOKEN` | empty | Bearer token for the API and the HTTP MCP server, at least 32 characters; required when `API_HOST` is not local |
+| `API_HOST`, `API_PORT` | `127.0.0.1`, `8000` | Where the API listens |
+| `DATABASE_URL` | local Postgres | Postgres connection string |
+| `WEB_ORIGIN`, `API_PUBLIC_URL`, `API_PRIVATE_NETWORK`, `LOG_JSON` | see `.env.example` | CORS origin, base URL for export links, Docker's private network, JSON logs |
 
-Details, the public instances' usage policies and self-hosting: [docs/place-sources.md](docs/place-sources.md).
+The web app reads `API_URL` (where to reach the API, at build time) and `API_TOKEN`, which it
+adds to API calls on the server, so the token never reaches the browser.
 
 ## How it works
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                          Streamlit UI                               │
-│                                                                     │
-│   Niche input  +  Scope selector  +  Max leads cap                 │
-└──────────────────────────┬──────────────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│               Keyword Expansion  (OpenAI Agents SDK)                │
-│                                                                     │
-│   Agent prompt: "plumber"                                           │
-│                                                                     │
-│   DeepSeek v4-flash returns:                                        │
-│     EN → plumber, plumbing contractor, drain specialist, ...        │
-│     FR → plombier, plomberie, tuyauteur, ...                        │
-└──────────────────────────┬──────────────────────────────────────────┘
-                           │
-                           │  User reviews terms + cities,
-                           │  toggles off anything irrelevant
-                           ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                    Search Plan Builder                              │
-│                                                                     │
-│   term × city grid  →  e.g. "plombier Montreal, QC"                │
-│                             "plumber Toronto, ON"                   │
-│                             "plomberie Laval, QC"  ...             │
-│                                                                     │
-│   Credit check: N searches vs. Serper monthly limit (2 400)        │
-└──────────────────────────┬──────────────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                    Serper Maps API                                  │
-│                    google.serper.dev/maps                           │
-│                                                                     │
-│   POST  { q, gl: "ca", hl: "en"|"fr", num: 20 }                   │
-│                                                                     │
-│   Returns up to 20 Google Maps results per query:                  │
-│   business name, address, phone, rating, reviews, website?         │
-└──────────────────────────┬──────────────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                    Filter + Deduplicate                             │
-│                                                                     │
-│   Keep only  →  website field absent or empty                      │
-│   Deduplicate →  by  "Business name | Location"                    │
-│   Cap  →  stop once max-leads limit is reached (saves credits)     │
-└──────────────────────────┬──────────────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                      CSV Export                                     │
-│                                                                     │
-│   Business name  │ Location  │ Niche  │ Contact name  │ Website    │
-│   Email  │ Phone  │ Proposed service  │ Status  │ Date of outreach  │
-│   Date of reconnection  │ Associated files and notes               │
-│                                                                     │
-│   Pre-filled: Business name, Location, Niche, Phone                │
-│   Empty (fill manually): everything else                           │
-└─────────────────────────────────────────────────────────────────────┘
-```
+1. **Plan.** `POST /plans` resolves the place to a country, its languages and the towns that
+   cover it, and crosses them with the trade's local terms. The plan is capped at
+   `RUN_MAX_QUERIES`, priced, stored and drawn on the map before anything runs.
+2. **Run.** `POST /runs` queues it. A worker claims it from Postgres with `FOR UPDATE SKIP LOCKED`
+   under a renewable lease, so a crashed worker's run is picked up by another.
+3. **Judge.** Each place's links are labelled no website, social page only, or has a site, with
+   the evidence; phones are validated, categories normalised, and leads scored 0 to 100 with one
+   reason per factor.
+4. **Store and stream.** Places are deduplicated across queries and runs, and progress streams
+   to the browser over SSE, resumable after a reconnect.
+5. **Use.** Open a lead, draft a pitch, move it through New, Contacted, Meeting, Won and Lost,
+   set a follow-up, save it to a list, and export CSV, HubSpot CSV or JSON. Or drive it from
+   Claude, Cursor or any MCP client ([docs/mcp.md](docs/mcp.md)).
 
----
+More in [docs/architecture.md](docs/architecture.md). Every design decision and its trade-off
+is in [docs/decisions.md](docs/decisions.md).
 
-## Technologies
-
-| Layer | Tool | Why |
-|---|---|---|
-| UI | [Streamlit](https://streamlit.io) | Instant browser UI, no frontend code needed |
-| AI agent | [OpenAI Agents SDK](https://github.com/openai/openai-agents-python) | Structured agent runtime with custom provider support |
-| LLM | [DeepSeek v4-flash](https://platform.deepseek.com) | Fast and cheap for a simple keyword expansion task |
-| Search | [Serper Maps API](https://serper.dev) | Google Maps results via API (2 400 searches/month on free tier) |
-| Language | Python 3.11 | — |
-| Package manager | [uv](https://github.com/astral-sh/uv) | Fast, no system Python conflicts |
-
----
-
-## Pipeline in plain English
-
-1. **You type a niche** — e.g. `hair salon`
-2. **DeepSeek expands it** into 4–7 English terms and 4–7 Quebec French terms (synonyms, colloquial names, industry variations)
-3. **You review** the terms and cities on screen — uncheck anything that doesn't fit before a single credit is spent
-4. **The scraper fires** one Serper Maps search per `term × city` combination, cycling through your selected Canadian cities
-5. **Each result is checked** — if the business has no website field, it's kept; if it has one, it's discarded
-6. **Duplicates are removed** — same business showing up across multiple search terms is counted once
-7. **You hit Download CSV** — a 12-column CRM-ready file drops, pre-filled with what Serper knows and blank columns ready for your outreach notes
-
----
-
-## City scopes
-
-| Scope | Cities covered |
-|---|---|
-| Montreal area | Montreal, Laval, Longueuil, Brossard, LaSalle, Verdun, Saint-Laurent |
-| Quebec province | All of the above + Quebec City, Gatineau, Sherbrooke, Trois-Rivières, Saguenay, Lévis |
-| All of Canada | Quebec province + Toronto, Ottawa, Mississauga, Brampton, Hamilton, London, Vancouver, Victoria, Calgary, Edmonton, Winnipeg, Halifax, Saskatoon, Regina |
-
----
-
-## Project structure
-
-```
-.
-├── app.py               # Streamlit UI — main entry point
-├── keyword_expander.py  # OpenAI Agents SDK + DeepSeek keyword agent
-├── serper_client.py     # Serper Maps API calls
-├── config.py            # Env vars + city lists
-├── usage_tracker.py     # Persists Serper credit usage across sessions
-├── exporter.py          # CSV writer (CLI fallback)
-├── main.py              # CLI fallback (no UI)
-├── requirements.txt
-├── .env                 # API keys — never committed
-└── .serper_usage.json   # Auto-generated credit counter — never committed
-```
-
----
-
-## Free mode: planning without an LLM
-
-The siteless API (`apps/api`) plans searches without any paid service when no `LLM_API_KEY` is
-set: places come from the bundled GeoNames gazetteer and search terms from a built-in dictionary
-of 92 trades in 16 languages. Load the gazetteer once with `siteless gazetteer load`; `docker
-compose up` does it on first start. How it works: [docs/planning.md](docs/planning.md).
-
-| Variable | Default | What it does |
-| --- | --- | --- |
-| `PLANNER` | `auto` | `auto` plans with the LLM when `LLM_API_KEY` is set, otherwise for free; `llm` always uses the LLM (and needs the key); `deterministic` always plans for free |
-| `LLM_API_KEY` | empty | Optional. Any OpenAI-compatible provider; reads postal codes and writes more tailored terms |
-| `LLM_BASE_URL`, `LLM_MODEL` | OpenAI, `gpt-5-mini` | The LLM's endpoint and model |
-| `DEMO_MODE` | `false` | `true` replays recorded sample plans and listings instead of searching |
-
-With no keys at all, a fresh install plans with the gazetteer and searches OpenStreetMap: real
-leads, nothing paid.
-
-Place data from [GeoNames](https://www.geonames.org/), licensed under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
-## Setup
+## Development
 
 ```bash
-# 1. Install uv (one-time)
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# 2. Create virtual environment and install dependencies
-uv venv
-source .venv/bin/activate
-uv pip install -r requirements.txt
-
-# 3. Add your API keys to .env
-SERPER_API_KEY=...
-DEEPSEEK_API_KEY=...
-
-# 4. Run
-streamlit run app.py
+make check                                  # ruff, ruff format, mypy --strict
+make test                                   # pytest (needs Postgres, see CONTRIBUTING.md)
+cd apps/web && pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm test:e2e                               # Playwright; E2E_STACK=1 adds the full-stack specs
 ```
+
+The planner and pitch evals are described in [docs/evals.md](docs/evals.md). Read
+[CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and
+[SECURITY.md](SECURITY.md) to report a vulnerability.
+
+## Use it responsibly
+
+siteless is a research tool. It never sends messages and never collects personal email
+addresses. Anti-spam and privacy rules differ by country (CASL in Canada, CAN-SPAM in the US,
+the GDPR and PECR in Europe); check the ones where you and your leads are before any cold
+outreach.
+
+## Data and attribution
+
+- Place data for the free planner: [GeoNames](https://www.geonames.org/), licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Places in free mode: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors,
+  available under the [ODbL](https://opendatacommons.org/licenses/odbl/).
+- Map tiles: [OpenFreeMap](https://openfreemap.org/), with [OpenMapTiles](https://openmaptiles.org/)
+  data from OpenStreetMap.
+- Google Maps listings, when enabled, come through [Serper](https://serper.dev), a third-party
+  API not affiliated with Google.
+
+## License
+
+[MIT](LICENSE).
