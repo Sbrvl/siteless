@@ -1,0 +1,65 @@
+# One command: `docker compose up`. With no .env, siteless runs in demo mode on recorded data.
+# Ports are published on the host's loopback address only.
+
+x-api-env: &api-env
+  DATABASE_URL: postgresql://siteless:siteless@postgres:5432/siteless
+  API_HOST: 0.0.0.0
+  API_PRIVATE_NETWORK: "true"
+  WEB_ORIGIN: http://localhost:3000
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: siteless
+      POSTGRES_PASSWORD: siteless
+      POSTGRES_DB: siteless
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U siteless -d siteless"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build: apps/api
+    command: ["migrate"]
+    env_file: { path: .env, required: false }
+    environment: *api-env
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    build: apps/api
+    command: ["api"]
+    env_file: { path: .env, required: false }
+    environment: *api-env
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  worker:
+    build: apps/api
+    command: ["worker"]
+    env_file: { path: .env, required: false }
+    environment: *api-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build: apps/web
+    env_file: { path: .env, required: false }
+    environment:
+      API_URL: http://api:8000
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  pgdata:
