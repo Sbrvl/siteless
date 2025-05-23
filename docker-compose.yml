@@ -53,7 +53,10 @@ services:
       migrate: { condition: service_completed_successfully }
 
   web:
-    build: apps/web
+    build:
+      context: apps/web
+      args:
+        API_URL: http://api:8000
     env_file: { path: .env, required: false }
     environment:
       API_URL: http://api:8000
