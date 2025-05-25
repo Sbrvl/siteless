@@ -1,145 +1,189 @@
-# Google Maps Lead Scraper
+<h1 align="center">siteless</h1>
 
-Finds Canadian businesses on Google Maps that have **no website** — ready-to-contact leads exported as a CRM-ready CSV.
+<p align="center">
+  <strong>Find local businesses with no real website, with the reason for every lead.</strong>
+</p>
 
----
+<p align="center">
+  <a href="https://github.com/Sbrvl/siteless/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Sbrvl/siteless/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/Sbrvl/siteless/actions/workflows/evals.yml"><img alt="Evals" src="https://github.com/Sbrvl/siteless/actions/workflows/evals.yml/badge.svg"></a>
+  <img alt="Coverage" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Sbrvl/siteless/badges/coverage.json">
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-informational"></a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/demo.gif" alt="Searching for plumbers in Montreal: the plan appears, then leads stream onto the list and the map" width="900">
+  <br><em>A demo-mode search for plumbers in Montreal: plan, live run, lead details.</em>
+</p>
+
+siteless is a self-hosted lead discovery engine for web designers and agencies. You type a niche
+and a place ("plumbers in Laval"). An AI planner turns that into the searches a local would make,
+in English and French, across the cities that cover the region. siteless runs them through the
+[Serper](https://serper.dev) Maps API, removes duplicates, and keeps the businesses that have no
+website, or only a Facebook page or a directory listing, each with a score and plain-language
+reasons. Results stream into a map and a list while the run is in progress, and any MCP client
+(Claude, Cursor) can drive it as a tool.
+
+## Why it exists
+
+Existing tools return raw listings: 75 to 80% off-category results, the same business three
+times, "no website" leads that turn out to have one, and bills that surprise you. siteless is
+built around the opposite: an [evaluated](docs/evals.md) planner and critic that keep queries on
+target, deduplication that never merges two different businesses, three presence labels with
+evidence, a cost estimate and hard cap before any paid call, and "new since last run" so a repeat
+search shows only what changed. The research behind these choices is in
+[docs/research.md](docs/research.md), and every design decision is in
+[docs/decisions.md](docs/decisions.md).
+
+## Quickstart
+
+Requires Docker. No API keys are needed: without them siteless runs in demo mode on recorded,
+synthetic data and spends nothing.
+
+```bash
+git clone https://github.com/Sbrvl/siteless.git
+cd siteless
+docker compose up --build
+```
+
+Open <http://localhost:3000> and try "plumbers in Montreal". To search for real, copy
+`.env.example` to `.env`, add a Serper key and an LLM key, and run `docker compose up` again.
 
 ## How it works
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                          Streamlit UI                               │
-│                                                                     │
-│   Niche input  +  Scope selector  +  Max leads cap                 │
-└──────────────────────────┬──────────────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│               Keyword Expansion  (OpenAI Agents SDK)                │
-│                                                                     │
-│   Agent prompt: "plumber"                                           │
-│                                                                     │
-│   DeepSeek v4-flash returns:                                        │
-│     EN → plumber, plumbing contractor, drain specialist, ...        │
-│     FR → plombier, plomberie, tuyauteur, ...                        │
-└──────────────────────────┬──────────────────────────────────────────┘
-                           │
-                           │  User reviews terms + cities,
-                           │  toggles off anything irrelevant
-                           ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                    Search Plan Builder                              │
-│                                                                     │
-│   term × city grid  →  e.g. "plombier Montreal, QC"                │
-│                             "plumber Toronto, ON"                   │
-│                             "plomberie Laval, QC"  ...             │
-│                                                                     │
-│   Credit check: N searches vs. Serper monthly limit (2 400)        │
-└──────────────────────────┬──────────────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                    Serper Maps API                                  │
-│                    google.serper.dev/maps                           │
-│                                                                     │
-│   POST  { q, gl: "ca", hl: "en"|"fr", num: 20 }                   │
-│                                                                     │
-│   Returns up to 20 Google Maps results per query:                  │
-│   business name, address, phone, rating, reviews, website?         │
-└──────────────────────────┬──────────────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                    Filter + Deduplicate                             │
-│                                                                     │
-│   Keep only  →  website field absent or empty                      │
-│   Deduplicate →  by  "Business name | Location"                    │
-│   Cap  →  stop once max-leads limit is reached (saves credits)     │
-└──────────────────────────┬──────────────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                      CSV Export                                     │
-│                                                                     │
-│   Business name  │ Location  │ Niche  │ Contact name  │ Website    │
-│   Email  │ Phone  │ Proposed service  │ Status  │ Date of outreach  │
-│   Date of reconnection  │ Associated files and notes               │
-│                                                                     │
-│   Pre-filled: Business name, Location, Niche, Phone                │
-│   Empty (fill manually): everything else                           │
-└─────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    UI["Web app<br/>Next.js"] -- "/api (same origin)" --> API["API<br/>FastAPI"]
+    MCP["MCP clients<br/>Claude, Cursor"] --> MCPS["MCP server"]
+    API --> SVC["Service layer"]
+    MCPS --> SVC
+    SVC --> PLAN["Planner + critic<br/>OpenAI Agents SDK"]
+    SVC --> PG[("Postgres<br/>runs, events, places,<br/>Serper cache")]
+    W["Worker"] -- "claims runs<br/>SKIP LOCKED" --> PG
+    W --> SERP["Serper Maps API"]
+    W --> ENR["Presence, phone,<br/>category, score"]
+    API -- "SSE progress" --> UI
 ```
 
----
+1. **Plan.** `POST /plans` asks a planner agent for sub-niche terms (English and Canadian French)
+   and the cities covering the region. A critic agent drops duplicates and off-target terms, with
+   a reason for each. The plan is capped at `RUN_MAX_QUERIES`, priced, and shown to you before
+   anything is spent.
+2. **Run.** `POST /runs` queues the plan. A worker claims it from Postgres with
+   `FOR UPDATE SKIP LOCKED` under a renewable lease, so a crashed worker's run is picked up by
+   another, and queries already paid for come back from the Postgres cache.
+3. **Search.** The async Serper client rate-limits, retries with backoff, coalesces identical
+   in-flight queries and records the credits each response reports. The run stops as `capped`
+   before it would exceed `RUN_MAX_USD`.
+4. **Judge.** Each place's website field is normalised (Google redirects unwrapped, international
+   domains encoded) and labelled `none`, `social_only` or `has_site`, with the signals that fired.
+   Phones are validated, categories normalised, and leads scored 0 to 100 with one reason per
+   factor. Off-category results are scored down, not hidden.
+5. **Store.** Leads are upserted by place ID, then phone, then name similarity at the same
+   address, city and region (`pg_trgm`). Two different place IDs are never merged. A place seen for
+   the first time is marked new.
+6. **Stream.** Progress is an ordered event log per run. The browser follows it over SSE and
+   resumes with `Last-Event-ID` after a reconnect.
+7. **Use.** Triage leads (new, contacted, skipped, won), add notes, and export CSV (Excel-safe),
+   HubSpot-ready CSV or JSON. Or ask Claude: see [docs/mcp.md](docs/mcp.md).
 
-## Technologies
+More detail and the trade-offs are in [docs/architecture.md](docs/architecture.md).
 
-| Layer | Tool | Why |
-|---|---|---|
-| UI | [Streamlit](https://streamlit.io) | Instant browser UI, no frontend code needed |
-| AI agent | [OpenAI Agents SDK](https://github.com/openai/openai-agents-python) | Structured agent runtime with custom provider support |
-| LLM | [DeepSeek v4-flash](https://platform.deepseek.com) | Fast and cheap for a simple keyword expansion task |
-| Search | [Serper Maps API](https://serper.dev) | Google Maps results via API (2 400 searches/month on free tier) |
-| Language | Python 3.11 | — |
-| Package manager | [uv](https://github.com/astral-sh/uv) | Fast, no system Python conflicts |
+## Configuration
 
----
+Every variable is in [`.env.example`](.env.example) with a comment.
 
-## Pipeline in plain English
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `SERPER_API_KEY` | empty | Serper key. Empty means demo mode. |
+| `LLM_API_KEY` | empty | Key for the planner's LLM. Required for live runs. |
+| `LLM_BASE_URL` | `https://api.openai.com/v1` | Any OpenAI-compatible endpoint with JSON-schema structured output. |
+| `LLM_MODEL` | `gpt-5-mini` | Model name at that provider. |
+| `SEARCH_COUNTRY` | `ca` | Country searched. Version 1 is built and evaluated for Canada. |
+| `RUN_MAX_QUERIES` | `150` | Most Serper requests one run may make. |
+| `RUN_MAX_USD` | `1.00` | Most a run may spend; enforced by the worker. |
+| `SERPER_RPS` | `5` | Serper requests per second. |
+| `DATABASE_URL` | local Postgres | Postgres connection string. |
+| `API_HOST`, `API_PORT` | `127.0.0.1`, `8000` | Where the API listens. Any other host requires `API_TOKEN`. |
+| `API_TOKEN` | empty | Bearer token, at least 32 characters. The web app adds it server-side. |
+| `WEB_ORIGIN` | `http://localhost:3000` | Origin allowed by CORS. |
 
-1. **You type a niche** — e.g. `hair salon`
-2. **DeepSeek expands it** into 4–7 English terms and 4–7 Quebec French terms (synonyms, colloquial names, industry variations)
-3. **You review** the terms and cities on screen — uncheck anything that doesn't fit before a single credit is spent
-4. **The scraper fires** one Serper Maps search per `term × city` combination, cycling through your selected Canadian cities
-5. **Each result is checked** — if the business has no website field, it's kept; if it has one, it's discarded
-6. **Duplicates are removed** — same business showing up across multiple search terms is counted once
-7. **You hit Download CSV** — a 12-column CRM-ready file drops, pre-filled with what Serper knows and blank columns ready for your outreach notes
+### Getting the keys
 
----
+- **Serper:** sign up at [serper.dev](https://serper.dev). New accounts get 2,500 free credits;
+  the key is on the dashboard.
+- **LLM:** an OpenAI key from [platform.openai.com/api-keys](https://platform.openai.com/api-keys),
+  or any OpenAI-compatible provider whose API supports JSON-schema structured output.
 
-## City scopes
+## What it costs
 
-| Scope | Cities covered |
-|---|---|
-| Montreal area | Montreal, Laval, Longueuil, Brossard, LaSalle, Verdun, Saint-Laurent |
-| Quebec province | All of the above + Quebec City, Gatineau, Sherbrooke, Trois-Rivières, Saguenay, Lévis |
-| All of Canada | Quebec province + Toronto, Ottawa, Mississauga, Brampton, Hamilton, London, Vancouver, Victoria, Calgary, Edmonton, Winnipeg, Halifax, Saskatoon, Regina |
+siteless itself is free. A live run pays two providers:
 
----
+| Item | Price | Typical run |
+| --- | --- | --- |
+| Serper Maps search | 3 credits per request; credits cost $1.00 to $0.30 per 1,000 | 50 queries ≈ 150 credits ≈ $0.15 |
+| Planner and critic | a few thousand tokens per plan on a small model | well under $0.01 |
 
-## Project structure
+The plan shows the estimate before you start, and `RUN_MAX_USD` stops a run that would exceed it.
+Repeat queries within seven days are served from the cache for free. Demo mode costs nothing.
 
-```
-.
-├── app.py               # Streamlit UI — main entry point
-├── keyword_expander.py  # OpenAI Agents SDK + DeepSeek keyword agent
-├── serper_client.py     # Serper Maps API calls
-├── config.py            # Env vars + city lists
-├── usage_tracker.py     # Persists Serper credit usage across sessions
-├── exporter.py          # CSV writer (CLI fallback)
-├── main.py              # CLI fallback (no UI)
-├── requirements.txt
-├── .env                 # API keys — never committed
-└── .serper_usage.json   # Auto-generated credit counter — never committed
-```
-
----
-
-## Setup
+## Development
 
 ```bash
-# 1. Install uv (one-time)
-curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# 2. Create virtual environment and install dependencies
-uv venv
-source .venv/bin/activate
-uv pip install -r requirements.txt
-
-# 3. Add your API keys to .env
-SERPER_API_KEY=...
-DEEPSEEK_API_KEY=...
-
-# 4. Run
-streamlit run app.py
+make setup   # Python dependencies and git hooks
+make db      # a local Postgres 18 in Docker
+make dev     # migrations, then the API, the worker and the web app
+make check   # ruff, ruff format, mypy --strict
+make test    # pytest
 ```
+
+The web app's checks run from `apps/web`: `pnpm lint`, `pnpm typecheck`, `pnpm test` and
+`pnpm test:e2e`. CI runs all of them, the planner evals, end-to-end tests against the full stack,
+and a gitleaks secret scan. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Ethics and legal
+
+siteless helps you find businesses that may want a website. It is a research tool: it never sends
+messages, never collects personal email addresses, and never loads Google pages itself. This
+section is not legal advice; check the rules where you and your recipients are.
+
+**Where the data comes from.** siteless calls the [Serper](https://serper.dev) API, a third-party
+service [not affiliated with Google](https://serper.dev/terms). Serper's terms ask you not to
+resell raw results as they are. siteless stores only public business information (name, address,
+phone, category, rating, listed website). It respects rate limits and caps its own spending.
+
+**Before you email (Canada, CASL).** A commercial email needs consent. An address a business
+published itself, without a "no solicitation" note, can give implied consent for messages relevant
+to its business, but [the CRTC says](https://crtc.gc.ca/eng/com500/faq500.htm) an address copied
+into a list by a third party does not create consent on its own. Every message must identify you
+and include a working unsubscribe that you honour within 10 business days.
+
+**Before you call (Canada).** Calls to businesses are exempt from the National Do Not Call List,
+but you must still [register as a telemarketer](https://crtc.gc.ca/eng/phone/telemarketing/reg.htm),
+keep your own do-not-call list, say who you are and call only during permitted hours. A sole
+trader's mobile number may count as a consumer line.
+
+**Elsewhere.** [CAN-SPAM](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business)
+applies to business email in the US. Under the GDPR, sole traders are people: marketing to them
+needs a [legitimate-interest assessment](https://gdpr-info.eu/recitals/no-47/) and respect for their
+[right to object](https://gdpr-info.eu/art-21-gdpr/).
+
+## Limitations
+
+- Version 1 searches Canada only, and the planner and evals are tuned for English and Canadian
+  French.
+- "No website" means none is listed on the business's maps profile. siteless does not search the
+  web for a site the listing omits; that verification is on the roadmap.
+- The recorded eval outputs are hand-written. The live eval job regenerates them with a real model
+  and needs an `LLM_API_KEY` secret ([docs/evals.md](docs/evals.md)).
+- One worker runs one run at a time. Scale out by starting more workers.
+
+## Roadmap
+
+- Optional paid verification of "no website" leads with a web search, priced in the estimate.
+- More countries, with their own evals.
+- Saved searches that re-run and notify you about new businesses.
+
+## Licence
+
+[MIT](LICENSE). Security reports: see [SECURITY.md](SECURITY.md).
