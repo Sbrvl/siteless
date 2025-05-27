@@ -17,8 +17,9 @@
 </p>
 
 siteless is a self-hosted lead discovery engine for web designers and agencies. You type a niche
-and a place ("plumbers in Laval"). An AI planner turns that into the searches a local would make,
-in English and French, across the cities that cover the region. siteless runs them through the
+and a place anywhere in the world ("plumbers in Lisbon"). An AI planner turns that into the
+searches a local would make, in the languages people there search in, across the towns that cover
+the area. siteless runs them through the
 [Serper](https://serper.dev) Maps API, removes duplicates, and keeps the businesses that have no
 website, or only a Facebook page or a directory listing, each with a score and plain-language
 reasons. Results stream into a map and a list while the run is in progress, and any MCP client
@@ -46,7 +47,7 @@ cd siteless
 docker compose up --build
 ```
 
-Open <http://localhost:3000> and try "plumbers in Montreal". To search for real, copy
+Open <http://localhost:3000> and try one of the demo searches. To search for real, copy
 `.env.example` to `.env`, add a Serper key and an LLM key, and run `docker compose up` again.
 
 ## How it works
@@ -65,8 +66,8 @@ flowchart LR
     API -- "SSE progress" --> UI
 ```
 
-1. **Plan.** `POST /plans` asks a planner agent for sub-niche terms (English and Canadian French)
-   and the cities covering the region. A critic agent drops duplicates and off-target terms, with
+1. **Plan.** `POST /plans` asks a planner agent to resolve the place to a country, then for
+   sub-niche terms in the local language(s) and the cities covering the area. A critic agent drops duplicates and off-target terms, with
    a reason for each. The plan is capped at `RUN_MAX_QUERIES`, priced, and shown to you before
    anything is spent.
 2. **Run.** `POST /runs` queues the plan. A worker claims it from Postgres with
@@ -99,7 +100,6 @@ Every variable is in [`.env.example`](.env.example) with a comment.
 | `LLM_API_KEY` | empty | Key for the planner's LLM. Required for live runs. |
 | `LLM_BASE_URL` | `https://api.openai.com/v1` | Any OpenAI-compatible endpoint with JSON-schema structured output. |
 | `LLM_MODEL` | `gpt-5-mini` | Model name at that provider. |
-| `SEARCH_COUNTRY` | `ca` | Country searched. Version 1 is built and evaluated for Canada. |
 | `RUN_MAX_QUERIES` | `150` | Most Serper requests one run may make. |
 | `RUN_MAX_USD` | `1.00` | Most a run may spend; enforced by the worker. |
 | `SERPER_RPS` | `5` | Serper requests per second. |
@@ -152,26 +152,34 @@ service [not affiliated with Google](https://serper.dev/terms). Serper's terms a
 resell raw results as they are. siteless stores only public business information (name, address,
 phone, category, rating, listed website). It respects rate limits and caps its own spending.
 
-**Before you email (Canada, CASL).** A commercial email needs consent. An address a business
+**Email in Canada (CASL).** A commercial email needs consent. An address a business
 published itself, without a "no solicitation" note, can give implied consent for messages relevant
 to its business, but [the CRTC says](https://crtc.gc.ca/eng/com500/faq500.htm) an address copied
 into a list by a third party does not create consent on its own. Every message must identify you
 and include a working unsubscribe that you honour within 10 business days.
 
-**Before you call (Canada).** Calls to businesses are exempt from the National Do Not Call List,
+**Calls in Canada.** Calls to businesses are exempt from the National Do Not Call List,
 but you must still [register as a telemarketer](https://crtc.gc.ca/eng/phone/telemarketing/reg.htm),
 keep your own do-not-call list, say who you are and call only during permitted hours. A sole
 trader's mobile number may count as a consumer line.
 
-**Elsewhere.** [CAN-SPAM](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business)
-applies to business email in the US. Under the GDPR, sole traders are people: marketing to them
-needs a [legitimate-interest assessment](https://gdpr-info.eu/recitals/no-47/) and respect for their
-[right to object](https://gdpr-info.eu/art-21-gdpr/).
+**US.** [CAN-SPAM](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business)
+applies to business email: honest headers, a postal address and a working opt-out.
+
+**EU and UK.** Under the GDPR, sole traders are people: marketing to them needs a
+[legitimate-interest assessment](https://gdpr-info.eu/recitals/no-47/) and respect for their
+[right to object](https://gdpr-info.eu/art-21-gdpr/). In the UK, unsolicited marketing email to
+sole traders also falls under [PECR](https://ico.org.uk/for-organisations/direct-marketing-and-privacy-and-electronic-communications/).
+
+**Australia.** The [Spam Act 2003](https://www.acma.gov.au/avoid-sending-spam) requires consent,
+identification and an unsubscribe for commercial email and SMS.
+
+Other countries have their own rules; check them before you contact anyone.
 
 ## Limitations
 
-- Version 1 searches Canada only, and the planner and evals are tuned for English and Canadian
-  French.
+- The planner is evaluated on cases across six continents, but quality varies by language and by
+  how well the maps data covers an area.
 - "No website" means none is listed on the business's maps profile. siteless does not search the
   web for a site the listing omits; that verification is on the roadmap.
 - The recorded eval outputs are hand-written. The live eval job regenerates them with a real model
@@ -181,7 +189,7 @@ needs a [legitimate-interest assessment](https://gdpr-info.eu/recitals/no-47/) a
 ## Roadmap
 
 - Optional paid verification of "no website" leads with a web search, priced in the estimate.
-- More countries, with their own evals.
+- More eval cases per language, and per-country legal notes in the UI.
 - Saved searches that re-run and notify you about new businesses.
 
 ## Licence
