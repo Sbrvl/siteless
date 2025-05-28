@@ -63,7 +63,7 @@ sequenceDiagram
         W->>DB: upsert leads, append event
         A-->>B: event (Last-Event-ID resumable)
     end
-    W->>DB: finish run (done, capped, failed)
+    W->>DB: finish run (done, capped, cancelled, failed)
 ```
 
 ## Design choices and trade-offs

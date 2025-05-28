@@ -4,11 +4,15 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: coverage-badge
+  cancel-in-progress: true
+
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  api:
+  measure:
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -22,20 +26,38 @@ jobs:
           --health-cmd "pg_isready -U siteless" --health-interval 2s --health-retries 30
     env:
       TEST_DATABASE_URL: postgresql://siteless:siteless@localhost:5432/siteless_test
+    outputs:
+      percent: ${{ steps.total.outputs.percent }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: astral-sh/setup-uv@v6
       - name: Measure coverage
         working-directory: apps/api
         run: |
           uv sync --locked
           uv run pytest --cov=siteless --cov-report=term --cov-report=json:coverage.json
-      - name: Publish the badge to the badges branch
+      - id: total
+        run: echo "percent=$(python3 -c "import json; print(round(json.load(open('apps/api/coverage.json'))['totals']['percent_covered']))")" >> "$GITHUB_OUTPUT"
+
+  # Runs no project code: it only writes the badge JSON with the write token.
+  publish:
+    needs: measure
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Push the badge to the badges branch
+        env:
+          PCT: ${{ needs.measure.outputs.percent }}
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
-          pct=$(python3 -c "import json; print(round(json.load(open('apps/api/coverage.json'))['totals']['percent_covered']))")
-          color=$([ "$pct" -ge 85 ] && echo brightgreen || ([ "$pct" -ge 70 ] && echo yellow || echo red))
-          mkdir -p /tmp/badges && cd /tmp/badges
-          printf '{"schemaVersion":1,"label":"coverage","message":"%s%%","color":"%s"}\n' "$pct" "$color" > coverage.json
+          case "$PCT" in ''|*[!0-9]*) echo "bad percent: $PCT"; exit 1;; esac
+          color=$([ "$PCT" -ge 85 ] && echo brightgreen || ([ "$PCT" -ge 70 ] && echo yellow || echo red))
+          mkdir badges && cd badges
+          printf '{"schemaVersion":1,"label":"coverage","message":"%s%%","color":"%s"}\n' "$PCT" "$color" > coverage.json
           git init -q -b badges && git add coverage.json
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "chore: update coverage badge"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" badges
+          git push -qf "https://x-access-token:${TOKEN}@github.com/${REPO}.git" badges

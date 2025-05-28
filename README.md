@@ -106,6 +106,8 @@ Every variable is in [`.env.example`](.env.example) with a comment.
 | `DATABASE_URL` | local Postgres | Postgres connection string. |
 | `API_HOST`, `API_PORT` | `127.0.0.1`, `8000` | Where the API listens. Any other host requires `API_TOKEN`. |
 | `API_TOKEN` | empty | Bearer token, at least 32 characters. The web app adds it server-side. |
+| `API_PRIVATE_NETWORK` | `false` | Allows a non-loopback `API_HOST` without a token on a private network; Docker Compose sets it. |
+| `API_PUBLIC_URL` | empty | Base URL for export links the MCP server returns, when the API is reached from another machine. |
 | `WEB_ORIGIN` | `http://localhost:3000` | Origin allowed by CORS. |
 
 ### Getting the keys
