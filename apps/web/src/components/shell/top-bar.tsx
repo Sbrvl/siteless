@@ -8,8 +8,12 @@ import { ThemeToggle } from "./theme-toggle";
 
 type TopBarProps = { onOpenPalette: () => void; onShowShortcuts: () => void };
 
-// Runs and Settings arrive with the API; they are shown so the shape of the app is clear.
-const UPCOMING = ["Runs", "Settings"];
+const LINKS = [
+  { href: "/", label: "Search", current: (path: string) => path === "/" || path.startsWith("/plan") },
+  { href: "/runs", label: "Runs", current: (path: string) => path.startsWith("/runs") },
+];
+// Settings arrives with onboarding; it is shown so the shape of the app is clear.
+const UPCOMING = ["Settings"];
 
 const subscribe = () => () => {};
 // The server renders the Mac hint; other platforms switch to Ctrl after hydration.
@@ -27,17 +31,20 @@ export function TopBar({ onOpenPalette, onShowShortcuts }: TopBarProps) {
           siteless
         </Link>
         <nav aria-label="Main" className="flex items-center gap-1">
-          <Link
-            href="/"
-            aria-current={pathname === "/" ? "page" : undefined}
-            className={`${navItem} text-muted hover:text-text aria-[current=page]:bg-surface-active aria-[current=page]:text-text`}
-          >
-            Search
-          </Link>
+          {LINKS.map(({ href, label, current }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={current(pathname) ? "page" : undefined}
+              className={`${navItem} text-muted hover:text-text aria-[current=page]:bg-surface-active aria-[current=page]:text-text`}
+            >
+              {label}
+            </Link>
+          ))}
           {UPCOMING.map((label) => (
             <span
               key={label}
-              title="Arrives with the API"
+              title="Arrives with onboarding"
               className={`${navItem} hidden cursor-not-allowed text-subtle sm:inline`}
             >
               {label}

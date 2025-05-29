@@ -1,0 +1,77 @@
+"""What the HTTP API and the MCP server both do: plan, start a run, read it back (decision D3)."""
+
+from typing import Any
+from uuid import UUID
+
+from siteless.cost import SERPER_USD_PER_CREDIT, estimate_cost
+from siteless.db import queue
+from siteless.db.plans import StoredPlan, get_plan, save_plan
+from siteless.db.pool import Conn
+from siteless.db.queue import Run
+from siteless.planner import plan_search
+from siteless.serper import MAPS_CREDITS_PER_REQUEST
+from siteless.settings import Settings
+
+
+class NotFoundError(LookupError):
+    """No plan or run with that id."""
+
+
+class OverBudgetError(ValueError):
+    """The plan's estimate is above the caller's limit or the server's RUN_MAX_USD."""
+
+
+async def make_plan(conn: Conn, settings: Settings, niche: str, region: str) -> StoredPlan:
+    """Plan and price a search, then store it; spends no Serper credits. May raise PlanningError."""
+    plan = await plan_search(niche, region, settings=settings)
+    estimate = estimate_cost(
+        plan, credits_per_query=MAPS_CREDITS_PER_REQUEST, usd_per_credit=SERPER_USD_PER_CREDIT
+    )
+    return await save_plan(conn, plan, estimate)
+
+
+async def start_run(
+    conn: Conn, settings: Settings, plan_id: UUID, *, max_usd: float | None = None
+) -> Run:
+    """Queue a run of a stored plan, refusing it when its estimate is over budget."""
+    stored = await get_plan(conn, plan_id)
+    if stored is None:
+        msg = f"No plan {plan_id}; make a plan first"
+        raise NotFoundError(msg)
+    usd = stored.estimate.usd
+    if max_usd is not None and usd > max_usd:
+        msg = f"The plan is estimated at ${usd:.2f}, over your limit of ${max_usd:.2f}"
+        raise OverBudgetError(msg)
+    # Demo runs replay fixtures and spend nothing, so the server cap does not apply to them.
+    if not settings.demo_mode and usd > settings.run_max_usd:
+        msg = f"The plan is estimated at ${usd:.2f}, over RUN_MAX_USD=${settings.run_max_usd:.2f}"
+        raise OverBudgetError(msg)
+    run_id = await queue.enqueue_run(
+        conn,
+        stored.niche,
+        stored.region,
+        stored.country,
+        stored.plan.model_dump(),
+        stored.estimate.model_dump(),
+        plan_id=stored.id,
+    )
+    return await require_run(conn, run_id)
+
+
+async def require_run(conn: Conn, run_id: UUID) -> Run:
+    run = await queue.get_run(conn, run_id)
+    if run is None:
+        msg = f"No run {run_id}"
+        raise NotFoundError(msg)
+    return run
+
+
+async def latest_cost(conn: Conn, run_id: UUID) -> dict[str, Any] | None:
+    """The newest `cost` event's payload: the cost so far of a run that has not finished."""
+    cursor = await conn.execute(
+        "SELECT payload FROM run_events WHERE run_id = %s AND kind = 'cost' "
+        "ORDER BY id DESC LIMIT 1",
+        (run_id,),
+    )
+    row = await cursor.fetchone()
+    return None if row is None else dict(row[0])

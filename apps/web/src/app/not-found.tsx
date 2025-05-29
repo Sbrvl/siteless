@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <EmptyState
       title="This page does not exist yet."
-      description="Runs, plans and settings arrive with the API. Start from a search for now."
+      description="The link may be old, or the run was deleted. Start from a new search."
     >
       <Link
         href="/"

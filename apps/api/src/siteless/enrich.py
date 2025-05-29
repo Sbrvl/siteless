@@ -28,12 +28,14 @@ _PHONE_POINTS = 10
 _CATEGORY_POINTS = 5
 # A business with its own site keeps only a tenth of its other points, so it stays near zero.
 _HAS_SITE_DIVISOR = 10
+# A place outside the searched niche keeps half its score.
+_OFF_NICHE_DIVISOR = 2
 
 
-def normalise_phone(raw: str | None, region: str = "CA") -> PhoneInfo:
-    """Parse a listed phone number into E.164; national numbers are read in `region`."""
+def normalise_phone(raw: str | None, country: str) -> PhoneInfo:
+    """Parse a listed phone number into E.164; national numbers are read in `country` (ISO)."""
     try:
-        number = phonenumbers.parse(raw or "", region)
+        number = phonenumbers.parse(raw or "", country)
     except NumberParseException:
         return PhoneInfo(e164=None, valid=False)
     if not phonenumbers.is_valid_number(number):
@@ -47,9 +49,18 @@ def normalise_phone(raw: str | None, region: str = "CA") -> PhoneInfo:
 
 
 def score_lead(
-    place: Place, presence: PresenceVerdict, phone: PhoneInfo, category: str
+    place: Place,
+    presence: PresenceVerdict,
+    phone: PhoneInfo,
+    category: str,
+    *,
+    niche_category: str = OTHER,
 ) -> LeadScore:
-    """Score 0 to 100 how good a website-sales lead this place is, with one sentence per factor."""
+    """Score 0 to 100 how good a website-sales lead this place is, with one sentence per factor.
+
+    With a `niche_category`, a place of another category keeps a fraction of its score, so
+    off-category results sink in the list instead of disappearing.
+    """
     factors = [
         _review_factor(place.review_count),
         _rating_factor(place.rating),
@@ -61,12 +72,15 @@ def score_lead(
         other_points //= _HAS_SITE_DIVISOR
     score = min(100, _PRESENCE_POINTS[presence.label] + other_points)
     reasons = (_PRESENCE_REASONS[presence.label], *(reason for _, reason in factors if reason))
+    if niche_category != OTHER and category != niche_category:
+        score //= _OFF_NICHE_DIVISOR
+        reasons = (*reasons, _off_niche_reason(category, niche_category))
     return LeadScore(score=score, reasons=reasons)
 
 
-def enrich(place: Place) -> Lead:
+def enrich(place: Place, *, niche_category: str = OTHER) -> Lead:
     presence = classify_presence(place.website)
-    phone = normalise_phone(place.phone)
+    phone = normalise_phone(place.phone, place.source_query.country)
     category = normalise_category(place.types)
     return Lead(
         place=place,
@@ -74,8 +88,14 @@ def enrich(place: Place) -> Lead:
         presence=presence,
         phone=phone,
         category=category,
-        score=score_lead(place, presence, phone, category),
+        score=score_lead(place, presence, phone, category, niche_category=niche_category),
     )
+
+
+def _off_niche_reason(category: str, niche_category: str) -> str:
+    listed = "an unrecognised category" if category == OTHER else category.replace("_", " ")
+    wanted = niche_category.replace("_", " ")
+    return f"Listed as {listed}, not {wanted}, so it may not match this search."
 
 
 def _review_factor(review_count: int) -> tuple[int, str]:

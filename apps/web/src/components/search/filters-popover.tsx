@@ -1,14 +1,19 @@
 "use client";
 
 import { useId, useState } from "react";
-import { DEFAULT_FILTERS, PRESENCE_LABELS, type SearchFilters, type WebPresence } from "@/lib/search";
+import {
+  DEFAULT_FILTERS,
+  PRESENCE_LABELS,
+  RATINGS,
+  type SearchFilters,
+  type WebPresence,
+} from "@/lib/search";
 
 type FiltersPopoverProps = {
   filters: SearchFilters;
   onChange: (filters: SearchFilters) => void;
 };
 
-const RATINGS = [0, 3.5, 4, 4.5];
 const PRESENCES = Object.keys(PRESENCE_LABELS) as WebPresence[];
 
 export function FiltersPopover({ filters, onChange }: FiltersPopoverProps) {

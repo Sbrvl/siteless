@@ -8,6 +8,7 @@ def test_estimate_counts_every_query_and_prices_its_credits() -> None:
     plan = SearchPlan(
         niche="plumber",
         region="Montreal",
+        country="CA",
         sub_niches=[Term(text="plumber", language="en"), Term(text="plombier", language="fr")],
         cities=[City(name="Montréal", region="QC"), City(name="Laval", region="QC")],
         dropped=[],

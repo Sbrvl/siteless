@@ -30,8 +30,10 @@ TERMINAL = frozenset({RunStatus.DONE, RunStatus.FAILED, RunStatus.CANCELLED, Run
 
 class Run(BaseModel):
     id: UUID
+    plan_id: UUID | None = None
     niche: str
     region: str
+    country: str
     status: RunStatus
     plan: dict[str, Any]
     estimate: dict[str, Any]
@@ -56,22 +58,28 @@ class RunEvent(BaseModel):
 
 ACTIVE_SQL = "('planning', 'searching', 'enriching')"
 
-# Runs whose worker vanished: cancelled if asked, failed once out of attempts. Rows another
-# transaction holds are skipped, so claimants never queue behind each other here.
+# Runs whose worker vanished: cancelled if asked, failed once out of attempts, each with the
+# final status event a stream ends on. Rows another transaction holds are skipped, so
+# claimants never queue behind each other here.
 SWEEP_ABANDONED = f"""
 WITH abandoned AS (
     SELECT id FROM runs
     WHERE status IN {ACTIVE_SQL} AND lease_until < now()
       AND (cancel_requested OR attempts >= %(max)s)
     FOR UPDATE SKIP LOCKED
+),
+swept AS (
+    UPDATE runs SET
+        status = CASE WHEN cancel_requested THEN 'cancelled' ELSE 'failed' END,
+        error = CASE WHEN cancel_requested THEN error
+                     ELSE 'gave up after ' || attempts || ' attempts: the worker stopped responding'
+                END,
+        finished_at = now(), lease_until = NULL
+    FROM abandoned WHERE runs.id = abandoned.id
+    RETURNING runs.id, runs.status, runs.error
 )
-UPDATE runs SET
-    status = CASE WHEN cancel_requested THEN 'cancelled' ELSE 'failed' END,
-    error = CASE WHEN cancel_requested THEN error
-                 ELSE 'gave up after ' || attempts || ' attempts: the worker stopped responding'
-            END,
-    finished_at = now(), lease_until = NULL
-FROM abandoned WHERE runs.id = abandoned.id
+INSERT INTO run_events (run_id, kind, payload)
+SELECT id, 'status', jsonb_build_object('status', status, 'error', error) FROM swept
 """  # noqa: S608 (constant, no user input)
 
 # The lease runs from the wall clock, not the transaction start, so waiting on locks costs none.
@@ -98,12 +106,23 @@ OWNED = f"id = %(run)s AND worker_id = %(worker)s AND status IN {ACTIVE_SQL}"
 
 
 async def enqueue_run(
-    conn: Conn, niche: str, region: str, plan: dict[str, Any], estimate: dict[str, Any]
+    conn: Conn,
+    niche: str,
+    region: str,
+    country: str,
+    plan: dict[str, Any],
+    estimate: dict[str, Any],
+    *,
+    plan_id: UUID | None = None,
 ) -> UUID:
     async with conn.transaction():
         cursor = await conn.execute(
-            "INSERT INTO runs (niche, region, plan, estimate) VALUES (%s, %s, %s, %s) RETURNING id",
-            (niche, region, Jsonb(plan), Jsonb(estimate)),
+            """
+            INSERT INTO runs (niche, region, country, plan, estimate, plan_id)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            RETURNING id
+            """,
+            (niche, region, country, Jsonb(plan), Jsonb(estimate), plan_id),
         )
         row = await cursor.fetchone()
     assert row is not None
@@ -115,6 +134,24 @@ async def get_run(conn: Conn, run_id: UUID) -> Run | None:
     async with conn.cursor(row_factory=class_row(Run)) as cursor:
         await cursor.execute("SELECT * FROM runs WHERE id = %s", (run_id,))
         return await cursor.fetchone()
+
+
+async def list_runs(conn: Conn, *, limit: int) -> list[Run]:
+    async with conn.cursor(row_factory=class_row(Run)) as cursor:
+        await cursor.execute("SELECT * FROM runs ORDER BY created_at DESC, id LIMIT %s", (limit,))
+        return await cursor.fetchall()
+
+
+async def set_status(conn: Conn, run_id: UUID, worker_id: str, status: RunStatus) -> bool:
+    """Move a run this worker holds to another active stage; False when it lost the run."""
+    if status in TERMINAL:
+        msg = f"set_status takes an active status; use finish_run for {status}"
+        raise ValueError(msg)
+    cursor = await conn.execute(
+        f"UPDATE runs SET status = %(status)s WHERE {OWNED}",  # noqa: S608 (constant)
+        {"status": status, "run": run_id, "worker": worker_id},
+    )
+    return cursor.rowcount == 1
 
 
 async def claim_next_run(conn: Conn, worker_id: str, lease_seconds: float) -> Run | None:
@@ -177,9 +214,33 @@ async def request_cancel(conn: Conn, run_id: UUID) -> bool:
                 status = CASE WHEN status = 'queued' THEN 'cancelled' ELSE status END,
                 finished_at = CASE WHEN status = 'queued' THEN now() ELSE finished_at END
             WHERE id = %s AND status IN ('queued', 'planning', 'searching', 'enriching')
+            RETURNING status
             """,
             (run_id,),
         )
+        row = await cursor.fetchone()
+        if row is not None and row[0] == RunStatus.CANCELLED:
+            # No worker will write the final status event of a run that never started.
+            await conn.execute(
+                "INSERT INTO run_events (run_id, kind, payload) VALUES (%s, 'status', %s)",
+                (run_id, Jsonb({"status": RunStatus.CANCELLED, "error": None})),
+            )
+    return row is not None
+
+
+async def save_cost(conn: Conn, run_id: UUID, worker_id: str, cost: dict[str, Any]) -> bool:
+    """Record the spend so far on a run this worker holds with a live lease; False if it lost it.
+
+    Call it inside the transaction that stores the query's leads: the row lock it takes keeps
+    the run from changing owner until they commit.
+    """
+    cursor = await conn.execute(
+        f"""
+        UPDATE runs SET cost = %(cost)s
+        WHERE {OWNED} AND lease_until > clock_timestamp()
+        """,  # noqa: S608 (constant, no user input)
+        {"cost": Jsonb(cost), "run": run_id, "worker": worker_id},
+    )
     return cursor.rowcount == 1
 
 

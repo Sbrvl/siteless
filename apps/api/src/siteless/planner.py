@@ -1,4 +1,4 @@
-"""Turn a niche and a region into a capped search plan: a planner agent proposes, a critic prunes.
+"""Turn a niche and a place into a capped search plan: a planner agent proposes, a critic prunes.
 
 The plan is validated and capped here, before any paid search runs (decision D4).
 """
@@ -13,24 +13,40 @@ from agents.exceptions import AgentsException
 from openai import AsyncOpenAI, OpenAIError
 from pydantic import BaseModel, Field
 
-from siteless.models import Language, SearchQuery
+from siteless.countries import country_code
+from siteless.models import Country, SearchQuery
 from siteless.settings import Settings
 
 PLANS_DIR = Path(__file__).resolve().parents[2] / "fixtures" / "plans"
+MAX_LANGUAGES = 3
+_LANGUAGE_CODE = re.compile(r"[a-z]{2,3}")
 
 PLANNER_INSTRUCTIONS = """\
-You plan Google Maps searches that find local businesses of one kind in Canada.
-Given a niche and a region, return:
+You plan Google Maps searches that find local businesses of one kind, anywhere in the world.
+Given a niche and a region (a city, area or country, written in any language), return:
+
+country: the ISO 3166-1 alpha-2 code of the country the region is in, such as CA, GB, DE, JP
+or BR. A well-known place keeps the country most people mean ("Paris" is FR), and a region that
+names its state or country goes there ("Paris, Texas" is US). If the name fits places in several
+countries and none is clearly the one meant, such as "Springfield", return an empty country: the
+user is then asked which one.
+
+niche_en: the niche in English, in the everyday name of the trade, such as plumber for
+"Klempner", bakery for "panadería" or snow removal for "déneigement".
 
 sub_niches: 4 to 8 search terms that customers in that region really type into Google Maps to
-find this kind of business. Include the niche itself, its main specialities and the trade names
-locals use. In Quebec, and wherever French is widely spoken, give terms both in English
-(language "en") and in Quebec French (language "fr"), using the words Quebecers search with,
-such as "plombier", "déneigement" or "thermopompe". Elsewhere use English, and add French only
-where a large francophone community lives.
+find this kind of business, each with the BCP-47 primary language code it is written in (such as
+en, fr, es, pt, de or ja). Write them in the language people there search in, with their local
+words and script: Quebec French in Quebec ("plombier", "déneigement"), Brazilian Portuguese in
+Brazil, Japanese in Japan. Add a second or third language only where a large share of local
+searches use it, such as English and French in Montreal or Catalan and Spanish in Barcelona;
+never more than 3 languages. Include the niche itself, its main specialities and the trade names
+locals use.
 
 cities: the municipalities, boroughs or towns that together cover the region, most populous
-first, each with its two-letter province code as region (for example QC or ON).
+first, named as locals write them. Give each its region: the state, province or prefecture as
+written in local addresses, as a short code where one is standard (such as QC, NSW or TX),
+otherwise its name; leave it empty for a city that is its own region.
 
 Never include brands, chains, store names, other trades, or categories so broad that they mostly
 return other kinds of businesses.
@@ -40,7 +56,8 @@ CRITIC_INSTRUCTIONS = """\
 You review the search terms of a draft plan for finding local businesses of one kind.
 Remove:
 - duplicates and near-duplicates: singular and plural, word order, spelling or accent variants
-  of a term already kept. An English term and its French equivalent are not duplicates; keep both.
+  of a term already kept. A term and its translation into another language of the plan are not
+  duplicates; keep both.
 - off-target terms: brands, chains or store names (such as "Walmart" for a solar installer),
   other trades (such as "plumber" for a kitchen remodeler), and categories so broad that they
   mostly return other kinds of businesses.
@@ -56,12 +73,12 @@ Keep every term that is on target and distinct.
 # parsing instead (see _kept_terms and _usable_cities).
 class Term(BaseModel):
     text: str
-    language: Language
+    language: str = Field(description="BCP-47 primary language code, e.g. en, fr, pt, ja")
 
 
 class City(BaseModel):
     name: str
-    region: str = Field(description="Province code, e.g. QC")
+    region: str = Field(description="State, province or prefecture, e.g. QC; empty if none")
 
 
 class Dropped(BaseModel):
@@ -76,7 +93,10 @@ class TokenUsage(BaseModel):
 
 class SearchPlan(BaseModel):
     niche: str
-    region: str
+    # Empty in plans stored before it existed; the category then falls back to the niche.
+    niche_en: str = Field(default="", description="The niche in English, to match categories")
+    region: str = Field(description="The place as the user typed it")
+    country: Country = Field(description="ISO 3166-1 alpha-2 code the planner resolved it to")
     sub_niches: list[Term]
     cities: list[City]
     dropped: list[Dropped]
@@ -84,13 +104,21 @@ class SearchPlan(BaseModel):
 
     def queries(self) -> list[SearchQuery]:
         return [
-            SearchQuery(term=term.text, city=city.name, region=city.region, language=term.language)
+            SearchQuery(
+                term=term.text,
+                city=city.name,
+                region=city.region,
+                country=self.country,
+                language=term.language,
+            )
             for term in self.sub_niches
             for city in self.cities
         ]
 
 
 class PlannerDraft(BaseModel):
+    country: str = Field(description="ISO 3166-1 alpha-2 code, e.g. CA")
+    niche_en: str = Field(description="The niche in English, e.g. plumber for Klempner")
     sub_niches: list[Term]
     cities: list[City]
 
@@ -134,12 +162,15 @@ def build_model(settings: Settings) -> Model:
 
 async def plan_with_model(niche: str, region: str, *, model: Model, max_queries: int) -> SearchPlan:
     draft, verdict, usage = await run_agents(niche, region, model=model)
+    terms, off_language = _within_languages(_kept_terms(draft.sub_niches, verdict.kept))
     plan = SearchPlan(
         niche=niche,
+        niche_en=draft.niche_en.strip(),
         region=region,
-        sub_niches=_kept_terms(draft.sub_niches, verdict.kept),
+        country=_country(draft.country, region),
+        sub_niches=terms,
         cities=_usable_cities(draft.cities),
-        dropped=verdict.dropped,
+        dropped=[*verdict.dropped, *off_language],
         usage=usage,
     )
     if not plan.sub_niches or not plan.cities:
@@ -196,13 +227,57 @@ def _kept_terms(proposed: list[Term], kept: list[Term]) -> list[Term]:
     return result
 
 
+def _country(code: str, region: str) -> str:
+    """The planner's country as an ISO 3166-1 alpha-2 code, or a clear refusal."""
+    country = country_code(code)
+    if country is None and not code.strip():
+        msg = (
+            f"{region!r} could be in more than one country; add the country to the region, "
+            "e.g. 'Springfield, USA'"
+        )
+        raise PlanningError(msg)
+    if country is None:
+        msg = (
+            f"The planner could not tell which country {region!r} is in (it answered "
+            f"{code!r}); add the country to the region, e.g. 'Springfield, USA'"
+        )
+        raise PlanningError(msg)
+    return country
+
+
+def _within_languages(terms: list[Term]) -> tuple[list[Term], list[Dropped]]:
+    """Terms with a readable language code, in at most MAX_LANGUAGES languages (first seen win)."""
+    kept: list[Term] = []
+    dropped: list[Dropped] = []
+    languages: list[str] = []
+    for term in terms:
+        language = term.language.strip().lower().replace("_", "-").split("-")[0]
+        if not _LANGUAGE_CODE.fullmatch(language):
+            reason = f"{term.language!r} is not a language code such as en or fr"
+            dropped.append(Dropped(text=term.text, reason=reason))
+        elif language not in languages and len(languages) == MAX_LANGUAGES:
+            reason = f"a plan searches in at most {MAX_LANGUAGES} languages"
+            dropped.append(Dropped(text=term.text, reason=reason))
+        else:
+            if language not in languages:
+                languages.append(language)
+            kept.append(Term(text=term.text, language=language))
+    return kept, dropped
+
+
 def _usable_cities(cities: list[City]) -> list[City]:
-    """Drop cities with a blank name or province code, and tidy the rest."""
+    """Drop cities with a blank name, and tidy the rest; a region may be empty."""
     return [
-        City(name=city.name.strip(), region=city.region.strip().upper())
+        City(name=city.name.strip(), region=_region(city.region))
         for city in cities
-        if city.name.strip() and city.region.strip()
+        if city.name.strip()
     ]
+
+
+def _region(text: str) -> str:
+    # Short codes are upper case (qc -> QC); names keep their spelling (Brandenburg, 大阪府).
+    region = text.strip()
+    return region.upper() if len(region) <= 3 and region.isascii() else region
 
 
 def cap_plan(plan: SearchPlan, max_queries: int) -> SearchPlan:

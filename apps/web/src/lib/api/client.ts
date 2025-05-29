@@ -1,0 +1,32 @@
+import createClient from "openapi-fetch";
+import type { components, paths } from "./schema";
+
+type Schemas = components["schemas"];
+export type Health = Schemas["Health"];
+export type StoredPlan = Schemas["StoredPlan"];
+export type Run = Schemas["RunOut"];
+export type RunStatus = Schemas["RunStatus"];
+export type Lead = Schemas["LeadRow"];
+export type Place = Schemas["PlaceRow"];
+export type Presence = Schemas["Presence"];
+export type PlaceStatus = Schemas["PlaceStatus"];
+
+/** Same-origin client: Next.js rewrites /api/* to the API and adds the token server-side (D10). */
+export const api = createClient<paths>({ baseUrl: "/api" });
+
+/** The API's own message for a failed call: FastAPI sends `detail` as a string or a list of errors. */
+export function apiErrorMessage(error: unknown, status?: number): string {
+  const detail = (error as { detail?: unknown } | undefined)?.detail;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    return detail.map((item: { msg?: string }) => item.msg ?? "Invalid request").join("; ");
+  }
+  if (status) return `The API answered ${status}. Check that the API and worker are running.`;
+  return "Could not reach the API. Start it with `docker compose up` or `make dev`.";
+}
+
+/** Unwrap an openapi-fetch result, turning an error body into a thrown Error with the API's message. */
+export function unwrap<T>({ data, error, response }: { data?: T; error?: unknown; response: Response }): T {
+  if (error !== undefined || data === undefined) throw new Error(apiErrorMessage(error, response.status));
+  return data;
+}

@@ -1,0 +1,104 @@
+{
+  "draft": {
+    "country": "AU",
+    "niche_en": "cafe",
+    "sub_niches": [
+      {
+        "text": "cafe",
+        "language": "en"
+      },
+      {
+        "text": "café",
+        "language": "en"
+      },
+      {
+        "text": "coffee shop",
+        "language": "en"
+      },
+      {
+        "text": "Starbucks",
+        "language": "en"
+      },
+      {
+        "text": "specialty coffee",
+        "language": "en"
+      },
+      {
+        "text": "brunch cafe",
+        "language": "en"
+      },
+      {
+        "text": "coffee roaster",
+        "language": "en"
+      },
+      {
+        "text": "espresso bar",
+        "language": "en"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Melbourne",
+        "region": "VIC"
+      },
+      {
+        "name": "Richmond",
+        "region": "VIC"
+      },
+      {
+        "name": "Fitzroy",
+        "region": "VIC"
+      },
+      {
+        "name": "Brunswick",
+        "region": "VIC"
+      },
+      {
+        "name": "St Kilda",
+        "region": "VIC"
+      },
+      {
+        "name": "Carlton",
+        "region": "VIC"
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "cafe",
+        "language": "en"
+      },
+      {
+        "text": "coffee shop",
+        "language": "en"
+      },
+      {
+        "text": "specialty coffee",
+        "language": "en"
+      },
+      {
+        "text": "brunch cafe",
+        "language": "en"
+      },
+      {
+        "text": "espresso bar",
+        "language": "en"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "café",
+        "reason": "Accent variant of \"cafe\", already kept."
+      },
+      {
+        "text": "Starbucks",
+        "reason": "A chain, not an independent cafe."
+      },
+      {
+        "text": "coffee roaster",
+        "reason": "Roasters mostly sell wholesale beans, not cafe service."
+      }
+    ]
+  }
+}

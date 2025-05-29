@@ -1,0 +1,100 @@
+{
+  "draft": {
+    "country": "MX",
+    "niche_en": "bakery",
+    "sub_niches": [
+      {
+        "text": "panadería",
+        "language": "es"
+      },
+      {
+        "text": "panaderías",
+        "language": "es"
+      },
+      {
+        "text": "pastelería",
+        "language": "es"
+      },
+      {
+        "text": "Bimbo",
+        "language": "es"
+      },
+      {
+        "text": "pan dulce",
+        "language": "es"
+      },
+      {
+        "text": "tortillería",
+        "language": "es"
+      },
+      {
+        "text": "panadería artesanal",
+        "language": "es"
+      },
+      {
+        "text": "repostería",
+        "language": "es"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Ciudad de México",
+        "region": "CDMX"
+      },
+      {
+        "name": "Naucalpan de Juárez",
+        "region": "Méx."
+      },
+      {
+        "name": "Ecatepec de Morelos",
+        "region": "Méx."
+      },
+      {
+        "name": "Nezahualcóyotl",
+        "region": "Méx."
+      },
+      {
+        "name": "Tlalnepantla de Baz",
+        "region": "Méx."
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "panadería",
+        "language": "es"
+      },
+      {
+        "text": "pastelería",
+        "language": "es"
+      },
+      {
+        "text": "pan dulce",
+        "language": "es"
+      },
+      {
+        "text": "panadería artesanal",
+        "language": "es"
+      },
+      {
+        "text": "repostería",
+        "language": "es"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "panaderías",
+        "reason": "Plural of \"panadería\", already kept."
+      },
+      {
+        "text": "Bimbo",
+        "reason": "An industrial bread brand, not a local bakery."
+      },
+      {
+        "text": "tortillería",
+        "reason": "Another kind of business; returns tortilla shops."
+      }
+    ]
+  }
+}

@@ -19,7 +19,9 @@ MAPS_CREDITS_PER_REQUEST = 3
 MAX_ATTEMPTS = 4
 BACKOFF_BASE_SECONDS = 0.5
 RETRY_AFTER_MAX_SECONDS = 30.0
-COUNTRY = "ca"
+# Interface language of every request (decision D17): Google then labels place categories in
+# English whatever the country, so one keyword table classifies them. The term keeps its language.
+RESULT_LANGUAGE = "en"
 
 Clock = Callable[[], float]
 Sleep = Callable[[float], Awaitable[None]]
@@ -28,6 +30,10 @@ RawPlace = dict[str, Any]
 
 class SerperError(Exception):
     """A Serper call failed in a way the caller should report, not retry."""
+
+
+class SerperAuthError(SerperError):
+    """Serper rejected the key: every further call would fail the same way."""
 
 
 class SerperCache(Protocol):
@@ -79,8 +85,10 @@ class _RateLimiter:
             self._next_slot = self._clock() + self._interval
 
 
-def cache_key(query: SearchQuery, country: str = COUNTRY) -> str:
-    return f"maps:{country}:{query.language}:{query.page}:{query.q.strip().lower()}"
+def cache_key(query: SearchQuery) -> str:
+    """One entry per distinct request: country, interface language, page and query text."""
+    country = query.country.lower()
+    return f"maps:{country}:{RESULT_LANGUAGE}:{query.page}:{query.q.strip().lower()}"
 
 
 def _float(value: Any) -> float | None:
@@ -233,7 +241,12 @@ class SerperClient:
 
     async def _post(self, query: SearchQuery) -> dict[str, Any]:
         await self._limiter.wait()
-        payload = {"q": query.q, "gl": COUNTRY, "hl": query.language, "page": query.page}
+        payload = {
+            "q": query.q,
+            "gl": query.country.lower(),
+            "hl": RESULT_LANGUAGE,
+            "page": query.page,
+        }
         try:
             response = await self._http.post(
                 MAPS_URL, json=payload, headers={"X-API-KEY": self._api_key}
@@ -247,7 +260,7 @@ def _check(response: httpx2.Response) -> dict[str, Any]:
     status = response.status_code
     if status in (401, 403):
         msg = f"Serper rejected the API key (HTTP {status}); check SERPER_API_KEY"
-        raise SerperError(msg)
+        raise SerperAuthError(msg)
     if status == 429:
         raise _RetryableError("HTTP 429", _retry_after(response))
     if status >= 500:

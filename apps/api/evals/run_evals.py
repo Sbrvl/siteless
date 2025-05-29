@@ -18,6 +18,7 @@ from agents.items import TResponseStreamEvent
 from openai.types.responses import ResponseOutputMessage, ResponseOutputText
 from pydantic import BaseModel, TypeAdapter
 
+from siteless.categories import normalise_category
 from siteless.planner import (
     CriticVerdict,
     PlannerDraft,
@@ -41,17 +42,28 @@ MAX_OFF_TARGET = 0.1
 MAX_DUPLICATES = 0.0
 MIN_CITY_RECALL = 0.8
 MAX_OFF_PROVINCE = 0.0
+# A wrong country sends every query to the wrong place, so no miss is tolerated.
+MIN_COUNTRY_ACCURACY = 1.0
+# Which extra languages a bilingual place deserves is a judgement call; allow about one in ten.
+MIN_LANGUAGE_ACCURACY = 0.9
+# The English niche drives the off-niche penalty in every language, so it must always map.
+MIN_CATEGORY_ACCURACY = 1.0
 
 
 class Case(BaseModel):
     id: str
     niche: str
     region: str
-    province: str
-    cities: list[list[str]]
-    french: bool
-    must_include: list[list[str]]
-    must_exclude: list[str]
+    # A place in several countries must be refused with a request for the country, not planned.
+    refuses: bool = False
+    country: str = ""
+    province: str | None = None
+    cities: list[list[str]] = []
+    languages: list[str] = []
+    optional_languages: list[str] = []
+    must_include: list[list[str]] = []
+    must_exclude: list[str] = []
+    category: str | None = None
 
 
 class Scores(BaseModel):
@@ -60,7 +72,9 @@ class Scores(BaseModel):
     duplicates: float
     city_recall: float
     off_province: float
-    french: bool
+    country: bool
+    languages: bool
+    category: bool
 
 
 class Recording(BaseModel):
@@ -129,10 +143,15 @@ def _loose_key(term: str) -> str:
     return " ".join(sorted(w.removesuffix("s").removesuffix("x") for w in term_key(term).split()))
 
 
-def off_province_rate(regions: list[str], province: str) -> float:
-    if not regions:
+def off_province_rate(regions: list[str], province: str | None) -> float:
+    if not regions or province is None:
         return 0.0
     return sum(r.strip().upper() != province.upper() for r in regions) / len(regions)
+
+
+def languages_match(used: set[str], case: Case) -> bool:
+    """Every expected language is searched, and no language outside the expected or optional."""
+    return set(case.languages) <= used <= {*case.languages, *case.optional_languages}
 
 
 def score(case: Case, plan: SearchPlan) -> Scores:
@@ -143,7 +162,9 @@ def score(case: Case, plan: SearchPlan) -> Scores:
         duplicates=duplicate_rate(terms),
         city_recall=recall([c.name for c in plan.cities], case.cities),
         off_province=off_province_rate([c.region for c in plan.cities], case.province),
-        french=any(t.language == "fr" for t in plan.sub_niches),
+        country=plan.country == case.country,
+        languages=languages_match({t.language for t in plan.sub_niches}, case),
+        category=case.category in {None, normalise_category([plan.niche_en])},
     )
 
 
@@ -154,6 +175,9 @@ def failures(scores: list[Scores]) -> list[str]:
     worst_duplicates = max(s.duplicates for s in scores)
     mean_city_recall = sum(s.city_recall for s in scores) / len(scores)
     worst_off_province = max(s.off_province for s in scores)
+    country_accuracy = sum(s.country for s in scores) / len(scores)
+    language_accuracy = sum(s.languages for s in scores) / len(scores)
+    category_accuracy = sum(s.category for s in scores) / len(scores)
     misses = []
     if mean_recall < MIN_RECALL:
         misses.append(f"recall {mean_recall:.2f} < {MIN_RECALL}")
@@ -165,20 +189,30 @@ def failures(scores: list[Scores]) -> list[str]:
         misses.append(f"city recall {mean_city_recall:.2f} < {MIN_CITY_RECALL}")
     if worst_off_province > MAX_OFF_PROVINCE:
         misses.append(f"off-province {worst_off_province:.2f} > {MAX_OFF_PROVINCE}")
+    if country_accuracy < MIN_COUNTRY_ACCURACY:
+        misses.append(f"country accuracy {country_accuracy:.2f} < {MIN_COUNTRY_ACCURACY}")
+    if language_accuracy < MIN_LANGUAGE_ACCURACY:
+        misses.append(f"language accuracy {language_accuracy:.2f} < {MIN_LANGUAGE_ACCURACY}")
+    if category_accuracy < MIN_CATEGORY_ACCURACY:
+        misses.append(f"category accuracy {category_accuracy:.2f} < {MIN_CATEGORY_ACCURACY}")
     return misses
 
 
-def french_coverage(cases: list[Case], scores: list[Scores]) -> float:
-    """Share of francophone or bilingual cases whose plan has at least one French term."""
-    expected = [s.french for c, s in zip(cases, scores, strict=True) if c.french]
-    return sum(expected) / len(expected) if expected else 1.0
-
-
-async def replay(case: Case, recording: Recording) -> SearchPlan:
+async def replay(case: Case, recording: Recording) -> SearchPlan | None:
+    """The case's plan, or None when the case is refused as it must be; else PlanningError."""
     outputs = [recording.draft.model_dump_json(), recording.verdict.model_dump_json()]
-    return await plan_with_model(
-        case.niche, case.region, model=ReplayModel(outputs), max_queries=MAX_QUERIES
-    )
+    try:
+        plan = await plan_with_model(
+            case.niche, case.region, model=ReplayModel(outputs), max_queries=MAX_QUERIES
+        )
+    except PlanningError:
+        if case.refuses:
+            return None
+        raise
+    if case.refuses:
+        msg = f"planned {case.region!r} in {plan.country} instead of asking for the country"
+        raise PlanningError(msg)
+    return plan
 
 
 def load_recording(case: Case) -> Recording:
@@ -203,8 +237,8 @@ def save(cases: list[Case], recordings: list[Recording]) -> None:
         (RECORDED_DIR / f"{case.id}.json").write_text(text, encoding="utf-8")
 
 
-async def evaluate(cases: list[Case]) -> tuple[list[Scores], list[str]]:
-    """Scores for the cases that planned, and a miss for each that did not."""
+async def evaluate(cases: list[Case]) -> tuple[list[tuple[Case, Scores]], list[str]]:
+    """Scores for the cases that planned, and a miss for each that ended the wrong way."""
     scored, misses = [], []
     for case in cases:
         try:
@@ -212,19 +246,25 @@ async def evaluate(cases: list[Case]) -> tuple[list[Scores], list[str]]:
         except PlanningError as exc:
             misses.append(f"{case.id}: {exc}")
             continue
-        scored.append(score(case, plan))
+        if plan is not None:
+            scored.append((case, score(case, plan)))
     return scored, misses
 
 
-def report(cases: list[Case], scores: list[Scores]) -> str:
-    lines = [f"{'case':32} recall  off-target  duplicates  cities  off-province  french"]
-    for case, s in zip(cases, scores, strict=True):
+def report(scored: list[tuple[Case, Scores]]) -> str:
+    header = "recall  off-target  duplicates  cities  off-province  country  languages  category"
+    lines = [f"{'case':32} {header}"]
+    for case, s in scored:
         lines.append(
             f"{case.id:32} {s.recall:6.2f}  {s.off_target:10.2f}  {s.duplicates:10.2f}  "
-            f"{s.city_recall:6.2f}  {s.off_province:12.2f}  {'yes' if s.french else 'no'}"
+            f"{s.city_recall:6.2f}  {s.off_province:12.2f}  {_mark(s.country):>7}  "
+            f"{_mark(s.languages):>9}  {_mark(s.category):>8}"
         )
-    lines.append(f"French coverage (francophone cases): {french_coverage(cases, scores):.2f}")
     return "\n".join(lines) + "\n"
+
+
+def _mark(ok: bool) -> str:
+    return "ok" if ok else "WRONG"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -239,10 +279,10 @@ def main(argv: list[str] | None = None) -> int:
             sys.stderr.write(f"FAIL live recording, recordings left unchanged: {exc}\n")
             return 1
         save(cases, recordings)
-    scores, misses = asyncio.run(evaluate(cases))
-    if len(scores) == len(cases):
-        sys.stdout.write(report(cases, scores))
-        misses = failures(scores)
+    scored, misses = asyncio.run(evaluate(cases))
+    if not misses:
+        sys.stdout.write(report(scored))
+        misses = failures([s for _, s in scored])
     for miss in misses:
         sys.stderr.write(f"FAIL {miss}\n")
     return 1 if misses else 0

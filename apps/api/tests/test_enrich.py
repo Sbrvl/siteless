@@ -4,7 +4,7 @@ from siteless.categories import OTHER, normalise_category
 from siteless.enrich import enrich, normalise_phone, score_lead
 from siteless.models import PhoneInfo, Place, Presence, PresenceVerdict, SearchQuery
 
-QUERY = SearchQuery(term="plombier", city="Montréal", region="QC", language="fr")
+QUERY = SearchQuery(term="plombier", city="Montréal", region="QC", country="CA", language="fr")
 NO_SITE = PresenceVerdict(label=Presence.NONE, signals=("No website is listed.",))
 SOCIAL = PresenceVerdict(label=Presence.SOCIAL_ONLY, signals=("Only a Facebook page.",))
 HAS_SITE = PresenceVerdict(label=Presence.HAS_SITE, signals=("Owns a site.",))
@@ -44,14 +44,14 @@ def make_place(
     ],
 )
 def test_normalise_phone_valid(raw: str, e164: str) -> None:
-    info = normalise_phone(raw)
+    info = normalise_phone(raw, "CA")
     assert info.valid
     assert info.e164 == e164
 
 
 @pytest.mark.parametrize("raw", [None, "", "   ", "abc", "555-1234", "0", "+1 999 555 0123"])
 def test_normalise_phone_invalid(raw: str | None) -> None:
-    info = normalise_phone(raw)
+    info = normalise_phone(raw, "CA")
     assert not info.valid
     assert info.e164 is None
     assert info.kind == "unknown"
@@ -59,11 +59,34 @@ def test_normalise_phone_invalid(raw: str | None) -> None:
 
 def test_normalise_phone_north_american_kind_is_unknown() -> None:
     # NANP numbers do not reveal mobile vs fixed line.
-    assert normalise_phone("514-555-0123").kind == "unknown"
+    assert normalise_phone("514-555-0123", "CA").kind == "unknown"
 
 
-def test_normalise_phone_uses_region_for_national_numbers() -> None:
-    assert normalise_phone("01 55 55 01 23", region="FR").e164 == "+33155550123"
+@pytest.mark.parametrize(
+    ("raw", "country", "e164"),
+    [
+        ("01 55 55 01 23", "FR", "+33155550123"),
+        ("030 23125 101", "DE", "+493023125101"),
+        ("06-6000-0000", "JP", "+81660000000"),
+        ("0161 496 0000", "GB", "+441614960000"),
+    ],
+)
+def test_normalise_phone_reads_national_numbers_in_the_query_country(
+    raw: str, country: str, e164: str
+) -> None:
+    assert normalise_phone(raw, country).e164 == e164
+
+
+def test_the_same_national_number_means_different_things_in_different_countries() -> None:
+    assert normalise_phone("030 23125 101", "DE").valid
+    assert not normalise_phone("030 23125 101", "CA").valid
+
+
+def test_enrich_parses_the_phone_in_the_country_searched() -> None:
+    berlin = SearchQuery(term="Klempner", city="Berlin", country="DE", language="de")
+    place = make_place(phone="030 23125 101").model_copy(update={"source_query": berlin})
+
+    assert enrich(place).phone.e164 == "+493023125101"
 
 
 @pytest.mark.parametrize(
@@ -206,3 +229,19 @@ def test_enrich_reads_an_internationalised_domain() -> None:
     lead = enrich(make_place(website="https://boulangerie-généreuse.ca/"))
     assert lead.website == "https://xn--boulangerie-gnreuse-nzbb.ca"
     assert lead.presence.label is Presence.HAS_SITE
+
+
+def test_off_niche_category_is_scored_down_with_a_reason() -> None:
+    electrician = make_place(
+        review_count=50, rating=4.6, phone="514-555-0123", types=("Electrician",)
+    )
+    on_niche = enrich(electrician, niche_category="electrician")
+    off_niche = enrich(electrician, niche_category="plumber")
+    assert off_niche.score.score < on_niche.score.score
+    assert any("not plumber" in reason for reason in off_niche.score.reasons)
+    assert not any("not " in reason for reason in on_niche.score.reasons)
+
+
+def test_unknown_niche_category_does_not_penalise() -> None:
+    place = make_place(review_count=10, types=("Electrician",))
+    assert enrich(place, niche_category=OTHER).score == enrich(place).score

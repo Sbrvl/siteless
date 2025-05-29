@@ -8,14 +8,20 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "openai-agents>=0.28.0",
-    "phonenumbers>=9.0.45",
     "httpx2>=2.18.1",
     "psycopg[binary,pool]>=3.3",
     "phonenumbers>=9.0.45",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
     "pyyaml>=6.0.5",
+    "fastapi>=0.168,<0.169",
+    "uvicorn>=0.58",
+    "structlog>=26.1",
+    "mcp>=2.4.0",
 ]
+
+[project.scripts]
+siteless = "siteless.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.11.21,<0.12.0"]

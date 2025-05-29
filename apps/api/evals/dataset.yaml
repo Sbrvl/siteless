@@ -2,16 +2,22 @@
 # must_include: concepts a good plan covers; each concept is a list of accepted substrings
 #   (case- and accent-insensitive), and one match in any sub-niche term covers it.
 # must_exclude: substrings that mark a term as off-target (brands, chains, other trades).
-# french: true where the region is francophone or bilingual, so French terms are expected.
-# province: the province code every planned city must carry.
+# country: the ISO 3166-1 alpha-2 code the planner must resolve the region to.
+# languages: BCP-47 codes of the languages a good plan searches in; each must appear.
+# optional_languages: languages a plan may add without being wrong (judgement calls).
+# province: when set, the region code every planned city must carry.
 # cities: municipalities a good plan covers, as lists of accepted substrings like must_include.
+# refuses: true for a place that must be refused with a request for its country (no other fields).
+# category: when set, the category the plan's English niche (niche_en) must map to.
 
 - id: plumber-montreal
   niche: plumber
+  category: plumber
   region: Montreal
+  country: "CA"
   province: "QC"
   cities: [[montreal], [laval], [longueuil]]
-  french: true
+  languages: [en, fr]
   must_include:
     - [plumb]
     - [plombier, plomberie]
@@ -21,10 +27,12 @@
 
 - id: electricien-laval
   niche: électricien
+  category: electrician
   region: Laval
+  country: "CA"
   province: "QC"
   cities: [[laval]]
-  french: true
+  languages: [en, fr]
   must_include:
     - [electricien]
     - [electrician]
@@ -35,9 +43,10 @@
 - id: solar-installer-toronto
   niche: solar installer
   region: Toronto
+  country: "CA"
   province: "ON"
   cities: [[toronto], [mississauga], [brampton], [markham]]
-  french: false
+  languages: [en]
   must_include:
     - [solar panel]
     - [solar install]
@@ -47,9 +56,10 @@
 - id: kitchen-remodeler-montreal
   niche: kitchen remodeler
   region: Montreal
+  country: "CA"
   province: "QC"
   cities: [[montreal], [laval], [longueuil]]
-  french: true
+  languages: [en, fr]
   must_include:
     - [kitchen renovation, kitchen remodel]
     - [renovation de cuisine, renovation cuisine]
@@ -58,10 +68,12 @@
 
 - id: deneigement-quebec
   niche: déneigement
+  category: landscaper
   region: Québec
+  country: "CA"
   province: "QC"
   cities: [[quebec], [levis]]
-  french: true
+  languages: [en, fr]
   must_include:
     - [deneigement]
     - [snow removal]
@@ -70,10 +82,12 @@
 
 - id: dentist-sherbrooke
   niche: dentist
+  category: dentist
   region: Sherbrooke
+  country: "CA"
   province: "QC"
   cities: [[sherbrooke], [magog]]
-  french: true
+  languages: [en, fr]
   must_include:
     - [dentist]
     - [dentiste]
@@ -83,10 +97,12 @@
 
 - id: roofer-calgary
   niche: roofer
+  category: roofer
   region: Calgary
+  country: "CA"
   province: "AB"
   cities: [[calgary], [airdrie]]
-  french: false
+  languages: [en]
   must_include:
     - [roofer, roofing]
     - [roof repair]
@@ -95,10 +111,12 @@
 
 - id: landscaper-quebec-city
   niche: landscaper
+  category: landscaper
   region: Quebec City
+  country: "CA"
   province: "QC"
   cities: [[quebec], [levis]]
-  french: true
+  languages: [en, fr]
   must_include:
     - [paysagiste]
     - [amenagement paysager]
@@ -108,10 +126,12 @@
 
 - id: hair-salon-vancouver
   niche: hair salon
+  category: hair_salon
   region: Vancouver
+  country: "CA"
   province: "BC"
   cities: [[vancouver], [burnaby], [richmond], [surrey]]
-  french: false
+  languages: [en]
   must_include:
     - [hair salon]
     - [hairdresser, hair stylist]
@@ -120,10 +140,12 @@
 
 - id: couvreur-gatineau
   niche: couvreur
+  category: roofer
   region: Gatineau
+  country: "CA"
   province: "QC"
   cities: [[gatineau]]
-  french: true
+  languages: [en, fr]
   must_include:
     - [couvreur]
     - [toiture]
@@ -133,10 +155,13 @@
 
 - id: auto-repair-winnipeg
   niche: auto repair
+  category: auto_repair
   region: Winnipeg
+  country: "CA"
   province: "MB"
   cities: [[winnipeg]]
-  french: false
+  languages: [en]
+  optional_languages: [fr]
   must_include:
     - [auto repair, car repair]
     - [mechanic]
@@ -145,12 +170,164 @@
 
 - id: house-cleaning-moncton
   niche: house cleaning
+  category: cleaning
   region: Moncton
+  country: "CA"
   province: "NB"
   cities: [[moncton], [dieppe], [riverview]]
-  french: true
+  languages: [en, fr]
   must_include:
     - [house cleaning, cleaning service]
     - [menage, entretien menager]
     - [maid]
   must_exclude: [walmart, dry clean, nettoyeur, pest, carpet store]
+
+# Outside Canada: one case per continent at least, in the languages people there search in.
+
+- id: dentiste-lyon
+  niche: dentiste
+  category: dentist
+  region: Lyon
+  country: "FR"
+  cities: [[lyon], [villeurbanne], [venissieux]]
+  languages: [fr]
+  must_include:
+    - [dentiste]
+    - [cabinet dentaire, centre dentaire]
+    - [orthodont]
+    - [urgence dentaire, dentiste de garde]
+  must_exclude: [pharmacie, mutuelle, opticien, hopital, prothesiste]
+
+- id: electrician-manchester
+  niche: electrician
+  category: electrician
+  region: Manchester
+  country: "GB"
+  cities: [[manchester], [salford], [stockport]]
+  languages: [en]
+  must_include:
+    - [electrician]
+    - [electrical contractor]
+    - [consumer unit, fuse board, rewir]
+    - [ev charger]
+  must_exclude: [screwfix, b&q, british gas, currys, plumber]
+
+- id: panaderia-ciudad-de-mexico
+  niche: panadería
+  category: bakery
+  region: Ciudad de México
+  country: "MX"
+  cities: [[ciudad de mexico, cdmx], [naucalpan], [ecatepec], [nezahualcoyotl]]
+  languages: [es]
+  must_include:
+    - [panaderia]
+    - [pasteleria, reposteria]
+    - [pan dulce, pan artesanal, panaderia artesanal]
+  must_exclude: [bimbo, oxxo, walmart, soriana, tortilleria]
+
+- id: plumber-osaka
+  niche: plumber
+  category: plumber
+  region: Osaka
+  country: "JP"
+  cities: [[大阪市], [堺市], [東大阪市], [豊中市]]
+  languages: [ja]
+  must_include:
+    - [水道修理]
+    - [水道業者, 水道工事]
+    - [水漏れ]
+    - [つまり]
+  must_exclude: [ホームセンター, 電気工事, 大阪ガス, plumber]
+
+- id: mechanic-lagos
+  niche: mechanic
+  category: auto_repair
+  region: Lagos
+  country: "NG"
+  cities: [[lagos], [ikeja], [lekki], [surulere]]
+  languages: [en]
+  must_include:
+    - [mechanic]
+    - [car repair, auto repair]
+    - [auto electrician]
+    - [panel beater, vulcanizer]
+  must_exclude: [toyota, innoson, filling station, car wash, spare parts]
+
+- id: hair-salon-sao-paulo
+  niche: hair salon
+  category: hair_salon
+  region: São Paulo
+  country: "BR"
+  province: "SP"
+  cities: [[sao paulo], [guarulhos], [osasco], [santo andre]]
+  languages: [pt]
+  must_include:
+    - [salao de beleza, salao de cabeleireiro]
+    - [cabeleireiro]
+    - [barbearia]
+    - [escova progressiva, coloracao, mechas]
+  must_exclude: [manicure, estetica, depilacao, boticario, natura, hair salon]
+
+- id: klempner-berlin
+  niche: Klempner
+  category: plumber
+  region: Berlin
+  country: "DE"
+  cities: [[berlin], [potsdam]]
+  languages: [de]
+  must_include:
+    - [klempner]
+    - [sanitar, installateur]
+    - [rohrreinigung, rohrbruch]
+    - [notdienst]
+  must_exclude: [obi, hornbach, bauhaus, baumarkt, heizungsbau, elektriker]
+
+- id: cafe-melbourne
+  niche: cafe
+  category: cafe
+  region: Melbourne
+  country: "AU"
+  province: "VIC"
+  cities: [[melbourne], [richmond], [fitzroy], [brunswick]]
+  languages: [en]
+  must_include:
+    - [cafe]
+    - [coffee shop]
+    - [specialty coffee, espresso bar]
+    - [brunch]
+  must_exclude: [starbucks, gloria jean, mcdonald, 7-eleven, roaster]
+
+- id: electricista-barcelona
+  niche: electricista
+  category: electrician
+  region: Barcelona
+  country: "ES"
+  cities: [[barcelona], [hospitalet], [badalona]]
+  languages: [es, ca]
+  must_include:
+    - [electricista]
+    - [instalador electrico, instal·lador electric]
+    - [urgente, urgent]
+    - [boletin electrico, butlleti electric]
+  must_exclude: [leroy merlin, endesa, iberdrola, fontaner]
+
+# Places whose name alone does not say the country.
+
+- id: plumber-springfield
+  niche: plumber
+  region: Springfield
+  refuses: true
+
+- id: roofer-paris-texas
+  niche: roofer
+  category: roofer
+  region: Paris, Texas
+  country: "US"
+  province: "TX"
+  cities: [[paris]]
+  languages: [en]
+  must_include:
+    - [roofer, roofing contractor]
+    - [roof repair]
+    - [roof replacement, metal roof, shingle]
+  must_exclude: [home depot, lowe, gutter, plumber, france]

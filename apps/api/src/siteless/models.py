@@ -1,11 +1,14 @@
 """The domain vocabulary shared by the search, enrichment, storage and API layers."""
 
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-Language = Literal["en", "fr"]
+# ISO 3166-1 alpha-2, upper case, e.g. CA, DE, JP.
+Country = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")]
+# BCP-47 primary language subtag, lower case, e.g. en, fr, pt, ja.
+Language = Annotated[str, StringConstraints(pattern=r"^[a-z]{2,3}$")]
 
 
 class Frozen(BaseModel):
@@ -13,16 +16,22 @@ class Frozen(BaseModel):
 
 
 class SearchQuery(Frozen):
-    """One Google Maps search: a term in one city, in one language, one result page."""
+    """One Google Maps search: a term in one city of one country, one result page."""
 
     term: str = Field(min_length=1)
     city: str = Field(min_length=1)
-    region: str = Field(min_length=1, description="Province or state code, e.g. QC")
-    language: Language = "en"
+    region: str = Field(
+        default="", description="State, province or prefecture, e.g. QC or NSW; may be empty"
+    )
+    country: Country
+    language: Language = Field(default="en", description="Language the term is written in")
     page: int = Field(default=1, ge=1)
 
     @property
     def q(self) -> str:
+        # A city-state ("Berlin, Berlin") or a region-less city reads better without the repeat.
+        if not self.region or self.region.casefold() == self.city.casefold():
+            return f"{self.term} {self.city}"
         return f"{self.term} {self.city}, {self.region}"
 
 

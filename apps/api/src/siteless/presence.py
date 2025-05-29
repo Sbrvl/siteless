@@ -7,8 +7,11 @@ from siteless.models import Presence, PresenceVerdict
 
 _HOST = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+")
 _SCHEME = re.compile(r"[a-z][a-z0-9+.-]*://", re.IGNORECASE)
-_GOOGLE_HOST = re.compile(r"(www\.)?google(\.[a-z]{2,3}){1,2}")
-_GOOGLE_MAPS_HOST = re.compile(r"maps\.google(\.[a-z]{2,3}){1,2}")
+# The public suffix after a brand: a country domain (.de), .com, .net or .org, optionally after a
+# known second-level label (.co.uk, .com.au, .ne.jp), so yelp.foo.com is not read as Yelp.
+_BRAND_SUFFIX = r"(\.(com|co|net|org|ne|or))?\.([a-z]{2}|com|net|org)"
+_GOOGLE_HOST = re.compile(rf"(www\.)?google{_BRAND_SUFFIX}")
+_GOOGLE_MAPS_HOST = re.compile(rf"maps\.google{_BRAND_SUFFIX}")
 # Values people type in the website field to mean "no website".
 _PLACEHOLDERS = frozenset({"n/a", "na", "none", "aucun", "-"})
 _TRACKING_PARAMS = frozenset(
@@ -18,6 +21,7 @@ _MAX_REDIRECT_HOPS = 3
 
 # Each entry: how the signal describes the page, and the registrable domains it lives on.
 # A host matches a domain when it equals it or is a subdomain of it, never on a bare substring.
+# "brand.*" stands for the brand under any country domain (yelp.de, yelp.co.uk, yelp.com.au).
 _NOT_OWNED: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("a Facebook page", ("facebook.com", "fb.com", "fb.me")),
     ("an Instagram profile", ("instagram.com",)),
@@ -25,17 +29,55 @@ _NOT_OWNED: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("an X (Twitter) profile", ("x.com", "twitter.com")),
     ("a LinkedIn page", ("linkedin.com",)),
     ("a YouTube channel", ("youtube.com", "youtu.be")),
-    ("a Pinterest page", ("pinterest.com", "pinterest.ca")),
+    ("a Pinterest page", ("pinterest.*",)),
     ("a Threads profile", ("threads.net", "threads.com")),
-    ("a WhatsApp chat link", ("wa.me", "whatsapp.com")),
-    ("a link-in-bio page", ("linktr.ee", "beacons.ai", "linkin.bio")),
-    ("a Yelp listing", ("yelp.com", "yelp.ca")),
-    ("a Pages Jaunes / Yellow Pages listing", ("pagesjaunes.ca", "yellowpages.ca")),
-    ("a Tripadvisor listing", ("tripadvisor.com", "tripadvisor.ca")),
-    ("a directory listing", ("homestars.com", "houzz.com", "houzz.ca", "bbb.org")),
+    ("a WhatsApp chat link", ("wa.me", "wa.link", "whatsapp.com")),
+    ("a LINE official account", ("line.me", "lin.ee")),
+    ("a VK page", ("vk.com", "vk.ru", "vk.me")),
+    ("a Telegram channel", ("t.me", "telegram.me")),
+    (
+        "a Naver or Kakao page",
+        ("blog.naver.com", "naver.me", "booking.naver.com", "smartstore.naver.com", "pf.kakao.com"),
+    ),
+    (
+        "a link-in-bio page",
+        ("linktr.ee", "beacons.ai", "linkin.bio", "taplink.cc", "lnk.bio", "bio.link"),
+    ),
+    ("a Yelp listing", ("yelp.*",)),
+    (
+        "a Yellow Pages listing",
+        (
+            "pagesjaunes.*",
+            "yellowpages.*",
+            "yell.com",
+            "gelbeseiten.de",
+            "paginasamarillas.*",
+            "paginegialle.it",
+            "goudengids.*",
+            "seccionamarilla.com.mx",
+        ),
+    ),
+    ("a Tripadvisor listing", ("tripadvisor.*",)),
+    (
+        "a directory listing",
+        (
+            "homestars.com",
+            "houzz.*",
+            "bbb.org",
+            "justdial.com",
+            "sulekha.com",
+            "checkatrade.com",
+            "truelocal.com.au",
+            "hipages.com.au",
+            "dasoertliche.de",
+            "11880.com",
+            "ekiten.jp",
+            "tabelog.com",
+        ),
+    ),
     (
         "a free Google Business Profile page",
-        ("business.site", "g.page", "business.google.com", "share.google"),
+        ("business.site", "negocio.site", "g.page", "business.google.com", "share.google"),
     ),
     ("a Google Maps listing", ("goo.gl",)),
     ("a free Google Sites page", ("sites.google.com",)),
@@ -51,6 +93,8 @@ _NOT_OWNED: tuple[tuple[str, tuple[str, ...]], ...] = (
             "carrd.co",
             "mystrikingly.com",
             "jimdosite.com",
+            "jimdofree.com",
+            "site123.me",
         ),
     ),
     (
@@ -65,13 +109,37 @@ _NOT_OWNED: tuple[tuple[str, tuple[str, ...]], ...] = (
             "setmore.com",
             "schedulicity.com",
             "calendly.com",
-            "doctolib.fr",
-            "opentable.com",
-            "opentable.ca",
+            "doctolib.*",
+            "treatwell.*",
+            "planity.com",
+            "hotpepper.jp",
+            "zocdoc.com",
+            "practo.com",
+            "opentable.*",
             "resy.com",
         ),
     ),
-    ("a delivery app listing", ("ubereats.com", "doordash.com", "skipthedishes.com")),
+    (
+        "a delivery app listing",
+        (
+            "ubereats.com",
+            "doordash.com",
+            "skipthedishes.com",
+            "deliveroo.*",
+            "just-eat.*",
+            "justeat.*",
+            "lieferando.*",
+            "thuisbezorgd.nl",
+            "takeaway.com",
+            "pedidosya.*",
+            "rappi.*",
+            "ifood.com.br",
+            "glovoapp.com",
+            "wolt.com",
+            "zomato.com",
+            "swiggy.com",
+        ),
+    ),
 )
 
 
@@ -177,9 +245,16 @@ def _canonical(url: SplitResult) -> str:
     return urlunsplit((url.scheme, url.netloc, url.path.rstrip("/"), urlencode(query), ""))
 
 
+def _on_domain(host: str, domain: str) -> bool:
+    if domain.endswith(".*"):
+        brand = re.escape(domain.removesuffix(".*"))
+        return re.fullmatch(rf"(.+\.)?{brand}{_BRAND_SUFFIX}", host) is not None
+    return host == domain or host.endswith("." + domain)
+
+
 def _not_owned_description(host: str) -> str | None:
     for description, domains in _NOT_OWNED:
-        if any(host == domain or host.endswith("." + domain) for domain in domains):
+        if any(_on_domain(host, domain) for domain in domains):
             return description
     if _GOOGLE_MAPS_HOST.fullmatch(host):
         return "a Google Maps listing"

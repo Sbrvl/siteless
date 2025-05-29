@@ -1,0 +1,108 @@
+{
+  "draft": {
+    "country": "BR",
+    "niche_en": "hair salon",
+    "sub_niches": [
+      {
+        "text": "salão de beleza",
+        "language": "pt"
+      },
+      {
+        "text": "cabeleireiro",
+        "language": "pt"
+      },
+      {
+        "text": "cabeleireira",
+        "language": "pt"
+      },
+      {
+        "text": "salão de cabeleireiro",
+        "language": "pt"
+      },
+      {
+        "text": "barbearia",
+        "language": "pt"
+      },
+      {
+        "text": "manicure",
+        "language": "pt"
+      },
+      {
+        "text": "escova progressiva",
+        "language": "pt"
+      },
+      {
+        "text": "coloração de cabelo",
+        "language": "pt"
+      },
+      {
+        "text": "O Boticário",
+        "language": "pt"
+      }
+    ],
+    "cities": [
+      {
+        "name": "São Paulo",
+        "region": "SP"
+      },
+      {
+        "name": "Guarulhos",
+        "region": "SP"
+      },
+      {
+        "name": "Osasco",
+        "region": "SP"
+      },
+      {
+        "name": "Santo André",
+        "region": "SP"
+      },
+      {
+        "name": "São Bernardo do Campo",
+        "region": "SP"
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "salão de beleza",
+        "language": "pt"
+      },
+      {
+        "text": "cabeleireiro",
+        "language": "pt"
+      },
+      {
+        "text": "salão de cabeleireiro",
+        "language": "pt"
+      },
+      {
+        "text": "barbearia",
+        "language": "pt"
+      },
+      {
+        "text": "escova progressiva",
+        "language": "pt"
+      },
+      {
+        "text": "coloração de cabelo",
+        "language": "pt"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "cabeleireira",
+        "reason": "Feminine form of \"cabeleireiro\"; returns the same salons."
+      },
+      {
+        "text": "manicure",
+        "reason": "Nail care, another trade."
+      },
+      {
+        "text": "O Boticário",
+        "reason": "A cosmetics store chain, not a salon."
+      }
+    ]
+  }
+}

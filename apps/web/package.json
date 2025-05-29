@@ -10,15 +10,20 @@
     "format": "prettier --write .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "api:types": "cd ../api && uv run --quiet python -c \"import json; from siteless.api import create_app; from siteless.settings import Settings; print(json.dumps(create_app(Settings()).openapi()))\" > ../web/openapi.json && cd ../web && openapi-typescript openapi.json -o src/lib/api/schema.ts && rm openapi.json"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.6",
+    "@tanstack/react-query": "5.108.9",
     "cmdk": "1.1.1",
+    "maplibre-gl": "6.23.0",
     "next": "16.5.3",
     "next-themes": "0.4.6",
+    "openapi-fetch": "0.17.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-map-gl": "8.1.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
@@ -27,6 +32,7 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -34,6 +40,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "jsdom": "^31.3.0",
+    "openapi-typescript": "7.13.0",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",

@@ -15,6 +15,7 @@ SIMILARITY_THRESHOLD = 0.75
 REFRESH = """
     place_id = coalesce(places.place_id, %(place_id)s), cid = coalesce(places.cid, %(cid)s),
     name = %(name)s, address = %(address)s, city = %(city)s, region = %(region)s,
+    country = %(country)s,
     lat = coalesce(%(lat)s, places.lat), lng = coalesce(%(lng)s, places.lng),
     phone = coalesce(%(phone)s, places.phone),
     phone_e164 = coalesce(%(phone_e164)s, places.phone_e164),
@@ -27,11 +28,11 @@ REFRESH = """
 UPDATE_PLACE = f"UPDATE places SET {REFRESH} WHERE id = %(id)s"  # noqa: S608 (constant)
 
 INSERT_PLACE = f"""
-INSERT INTO places (place_id, cid, name, address, city, region, lat, lng, phone, phone_e164,
-    website, types, presence, signals, category, rating, review_count, score, reasons)
-VALUES (%(place_id)s, %(cid)s, %(name)s, %(address)s, %(city)s, %(region)s, %(lat)s, %(lng)s,
-    %(phone)s, %(phone_e164)s, %(website)s, %(types)s, %(presence)s, %(signals)s, %(category)s,
-    %(rating)s, %(review_count)s, %(score)s, %(reasons)s)
+INSERT INTO places (place_id, cid, name, address, city, region, country, lat, lng, phone,
+    phone_e164, website, types, presence, signals, category, rating, review_count, score, reasons)
+VALUES (%(place_id)s, %(cid)s, %(name)s, %(address)s, %(city)s, %(region)s, %(country)s,
+    %(lat)s, %(lng)s, %(phone)s, %(phone_e164)s, %(website)s, %(types)s, %(presence)s,
+    %(signals)s, %(category)s, %(rating)s, %(review_count)s, %(score)s, %(reasons)s)
 ON CONFLICT (place_id) DO UPDATE SET {REFRESH}
 RETURNING id, xmax = 0 AS inserted
 """  # noqa: S608 (constant)
@@ -54,14 +55,14 @@ MATCHERS = (
     """,  # noqa: S608 (constant)
     f"""
     SELECT id FROM places
-    WHERE lower(city) = lower(%(city)s) AND region = %(region)s
+    WHERE country = %(country)s AND lower(city) = lower(%(city)s) AND region = %(region)s
       AND phone_e164 = %(phone_e164)s AND {SAME_OR_UNKNOWN_IDS}
     ORDER BY id
     LIMIT 1
     """,  # noqa: S608 (constant)
     f"""
     SELECT id FROM places
-    WHERE lower(city) = lower(%(city)s) AND region = %(region)s
+    WHERE country = %(country)s AND lower(city) = lower(%(city)s) AND region = %(region)s
       AND address_key = lower(%(address)s) AND {SAME_OR_UNKNOWN_IDS}
       AND similarity(name_key, lower(%(name)s)) >= %(threshold)s
     ORDER BY similarity(name_key, lower(%(name)s)) DESC, id
@@ -84,6 +85,7 @@ def lead_params(lead: Lead) -> dict[str, Any]:
         "address": place.address,
         "city": place.source_query.city,
         "region": place.source_query.region,
+        "country": place.source_query.country,
         "lat": place.latitude,
         "lng": place.longitude,
         "phone": place.phone,
@@ -135,9 +137,11 @@ async def upsert_leads(conn: Conn, run_id: UUID, leads: Sequence[Lead]) -> Upser
             new += inserted
             await conn.execute(
                 """
-                INSERT INTO run_places (run_id, place_id, is_new) VALUES (%s, %s, %s)
-                ON CONFLICT (run_id, place_id) DO NOTHING
+                INSERT INTO run_places (run_id, place_id, is_new, score, reasons)
+                VALUES (%s, %s, %s, %s, %s)
+                ON CONFLICT (run_id, place_id) DO UPDATE
+                    SET score = excluded.score, reasons = excluded.reasons
                 """,
-                (run_id, place_id, inserted),
+                (run_id, place_id, inserted, lead.score.score, list(lead.score.reasons)),
             )
     return UpsertResult(new=new, merged=len(leads) - new)

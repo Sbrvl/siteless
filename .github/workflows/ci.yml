@@ -62,7 +62,14 @@ jobs:
           node-version: 22
           cache: pnpm
           cache-dependency-path: apps/web/pnpm-lock.yaml
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+        working-directory: apps/api
       - run: pnpm install --frozen-lockfile
+      - name: API types are current
+        run: pnpm api:types && git diff --exit-code -- src/lib/api/schema.ts
       - name: Lint
         run: pnpm lint
       - name: Types
@@ -79,5 +86,71 @@ jobs:
         if: failure()
         with:
           name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
+
+  # The main flow through the real stack in demo mode: Postgres, the API, the worker and the web app.
+  e2e-stack:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: siteless
+          POSTGRES_PASSWORD: siteless
+          POSTGRES_DB: siteless
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U siteless -d siteless"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://siteless:siteless@localhost:5432/siteless
+      API_URL: http://127.0.0.1:8000
+      # The API and the web server share it, so every browser call goes through the token proxy (D10).
+      API_TOKEN: e2e-stack-token-not-a-secret-0123456789
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Migrate, then start the API and the worker in demo mode (no keys)
+        working-directory: apps/api
+        run: |
+          uv sync --locked
+          uv run siteless migrate
+          nohup uv run siteless api > api.log 2>&1 &
+          nohup uv run siteless worker > worker.log 2>&1 &
+          for i in $(seq 30); do curl -sf http://127.0.0.1:8000/health && exit 0; sleep 1; done
+          cat api.log; exit 1
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: apps/web/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - name: Build the web app against the API
+        working-directory: apps/web
+        run: pnpm install --frozen-lockfile && pnpm build
+      - name: Install Playwright browser
+        working-directory: apps/web
+        run: pnpm exec playwright install --with-deps chromium
+      - name: End-to-end tests against the stack
+        working-directory: apps/web
+        run: pnpm test:e2e
+        env:
+          E2E_STACK: "1"
+      - name: Service logs
+        if: failure()
+        working-directory: apps/api
+        run: cat api.log worker.log
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-stack
           path: apps/web/playwright-report
           retention-days: 7

@@ -2,14 +2,14 @@
   "request": {
     "q": "plombier Laval, QC",
     "gl": "ca",
-    "hl": "fr",
+    "hl": "en",
     "page": 1
   },
   "response": {
     "searchParameters": {
       "q": "plombier Laval, QC",
       "gl": "ca",
-      "hl": "fr",
+      "hl": "en",
       "page": 1,
       "type": "maps",
       "engine": "google"
@@ -23,9 +23,9 @@
         "longitude": -73.7151,
         "rating": 4.8,
         "ratingCount": 132,
-        "type": "Plombier",
+        "type": "Plumber",
         "types": [
-          "Plombier"
+          "Plumber"
         ],
         "phoneNumber": "(450) 555-0101",
         "cid": "10000000000000000001",
@@ -39,9 +39,9 @@
         "longitude": -73.7044,
         "rating": 4.4,
         "ratingCount": 37,
-        "type": "Service de drainage",
+        "type": "Drainage service",
         "types": [
-          "Service de drainage"
+          "Drainage service"
         ],
         "phoneNumber": "(450) 555-0106",
         "cid": "10000000000000000006",
@@ -55,9 +55,9 @@
         "longitude": -73.79,
         "rating": 4.7,
         "ratingCount": 64,
-        "type": "Plombier",
+        "type": "Plumber",
         "types": [
-          "Plombier"
+          "Plumber"
         ],
         "phoneNumber": "(450) 555-0111",
         "cid": "10000000000000000011",
@@ -72,9 +72,9 @@
         "longitude": -73.81,
         "rating": 4.0,
         "ratingCount": 12,
-        "type": "Plombier",
+        "type": "Plumber",
         "types": [
-          "Plombier"
+          "Plumber"
         ],
         "phoneNumber": "(450) 555-0112",
         "cid": "10000000000000000012",
@@ -88,9 +88,9 @@
         "longitude": -73.825,
         "rating": 4.5,
         "ratingCount": 29,
-        "type": "Plombier",
+        "type": "Plumber",
         "types": [
-          "Plombier"
+          "Plumber"
         ],
         "phoneNumber": "(450) 555-0113",
         "cid": "10000000000000000013",
@@ -105,9 +105,9 @@
         "longitude": -73.72,
         "rating": 3.6,
         "ratingCount": 7,
-        "type": "Plombier",
+        "type": "Plumber",
         "types": [
-          "Plombier"
+          "Plumber"
         ],
         "phoneNumber": "(450) 555-0114",
         "cid": "10000000000000000014",
@@ -122,9 +122,9 @@
         "longitude": -73.67,
         "rating": 4.9,
         "ratingCount": 88,
-        "type": "Plombier",
+        "type": "Plumber",
         "types": [
-          "Plombier"
+          "Plumber"
         ],
         "phoneNumber": "(450) 555-0115",
         "cid": "10000000000000000015",
@@ -139,9 +139,9 @@
         "longitude": -73.73,
         "rating": null,
         "ratingCount": null,
-        "type": "Plombier",
+        "type": "Plumber",
         "types": [
-          "Plombier"
+          "Plumber"
         ],
         "phoneNumber": "(450) 555-0116",
         "cid": null,

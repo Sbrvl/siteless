@@ -13,6 +13,11 @@ describe("TopBar", () => {
 
   it("announces upcoming destinations as coming soon", () => {
     render(<TopBar onOpenPalette={vi.fn()} onShowShortcuts={vi.fn()} />);
-    expect(screen.getByText("Runs")).toHaveTextContent("Runs (coming soon)");
+    expect(screen.getByText("Settings")).toHaveTextContent("Settings (coming soon)");
+  });
+
+  it("links to the run history", () => {
+    render(<TopBar onOpenPalette={vi.fn()} onShowShortcuts={vi.fn()} />);
+    expect(screen.getByRole("link", { name: "Runs" })).toHaveAttribute("href", "/runs");
   });
 });

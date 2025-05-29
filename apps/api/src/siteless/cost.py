@@ -4,6 +4,9 @@ from pydantic import BaseModel
 
 from siteless.planner import SearchPlan
 
+# Serper's entry pack: $50 for 50,000 credits (docs/research.md). Larger packs cost less.
+SERPER_USD_PER_CREDIT = 0.001
+
 
 class CostEstimate(BaseModel):
     queries: int

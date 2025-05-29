@@ -1,0 +1,112 @@
+{
+  "draft": {
+    "country": "FR",
+    "niche_en": "dentist",
+    "sub_niches": [
+      {
+        "text": "dentiste",
+        "language": "fr"
+      },
+      {
+        "text": "dentistes",
+        "language": "fr"
+      },
+      {
+        "text": "cabinet dentaire",
+        "language": "fr"
+      },
+      {
+        "text": "centre dentaire",
+        "language": "fr"
+      },
+      {
+        "text": "chirurgien-dentiste",
+        "language": "fr"
+      },
+      {
+        "text": "orthodontiste",
+        "language": "fr"
+      },
+      {
+        "text": "prothésiste dentaire",
+        "language": "fr"
+      },
+      {
+        "text": "urgence dentaire",
+        "language": "fr"
+      },
+      {
+        "text": "pharmacie",
+        "language": "fr"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Lyon",
+        "region": ""
+      },
+      {
+        "name": "Villeurbanne",
+        "region": ""
+      },
+      {
+        "name": "Vénissieux",
+        "region": ""
+      },
+      {
+        "name": "Caluire-et-Cuire",
+        "region": ""
+      },
+      {
+        "name": "Bron",
+        "region": ""
+      },
+      {
+        "name": "Vaulx-en-Velin",
+        "region": ""
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "dentiste",
+        "language": "fr"
+      },
+      {
+        "text": "cabinet dentaire",
+        "language": "fr"
+      },
+      {
+        "text": "centre dentaire",
+        "language": "fr"
+      },
+      {
+        "text": "chirurgien-dentiste",
+        "language": "fr"
+      },
+      {
+        "text": "orthodontiste",
+        "language": "fr"
+      },
+      {
+        "text": "urgence dentaire",
+        "language": "fr"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "dentistes",
+        "reason": "Plural of \"dentiste\", already kept."
+      },
+      {
+        "text": "prothésiste dentaire",
+        "reason": "Dental technicians make prostheses for dentists; they do not treat patients."
+      },
+      {
+        "text": "pharmacie",
+        "reason": "A pharmacy, not a dental practice."
+      }
+    ]
+  }
+}
