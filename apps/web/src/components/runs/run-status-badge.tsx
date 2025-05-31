@@ -1,40 +1,41 @@
+import type { ComponentType } from "react";
+import { AlertIcon, CheckIcon, CloseIcon, SkippedIcon } from "@/components/ui/icons";
 import type { RunStatus } from "@/lib/api/client";
-import { AlertIcon, CheckCircleIcon, GaugeIcon, XCircleIcon } from "@/components/ui/icons";
 
 export const STATUS_LABELS: Record<RunStatus, string> = {
   queued: "Queued",
   planning: "Planning",
   searching: "Searching",
-  enriching: "Enriching",
+  enriching: "Checking sites",
   done: "Done",
   failed: "Failed",
   cancelled: "Cancelled",
-  capped: "Capped",
+  capped: "Stopped at limit",
 };
 
-const ENDED = {
-  done: { Icon: CheckCircleIcon, className: "text-success" },
-  failed: { Icon: AlertIcon, className: "text-danger" },
-  cancelled: { Icon: XCircleIcon, className: "text-muted" },
-  capped: { Icon: GaugeIcon, className: "text-warning" },
-} as const;
+const ENDED: Partial<Record<RunStatus, { Icon: ComponentType; tone: string }>> = {
+  done: { Icon: CheckIcon, tone: "" },
+  failed: { Icon: AlertIcon, tone: "failed" },
+  cancelled: { Icon: CloseIcon, tone: "" },
+  capped: { Icon: SkippedIcon, tone: "capped" },
+};
 
-/** A run's status as an icon (or the live dot while it runs) and a word. */
+/** A run's status as an icon, or the live dot while it runs, and a word. */
 export function RunStatusBadge({ status }: { status: RunStatus }) {
-  const label = STATUS_LABELS[status];
-  if (status in ENDED) {
-    const { Icon, className } = ENDED[status as keyof typeof ENDED];
+  const ended = ENDED[status];
+  if (ended) {
+    const { Icon, tone } = ended;
     return (
-      <span className={`inline-flex items-center gap-1.5 text-small font-medium ${className}`}>
-        <Icon width={14} height={14} />
-        {label}
+      <span className={`runstatus ${tone}`}>
+        <Icon />
+        {STATUS_LABELS[status]}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-small font-medium text-accent">
-      <span aria-hidden="true" className="live-dot size-1.5 rounded-full bg-accent" />
-      {label}
+    <span className="runstatus live">
+      <span aria-hidden="true" className="dot live-dot" />
+      {STATUS_LABELS[status]}
     </span>
   );
 }

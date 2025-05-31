@@ -35,19 +35,31 @@
     "cities": [
       {
         "name": "Moncton",
-        "region": "NB"
+        "region": "NB",
+        "lat": 46.0878,
+        "lng": -64.7782,
+        "radius_km": 8
       },
       {
         "name": "Dieppe",
-        "region": "NB"
+        "region": "NB",
+        "lat": 46.0784,
+        "lng": -64.6873,
+        "radius_km": 5
       },
       {
         "name": "Riverview",
-        "region": "NB"
+        "region": "NB",
+        "lat": 46.0613,
+        "lng": -64.8052,
+        "radius_km": 4
       },
       {
         "name": "Shediac",
-        "region": "NB"
+        "region": "NB",
+        "lat": 46.2194,
+        "lng": -64.5404,
+        "radius_km": 4
       }
     ]
   },

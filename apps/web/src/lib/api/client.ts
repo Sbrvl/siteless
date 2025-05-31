@@ -25,8 +25,19 @@ export function apiErrorMessage(error: unknown, status?: number): string {
   return "Could not reach the API. Start it with `docker compose up` or `make dev`.";
 }
 
-/** Unwrap an openapi-fetch result, turning an error body into a thrown Error with the API's message. */
+/** A failed API call: the API's message, and the HTTP status so a 404 can be told apart. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
+/** Unwrap an openapi-fetch result, turning an error body into a thrown ApiError with the API's message. */
 export function unwrap<T>({ data, error, response }: { data?: T; error?: unknown; response: Response }): T {
-  if (error !== undefined || data === undefined) throw new Error(apiErrorMessage(error, response.status));
+  if (error !== undefined || data === undefined)
+    throw new ApiError(apiErrorMessage(error, response.status), response.status);
   return data;
 }

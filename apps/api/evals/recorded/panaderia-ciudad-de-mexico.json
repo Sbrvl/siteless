@@ -39,23 +39,38 @@
     "cities": [
       {
         "name": "Ciudad de México",
-        "region": "CDMX"
+        "region": "CDMX",
+        "lat": 19.4326,
+        "lng": -99.1332,
+        "radius_km": 20
       },
       {
         "name": "Naucalpan de Juárez",
-        "region": "Méx."
+        "region": "Méx.",
+        "lat": 19.4785,
+        "lng": -99.2396,
+        "radius_km": 7
       },
       {
         "name": "Ecatepec de Morelos",
-        "region": "Méx."
+        "region": "Méx.",
+        "lat": 19.6018,
+        "lng": -99.0507,
+        "radius_km": 10
       },
       {
         "name": "Nezahualcóyotl",
-        "region": "Méx."
+        "region": "Méx.",
+        "lat": 19.4006,
+        "lng": -99.0148,
+        "radius_km": 5
       },
       {
         "name": "Tlalnepantla de Baz",
-        "region": "Méx."
+        "region": "Méx.",
+        "lat": 19.54,
+        "lng": -99.195,
+        "radius_km": 6
       }
     ]
   },

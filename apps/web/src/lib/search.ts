@@ -6,12 +6,9 @@ export type SearchFilters = {
   minRating: number;
 };
 
-export type SearchRequest = { niche: string; where: string; filters: SearchFilters };
+export type SearchRequest = { niche: string; where: string; filters?: SearchFilters };
 
 export const DEFAULT_FILTERS: SearchFilters = { presence: "either", minReviews: 0, minRating: 0 };
-
-/** Minimum ratings offered in the filters; 0 means any. */
-export const RATINGS = [0, 3.5, 4, 4.5];
 
 export const PRESENCE_LABELS: Record<WebPresence, string> = {
   either: "No site or social only",
@@ -29,8 +26,8 @@ function addFilters(params: URLSearchParams, filters: SearchFilters): URLSearchP
 
 export const hasFilters = (filters: SearchFilters) => addFilters(new URLSearchParams(), filters).size > 0;
 
-/** The /plan URL for a search. */
-export function planHref({ niche, where, filters }: SearchRequest): string {
+/** The /plan URL for a search; filters, when given, carry on to the run's leads. */
+export function planHref({ niche, where, filters = DEFAULT_FILTERS }: SearchRequest): string {
   return `/plan?${addFilters(new URLSearchParams({ niche, where }), filters)}`;
 }
 
@@ -55,7 +52,7 @@ export function parseFilters(query: Query): SearchFilters {
   };
 }
 
-/** Short summary shown in the Filters segment, e.g. "Any rating · 10+ reviews". */
+/** Short summary of the filters a plan carries to its run, e.g. "No site · Any rating · 10+ reviews". */
 export function describeFilters(filters: SearchFilters): string {
   const parts = [
     filters.minRating > 0 ? `${filters.minRating.toFixed(1)}+ stars` : "Any rating",

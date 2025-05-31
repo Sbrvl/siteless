@@ -39,27 +39,45 @@
     "cities": [
       {
         "name": "Québec",
-        "region": "QC"
+        "region": "QC",
+        "lat": 46.8139,
+        "lng": -71.208,
+        "radius_km": 15
       },
       {
         "name": "Lévis",
-        "region": "QC"
+        "region": "QC",
+        "lat": 46.738,
+        "lng": -71.246,
+        "radius_km": 15
       },
       {
         "name": "L'Ancienne-Lorette",
-        "region": "QC"
+        "region": "QC",
+        "lat": 46.795,
+        "lng": -71.357,
+        "radius_km": 3
       },
       {
         "name": "Saint-Augustin-de-Desmaures",
-        "region": "QC"
+        "region": "QC",
+        "lat": 46.74,
+        "lng": -71.458,
+        "radius_km": 8
       },
       {
         "name": "Boischatel",
-        "region": "QC"
+        "region": "QC",
+        "lat": 46.9,
+        "lng": -71.15,
+        "radius_km": 5
       },
       {
         "name": "Sainte-Brigitte-de-Laval",
-        "region": "QC"
+        "region": "QC",
+        "lat": 47.0,
+        "lng": -71.2,
+        "radius_km": 6
       }
     ]
   },

@@ -1,4 +1,4 @@
-import type { RunStatus } from "@/lib/api/client";
+import type { Run, RunStatus } from "@/lib/api/client";
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2 });
 const count = new Intl.NumberFormat("en-US");
@@ -13,10 +13,33 @@ export function formatCount(value: number, noun: string, plural = `${noun}s`): s
   return `${count.format(value)} ${value === 1 ? noun : plural}`;
 }
 
-/** "Plumber in Montreal" from the niche and region as typed. */
-export function runTitle(niche: string, region: string): string {
-  return `${niche.charAt(0).toUpperCase()}${niche.slice(1)} in ${region}`;
+/** "plumbers in Lisbon": the trade and place as typed, so the run reads like the search that made it. */
+export const runLabel = ({ niche, region }: Pick<Run, "niche" | "region">) => `${niche} in ${region}`;
+
+const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+
+/** "Today 13:38", "Yesterday 17:20", then "17 Dec 09:12", in the browser's time zone. */
+export function formatWhen(iso: string, now: Date = new Date()): string {
+  const date = new Date(iso);
+  const days = Math.round(
+    (new Date(now).setHours(0, 0, 0, 0) - new Date(date).setHours(0, 0, 0, 0)) / 86_400_000,
+  );
+  const day = days === 0 ? "Today" : days === 1 ? "Yesterday" : dayMonth.format(date);
+  return `${day} ${clock.format(date)}`;
 }
+
+/** "2:41" for a run that took 2 minutes 41 seconds; null until it has both ends. */
+export function formatDuration(start: string | null, end: string | null): string | null {
+  if (!start || !end) return null;
+  const ms = new Date(end).getTime() - new Date(start).getTime();
+  // "took 0:00" says nothing: a run that ended within a second shows no duration.
+  if (ms < 1000) return null;
+  const seconds = Math.round(ms / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+export const formatNumber = (value: number) => count.format(value);
 
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [

@@ -12,11 +12,11 @@
     {"text": "landscaping", "language": "en"}
   ],
   "cities": [
-    {"name": "Québec", "region": "QC"},
-    {"name": "Lévis", "region": "QC"},
-    {"name": "L'Ancienne-Lorette", "region": "QC"},
-    {"name": "Saint-Augustin-de-Desmaures", "region": "QC"},
-    {"name": "Stoneham-et-Tewkesbury", "region": "QC"}
+    {"name": "Québec", "region": "QC", "lat": 46.8139, "lng": -71.208, "radius_km": 15},
+    {"name": "Lévis", "region": "QC", "lat": 46.738, "lng": -71.246, "radius_km": 15},
+    {"name": "L'Ancienne-Lorette", "region": "QC", "lat": 46.795, "lng": -71.357, "radius_km": 3},
+    {"name": "Saint-Augustin-de-Desmaures", "region": "QC", "lat": 46.74, "lng": -71.458, "radius_km": 8},
+    {"name": "Stoneham-et-Tewkesbury", "region": "QC", "lat": 47.1667, "lng": -71.3667, "radius_km": 15}
   ],
   "dropped": [
     {"text": "paysagistes", "reason": "Plural of \"paysagiste\", already kept."},

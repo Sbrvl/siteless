@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCount, formatUsd, isTerminal, runTitle, timeAgo } from "./format";
+import { formatCount, formatDuration, formatUsd, formatWhen, isTerminal, runLabel, timeAgo } from "./format";
 
 describe("formatUsd", () => {
   it("shows cents", () => expect(formatUsd(0.17)).toBe("$0.17"));
@@ -13,8 +13,28 @@ describe("formatCount", () => {
   it("uses the plural otherwise", () => expect(formatCount(1200, "query", "queries")).toBe("1,200 queries"));
 });
 
-describe("runTitle", () => {
-  it("capitalises the niche", () => expect(runTitle("plumber", "Montreal")).toBe("Plumber in Montreal"));
+describe("runLabel", () => {
+  it("reads like the search, as typed", () =>
+    expect(runLabel({ niche: "plumbers", region: "Lisbon" })).toBe("plumbers in Lisbon"));
+});
+
+describe("formatWhen", () => {
+  const now = new Date(2026, 11, 19, 15, 0);
+  it("names today and yesterday", () => {
+    expect(formatWhen(new Date(2026, 11, 19, 13, 38).toISOString(), now)).toBe("Today 13:38");
+    expect(formatWhen(new Date(2026, 11, 18, 17, 20).toISOString(), now)).toBe("Yesterday 17:20");
+  });
+  it("dates anything older", () =>
+    expect(formatWhen(new Date(2026, 11, 17, 9, 12).toISOString(), now)).toBe("17 Dec 09:12"));
+});
+
+describe("formatDuration", () => {
+  it("shows minutes and seconds", () =>
+    expect(formatDuration("2026-12-19T12:00:00Z", "2026-12-19T12:02:41Z")).toBe("2:41"));
+  it("is null under a second rather than took 0:00", () =>
+    expect(formatDuration("2026-12-19T12:00:00Z", "2026-12-19T12:00:00.400Z")).toBeNull());
+  it("is null until the run has ended", () =>
+    expect(formatDuration("2026-12-19T12:00:00Z", null)).toBeNull());
 });
 
 describe("timeAgo", () => {

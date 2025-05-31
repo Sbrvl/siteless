@@ -43,23 +43,38 @@
     "cities": [
       {
         "name": "São Paulo",
-        "region": "SP"
+        "region": "SP",
+        "lat": -23.5505,
+        "lng": -46.6333,
+        "radius_km": 30
       },
       {
         "name": "Guarulhos",
-        "region": "SP"
+        "region": "SP",
+        "lat": -23.4543,
+        "lng": -46.5337,
+        "radius_km": 12
       },
       {
         "name": "Osasco",
-        "region": "SP"
+        "region": "SP",
+        "lat": -23.5325,
+        "lng": -46.7917,
+        "radius_km": 6
       },
       {
         "name": "Santo André",
-        "region": "SP"
+        "region": "SP",
+        "lat": -23.6639,
+        "lng": -46.5383,
+        "radius_km": 8
       },
       {
         "name": "São Bernardo do Campo",
-        "region": "SP"
+        "region": "SP",
+        "lat": -23.6914,
+        "lng": -46.5646,
+        "radius_km": 10
       }
     ]
   },

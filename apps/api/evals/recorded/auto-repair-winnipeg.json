@@ -39,19 +39,31 @@
     "cities": [
       {
         "name": "Winnipeg",
-        "region": "MB"
+        "region": "MB",
+        "lat": 49.8951,
+        "lng": -97.1384,
+        "radius_km": 15
       },
       {
         "name": "Steinbach",
-        "region": "MB"
+        "region": "MB",
+        "lat": 49.5258,
+        "lng": -96.6839,
+        "radius_km": 4
       },
       {
         "name": "Selkirk",
-        "region": "MB"
+        "region": "MB",
+        "lat": 50.1436,
+        "lng": -96.8839,
+        "radius_km": 4
       },
       {
         "name": "Headingley",
-        "region": "MB"
+        "region": "MB",
+        "lat": 49.8697,
+        "lng": -97.4053,
+        "radius_km": 6
       }
     ]
   },

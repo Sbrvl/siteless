@@ -43,27 +43,45 @@
     "cities": [
       {
         "name": "大阪市",
-        "region": "大阪府"
+        "region": "大阪府",
+        "lat": 34.6937,
+        "lng": 135.5023,
+        "radius_km": 10
       },
       {
         "name": "堺市",
-        "region": "大阪府"
+        "region": "大阪府",
+        "lat": 34.5733,
+        "lng": 135.483,
+        "radius_km": 10
       },
       {
         "name": "東大阪市",
-        "region": "大阪府"
+        "region": "大阪府",
+        "lat": 34.6794,
+        "lng": 135.6008,
+        "radius_km": 5
       },
       {
         "name": "豊中市",
-        "region": "大阪府"
+        "region": "大阪府",
+        "lat": 34.7813,
+        "lng": 135.4697,
+        "radius_km": 5
       },
       {
         "name": "吹田市",
-        "region": "大阪府"
+        "region": "大阪府",
+        "lat": 34.7595,
+        "lng": 135.5169,
+        "radius_km": 5
       },
       {
         "name": "枚方市",
-        "region": "大阪府"
+        "region": "大阪府",
+        "lat": 34.8145,
+        "lng": 135.651,
+        "radius_km": 6
       }
     ]
   },

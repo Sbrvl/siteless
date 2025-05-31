@@ -4,7 +4,9 @@ The plan is validated and capped here, before any paid search runs (decision D4)
 """
 
 import json
+import math
 import re
+import statistics
 import unicodedata
 from pathlib import Path
 
@@ -19,6 +21,13 @@ from siteless.settings import Settings
 
 PLANS_DIR = Path(__file__).resolve().parents[2] / "fixtures" / "plans"
 MAX_LANGUAGES = 3
+MIN_RADIUS_KM, MAX_RADIUS_KM = 1.0, 50.0
+# A city farther than this from the plan's middle, and 3x farther than its typical city, is
+# misplaced (decision D18).
+OUTLIER_MIN_KM = 150.0
+OUTLIER_FACTOR = 3.0
+EARTH_RADIUS_KM = 6371.0
+_NO_COORDINATES = {"lat": None, "lng": None, "radius_km": None}
 _LANGUAGE_CODE = re.compile(r"[a-z]{2,3}")
 
 PLANNER_INSTRUCTIONS = """\
@@ -46,7 +55,9 @@ locals use.
 cities: the municipalities, boroughs or towns that together cover the region, most populous
 first, named as locals write them. Give each its region: the state, province or prefecture as
 written in local addresses, as a short code where one is standard (such as QC, NSW or TX),
-otherwise its name; leave it empty for a city that is its own region.
+otherwise its name; leave it empty for a city that is its own region. Give each its lat and lng:
+the latitude and longitude of its centre in decimal degrees, and radius_km: the radius in
+kilometres, from 1 to 50, of a circle around that centre that covers its built-up area.
 
 Never include brands, chains, store names, other trades, or categories so broad that they mostly
 return other kinds of businesses.
@@ -79,6 +90,12 @@ class Term(BaseModel):
 class City(BaseModel):
     name: str
     region: str = Field(description="State, province or prefecture, e.g. QC; empty if none")
+    # Empty in plans stored before they existed, and when the planner's answer failed the checks.
+    lat: float | None = Field(default=None, description="Latitude of the centre, e.g. 45.50")
+    lng: float | None = Field(default=None, description="Longitude of the centre, e.g. -73.57")
+    radius_km: float | None = Field(
+        default=None, description="Radius in km of the area the city's searches cover, 1 to 50"
+    )
 
 
 class Dropped(BaseModel):
@@ -267,11 +284,57 @@ def _within_languages(terms: list[Term]) -> tuple[list[Term], list[Dropped]]:
 
 def _usable_cities(cities: list[City]) -> list[City]:
     """Drop cities with a blank name, and tidy the rest; a region may be empty."""
-    return [
-        City(name=city.name.strip(), region=_region(city.region))
+    usable = [
+        _located(
+            city.model_copy(update={"name": city.name.strip(), "region": _region(city.region)})
+        )
         for city in cities
         if city.name.strip()
     ]
+    return _without_outliers(usable)
+
+
+def _located(city: City) -> City:
+    """Keep coordinates only when complete and on the globe, with the radius bounded."""
+    lat, lng, radius = city.lat, city.lng, city.radius_km
+    if lat is None or lng is None or radius is None or not math.isfinite(radius):
+        return city.model_copy(update=_NO_COORDINATES)
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+        return city.model_copy(update=_NO_COORDINATES)
+    return city.model_copy(update={"radius_km": min(max(radius, MIN_RADIUS_KM), MAX_RADIUS_KM)})
+
+
+def _without_outliers(cities: list[City]) -> list[City]:
+    """Clear the coordinates of a city placed far from the plan's other cities.
+
+    The median point needs 3 located cities: with 2, neither can be told to be the wrong one.
+    """
+    points = [(c.lat, c.lng) for c in cities if c.lat is not None and c.lng is not None]
+    if len(points) < 3:
+        return cities
+    # shortcut: a plain median of longitudes breaks across the antimeridian (Fiji), which no
+    # plan has needed yet; use a circular mean if one does.
+    middle = (statistics.median(p[0] for p in points), statistics.median(p[1] for p in points))
+    typical = statistics.median(_km(p, middle) for p in points)
+    limit = max(OUTLIER_MIN_KM, OUTLIER_FACTOR * typical)
+    return [
+        city.model_copy(update=_NO_COORDINATES)
+        if city.lat is not None
+        and city.lng is not None
+        and _km((city.lat, city.lng), middle) > limit
+        else city
+        for city in cities
+    ]
+
+
+def _km(a: tuple[float, float], b: tuple[float, float]) -> float:
+    """Great-circle (haversine) distance between two (lat, lng) points."""
+    lat1, lng1, lat2, lng2 = map(math.radians, (*a, *b))
+    h = (
+        math.sin((lat2 - lat1) / 2) ** 2
+        + math.cos(lat1) * math.cos(lat2) * math.sin((lng2 - lng1) / 2) ** 2
+    )
+    return 2 * EARTH_RADIUS_KM * math.asin(math.sqrt(h))
 
 
 def _region(text: str) -> str:
@@ -293,10 +356,19 @@ def cap_plan(plan: SearchPlan, max_queries: int) -> SearchPlan:
     return plan.model_copy(update={"sub_niches": terms, "cities": cities, "dropped": dropped})
 
 
+def recorded_searches() -> list[tuple[str, str]]:
+    """The (niche, region) pairs demo mode has recorded plans for, as a person types them."""
+    plans = [
+        SearchPlan.model_validate_json(path.read_text(encoding="utf-8"))
+        for path in sorted(PLANS_DIR.glob("*.json"))
+    ]
+    return [(plan.niche, plan.region) for plan in plans]
+
+
 def recorded_plan(niche: str, region: str) -> SearchPlan:
     path = PLANS_DIR / f"{_slug(niche)}--{_slug(region)}.json"
     if not path.is_file():
-        known = ", ".join(sorted(p.stem.replace("--", " in ") for p in PLANS_DIR.glob("*.json")))
+        known = ", ".join(f"{known_niche} in {place}" for known_niche, place in recorded_searches())
         msg = (
             f"Demo mode has no recorded plan for {niche!r} in {region!r}. "
             f"Try one of: {known}. Set LLM_API_KEY and SERPER_API_KEY to plan new searches."

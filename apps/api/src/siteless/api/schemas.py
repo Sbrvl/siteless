@@ -7,7 +7,7 @@ from uuid import UUID
 from pydantic import BaseModel, Field
 
 from siteless.cost import CostEstimate
-from siteless.db.leads import PlaceStatus
+from siteless.db.leads import Center, LeadCounts, PlaceStatus
 from siteless.db.queue import RunStatus
 from siteless.planner import SearchPlan
 from siteless.runner import RunCost
@@ -44,6 +44,10 @@ class RunOut(BaseModel):
     finished_at: datetime | None
     leads: int = Field(default=0, description="Leads stored for this run so far")
     new_leads: int = Field(default=0, description="Of those, places no earlier run had found")
+    counts: LeadCounts = Field(default_factory=LeadCounts)
+    center: Center | None = Field(
+        default=None, description="Mean position of the leads with coordinates; null if none"
+    )
 
 
 class PlaceUpdate(BaseModel):
@@ -51,12 +55,33 @@ class PlaceUpdate(BaseModel):
     note: str | None = Field(default=None, max_length=2000)
 
 
+class BulkStatusUpdate(BaseModel):
+    ids: list[int] = Field(min_length=1, max_length=500, description="Place ids, from a lead's id")
+    status: PlaceStatus
+
+
 class Keys(BaseModel):
     serper: bool
     llm: bool
 
 
+class Limits(BaseModel):
+    run_max_usd: float = Field(description="RUN_MAX_USD: the most a live run may be estimated at")
+    run_max_queries: int = Field(description="RUN_MAX_QUERIES: plans are capped to this many")
+    serper_rps: float = Field(description="SERPER_RPS: Serper requests per second")
+
+
+class DemoSearch(BaseModel):
+    niche: str
+    region: str
+
+
 class Health(BaseModel):
     mode: Literal["demo", "live"]
     keys: Keys = Field(description="Which keys the server has; never their values")
+    limits: Limits
     version: str
+    demo_searches: list[DemoSearch] = Field(
+        default_factory=list,
+        description="The searches demo mode has recorded plans for; empty in live mode",
+    )

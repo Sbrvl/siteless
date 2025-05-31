@@ -1,39 +1,59 @@
-import type { ComponentType, SVGProps } from "react";
-import type { Presence } from "@/lib/api/client";
-import { AtIcon, CheckCircleIcon, GlobeIcon } from "@/components/ui/icons";
+import type { ComponentType } from "react";
+import {
+  AtIcon,
+  CheckIcon,
+  ContactedIcon,
+  GlobeIcon,
+  NewIcon,
+  NoSiteIcon,
+  SkippedIcon,
+} from "@/components/ui/icons";
+import type { PlaceStatus, Presence } from "@/lib/api/client";
 
-type Look = { label: string; Icon: ComponentType<SVGProps<SVGSVGElement>>; className: string };
+type Look = { label: string; Icon: ComponentType; tone: string };
 
 export const PRESENCE: Record<Presence, Look> = {
-  none: { label: "No website", Icon: CheckCircleIcon, className: "text-success" },
-  social_only: { label: "Social only", Icon: AtIcon, className: "text-warning" },
-  has_site: { label: "Has website", Icon: GlobeIcon, className: "text-subtle" },
+  none: { label: "No website", Icon: NoSiteIcon, tone: "none" },
+  social_only: { label: "Social only", Icon: AtIcon, tone: "social" },
+  has_site: { label: "Has website", Icon: GlobeIcon, tone: "site" },
 };
 
-/** Web presence as an icon and a word, never colour alone. */
-export function PresenceBadge({ presence }: { presence: Presence }) {
-  const { label, Icon, className } = PRESENCE[presence];
+/** Web presence as an icon and a word, never colour alone; only the no-website icon takes the accent. */
+export function PresenceBadge({ presence, source }: { presence: Presence; source?: string | null }) {
+  const { label, Icon, tone } = PRESENCE[presence];
   return (
-    <span
-      className={`inline-flex items-center gap-1 text-caption font-medium whitespace-nowrap ${className}`}
-    >
-      <Icon width={14} height={14} />
-      {label}
+    <span className={`presence ${tone}`}>
+      <Icon />
+      {source ? `${label}: ${source}` : label}
     </span>
   );
 }
 
-/** 0-100 lead score; strong leads get the accent tint, weak ones recede. */
-export function ScorePill({ score }: { score: number }) {
-  const tone =
-    score >= 70 ? "bg-accent-soft text-accent" : score >= 40 ? "bg-surface-active text-text" : "text-subtle";
+/** The 0-100 score as a number only; 70 and up is set heavier, under 40 recedes. */
+export function Score({ score }: { score: number }) {
+  const tone = score >= 70 ? "hi" : score < 40 ? "lo" : "";
   return (
-    <span
-      title={`Lead score ${score} of 100`}
-      className={`inline-flex h-5 min-w-8 items-center justify-center rounded-full px-1.5 font-mono text-caption tabular-nums ${tone}`}
-    >
+    <span className={`score ${tone}`} title={`Lead score ${score} of 100`}>
       {score}
       <span className="sr-only"> of 100</span>
+    </span>
+  );
+}
+
+export const TRIAGE: Record<PlaceStatus, { label: string; Icon: ComponentType }> = {
+  new: { label: "New", Icon: NewIcon },
+  contacted: { label: "Contacted", Icon: ContactedIcon },
+  skipped: { label: "Skipped", Icon: SkippedIcon },
+  won: { label: "Won", Icon: CheckIcon },
+};
+
+/** A lead's triage status as an icon and a word. */
+export function TriageStatus({ status }: { status: PlaceStatus }) {
+  const { label, Icon } = TRIAGE[status];
+  return (
+    <span className={`tstatus ${status}`}>
+      <Icon />
+      {label}
     </span>
   );
 }

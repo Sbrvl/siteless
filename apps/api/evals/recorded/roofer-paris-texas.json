@@ -39,15 +39,24 @@
     "cities": [
       {
         "name": "Paris",
-        "region": "TX"
+        "region": "TX",
+        "lat": 33.6609,
+        "lng": -95.5555,
+        "radius_km": 6
       },
       {
         "name": "Reno",
-        "region": "TX"
+        "region": "TX",
+        "lat": 33.6676,
+        "lng": -95.4783,
+        "radius_km": 3
       },
       {
         "name": "Blossom",
-        "region": "TX"
+        "region": "TX",
+        "lat": 33.6615,
+        "lng": -95.3855,
+        "radius_km": 2
       }
     ]
   },

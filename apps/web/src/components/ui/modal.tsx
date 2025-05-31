@@ -16,7 +16,7 @@ type ModalProps = {
 };
 
 /**
- * Radix dialog dressed in the design tokens: focus trap, Esc and scroll lock come from Radix.
+ * Radix dialog drawn like a menu: hairline border, 6 px radius, the menu shadow: focus trap, Esc and scroll lock come from Radix.
  * Focus returns to whatever opened it, since these dialogs open from shortcuts and have no Dialog.Trigger.
  */
 export function Modal({
@@ -46,10 +46,10 @@ export function Modal({
             }
             if (onClosed) window.setTimeout(onClosed, 0);
           }}
-          className={`fixed top-[20vh] left-1/2 z-50 w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-lg bg-surface shadow-lg outline-none ${className}`}
+          className={`fixed top-[16vh] left-1/2 z-50 w-[min(560px,calc(100vw-24px))] -translate-x-1/2 overflow-hidden rounded-3 border border-line-strong bg-bg shadow-menu outline-none ${className}`}
         >
           <Dialog.Title
-            className={hideTitle ? "sr-only" : "border-b border-border px-5 py-3 text-h2 font-semibold"}
+            className={hideTitle ? "sr-only" : "border-b border-line px-4 py-3 text-4 font-semibold"}
           >
             {title}
           </Dialog.Title>

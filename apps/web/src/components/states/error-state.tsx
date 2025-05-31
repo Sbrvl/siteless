@@ -3,19 +3,20 @@ import { AlertIcon } from "@/components/ui/icons";
 
 type ErrorStateProps = {
   title: string;
-  /** What to do about it, e.g. "Update the key in Settings." Never a generic apology. */
-  fix: string;
+  /** What to do about it, e.g. "Set LLM_API_KEY in .env". Never a generic apology. */
+  fix: ReactNode;
   children?: ReactNode;
 };
 
+/** The callout: a hairline box with the danger icon and title, the exact fix, then the actions. */
 export function ErrorState({ title, fix, children }: ErrorStateProps) {
   return (
-    <div role="alert" className="flex items-start gap-3 rounded-lg border border-border bg-surface p-4">
-      <AlertIcon className="mt-0.5 shrink-0 text-danger" />
-      <div className="flex flex-col gap-1">
-        <p className="font-medium text-text">{title}</p>
-        <p className="text-muted">{fix}</p>
-        {children && <div className="mt-2 flex gap-2">{children}</div>}
+    <div role="alert" className="callout">
+      <AlertIcon />
+      <div className="grid gap-1">
+        <h3>{title}</h3>
+        <div className="grid gap-2 text-fg-2">{fix}</div>
+        {children && <div className="mt-1 flex flex-wrap items-center gap-2">{children}</div>}
       </div>
     </div>
   );

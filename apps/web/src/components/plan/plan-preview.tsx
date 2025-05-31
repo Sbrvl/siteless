@@ -1,100 +1,165 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
-import { EmptyState } from "@/components/states/empty-state";
-import { ErrorState } from "@/components/states/error-state";
+import { useEffect, useState, type ReactNode } from "react";
+import { WorldMap } from "@/components/home/world-map";
+import { MapShell, useIsMobile } from "@/components/map/map-shell";
+import { SearchBox } from "@/components/search/search-box";
 import { Button } from "@/components/ui/button";
 import { DemoBadge } from "@/components/ui/demo-badge";
+import { CheckIcon, DroppedIcon } from "@/components/ui/icons";
 import { Kbd } from "@/components/ui/kbd";
 import { api, unwrap, type StoredPlan } from "@/lib/api/client";
 import { keys, useHealth } from "@/lib/api/queries";
-import { formatCount, formatUsd, runTitle } from "@/lib/format";
-import { describeFilters, hasFilters, runHref, type SearchFilters } from "@/lib/search";
-import { Chip, DroppedChip } from "./term-chip";
+import { formatCount, formatNumber, formatUsd, runLabel } from "@/lib/format";
+import { isTyping } from "@/lib/keyboard";
+import { describeFilters, hasFilters, planHref, runHref, type SearchFilters } from "@/lib/search";
+import { PlanError } from "./plan-error";
+import type { Area } from "./plan-map";
+
+const PlanMap = dynamic(() => import("./plan-map"), { ssr: false });
 
 const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
 const languageName = (code: string) => languageNames.of(code) ?? code;
+const listFormat = new Intl.ListFormat("en", { type: "conjunction" });
 
-/** Enter belongs to the focused control (typing, or a button or link's own action), not the page. */
-export const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(target.tagName));
-
-function Section({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
+function Section({ title, count, children }: { title: string; count?: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 border-t border-border py-6">
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 className="text-h2 font-semibold">{title}</h2>
-        <p className="text-small text-muted">{hint}</p>
-      </div>
+    <section className="plan-sec">
+      <header>
+        <h2 className="text-3 font-semibold">{title}</h2>
+        {count && <span className="count">{count}</span>}
+      </header>
       {children}
     </section>
   );
 }
 
-function ChipSkeleton({ count }: { count: number }) {
+function SkeletonSection({ title }: { title: string }) {
   return (
-    <div aria-hidden="true" className="flex flex-wrap gap-2">
-      {Array.from({ length: count }, (_, i) => (
-        <div
-          key={i}
-          className="h-8 rounded-full bg-surface-hover"
-          style={{ width: `${72 + ((i * 29) % 64)}px` }}
-        />
-      ))}
-    </div>
+    <section className="plan-sec" aria-hidden="true">
+      <h2 className="mb-2 text-3 font-semibold text-fg-3">{title}</h2>
+      <div className="grid gap-3">
+        {[120, 160, 96, 140].map((width) => (
+          <div key={width} className="flex items-center gap-2">
+            <div className="skel w-3.5" />
+            <div className="skel" style={{ width }} />
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
-function PlanBody({ stored }: { stored: StoredPlan }) {
-  const { plan } = stored;
+/** Seconds since planning started, to one decimal; mounted only while the planner works. */
+function Elapsed() {
+  const [started] = useState(() => Date.now());
+  const [now, setNow] = useState(started);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 100);
+    return () => clearInterval(timer);
+  }, []);
+  return <span className="mono text-2 text-fg-2">{((now - started) / 1000).toFixed(1)} s</span>;
+}
+
+type Limits = { run_max_usd: number; run_max_queries: number } | undefined;
+
+/** Whether the server would refuse this plan; demo runs replay recordings and have no limit. */
+const overLimit = ({ estimate }: StoredPlan, demo: boolean, limits: Limits) =>
+  !demo &&
+  limits !== undefined &&
+  (estimate.queries > limits.run_max_queries || estimate.usd > limits.run_max_usd);
+
+function PlanBody({ stored, demo, limits }: { stored: StoredPlan; demo: boolean; limits: Limits }) {
+  const { plan, estimate } = stored;
+  const languages = [...new Set(plan.sub_niches.map((term) => term.language))];
+  const over = overLimit(stored, demo, limits);
   return (
     <>
-      <Section title="Search terms" hint={formatCount(plan.sub_niches.length, "term")}>
-        {[...new Set(plan.sub_niches.map((term) => term.language))].map((language) => (
-          <div key={language} className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-4">
-            <h3 className="w-16 shrink-0 pt-1.5 text-caption font-medium text-muted">
-              {languageName(language)}
-            </h3>
-            <ul className="flex flex-wrap gap-2">
+      <Section title="Search terms" count={`${plan.sub_niches.length} kept · ${plan.dropped.length} dropped`}>
+        {languages.map((language) => (
+          <div key={language}>
+            <h3 className="lang-name">{languageName(language)}</h3>
+            <ul className="terms" aria-label={`${languageName(language)} terms`}>
               {plan.sub_niches
                 .filter((term) => term.language === language)
                 .map((term) => (
-                  <Chip key={term.text} lang={language}>
-                    {term.text}
-                  </Chip>
+                  <li key={term.text} className="term" lang={language}>
+                    <CheckIcon />
+                    <span className="truncate">{term.text}</span>
+                  </li>
                 ))}
             </ul>
           </div>
         ))}
+        {plan.dropped.length > 0 && (
+          <ul className="grid gap-2" aria-label="Terms and cities left out of the plan">
+            {plan.dropped.map((item) => (
+              <li key={item.text} className="dropped">
+                <DroppedIcon />
+                <div>
+                  <s>{item.text}</s>
+                  <p className="why">Dropped in review: {item.reason}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </Section>
-      <Section title="Cities" hint={formatCount(plan.cities.length, "city", "cities")}>
-        <ul className="flex flex-wrap gap-2">
+      <Section title="Cities" count={`${plan.cities.length} · searched one by one`}>
+        <ul className="terms" aria-label="Cities">
           {plan.cities.map((city) => (
-            <Chip key={`${city.name}-${city.region}`}>
-              {city.name}
-              <span className="ml-1.5 text-caption text-subtle">{city.region}</span>
-            </Chip>
+            <li key={`${city.name}-${city.region}`} className="term">
+              <CheckIcon />
+              <span className="truncate">{city.name}</span>
+              <span className="r">{city.region}</span>
+            </li>
           ))}
         </ul>
       </Section>
-      {plan.dropped.length > 0 && (
-        <Section title="Left out" hint="Hover or focus a term for the reason">
-          <ul className="flex flex-wrap gap-2" aria-label="Terms and cities left out of the plan">
-            {plan.dropped.map((item) => (
-              <DroppedChip key={item.text} text={item.text} reason={item.reason} />
-            ))}
-          </ul>
-        </Section>
-      )}
+      <Section title="Cost">
+        <table className="ledger">
+          <tbody>
+            <tr>
+              <td>
+                {formatCount(plan.sub_niches.length, "term")} ×{" "}
+                {formatCount(plan.cities.length, "city", "cities")}
+              </td>
+              <td className="r">{formatCount(estimate.queries, "query", "queries")}</td>
+            </tr>
+            {!demo && (
+              <tr>
+                <td>{formatCount(estimate.queries, "query", "queries")} × 3 credits</td>
+                <td className="r">{formatNumber(estimate.credits)} credits</td>
+              </tr>
+            )}
+            <tr className="total">
+              <td>Estimate</td>
+              <td className="r">
+                {demo
+                  ? "free: sample data"
+                  : `${formatNumber(estimate.credits)} credits · ${formatUsd(estimate.usd)}`}
+              </td>
+            </tr>
+            {limits && !demo && (
+              <tr className={over ? "over" : ""}>
+                <td>{over ? "Over the server limit per run" : "Server limit per run"}</td>
+                <td className="r">
+                  {formatCount(limits.run_max_queries, "query", "queries")} · {formatUsd(limits.run_max_usd)}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </Section>
     </>
   );
 }
 
-/** The plan step: what the planner will search, what it costs, and the one button that spends. */
+/** The plan step, in the pane over the map: what will be searched, what it costs, and the button that spends. */
 export function PlanPreview({
   niche,
   where,
@@ -102,11 +167,11 @@ export function PlanPreview({
 }: {
   niche: string;
   where: string;
-  /** Applied to the run's lead list; the search itself finds every business. */
   filters: SearchFilters;
 }) {
   const router = useRouter();
   const health = useHealth();
+  const mobile = useIsMobile();
   const demo = health.data?.mode === "demo";
   const plan = useQuery({
     queryKey: keys.plan(niche, where),
@@ -119,116 +184,177 @@ export function PlanPreview({
     mutationFn: async (planId: string) => unwrap(await api.POST("/runs", { body: { plan_id: planId } })),
     onSuccess: (run) => router.push(runHref(run.id, filters)),
   });
-  const ready = plan.data !== undefined && !start.isPending && !start.isSuccess;
-  const findLeads = () => plan.data && ready && start.mutate(plan.data.id);
+  const ready =
+    plan.data !== undefined &&
+    !plan.isFetching &&
+    !start.isPending &&
+    !start.isSuccess &&
+    !overLimit(plan.data, demo, health.data?.limits);
+  const startRun = () => plan.data && ready && start.mutate(plan.data.id);
 
+  // ⌘↵ starts from anywhere; a plain ↵ too, unless a field, button or link has the key.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Enter" || event.metaKey || event.ctrlKey || isTyping(event.target)) return;
+      if (event.key !== "Enter") return;
+      if (!(event.metaKey || event.ctrlKey) && isTyping(event.target)) return;
       event.preventDefault();
-      findLeads();
+      startRun();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
+  const search = (
+    <SearchBox
+      key={`${niche}|${where}`}
+      initialNiche={niche}
+      initialWhere={where}
+      busy={plan.isFetching}
+      onSearch={(request) => router.push(planHref({ ...request, filters }))}
+    />
+  );
+
+  const stored = plan.data;
+  const settled = stored !== undefined && !plan.isFetching;
+  const areas: Area[] =
+    (settled &&
+      stored.plan.cities.flatMap((city) =>
+        city.lat != null && city.lng != null
+          ? [
+              {
+                name: city.name,
+                lat: city.lat,
+                lng: city.lng,
+                radiusKm: city.radius_km ?? 8,
+                queries: stored.plan.sub_niches.length,
+              },
+            ]
+          : [],
+      )) ||
+    [];
+  const inset = mobile
+    ? { left: 0, bottom: (typeof window === "undefined" ? 0 : window.innerHeight) * 0.56 }
+    : { left: 408, bottom: 0 };
+  const languages = stored
+    ? listFormat.format([...new Set(stored.plan.sub_niches.map((t) => languageName(t.language)))])
+    : "";
+
+  let body: ReactNode;
+  let foot: ReactNode = null;
   if (!niche || !where) {
-    return (
-      <EmptyState
-        title="Start with a trade and a place."
-        description="The plan step needs both, for example “plumbers in Laval”."
-      >
-        <Link
-          href="/"
-          className="inline-flex h-8 items-center rounded-md bg-accent px-3 font-medium text-accent-fg"
-        >
-          New search
+    body = (
+      <div className="pane-sec">
+        <h1 className="text-4 font-semibold">Start with a trade and a place.</h1>
+        <p className="mt-1 text-fg-2">The plan needs both, for example “plumbers in Laval”.</p>
+      </div>
+    );
+  } else if (plan.isError && !plan.isFetching) {
+    body = (
+      <div className="p-4">
+        <PlanError
+          message={plan.error.message}
+          niche={niche}
+          where={where}
+          examples={demo ? (health.data?.demo_searches ?? []) : []}
+          filters={filters}
+          onRetry={() => plan.refetch()}
+        />
+      </div>
+    );
+  } else if (!settled) {
+    body = (
+      <div role="status" aria-label="Planning the search">
+        <div className="pane-sec">
+          <div className="pane-title">
+            <h1>{runLabel({ niche, region: where })}</h1>
+            <span className="spacer" />
+            <span className="spin" aria-hidden="true" />
+            <Elapsed />
+          </div>
+          <p className="mt-1.5 text-2 text-fg-2">
+            Planning: writing terms in the local languages, choosing the cities and reviewing the terms.
+            Usually 5–10 s. Free. The map moves to {where} when it is ready.
+          </p>
+        </div>
+        <SkeletonSection title="Search terms" />
+        <SkeletonSection title="Cities" />
+        <SkeletonSection title="Cost" />
+      </div>
+    );
+    foot = (
+      <>
+        <Link href="/" className="btn">
+          Cancel
         </Link>
-      </EmptyState>
+        <span className="spacer" />
+        <Button variant="primary" disabled>
+          Start run
+        </Button>
+      </>
+    );
+  } else {
+    body = (
+      <>
+        <div className="pane-sec">
+          <div className="pane-title">
+            <h1>{runLabel(stored)}</h1>
+            <span className="tag">{stored.country}</span>
+            {demo && <DemoBadge />}
+          </div>
+          <p className="mt-0.5 text-2 text-fg-3">
+            Plan · {stored.plan.region} · {languages} · nothing spent yet
+          </p>
+          {hasFilters(filters) && (
+            <p className="mt-1 text-2 text-fg-2">Leads filtered to {describeFilters(filters)}</p>
+          )}
+        </div>
+        <PlanBody stored={stored} demo={demo} limits={health.data?.limits} />
+      </>
+    );
+    foot = (
+      <>
+        <Button onClick={() => plan.refetch()}>Plan again</Button>
+        <span className="spacer" />
+        <Button variant="primary" disabled={!ready} onClick={startRun} aria-keyshortcuts="Meta+Enter">
+          {start.isPending || start.isSuccess
+            ? "Starting…"
+            : `Start run · ${demo ? "free" : `${formatNumber(stored.estimate.credits)} credits`}`}
+          <Kbd>⌘↵</Kbd>
+        </Button>
+      </>
     );
   }
 
-  const estimate = plan.data?.estimate;
   return (
-    <div className="mx-auto flex max-w-[760px] flex-col px-4 pt-10 pb-40 sm:pt-16">
-      <div className="mb-3 flex items-center gap-3 text-small text-muted">
-        <span>Review the plan</span>
-        <span aria-hidden="true">·</span>
-        <Link href="/" className="underline decoration-border-hover underline-offset-4 hover:text-text">
-          Change search
-        </Link>
-        {hasFilters(filters) && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span>Leads filtered to {describeFilters(filters)}</span>
-          </>
-        )}
-        {demo && <DemoBadge />}
-      </div>
-      <h1 className="text-h1 font-semibold text-balance">{runTitle(niche, where)}</h1>
-      <p className="mt-3 mb-8 max-w-[60ch] text-muted">
-        {plan.data
-          ? "The planner expanded your search into these terms and nearby cities, and a critic struck the ones that would bring the wrong businesses. Nothing is spent until you start."
-          : "Picking search terms in the local languages and the cities around this place. Nothing is spent yet."}
-      </p>
-
-      {plan.isError ? (
-        <ErrorState title="Could not plan this search" fix={plan.error.message}>
-          <Button onClick={() => plan.refetch()}>Try again</Button>
-          <Link
-            href="/"
-            className="inline-flex h-8 items-center rounded-md px-3 font-medium text-muted hover:text-text"
-          >
-            Change search
-          </Link>
-        </ErrorState>
-      ) : plan.data ? (
-        <PlanBody stored={plan.data} />
-      ) : (
-        <div role="status" aria-label="Planning the search" className="flex flex-col">
-          <Section title="Search terms" hint="Planning…">
-            <ChipSkeleton count={7} />
-          </Section>
-          <Section title="Cities" hint="Planning…">
-            <ChipSkeleton count={6} />
-          </Section>
-        </div>
-      )}
-
-      {!plan.isError && (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-bg/90 backdrop-blur">
-          <div className="mx-auto flex max-w-[760px] flex-wrap items-center justify-between gap-3 px-4 py-4">
-            <p aria-live="polite" className="font-mono text-small text-muted tabular-nums">
-              {estimate ? (
-                <>
-                  <span className="text-text">{formatCount(estimate.queries, "query", "queries")}</span>
-                  {demo ? (
-                    <> · Demo data · free</>
-                  ) : (
-                    <>
-                      {" "}
-                      · ~{formatUsd(estimate.usd)} · {formatCount(estimate.credits, "credit")}
-                    </>
-                  )}
-                </>
-              ) : (
-                "Planning…"
-              )}
-            </p>
-            <div className="flex items-center gap-3">
-              {start.isError && (
-                <p role="alert" className="text-small text-danger">
-                  {start.error.message}
-                </p>
-              )}
-              <Button variant="primary" className="h-10 px-4" disabled={!ready} onClick={findLeads}>
-                {start.isPending || start.isSuccess ? "Starting…" : "Find leads"}
-                <Kbd>↵</Kbd>
-              </Button>
-            </div>
+    <MapShell
+      world={areas.length === 0}
+      map={areas.length > 0 ? <PlanMap areas={areas} inset={inset} /> : <WorldMap />}
+      paneLabel="Plan"
+      tall
+      pane={
+        <>
+          <div className="pane-search hide-m">{search}</div>
+          <div className="pane-body" aria-busy={plan.isFetching}>
+            {body}
+            {start.isError && (
+              <p role="alert" className="px-4 py-2 text-2 text-danger">
+                {start.error.message}
+              </p>
+            )}
           </div>
+          {foot && <div className="pane-foot">{foot}</div>}
+        </>
+      }
+    >
+      <div className="float mobile-only">{search}</div>
+      {areas.length > 0 && (
+        <div className="map-legend">
+          <span>
+            <i className="lg-area" />
+            Search area per city
+          </span>
         </div>
       )}
-    </div>
+    </MapShell>
   );
 }

@@ -10,6 +10,7 @@ import pytest
 from psycopg_pool import AsyncConnectionPool
 
 from siteless.api import create_app
+from siteless.db import queue
 from siteless.db.pool import Conn
 from siteless.runner import RunDeps, serper_client
 from siteless.settings import Settings
@@ -23,7 +24,8 @@ type ClientFactory = Callable[..., AbstractAsyncContextManager[httpx2.AsyncClien
 def api(conninfo: str) -> ClientFactory:
     @asynccontextmanager
     async def open_client(**overrides: Any) -> AsyncIterator[httpx2.AsyncClient]:
-        app = create_app(Settings(database_url=conninfo, serper_api_key=None, **overrides))
+        settings = {"database_url": conninfo, "serper_api_key": None, **overrides}
+        app = create_app(Settings(**settings))
         async with app.router.lifespan_context(app):
             transport = httpx2.ASGITransport(app=app)
             async with httpx2.AsyncClient(transport=transport, base_url="http://test") as client:
@@ -59,6 +61,7 @@ async def test_health_reports_demo_mode_without_secrets(client: httpx2.AsyncClie
     response = await client.get("/health")
     assert response.json()["mode"] == "demo"
     assert response.json()["keys"] == {"serper": False, "llm": False}
+    assert {"niche": "Klempner", "region": "Berlin"} in response.json()["demo_searches"]
 
 
 async def test_plan_run_leads_and_export(client: httpx2.AsyncClient, worker: RunDeps) -> None:
@@ -185,3 +188,122 @@ async def test_runs_report_lead_counts(client: httpx2.AsyncClient, worker: RunDe
     assert listed[second["id"]]["leads"] == first["leads"]
     assert listed[second["id"]]["new_leads"] == 0
     assert listed[first["id"]]["new_leads"] == first["leads"]
+
+
+async def test_health_reports_the_run_limits(api: ClientFactory, conn: Conn) -> None:
+    async with api(run_max_usd=2.5, run_max_queries=40, serper_rps=3.0) as client:
+        limits = (await client.get("/health")).json()["limits"]
+    assert limits == {"run_max_usd": 2.5, "run_max_queries": 40, "serper_rps": 3.0}
+
+
+async def test_runs_report_their_center_and_counts(
+    client: httpx2.AsyncClient, worker: RunDeps
+) -> None:
+    run = await finished_run(client, worker)
+    leads = (await client.get(f"/runs/{run['id']}/leads")).json()
+    located = [lead for lead in leads if lead["lat"] is not None and lead["lng"] is not None]
+    assert located
+    assert run["center"]["lat"] == pytest.approx(sum(x["lat"] for x in located) / len(located))
+    assert run["center"]["lng"] == pytest.approx(sum(x["lng"] for x in located) / len(located))
+    presences = [lead["presence"] for lead in leads]
+    expected = {"none": presences.count("none"), "social_only": presences.count("social_only")}
+    assert run["counts"] == {**expected, "won": 0}
+    assert expected["none"] > 0
+    await client.patch(f"/places/{leads[0]['id']}", json={"status": "won"})
+    listed = {r["id"]: r for r in (await client.get("/runs")).json()}
+    assert listed[run["id"]]["counts"]["won"] == 1
+
+
+async def test_a_run_without_leads_has_no_center(client: httpx2.AsyncClient) -> None:
+    plan = (await client.post("/plans", json={"niche": "plumber", "region": "Montreal"})).json()
+    run = (await client.post("/runs", json={"plan_id": plan["id"]})).json()
+    assert run["center"] is None
+    assert run["counts"] == {"none": 0, "social_only": 0, "won": 0}
+
+
+async def test_bulk_status_updates_the_places_that_exist(
+    client: httpx2.AsyncClient, worker: RunDeps
+) -> None:
+    run = await finished_run(client, worker)
+    first, second, untouched = (await client.get(f"/runs/{run['id']}/leads")).json()[:3]
+    body = {"ids": [second["id"], first["id"], 999999], "status": "skipped"}
+    response = await client.patch("/places", json=body)
+    assert response.status_code == 200, response.text
+    assert sorted(p["id"] for p in response.json()) == sorted([first["id"], second["id"]])
+    assert {p["status"] for p in response.json()} == {"skipped"}
+    after = {p["id"]: p["status"] for p in (await client.get(f"/runs/{run['id']}/leads")).json()}
+    assert (after[first["id"]], after[second["id"]], after[untouched["id"]]) == (
+        "skipped",
+        "skipped",
+        "new",
+    )
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"ids": [], "status": "won"},
+        {"ids": list(range(1, 502)), "status": "won"},
+        {"ids": [1], "status": "sold"},
+        {"ids": [1]},
+    ],
+)
+async def test_bulk_status_rejects_bad_bodies(
+    client: httpx2.AsyncClient, body: dict[str, Any]
+) -> None:
+    assert (await client.patch("/places", json=body)).status_code == 422
+
+
+async def test_export_only_the_selected_leads(client: httpx2.AsyncClient, worker: RunDeps) -> None:
+    run = await finished_run(client, worker)
+    other = await finished_run(client, worker)
+    leads = (await client.get(f"/runs/{run['id']}/leads")).json()
+    assert len(leads) > 2
+    first, second = leads[0], leads[1]
+    foreign = (await client.get(f"/runs/{other['id']}/leads")).json()[0]["id"]
+    url = f"/runs/{run['id']}/export"
+    repeated = await client.get(url, params={"format": "json", "ids": [first["id"], second["id"]]})
+    assert sorted(lead["id"] for lead in repeated.json()) == sorted([first["id"], second["id"]])
+    commas = await client.get(url, params={"format": "json", "ids": f"{first['id']},999999"})
+    assert [lead["id"] for lead in commas.json()] == [first["id"]]
+    for format in ("csv", "hubspot"):
+        export = await client.get(url, params={"format": format, "ids": [first["id"], foreign]})
+        assert len(export.text.strip().splitlines()) == 2, "header and the one selected lead"
+    assert (await client.get(url, params={"ids": "1,x"})).status_code == 422
+    assert (await client.get(url, params={"ids": str(2**70)})).status_code == 422
+    assert (await client.get(url, params={"ids": "0"})).status_code == 422
+    assert (await client.get(url, params={"ids": ""})).status_code == 422
+
+
+async def test_rerun_starts_a_new_run_of_the_same_plan(
+    client: httpx2.AsyncClient, worker: RunDeps
+) -> None:
+    run = await finished_run(client, worker)
+    again = await client.post(f"/runs/{run['id']}/rerun")
+    assert again.status_code == 201, again.text
+    assert again.json()["id"] != run["id"]
+    assert (again.json()["plan_id"], again.json()["status"]) == (run["plan_id"], "queued")
+    missing = "00000000-0000-0000-0000-000000000000"
+    assert (await client.post(f"/runs/{missing}/rerun")).status_code == 404
+
+
+async def test_rerun_keeps_the_budget_checks(api: ClientFactory, conn: Conn) -> None:
+    async with api() as demo:
+        plan = (await demo.post("/plans", json={"niche": "plumber", "region": "Montreal"})).json()
+        run = (await demo.post("/runs", json={"plan_id": plan["id"]})).json()
+    async with api(serper_api_key="k" * 40, run_max_usd=0.001) as live:
+        again = await live.post(f"/runs/{run['id']}/rerun")
+    assert again.status_code == 422
+    assert "RUN_MAX_USD" in again.json()["detail"]
+
+
+async def test_rerun_of_a_run_without_a_stored_plan_is_a_conflict(
+    client: httpx2.AsyncClient, conn: Conn
+) -> None:
+    plan = (await client.post("/plans", json={"niche": "plumber", "region": "Montreal"})).json()
+    run_id = await queue.enqueue_run(
+        conn, "plumber", "Montreal", "CA", plan["plan"], plan["estimate"]
+    )
+    response = await client.post(f"/runs/{run_id}/rerun")
+    assert response.status_code == 409
+    assert "POST /plans" in response.json()["detail"]

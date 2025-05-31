@@ -4,74 +4,82 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { Kbd } from "@/components/ui/kbd";
-import { ThemeToggle } from "./theme-toggle";
+import { useRuns } from "@/lib/api/queries";
+import { isTerminal } from "@/lib/format";
 
 type TopBarProps = { onOpenPalette: () => void; onShowShortcuts: () => void };
 
 const LINKS = [
-  { href: "/", label: "Search", current: (path: string) => path === "/" || path.startsWith("/plan") },
+  { href: "/", label: "Map", current: (path: string) => path === "/" || path.startsWith("/plan") },
   { href: "/runs", label: "Runs", current: (path: string) => path.startsWith("/runs") },
+  { href: "/settings", label: "Settings", current: (path: string) => path.startsWith("/settings") },
 ];
-// Settings arrives with onboarding; it is shown so the shape of the app is clear.
-const UPCOMING = ["Settings"];
 
 const subscribe = () => () => {};
 // The server renders the Mac hint; other platforms switch to Ctrl after hydration.
 const isApple = () => /Mac|iPhone|iPad/.test(navigator.platform);
 
+/** The run still going, if any: a link with its live dot and query count, on every page. */
+function LiveRun() {
+  const live = useRuns().data?.find((run) => !isTerminal(run.status));
+  if (!live) return null;
+  const total = live.estimate.queries;
+  const done = Math.min(total, live.cost?.queries ?? 0);
+  return (
+    <Link
+      href={`/runs/${live.id}`}
+      className="bar-live hide-m"
+      aria-label={`Live run: ${live.niche} in ${live.region}`}
+    >
+      <span className="runstatus live">
+        <span className="dot live-dot" />
+      </span>
+      {live.niche} · {live.region}
+      <span className="mono">
+        {done}/{total}
+      </span>
+      <span className="meter">
+        <i style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+      </span>
+    </Link>
+  );
+}
+
 export function TopBar({ onOpenPalette, onShowShortcuts }: TopBarProps) {
   const pathname = usePathname();
-  const navItem = "text-small rounded-md px-2.5 py-1.5";
   const apple = useSyncExternalStore(subscribe, isApple, () => true);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur">
-      <div className="mx-auto flex h-12 max-w-[1200px] items-center gap-6 px-4">
-        <Link href="/" className="font-display text-[22px] leading-none text-text italic">
-          siteless
-        </Link>
-        <nav aria-label="Main" className="flex items-center gap-1">
-          {LINKS.map(({ href, label, current }) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={current(pathname) ? "page" : undefined}
-              className={`${navItem} text-muted hover:text-text aria-[current=page]:bg-surface-active aria-[current=page]:text-text`}
-            >
-              {label}
-            </Link>
-          ))}
-          {UPCOMING.map((label) => (
-            <span
-              key={label}
-              title="Arrives with onboarding"
-              className={`${navItem} hidden cursor-not-allowed text-subtle sm:inline`}
-            >
-              {label}
-              <span className="sr-only"> (coming soon)</span>
-            </span>
-          ))}
-        </nav>
-        <div className="ml-auto flex items-center gap-1">
-          <button
-            type="button"
-            onClick={onOpenPalette}
-            aria-keyshortcuts="Meta+K Control+K"
-            className="hidden h-8 items-center gap-2 rounded-md px-2 text-small text-muted hover:bg-surface-hover hover:text-text sm:inline-flex"
-          >
-            Commands <Kbd>{apple ? "⌘K" : "Ctrl K"}</Kbd>
-          </button>
-          <button
-            type="button"
-            onClick={onShowShortcuts}
-            aria-label="Keyboard shortcuts"
-            aria-keyshortcuts="?"
-            className="inline-flex size-8 items-center justify-center rounded-md font-mono text-muted hover:bg-surface-hover hover:text-text"
-          >
-            ?
-          </button>
-          <ThemeToggle />
-        </div>
+    <header className="bar">
+      <Link href="/" className="wordmark">
+        siteless
+      </Link>
+      <nav aria-label="Main" className="nav">
+        {LINKS.map(({ href, label, current }) => (
+          <Link key={href} href={href} aria-current={current(pathname) ? "page" : undefined}>
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <div className="bar-right">
+        <LiveRun />
+        <button
+          type="button"
+          onClick={onOpenPalette}
+          aria-keyshortcuts="Meta+K Control+K"
+          className="btn btn-ghost btn-sm hide-m"
+        >
+          Commands <Kbd>{apple ? "⌘K" : "Ctrl K"}</Kbd>
+        </button>
+        <button
+          type="button"
+          onClick={onShowShortcuts}
+          aria-label="Keyboard shortcuts"
+          aria-keyshortcuts="?"
+          className="btn btn-ghost btn-sm btn-icon hide-m mono"
+        >
+          ?
+        </button>
       </div>
     </header>
   );

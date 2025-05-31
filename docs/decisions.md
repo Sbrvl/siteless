@@ -244,3 +244,32 @@ outside the expected or optional ones) must be at least 90%. See [evals.md](eval
 
 **Demo:** a synthetic Berlin plumber run ("Klempner", German terms, numbers from the range
 the German regulator reserves for fiction, 030 23125 xxx) sits beside the Canadian demo.
+
+## D18. City coordinates come from the planner, checked, not geocoded
+
+**Decision:** the planner returns each city's centre (`lat`, `lng`) and `radius_km`, the
+radius of the area that city's searches cover, in the same structured output as the city's
+name. They are display data for the plan map: searches still use the city's name, so a wrong
+coordinate never changes what is searched or spent. The code checks them before the plan is
+stored:
+
+- all three present and finite, latitude within ±90 and longitude within ±180, or the city
+  keeps no coordinates (it stays in the plan);
+- the radius is bounded to 1–50 km;
+- with 3 or more located cities, a city farther from the plan's median point than both 150 km
+  and 3 times the median city's distance loses its coordinates. A metro area passes (its
+  cities sit within tens of kilometres), and so does a plan across a large country, whose
+  cities are all far apart; a city placed in another country among neighbours does not.
+
+All three fields are optional: plans stored before them, and cities that failed the checks,
+have none, and the map then fits to the leads instead.
+
+**Why not geocode:** Nominatim would add a network call per city to planning, a usage policy
+(one request per second, an identifying User-Agent) and a cache to keep, for an answer the
+model already gives for free in the call it makes anyway.
+
+**Trade-off:** LLM coordinates can be wrong. The checks catch impossible values and a city put
+far from the others, not a city misplaced by a few kilometres, a whole plan shifted together,
+or a misplaced city when only 1 or 2 cities have coordinates. Those show the area in the wrong
+spot on the map and nothing else. The eval recordings and demo plans carry hand-checked
+coordinates, and every recorded city passes the checks.

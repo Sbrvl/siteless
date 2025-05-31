@@ -39,23 +39,38 @@
     "cities": [
       {
         "name": "Gatineau",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.4765,
+        "lng": -75.7013,
+        "radius_km": 15
       },
       {
         "name": "Chelsea",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.5167,
+        "lng": -75.8,
+        "radius_km": 8
       },
       {
         "name": "Cantley",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.5667,
+        "lng": -75.7833,
+        "radius_km": 7
       },
       {
         "name": "Val-des-Monts",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.65,
+        "lng": -75.6667,
+        "radius_km": 12
       },
       {
         "name": "L'Ange-Gardien",
-        "region": "QC"
+        "region": "QC",
+        "lat": 45.5833,
+        "lng": -75.45,
+        "radius_km": 10
       }
     ]
   },

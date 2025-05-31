@@ -43,27 +43,45 @@
     "cities": [
       {
         "name": "Lagos",
-        "region": "Lagos"
+        "region": "Lagos",
+        "lat": 6.5244,
+        "lng": 3.3792,
+        "radius_km": 20
       },
       {
         "name": "Ikeja",
-        "region": "Lagos"
+        "region": "Lagos",
+        "lat": 6.6018,
+        "lng": 3.3515,
+        "radius_km": 4
       },
       {
         "name": "Lekki",
-        "region": "Lagos"
+        "region": "Lagos",
+        "lat": 6.4698,
+        "lng": 3.5852,
+        "radius_km": 10
       },
       {
         "name": "Surulere",
-        "region": "Lagos"
+        "region": "Lagos",
+        "lat": 6.5,
+        "lng": 3.35,
+        "radius_km": 3
       },
       {
         "name": "Yaba",
-        "region": "Lagos"
+        "region": "Lagos",
+        "lat": 6.5095,
+        "lng": 3.3711,
+        "radius_km": 2
       },
       {
         "name": "Ikorodu",
-        "region": "Lagos"
+        "region": "Lagos",
+        "lat": 6.6194,
+        "lng": 3.5105,
+        "radius_km": 8
       }
     ]
   },

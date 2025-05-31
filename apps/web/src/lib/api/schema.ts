@@ -59,6 +59,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/runs/{run_id}/rerun": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Rerun
+         * @description Start a new run of the plan this run was started from.
+         *
+         *     The server cap (RUN_MAX_USD) applies; there is no per-call max_usd as on the MCP tool.
+         */
+        post: operations["rerun_runs__run_id__rerun_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/runs/{run_id}": {
         parameters: {
             query?: never;
@@ -127,6 +149,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Places
+         * @description Set the status of many places at once; returns the updated ones, unknown ids ignored.
+         */
+        patch: operations["update_places_places_patch"];
+        trace?: never;
+    };
     "/places/{place_id}": {
         parameters: {
             query?: never;
@@ -168,6 +210,22 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** BulkStatusUpdate */
+        BulkStatusUpdate: {
+            /**
+             * Ids
+             * @description Place ids, from a lead's id
+             */
+            ids: number[];
+            status: components["schemas"]["PlaceStatus"];
+        };
+        /** Center */
+        Center: {
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+        };
         /** City */
         City: {
             /** Name */
@@ -177,6 +235,21 @@ export interface components {
              * @description State, province or prefecture, e.g. QC; empty if none
              */
             region: string;
+            /**
+             * Lat
+             * @description Latitude of the centre, e.g. 45.50
+             */
+            lat?: number | null;
+            /**
+             * Lng
+             * @description Longitude of the centre, e.g. -73.57
+             */
+            lng?: number | null;
+            /**
+             * Radius Km
+             * @description Radius in km of the area the city's searches cover, 1 to 50
+             */
+            radius_km?: number | null;
         };
         /** CostEstimate */
         CostEstimate: {
@@ -186,6 +259,13 @@ export interface components {
             credits: number;
             /** Usd */
             usd: number;
+        };
+        /** DemoSearch */
+        DemoSearch: {
+            /** Niche */
+            niche: string;
+            /** Region */
+            region: string;
         };
         /** Dropped */
         Dropped: {
@@ -208,8 +288,14 @@ export interface components {
             mode: "demo" | "live";
             /** @description Which keys the server has; never their values */
             keys: components["schemas"]["Keys"];
+            limits: components["schemas"]["Limits"];
             /** Version */
             version: string;
+            /**
+             * Demo Searches
+             * @description The searches demo mode has recorded plans for; empty in live mode
+             */
+            demo_searches?: components["schemas"]["DemoSearch"][];
         };
         /** Keys */
         Keys: {
@@ -217,6 +303,27 @@ export interface components {
             serper: boolean;
             /** Llm */
             llm: boolean;
+        };
+        /** LeadCounts */
+        LeadCounts: {
+            /**
+             * None
+             * @description Leads with no website
+             * @default 0
+             */
+            none: number;
+            /**
+             * Social Only
+             * @description Leads with only social profiles
+             * @default 0
+             */
+            social_only: number;
+            /**
+             * Won
+             * @description Leads marked won
+             * @default 0
+             */
+            won: number;
         };
         /** LeadRow */
         LeadRow: {
@@ -277,6 +384,24 @@ export interface components {
              * @description The stored E.164 number in international format, for people to read and dial.
              */
             readonly phone_display: string | null;
+        };
+        /** Limits */
+        Limits: {
+            /**
+             * Run Max Usd
+             * @description RUN_MAX_USD: the most a live run may be estimated at
+             */
+            run_max_usd: number;
+            /**
+             * Run Max Queries
+             * @description RUN_MAX_QUERIES: plans are capped to this many
+             */
+            run_max_queries: number;
+            /**
+             * Serper Rps
+             * @description SERPER_RPS: Serper requests per second
+             */
+            serper_rps: number;
         };
         /** PlaceRow */
         PlaceRow: {
@@ -433,6 +558,9 @@ export interface components {
              * @default 0
              */
             new_leads: number;
+            counts?: components["schemas"]["LeadCounts"];
+            /** @description Mean position of the leads with coordinates; null if none */
+            center?: components["schemas"]["Center"] | null;
         };
         /** RunRequest */
         RunRequest: {
@@ -659,6 +787,37 @@ export interface operations {
             };
         };
     };
+    rerun_runs__run_id__rerun_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_run_runs__run_id__get: {
         parameters: {
             query?: never;
@@ -761,6 +920,8 @@ export interface operations {
         parameters: {
             query?: {
                 format?: "csv" | "json" | "hubspot";
+                /** @description Only these place ids; repeat the parameter or separate with commas */
+                ids?: number[] | null;
             };
             header?: never;
             path: {
@@ -778,6 +939,39 @@ export interface operations {
                 content: {
                     "text/csv": unknown;
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_places_places_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkStatusUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceRow"][];
                 };
             };
             /** @description Validation Error */

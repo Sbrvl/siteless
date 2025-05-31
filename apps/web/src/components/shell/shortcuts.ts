@@ -1,22 +1,38 @@
 export type Shortcut = { keys: string[]; label: string };
 
+/** Everything the keyboard does; ⌘K and the footer hints (j k move, x select, 1–4 status) also show on screen. */
 export const SHORTCUTS: { group: string; items: Shortcut[] }[] = [
   {
     group: "Anywhere",
     items: [
-      { keys: ["⌘", "K"], label: "Open the command palette (Ctrl K on Windows and Linux)" },
-      { keys: ["/"], label: "Focus the search bar" },
-      { keys: ["?"], label: "Show this list" },
+      { keys: ["⌘", "K"], label: "Command palette (Ctrl K on Windows and Linux)" },
+      { keys: ["/"], label: "Focus Trade in the search box" },
+      { keys: ["?"], label: "This list" },
       { keys: ["⌘", "⇧", "L"], label: "Switch between light and dark" },
     ],
   },
   {
-    group: "Search bar",
+    group: "Search and plan",
     items: [
-      { keys: ["Tab"], label: "Next segment: Niche, Where, Filters" },
-      { keys: ["⇧", "Tab"], label: "Previous segment" },
-      { keys: ["Enter"], label: "Search" },
-      { keys: ["Esc"], label: "Close filters or leave the bar" },
+      { keys: ["↵"], label: "Plan the search" },
+      { keys: ["⌘", "↵"], label: "Start the run" },
+    ],
+  },
+  {
+    group: "Run",
+    items: [
+      { keys: ["v"], label: "Switch between Map and Table" },
+      { keys: ["f"], label: "Focus the filters" },
+      { keys: ["j"], label: "Next lead (the map follows)" },
+      { keys: ["k"], label: "Previous lead" },
+      { keys: ["↵"], label: "Open the place card" },
+      { keys: ["Esc"], label: "Close the place card" },
+      { keys: ["x"], label: "Select the lead" },
+      { keys: ["⇧", "click"], label: "Select a range" },
+      { keys: ["1", "–", "4"], label: "New, Contacted, Skipped, Won, for the lead or the selection" },
+      { keys: ["n"], label: "Focus the note" },
+      { keys: ["e"], label: "Export in the default format" },
+      { keys: ["⌘", "Z"], label: "Undo the last status change" },
     ],
   },
 ];

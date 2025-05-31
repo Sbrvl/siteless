@@ -344,7 +344,7 @@ async def test_demo_mode_refuses_unknown_niches_with_a_way_out() -> None:
             "astronaut", "Montreal", settings=Settings(serper_api_key=None, llm_api_key=None)
         )
 
-    assert "plumber" in str(error.value)
+    assert "Klempner in Berlin, landscaper in Quebec City, plumber in Montreal" in str(error.value)
 
 
 async def test_a_serper_key_without_an_llm_key_refuses_instead_of_replaying() -> None:
@@ -363,3 +363,81 @@ def test_recorded_plans_are_valid() -> None:
     assert paths
     for path in paths:
         SearchPlan.model_validate(json.loads(path.read_text()))
+
+
+def located(name: str, lat: float | None, lng: float | None, radius_km: float | None) -> City:
+    return City(name=name, region="QC", lat=lat, lng=lng, radius_km=radius_km)
+
+
+async def plan_cities(*cities: City) -> list[City]:
+    model = ScriptedModel(
+        Draft(sub_niches=[EN_PLUMBER], cities=list(cities)),
+        Verdict(kept=[EN_PLUMBER], dropped=[]),
+    )
+    plan = await plan_with_model("plumber", "Montreal", model=model, max_queries=150)
+    return plan.cities
+
+
+async def test_the_planner_is_asked_for_city_coordinates() -> None:
+    model = ScriptedModel(
+        Draft(sub_niches=[EN_PLUMBER], cities=[MONTREAL]), Verdict(kept=[EN_PLUMBER], dropped=[])
+    )
+
+    await plan_with_model("plumber", "Montreal", model=model, max_queries=150)
+
+    assert "radius_km" in (model.instructions[0] or "")
+
+
+async def test_city_coordinates_are_kept_and_the_radius_bounded_to_1_to_50_km() -> None:
+    cities = await plan_cities(
+        located("Montréal", 45.50, -73.57, 80), located("Laval", 45.61, -73.71, 0.2)
+    )
+
+    assert [(c.lat, c.lng, c.radius_km) for c in cities] == [
+        (45.50, -73.57, 50),
+        (45.61, -73.71, 1),
+    ]
+
+
+async def test_incomplete_or_impossible_coordinates_are_cleared_but_the_city_kept() -> None:
+    cities = await plan_cities(
+        located("Montréal", 95.0, -73.57, 10),
+        located("Laval", 45.61, -190.0, 10),
+        located("Longueuil", 45.53, -73.52, None),
+        located("Brossard", None, -73.47, 6),
+        located("Terrebonne", float("nan"), -73.65, 6),
+    )
+
+    assert [c.name for c in cities] == ["Montréal", "Laval", "Longueuil", "Brossard", "Terrebonne"]
+    assert all((c.lat, c.lng, c.radius_km) == (None, None, None) for c in cities)
+
+
+async def test_a_city_placed_far_from_the_others_loses_its_coordinates() -> None:
+    cities = await plan_cities(
+        located("Montréal", 45.50, -73.57, 15),
+        located("Laval", 48.86, 2.35, 10),  # Paris, France
+        located("Longueuil", 45.53, -73.52, 8),
+        located("Brossard", 45.46, -73.47, 6),
+    )
+
+    assert [c.name for c in cities if c.lat is None] == ["Laval"]
+
+
+async def test_widely_spread_cities_of_a_large_region_keep_their_coordinates() -> None:
+    cities = await plan_cities(
+        located("Toronto", 43.65, -79.38, 20),
+        located("Montréal", 45.50, -73.57, 15),
+        located("Vancouver", 49.28, -123.12, 8),
+        located("Calgary", 51.04, -114.07, 20),
+    )
+
+    assert all(c.lat is not None for c in cities)
+
+
+def test_plans_stored_without_coordinates_stay_valid() -> None:
+    plan = SearchPlan.model_validate(
+        {**make_plan(1, 1).model_dump(), "cities": [{"name": "Laval", "region": "QC"}]}
+    )
+
+    assert plan.cities == [City(name="Laval", region="QC")]
+    assert plan.cities[0].lat is None

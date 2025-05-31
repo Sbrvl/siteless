@@ -23,7 +23,10 @@
     "cities": [
       {
         "name": "Springfield",
-        "region": ""
+        "region": "",
+        "lat": null,
+        "lng": null,
+        "radius_km": null
       }
     ]
   },
