@@ -13,7 +13,8 @@
 
 <p align="center">
   <img src="docs/screenshots/demo.gif" alt="Searching for plumbers in Montreal: the plan appears, then leads stream onto the list and the map" width="900">
-  <br><em>A demo-mode search for plumbers in Montreal: plan, live run, lead details.</em>
+  <br><em>A demo-mode search for plumbers in Montreal: plan, live run, lead details, triage and export.
+  <a href="docs/screenshots/demo.mp4">Watch it as a video</a>.</em>
 </p>
 
 siteless is a self-hosted lead discovery engine for web designers and agencies. You type a niche
@@ -89,6 +90,19 @@ flowchart LR
    HubSpot-ready CSV or JSON. Or ask Claude: see [docs/mcp.md](docs/mcp.md).
 
 More detail and the trade-offs are in [docs/architecture.md](docs/architecture.md).
+
+## Screens
+
+Plans are drawn on the map before anything is spent; leads are triaged from a map or a table.
+Every screen has a dark theme and a phone layout. Each state (empty, loading, errors) is in
+[docs/screenshots/states](docs/screenshots/states), and the design system is in
+[docs/design.md](docs/design.md).
+
+| Plan | Run on the map |
+| --- | --- |
+| <img src="docs/screenshots/plan.png" alt="Plan for plumbers in Montreal: search terms in English and French and eight cities drawn as circles" width="440"> | <img src="docs/screenshots/run-map.png" alt="Finished run: leads ranked by score in a list beside a map of Laval" width="440"> |
+| **Lead table with filters** | **Place card (dark)** |
+| <img src="docs/screenshots/run-table.png" alt="Lead table with a filter rail, checkboxes and status column" width="440"> | <img src="docs/screenshots/place-card-dark.png" alt="Place card in dark mode with call, copy phone, status and the reasons for the score" width="440"> |
 
 ## Configuration
 
