@@ -20,6 +20,10 @@ test and eval fixtures.
 **Constraint from security review:** fixtures are synthetic (invented names and 555 numbers),
 never real businesses.
 
+**Amended by D25:** keys no longer decide whether siteless runs for real. With no keys at all it
+plans with the free planner and searches OpenStreetMap. Demo mode is a choice
+(`DEMO_MODE=true`) for trying siteless without network access; it still replays the recordings.
+
 ## D2. Job queue: Postgres, hand-rolled, no Redis
 
 **Decision:** each run row is its own job. Workers claim with `SELECT ... FOR UPDATE SKIP
@@ -172,7 +176,11 @@ meaningless.
 **Decision:** without a Serper key, siteless runs in demo mode. With a Serper key but no LLM key,
 it refuses to start live runs and says which variable to set, rather than guessing a plan.
 
-## D14. Lead status lives in siteless
+**Amended by D25:** live runs no longer need the LLM key. Without it, the deterministic planner
+plans from the bundled gazetteer and trade dictionary; `PLANNER=llm` still refuses to start
+without `LLM_API_KEY`, with a message that names it.
+
+## D14. Lead status lives in siteless (extended by D20)
 
 Users triage leads (new, contacted, skipped, won) and add a note. These two columns live on
 the place, are editable from the table and over the API, and are carried into exports. This is
@@ -186,7 +194,7 @@ created in December 2026 with the same name and a similar pitch (0 stars, README
 not a blocker for a GitHub repository name, but it is flagged in [blockers.md](blockers.md) for
 the maintainer to decide before publishing.
 
-## D16. A top bar, not a sidebar, while there are three destinations
+## D16. A top bar, not a sidebar, while there are three destinations (superseded by D19)
 
 **Decision:** v1 ships a 48px top bar (wordmark, Search, Runs, Settings, then the palette, `?`
 and theme toggle on the right) instead of the inverted-L sidebar in the design brief (research
@@ -273,3 +281,132 @@ far from the others, not a city misplaced by a few kilometres, a whole plan shif
 or a misplaced city when only 1 or 2 cities have coordinates. Those show the area in the wrong
 spot on the map and nothing else. The eval recordings and demo plans carry hand-checked
 coordinates, and every recorded city passes the checks.
+
+## D19. The map is the product, with two colours
+
+**Decision:** (supersedes D16) the home screen is a full-bleed map of every place siteless has found, and runs,
+the pipeline and lists are views over it ([spec](specs/maps-platform.md)). Colour has two
+jobs: red marks a lead (filled pin for no website, outlined for social only) and blue marks
+what can be clicked. Everything else is neutral, and the OpenFreeMap basemap is restyled at
+load into a calm palette with POI icons hidden.
+
+**Why:** the people siteless serves already prospect by looking at a map, and an earlier
+version with a colour per category and per stage was hard to read. Two meanings, two colours.
+
+**Trade-off:** category is shown by glyph only, so telling a plumber from an electrician at a
+glance needs the icon or the label. A run is no longer its own page by default; its header,
+progress and filters live in the panel.
+
+## D20. A light CRM, not an integration
+
+**Decision:** siteless keeps stages (new, contacted, meeting, won, lost), follow-up dates,
+saved lists and an activity log itself, and exports to HubSpot as before (D11). `skipped`
+becomes `lost`, accepted as an alias for one release. This extends D14: status still lives in
+siteless, with more of the workflow around it.
+
+**Why:** the moment after finding a lead is calling it, and that needs a place to note the
+call and a date to call back, without another tool. Syncing to a CRM both ways is a product of
+its own; export covers handing off.
+
+**Trade-off:** single user only (D8): no owners, no assignment.
+
+## D21. Pins are GL layers, not DOM markers
+
+**Decision:** pins, labels, clusters and the density layer are MapLibre layers over one
+clustered GeoJSON source, with icons drawn to canvas once.
+
+**Why:** DOM markers cost a node each and stutter past a few hundred; the explorer shows every
+place ever found. GL layers keep 10,000 points smooth and let the map, not React, own hover
+and selection state.
+
+**Trade-off:** pin visuals are canvas images, so they are tested by unit tests of the drawing
+inputs and by screenshots rather than by DOM queries.
+
+## D22. Area searches use a point, not a city name
+
+**Decision:** "Search this area" and a drawn circle send `{lat, lng, radius_km}`; the planner
+names the area and picks country and languages from the point, and the searches use Serper's
+`ll` location with a zoom derived from the radius.
+
+**Why:** the map's visible area is often not one city (a district, two suburbs, a stretch of
+coast), and a city name searches the whole city.
+
+**Trade-off:** Serper ranks around the point but does not clip to the circle, so places just
+outside it appear; they are kept and shown, since they are real leads nearby.
+
+## D23. Pitches are drafted from the place's facts only
+
+**Decision:** the pitch agent sees only facts siteless holds about the place, and a checker
+step rejects drafts that state anything else; the result is a draft to copy, never sent.
+
+**Why:** an invented compliment ("your award-winning service") in a cold email costs the sale.
+
+**Trade-off:** pitches are plainer than a model left free would write.
+
+## D24. Free by default: no paid service is required
+
+**Decision:** siteless works with no paid service. Places come from OpenStreetMap through the
+Overpass API, place names and areas resolve against a bundled GeoNames gazetteer, search
+terms come from a bundled trade dictionary, and pitches from templates. Serper and an LLM
+(hosted or local) are optional upgrades, each behind an interface with a free implementation.
+This changes D1 and D13: without keys siteless is no longer only a demo.
+
+**Why:** the people siteless is for are freelancers and small agencies; a tool that needs two
+paid accounts before the first lead is a tool most of them never try.
+
+**Trade-off:** OpenStreetMap lists fewer small businesses than Google, and its "no website"
+means "no website tagged", which is weaker evidence than a Maps profile without one. The
+interface labels the source on every place and says so. The public Overpass instance has a
+usage policy; heavy users self-host it (documented).
+
+## D25. A deterministic planner, so planning needs no LLM
+
+**Decision:** planning has two implementations behind `PLANNER=auto|llm|deterministic` (auto:
+the LLM when `LLM_API_KEY` is set). The deterministic one reads the place from a GeoNames
+gazetteer (cities of more than 15,000 people, countries with their languages, first-level
+divisions; CC BY 4.0) loaded into Postgres by `siteless gazetteer load`, and the terms from a
+bundled dictionary of 92 local trades in 16 languages (`apps/api/src/siteless/trades.yaml`). It
+returns the same `SearchPlan` under the same rules: country resolved or refused (D17), at most 3
+languages, `niche_en` for the category, the query cap, and areas as one city (D22).
+
+How it reads a place. The rules and their constants were tuned until the 30 eval cases passed,
+so those scores are training scores. A held-out set of 17 cases, written after the rules were
+set and never used to change them, gives the honest score (city recall 0.91, against 0.72 on the
+tuned set; evals.md).
+
+- "Name, hint, hint": hints are countries (ISO code, ISO3, English or translated name) or
+  first-level divisions (name, or the code local addresses use: QC, NSW, TX).
+- A country's own name or code means the country ("Mexico", "Georgia"). A translated country
+  name yields to a city that is called it: "Granada" is the Spanish city, not Grenada. A division
+  name means the division
+  unless a city of that name lies in it ("Québec" is the city) or the city outweighs it
+  ("Manchester" is the English city, not the Jamaican parish).
+- Of several cities with a name, the most populous is meant only when it has 2 times the people
+  of the next one more than 50 km away: Paris, France over Paris, Texas; Barcelona, Spain over
+  Barcelona, Venezuela; "Springfield" and "Cambridge" are refused with the choices. Cities whose
+  own name is the one typed come before cities carrying it only as an alternate name, so
+  "Victoria" is not Hong Kong.
+- A city brings up to 5 smaller towns of its own division whose nearest larger place it is,
+  within 3 city radii (15 to 40 km), so Gatineau does not take Ottawa's suburbs. A city with
+  60% of its division's people (Berlin, Mexico City) also takes towns across the line.
+  Districts (GeoNames PPLX) and any place whose centre lies in the inner half of the city's
+  search circle (arrondissements, wards, boroughs, whatever their code) are found by name but not
+  added: the city's search covers them. Separate towns in the outer half (Laval for Montréal)
+  stay, because a search by name does not reach them.
+- Languages: the country's first language the dictionary has, or a curated pair for bilingual
+  divisions (Quebec, New Brunswick, Catalonia, Brussels, Swiss cantons); English when the
+  dictionary has none of the country's languages.
+- Postal codes and addresses are refused with a pointer to the LLM planner: GeoNames postal
+  data is a separate 1.5 million-row dataset, not worth loading for a convenience.
+
+**Why:** with D24, the LLM was the last paid service a live run required. A dictionary and a
+gazetteer cover the common case, cost nothing per plan, and answer in milliseconds.
+
+**Trade-off:** the dictionary has 1 to 3 terms per trade and language, where the model writes
+4 to 8 tailored ones; a trade it lacks is searched as typed. GeoNames lists no place under
+15,000 people, so small towns and many suburbs are missing (an area there is named "Near" the
+closest town), and its city names are sometimes English exonyms (Munich, not München), which
+Google and OpenStreetMap still match. cities15000 lists alternate names without their language,
+so a city is written in Japanese or Arabic only when the name's form shows the language (東京都,
+القاهرة) and otherwise keeps its GeoNames name (Tripoli). Scores are in [evals.md](evals.md).
+

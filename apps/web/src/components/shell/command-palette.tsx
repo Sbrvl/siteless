@@ -8,7 +8,8 @@ import { Modal } from "@/components/ui/modal";
 import { useRuns } from "@/lib/api/queries";
 import { runLabel } from "@/lib/format";
 import { parseSearch } from "@/lib/parse-search";
-import { planHref } from "@/lib/search";
+import { shapeOf } from "@/lib/run-shapes";
+import { planHref, runHref } from "@/lib/shell-url";
 
 type CommandPaletteProps = {
   open: boolean;
@@ -90,7 +91,7 @@ export function CommandPalette({
               <Command.Item
                 forceMount
                 value={`search ${query}`}
-                onSelect={() => run(() => router.push(planHref(typedSearch)))}
+                onSelect={() => run(() => router.push(planHref(typedSearch.niche, typedSearch.where)))}
                 className={ITEM}
               >
                 Plan {typedSearch.niche} in {typedSearch.where}
@@ -111,7 +112,8 @@ export function CommandPalette({
           </Command.Group>
           <Command.Group heading="Go to" className={GROUP}>
             <PaletteItem onSelect={() => run(() => router.push("/"))}>Map</PaletteItem>
-            <PaletteItem onSelect={() => run(() => router.push("/runs"))}>Runs</PaletteItem>
+            <PaletteItem onSelect={() => run(() => router.push("/pipeline"))}>Pipeline</PaletteItem>
+            <PaletteItem onSelect={() => run(() => router.push("/lists"))}>Lists</PaletteItem>
             <PaletteItem onSelect={() => run(() => router.push("/settings"))}>Settings</PaletteItem>
           </Command.Group>
           {runs.length > 0 && (
@@ -120,7 +122,7 @@ export function CommandPalette({
                 <PaletteItem
                   key={item.id}
                   value={`run ${item.id} ${runLabel(item)}`}
-                  onSelect={() => run(() => router.push(`/runs/${item.id}`))}
+                  onSelect={() => run(() => router.push(runHref(item.id, shapeOf(item.id))))}
                 >
                   {runLabel(item)}
                 </PaletteItem>

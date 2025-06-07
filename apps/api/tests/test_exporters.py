@@ -1,13 +1,13 @@
 import csv
 import io
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 
-from siteless.db.leads import LeadRow, PlaceStatus
+from siteless.db.leads import LeadRow, PlaceRow
 from siteless.exporters import escape_cell, to_csv, to_hubspot_csv, to_json
-from siteless.models import Presence
+from siteless.models import PlaceStatus, Presence
 
 NOW = datetime(2026, 12, 1, tzinfo=UTC)
 
@@ -35,6 +35,7 @@ def make_lead(**changes: object) -> LeadRow:
         reasons=["No real website.", "Has 132 Google reviews."],
         status=PlaceStatus.NEW,
         note="",
+        follow_up_at=None,
         is_new=True,
         first_seen_at=NOW,
         last_seen_at=NOW,
@@ -97,6 +98,13 @@ def test_hubspot_country_is_the_english_name_so_earlier_imports_still_match() ->
     assert read_csv(to_hubspot_csv([berlin]))[0]["Country/Region"] == "Germany"
 
 
+def test_csv_carries_the_source_and_osm_id() -> None:
+    osm = make_lead(place_id=None, source="osm", osm_id="node/123")
+    row = read_csv(to_csv([osm]))[0]
+    assert (row["source"], row["osm_id"], row["google_place_id"]) == ("osm", "node/123", "")
+    assert read_csv(to_csv([make_lead()]))[0]["source"] == "serper"
+
+
 def test_csv_carries_the_country_of_each_lead() -> None:
     berlin = make_lead(city="Berlin", region="", country="DE", phone_e164="+493023125101")
     row = read_csv(to_csv([berlin]))[0]
@@ -123,3 +131,18 @@ def test_json_is_the_api_schema() -> None:
     leads = json.loads(to_json([make_lead(name="=1+1")]))
     assert leads[0]["name"] == "=1+1"
     assert leads[0]["is_new"] is True
+
+
+def test_csv_carries_status_and_follow_up() -> None:
+    lead = make_lead(status=PlaceStatus.MEETING, follow_up_at=date(2026, 12, 21))
+    row = read_csv(to_csv([lead]))[0]
+    assert (row["status"], row["follow_up_at"]) == ("meeting", "2026-12-21")
+    assert read_csv(to_csv([make_lead()]))[0]["follow_up_at"] == ""
+
+
+def test_places_outside_a_run_export_with_a_blank_new_since_last_run() -> None:
+    place = PlaceRow.model_validate(make_lead().model_dump(exclude={"is_new"}))
+    for render in (to_csv, to_hubspot_csv):
+        assert read_csv(render([place]))[0]
+    assert read_csv(to_csv([place]))[0]["new_since_last_run"] == ""
+    assert "is_new" not in json.loads(to_json([place]))[0]

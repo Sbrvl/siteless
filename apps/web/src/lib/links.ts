@@ -31,3 +31,14 @@ export const shortUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "")
 /** Opens the place on Google Maps from its place ID, or null when the lead has none. */
 export const googleMapsUrl = (placeId: string | null) =>
   placeId ? `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(placeId)}` : null;
+
+/** Where to open the place: Google Maps when Google listed it, else OpenStreetMap; null with neither. */
+export function placeMapLink(lead: {
+  maps_url?: string | null;
+  place_id: string | null;
+  osm_url?: string | null;
+}): { href: string; label: string } | null {
+  const google = lead.maps_url ?? googleMapsUrl(lead.place_id);
+  if (google) return { href: google, label: "Google Maps" };
+  return lead.osm_url ? { href: lead.osm_url, label: "OpenStreetMap" } : null;
+}

@@ -13,8 +13,23 @@ export function formatCount(value: number, noun: string, plural = `${noun}s`): s
   return `${count.format(value)} ${value === 1 ? noun : plural}`;
 }
 
-/** "plumbers in Lisbon": the trade and place as typed, so the run reads like the search that made it. */
-export const runLabel = ({ niche, region }: Pick<Run, "niche" | "region">) => `${niche} in ${region}`;
+type Labelled = Pick<Run, "niche" | "region"> & { plan?: Pick<Run["plan"], "area" | "cities"> };
+
+/**
+ * A search as titles, lists and the palette name it, in sentence case: "Plumbers in Lisbon", or for
+ * an area on the map (or a shape drawn in this browser) "Plumbers near Laval", after its main town.
+ */
+export function runLabel(run: Labelled, drawn = false): string {
+  const text = searchText(run, drawn);
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+}
+
+/** The same, as the search box shows it: the trade as typed, "plumbers near Laval". */
+export function searchText({ niche, region, plan }: Labelled, drawn = false): string {
+  const near = drawn || Boolean(plan?.area);
+  const where = near ? (plan?.cities[0]?.name ?? region) : region;
+  return `${niche} ${near ? "near" : "in"} ${where}`;
+}
 
 const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
 const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });

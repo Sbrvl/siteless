@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>siteless prototype</title>
+<link href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=block"><!-- prototype only: the app self-hosts Inter and uses Lucide icons -->
+<script src="leads.js"></script>
+<style>
+:root{
+  --bg:#fff; --ink:#1d2327; --ink2:#4b5563; --ink3:#6b7280; --line:#e5e7eb; --soft:#f3f4f6;
+  --blue:#1f6feb; --blue-soft:#e8f0fe;
+  --red:#e03e3e; --red-soft:#fdecec; --amber:#e8890c; --amber-soft:#fff3e0; --grey:#9aa1a9;
+  --green:#1f9d55; --green-soft:#e6f6ec; --violet:#7c4dff; --violet-soft:#efe9ff;
+  --shadow:0 1px 2px rgba(60,64,67,.3),0 2px 6px 2px rgba(60,64,67,.15);
+  --star:#f2a100;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter,system-ui,sans-serif;color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased}
+.ms{font-family:"Material Symbols Rounded";font-weight:500;font-style:normal;font-size:20px;line-height:1;display:inline-block;font-variation-settings:"FILL" 1;user-select:none}
+#map{position:fixed;inset:0}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- left panel ---------- */
+.panel{position:fixed;left:0;top:0;bottom:0;width:408px;background:var(--bg);box-shadow:0 0 16px rgba(0,0,0,.18);z-index:5;display:flex;flex-direction:column;transition:transform .22s ease-out}
+.panel.closed{transform:translateX(-408px)}
+.collapse{position:absolute;right:-23px;top:50%;width:23px;height:48px;background:#fff;border:0;border-radius:0 8px 8px 0;box-shadow:2px 0 4px rgba(0,0,0,.15);display:grid;place-items:center}
+.search{margin:12px 16px 8px;height:48px;border-radius:24px;box-shadow:var(--shadow);display:flex;align-items:center;padding:0 6px 0 16px;gap:8px;background:#fff}
+.search .logo{font-weight:700;letter-spacing:-.02em;font-size:15px;display:flex;align-items:center;gap:6px;padding-right:10px;border-right:1px solid var(--line)}
+.logo-mark{width:22px;height:22px;border-radius:7px;background:var(--red);display:grid;place-items:center}
+.logo-mark i{width:9px;height:9px;border-radius:50%;background:#fff;display:block}
+.search input{flex:1;border:0;outline:0;font:inherit;font-size:15px;min-width:0}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--ink2)}
+.icon-btn:hover{background:var(--soft)}
+.icon-btn.blue{color:var(--blue)}
+
+.run{padding:6px 20px 12px;border-bottom:1px solid var(--line)}
+.run h1{font-size:20px;margin:4px 0 2px;font-weight:600;letter-spacing:-.01em}
+.run .meta{color:var(--ink3);font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:10px;background:var(--soft);color:var(--ink2)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:18px;font-weight:650}
+.stat span{font-size:11.5px;color:var(--ink3)}
+.stat.red b{color:var(--red)}
+.filters{display:flex;gap:8px;padding:10px 16px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:none}
+.pill{flex:none;height:32px;border:1px solid #dadce0;border-radius:16px;background:#fff;padding:0 12px;display:flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:var(--ink2)}
+.pill .ms{font-size:17px}
+.pill.on{background:var(--blue-soft);border-color:var(--blue-soft);color:#174ea6}
+.list{flex:1;overflow-y:auto}
+.res{display:flex;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+.res:hover{background:#f8f9fa}
+.res.sel{background:#f1f5fe}
+.res .main{flex:1;min-width:0}
+.res .name{font-size:15.5px;font-weight:600;margin:0 0 2px}
+.rating{display:flex;align-items:center;gap:4px;color:var(--ink2);font-size:13px}
+.stars{color:var(--star);letter-spacing:-1px;font-size:13px}
+.res .line{color:var(--ink3);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.presence{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;margin-top:4px}
+.presence .ms{font-size:16px}
+.p-none{color:var(--red)} .p-social{color:var(--ink2)} .p-site{color:var(--ink3);font-weight:500}
+.thumb{width:84px;height:84px;border-radius:10px;flex:none;display:grid;place-items:center;position:relative;overflow:hidden;background:#f1f3f4}
+.thumb .ms{font-size:34px;color:#80868b;font-variation-settings:"FILL" 1}
+.thumb .score{position:absolute;bottom:5px;right:5px;background:#fff;box-shadow:0 0 0 1px #e5e7eb;color:var(--ink);font-weight:700;font-size:12px;border-radius:6px;padding:1px 6px}
+.res .acts{display:flex;gap:8px;margin-top:10px}
+.act{height:32px;border-radius:16px;border:1px solid #dadce0;background:#fff;display:flex;align-items:center;gap:5px;padding:0 12px;font-size:13px;font-weight:500;color:var(--blue)}
+.act .ms{font-size:17px}
+.act:hover{background:var(--blue-soft)}
+.status-chip{position:absolute;top:14px;right:112px;font-size:11.5px;font-weight:600;border-radius:10px;padding:2px 8px}
+.st-contacted,.st-meeting,.st-won{background:var(--soft);color:var(--ink2)}
+
+/* ---------- place card ---------- */
+.card{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .22s ease-out;z-index:2}
+.card.open{transform:none}
+.hero{height:200px;position:relative;flex:none;overflow:hidden}
+.hero .big{position:absolute;inset:0;display:grid;place-items:center}
+.hero .big .ms{font-size:72px;color:#9aa0a6}
+.hero .pattern{position:absolute;inset:0;opacity:.5;background-image:radial-gradient(#dadce0 1.2px,transparent 1.3px);background-size:18px 18px}
+.hero .back{position:absolute;top:12px;left:12px;background:#fff;box-shadow:var(--shadow)}
+.hero .photos{position:absolute;bottom:12px;left:12px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;border-radius:14px;padding:4px 10px;display:flex;gap:5px;align-items:center}
+.cbody{flex:1;overflow-y:auto}
+.ctitle{padding:16px 24px 8px}
+.ctitle h2{font-size:22px;margin:0 0 4px;font-weight:600;letter-spacing:-.01em}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 12px}
+.tab{flex:1;border:0;background:none;padding:12px 0;font-weight:600;font-size:13.5px;color:var(--ink3);border-bottom:3px solid transparent}
+.tab.on{color:var(--blue);border-color:var(--blue)}
+.circles{display:flex;justify-content:space-around;padding:16px 12px;border-bottom:1px solid var(--line)}
+.circ{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;font-size:12px;font-weight:500;color:var(--blue);width:64px}
+.circ i{width:42px;height:42px;border-radius:50%;border:1px solid #dadce0;display:grid;place-items:center;font-style:normal}
+.circ.primary i{background:var(--blue);color:#fff;border-color:var(--blue)}
+.circ:hover i{background:var(--blue-soft)} .circ.primary:hover i{background:#1859c9}
+.rows{border-bottom:1px solid var(--line);padding:6px 0}
+.row{display:flex;gap:20px;align-items:center;padding:11px 24px;font-size:14px}
+.row .ms{color:var(--blue);font-size:22px}
+.row:hover{background:#f8f9fa}
+.sec{padding:16px 24px;border-bottom:1px solid var(--line)}
+.sec h3{font-size:15px;margin:0 0 10px;font-weight:600}
+.scorebox{display:flex;gap:16px;align-items:center}
+.ring{--v:0;width:64px;height:64px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--v)*1%),#eceff1 0);display:grid;place-items:center;flex:none}
+.ring b{width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px;font-weight:700}
+.reasons{margin:0;padding:0;list-style:none;font-size:13px;color:var(--ink2)}
+.reasons li{display:flex;gap:6px;padding:2px 0}
+.reasons .ms{font-size:16px;color:var(--ink3)}
+.checks{display:grid;gap:8px}
+.check{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.check .dot{filter:saturate(.0) contrast(1.1);width:28px;height:28px;border-radius:8px;display:grid;place-items:center}
+.check .dot .ms{font-size:17px}
+.stepper{display:flex;gap:6px}
+.step{flex:1;height:36px;border:1px solid #dadce0;border-radius:8px;background:#fff;font-size:12.5px;font-weight:600;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:4px}
+.step.on{border-color:var(--ink);background:var(--ink)!important;color:#fff}
+textarea{width:100%;min-height:72px;border:1px solid #dadce0;border-radius:10px;padding:10px 12px;font:inherit;resize:vertical;outline:0}
+textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.follow{display:flex;gap:8px;margin-top:10px}
+.follow button{flex:1}
+
+/* ---------- map chrome ---------- */
+.chips{position:fixed;top:12px;left:424px;right:400px;display:flex;gap:8px;z-index:4;overflow-x:auto;scrollbar-width:none;padding:2px}
+.chips.wide{left:16px}
+.chip{flex:none;height:34px;border-radius:17px;border:0;background:#fff;box-shadow:var(--shadow);padding:0 14px 0 10px;display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500}
+.chip .ms{font-size:19px}
+.chip:hover{background:#f8f9fa}
+.chip.on{background:#e8f0fe;color:#174ea6}
+.topright{position:fixed;top:12px;right:16px;display:flex;gap:8px;z-index:4;align-items:center}
+.seg{display:flex;background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:3px}
+.seg button{border:0;background:none;height:34px;border-radius:17px;padding:0 14px;font-weight:600;font-size:13px;color:var(--ink2);display:flex;gap:6px;align-items:center}
+.seg button .ms{font-size:18px}
+.seg button.on{background:var(--ink);color:#fff}
+.fab{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:var(--shadow);border:0;display:grid;place-items:center;color:var(--ink2)}
+.area{position:fixed;top:62px;left:calc(50% + 204px);transform:translate(-50%,-8px);opacity:0;pointer-events:none;z-index:4;height:38px;border-radius:19px;border:0;background:#fff;box-shadow:var(--shadow);padding:0 16px;font-weight:600;color:var(--blue);display:flex;align-items:center;gap:6px;transition:.18s ease-out}
+.area.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.layers{position:fixed;left:424px;bottom:24px;z-index:4;display:flex;gap:8px;align-items:flex-end}
+.layers.wide{left:16px}
+.ltile{width:72px;height:72px;padding:0;border-radius:10px;border:3px solid #fff;box-shadow:var(--shadow);overflow:hidden;position:relative;background:radial-gradient(circle at 70% 30%,#e03e3e 0 4px,transparent 5px),radial-gradient(circle at 30% 60%,#f59e0b 0 4px,transparent 5px),linear-gradient(160deg,#cfe8c0 0 38%,#f6d77a 38% 43%,#f1ede4 43% 70%,#a9d3f5 70%)}
+.ltile span{position:absolute;bottom:0;left:0;right:0;color:#fff;font-size:11.5px;font-weight:600;padding:3px 6px;background:linear-gradient(transparent,rgba(0,0,0,.6));display:flex;gap:3px;align-items:center}
+.ltile span .ms{font-size:15px}
+.lmenu{display:none;background:#fff;border-radius:10px;box-shadow:var(--shadow);padding:10px;gap:10px}
+.lmenu.open{display:flex}
+.lopt{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:500;color:var(--ink2);border:0;background:none;padding:0}
+.lopt i{width:52px;height:52px;border-radius:8px;border:2px solid transparent;display:block}
+.lopt.on{color:var(--blue)} .lopt.on i{border-color:var(--blue)}
+.legend{position:fixed;right:64px;bottom:24px;z-index:4;background:#fff;border-radius:10px;box-shadow:var(--shadow);padding:8px 12px;display:flex;gap:14px;font-size:12px;font-weight:500;color:var(--ink2)}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:50%;display:block}
+
+/* progress */
+.progress{position:fixed;bottom:24px;left:calc(50% + 204px);transform:translateX(-50%);z-index:4;background:#202124;color:#fff;border-radius:12px;padding:12px 16px;width:380px;box-shadow:0 4px 16px rgba(0,0,0,.3);transition:opacity .2s}
+.progress.done{opacity:0;pointer-events:none}
+.progress .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
+.progress .top b{font-weight:600}
+.bar{height:4px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#4f8ff7,#7cb6ff);width:0;transition:width .3s ease-out}
+.progress .q{font-size:12px;color:#bdc1c6;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* pins */
+.pinwrap{width:27px;height:38px}
+.pin{position:relative;width:27px;height:38px;cursor:pointer;transform-origin:50% 100%;transition:transform .15s ease-out}
+.pin:hover{transform:scale(1.15);z-index:3}
+.pin svg{display:block;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+.pin .g{position:absolute;left:0;right:0;top:6px;text-align:center;color:#fff;font-size:15px}
+.pin.sel{transform:scale(1.35);z-index:4}
+.pin .lbl{position:absolute;left:28px;top:5px;white-space:nowrap;font-size:12.5px;font-weight:600;color:var(--pc);text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}
+.pin.drop{animation:drop .35s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes drop{from{transform:translateY(-26px);opacity:0}to{transform:none;opacity:1}}
+.pin .badge{position:absolute;right:-5px;top:-4px;width:15px;height:15px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 1.5px #fff}
+.pin .badge .ms{font-size:13px}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--grey);border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.35);cursor:pointer}
+.hover-card{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);background:#fff;border-radius:10px;box-shadow:var(--shadow);padding:8px 12px;white-space:nowrap;font-size:12.5px;display:none;z-index:5}
+.pin:hover .hover-card{display:block}
+.hover-card b{display:block;font-size:13.5px}
+
+/* pipeline */
+.pipeline{position:fixed;inset:64px 16px 16px 424px;background:#fff;border-radius:16px;box-shadow:var(--shadow);z-index:4;display:none;flex-direction:column;overflow:hidden}
+.pipeline.open{display:flex}
+.pipe-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.pipe-head h2{margin:0;font-size:18px}
+.cols{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:16px;overflow:auto;background:#f8f9fa}
+.col h4{margin:0 0 10px;font-size:13px;display:flex;align-items:center;gap:6px;color:var(--ink2)}
+.col h4 i{width:8px;height:8px;border-radius:50%}
+.col h4 small{color:var(--ink3);font-weight:500;margin-left:auto}
+.kc{background:#fff;border-radius:10px;border:1px solid var(--line);padding:10px 12px;margin-bottom:8px;cursor:grab}
+.kc b{font-size:13.5px;display:block}
+.kc .m{font-size:12px;color:var(--ink3);margin-top:2px}
+.kc .f{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.kc .f span{font-size:11px;font-weight:600;border-radius:8px;padding:2px 7px;background:var(--soft);color:var(--ink2);display:flex;gap:3px;align-items:center}
+.kc .f .ms{font-size:13px}
+.kc .f .due{background:#fce8e6;color:#a50e0e}
+.maplibregl-ctrl-group{border-radius:10px!important;box-shadow:var(--shadow)!important}
+.maplibregl-ctrl-bottom-right{bottom:72px}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:9;background:#202124;color:#fff;font-size:12px;padding:4px 10px;border-radius:8px 8px 0 0">Prototype · sample data: 14 synthetic demo places and 20 invented ones</div>
+
+<aside class="panel" id="panel">
+  <div class="search">
+    <div class="logo"><span class="logo-mark"><i></i></span>siteless</div>
+    <input id="q" value="plumbers in Montreal" aria-label="Search">
+    <button class="icon-btn blue" title="Search"><span class="ms">search</span></button>
+    <button class="icon-btn" title="Draw an area"><span class="ms">draw</span></button>
+  </div>
+  <div class="run">
+    <div class="meta"><span class="tag">CA</span><span class="tag">Sample data</span><span>56 searches in English and French · 8 towns</span></div>
+    <h1>Plumbers in Montreal</h1>
+    <div class="stats">
+      <div class="stat red"><b id="s-none">0</b><span>No website</span></div>
+      <div class="stat amber"><b id="s-social">0</b><span>Social only</span></div>
+      <div class="stat blue"><b id="s-contacted">0</b><span>Contacted</span></div>
+      <div class="stat"><b id="s-all">0</b><span>Places seen</span></div>
+    </div>
+  </div>
+  <div class="filters">
+    <button class="pill on" data-f="leads"><span class="ms">filter_alt</span>Leads only</button>
+    <button class="pill" data-f="rating"><span class="ms">star</span>4.0+</button>
+    <button class="pill" data-f="phone"><span class="ms">call</span>Has phone</button>
+    <button class="pill" data-f="fresh"><span class="ms">fiber_new</span>Not contacted</button>
+    <button class="pill"><span class="ms">sort</span>Best match</button>
+  </div>
+  <div class="list" id="list"></div>
+
+  <section class="card" id="card"></section>
+  <button class="collapse" id="collapse" title="Collapse side panel"><span class="ms">arrow_left</span></button>
+</aside>
+
+<div class="chips" id="chips"></div>
+
+<div class="topright">
+  <div class="seg">
+    <button class="on" id="v-map"><span class="ms">map</span>Map</button>
+    <button id="v-pipe"><span class="ms">view_kanban</span>Pipeline</button>
+    <button id="v-lists"><span class="ms">bookmark</span>Lists</button>
+  </div>
+  <button class="fab" title="Runs"><span class="ms">history</span></button>
+  <button class="fab" title="Settings"><span class="ms">settings</span></button>
+</div>
+
+<button class="area" id="area"><span class="ms">search</span>Search this area</button>
+
+<div class="layers" id="layers">
+  <button class="ltile" id="ltile" title="Layers"><span><span class="ms">layers</span>Layers</span></button>
+  <div class="lmenu" id="lmenu">
+    <button class="lopt on" data-l="liberty"><i style="background:linear-gradient(135deg,#cfe8c0 0 40%,#fbe9a8 40% 46%,#a9d3f5 46%)"></i>Default</button>
+    <button class="lopt" data-l="bright"><i style="background:linear-gradient(135deg,#e8eef1 0 40%,#fff 40% 46%,#bcd9ee 46%)"></i>Bright</button>
+    <button class="lopt" data-l="dark"><i style="background:linear-gradient(135deg,#2b2f36 0 40%,#555 40% 46%,#1c2733 46%)"></i>Dark</button>
+    <button class="lopt" data-l="heat"><i style="background:radial-gradient(circle at 40% 45%,rgba(217,48,37,.7),rgba(217,48,37,.25) 45%,#f5f3ef 75%)"></i>Lead density</button>
+  </div>
+</div>
+
+<div class="legend">
+  <span><i style="background:var(--red)"></i>No website</span>
+  <span><i style="background:#fff;box-shadow:inset 0 0 0 2.5px var(--red)"></i>Social only</span>
+  <span><i style="background:var(--grey)"></i>Has a website</span>
+</div>
+
+<div class="progress" id="progress">
+  <div class="top"><b>Searching Montreal and 7 towns</b><span id="pcount">0 / 56</span></div>
+  <div class="bar"><i id="pbar"></i></div>
+  <div class="q" id="pq">plombier Laval</div>
+</div>
+
+<section class="pipeline" id="pipeline">
+  <div class="pipe-head"><h2>Pipeline</h2><div style="display:flex;gap:8px"><button class="act"><span class="ms">download</span>Export CSV</button><button class="act"><span class="ms">hub</span>Export for HubSpot</button></div></div>
+  <div class="cols" id="cols"></div>
+</section>
+
+<script>
+const CAT = {
+  plumber:{icon:"plumbing",c:"#1a73c7"}, electrician:{icon:"electrical_services",c:"#e8890c"},
+  restaurant:{icon:"restaurant",c:"#e8710a"}, cafe:{icon:"local_cafe",c:"#8d5a3b"},
+  salon:{icon:"content_cut",c:"#c2185b"}, auto:{icon:"car_repair",c:"#5f6368"},
+  dentist:{icon:"dentistry",c:"#00897b"}, landscaper:{icon:"yard",c:"#2e7d32"},
+  roofer:{icon:"roofing",c:"#6d4c41"}, other:{icon:"storefront",c:"#7b1fa2"}
+};
+const PRES = {none:{c:"#d93025",t:"No website",i:"language",cls:"p-none"},social_only:{c:"#d93025",t:"Social page only",i:"thumb_up",cls:"p-social"},has_site:{c:"#9aa1a9",t:"Has a website",i:"check_circle",cls:"p-site"}};
+const STATUS = [["new","New","#5f6368"],["contacted","Contacted","#5f6368"],["meeting","Meeting","#5f6368"],["won","Won","#5f6368"],["lost","Lost","#9aa1a9"]];
+
+// The 14 demo fixture leads (synthetic) plus fictional extra ones so the map has realistic density.
+const extraNames=["Plomberie Rosemont","Drain Express Verdun","Plombier du Plateau","Tuyauterie Lachine","Plomberie Hochelaga","Chauffe-Eau Anjou","Débouchage Saint-Laurent","Plomberie Mile End","Robinetterie Outremont","Plomberie Villeray","Drains Pointe-Claire","Plombiers Ahuntsic","Plomberie Longueuil Sud","Tuyaux Brossard","Plomberie NDG","Plomberie Griffintown","Chauffage & Plomberie Repentigny","Plombier Terrebonne","Drain Pro Dorval","Plomberie Saint-Henri"];
+const spots=[[45.5446,-73.5743],[45.4600,-73.5697],[45.5235,-73.5810],[45.4321,-73.6772],[45.5526,-73.5412],[45.6050,-73.5650],[45.5105,-73.6820],[45.5260,-73.6000],[45.5181,-73.6100],[45.5480,-73.6170],[45.4660,-73.8160],[45.5590,-73.6600],[45.5170,-73.4650],[45.4560,-73.4680],[45.4720,-73.6180],[45.4930,-73.5600],[45.7400,-73.4530],[45.7000,-73.6470],[45.4490,-73.7400],[45.4780,-73.5820]];
+const pres=["none","social_only","none","has_site","none","has_site","none","social_only","has_site","none","has_site","none","social_only","none","has_site","none","has_site","none","social_only","none"];
+const extra = extraNames.map((n,i)=>({id:100+i,name:n,address:`${100+i*37} rue Principale, ${n.split(" ").slice(-1)[0]}`,city:n.split(" ").slice(-1)[0],lat:spots[i][0],lng:spots[i][1],phone_display:i%5==4?null:`+1 514-555-0${(140+i)}`,website:pres[i]=="has_site"?"example.com":null,presence:pres[i],category:"plumber",rating:+(3.6+((i*7)%14)/10).toFixed(1),review_count:(i*23)%180+3,score:pres[i]=="has_site"?0:Math.max(35,96-i*3),reasons:["No real website, the strongest sign the business needs one.","Has real customers on Google.","A valid phone number makes it easy to call."],signals:[],status:i%7==2?"contacted":i%9==4?"meeting":i==6?"won":"new"}));
+const LEADS=[...DEMO_LEADS,...extra].map(l=>({...l,cat:CAT[l.category]?l.category:"plumber"}));
+
+const $=s=>document.querySelector(s);
+const stars=r=>r==null?"":"★★★★★".slice(0,Math.round(r))+"<span style='color:#dadce0'>"+"★★★★★".slice(Math.round(r))+"</span>";
+const isLead=l=>l.presence!=="has_site";
+let shown=new Set(), selected=null, filters=new Set(["leads"]);
+
+// ---------- map ----------
+const STYLES={liberty:"https://tiles.openfreemap.org/styles/liberty",bright:"https://tiles.openfreemap.org/styles/bright",dark:"https://tiles.openfreemap.org/styles/dark"};
+const map=new maplibregl.Map({container:"map",style:STYLES.liberty,center:[-73.66,45.55],zoom:10.6,attributionControl:{compact:true}});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"bottom-right");
+map.addControl(new maplibregl.ScaleControl(),"bottom-right");
+map.setPadding({left:408});
+// Liberty is vivid; tone it toward a calm, Maps-like palette: white roads, soft greens and blues.
+function calm(){
+  const set=(id,prop,v)=>map.setPaintProperty(id,prop,v);
+  for(const l of map.getStyle().layers){
+    const id=l.id;
+    if(l.type==="line"&&/^(road|bridge|tunnel|highway)/.test(id)){
+      if(/casing/.test(id)) set(id,"line-color","#dadce0");
+      else set(id,"line-color",/motorway|trunk/.test(id)?"#fde9a9":"#ffffff");
+    }
+    if(l.type==="fill"&&/park|wood|grass|landcover|nature|forest|garden/.test(id)) {set(id,"fill-color","#d8ebd2");set(id,"fill-opacity",.9)}
+    if(l.type==="fill"&&/^water/.test(id)) set(id,"fill-color","#aad3ee");
+    if(l.type==="background") set(id,"background-color","#f5f3ef");
+    if(l.type==="fill"&&/landuse|residential|commercial|industrial|retail|hospital|school/.test(id)) set(id,"fill-opacity",.35);
+    if(l.type==="fill"&&/building/.test(id)) {set(id,"fill-color","#ebe8e3");set(id,"fill-outline-color","#e0ddd7")}
+    if(l.type==="symbol"&&/poi/.test(id)) map.setLayoutProperty(id,"visibility","none");
+  }
+}
+map.on("style.load",()=>{ if(map.getStyle().name!=="Dark" && !/dark/i.test(map.getStyle().name||"")) calm(); });
+
+function pinEl(l){
+  const el=document.createElement("div");
+  if(l.presence==="has_site"){el.className="dot";el.title=l.name+" · has a website";el.onclick=()=>open(l);return el;}
+  const color=PRES[l.presence].c, st=STATUS.find(s=>s[0]===l.status);
+  el.className="pinwrap";
+  const inner=document.createElement("div"); el.append(inner);
+  inner.className="pin"+(drawn.has(l.id)?"":" drop")+(selected===l.id?" sel":"");inner.style.setProperty("--pc",color);
+  inner.innerHTML=`<svg width="27" height="38" viewBox="0 0 27 38"><path d="M13.5 0C6 0 0 6 0 13.4 0 23.5 13.5 38 13.5 38S27 23.5 27 13.4C27 6 21 0 13.5 0z" fill="${l.presence==="social_only"?"#fff":color}" stroke="${l.presence==="social_only"?color:"#fff"}" stroke-width="${l.presence==="social_only"?2:1.5}"/></svg>
+    <span class="ms g" style="${l.presence==="social_only"?`color:${color}`:""}">${CAT[l.cat].icon}</span>
+    ${l.status!=="new"?`<span class="badge"><span class="ms" style="color:#3c4043">${l.status==="won"?"verified":l.status==="meeting"?"event":"call_made"}</span></span>`:""}
+    <span class="lbl">${l.name}</span>
+    <div class="hover-card"><b>${l.name}</b><span class="stars">${stars(l.rating)}</span> ${l.rating??""} · ${PRES[l.presence].t}</div>`;
+  el.onclick=e=>{e.stopPropagation();open(l)};
+  return el;
+}
+const markers=new Map(), drawn=new Set();
+const pinOf=id=>markers.get(id)?.getElement().querySelector(".pin");
+function drawPins(){
+  markers.forEach(m=>m.remove());markers.clear();
+  for(const l of LEADS){ if(!shown.has(l.id)) continue;
+    const m=new maplibregl.Marker({element:pinEl(l),anchor:l.presence==="has_site"?"center":"bottom"}).setLngLat([l.lng,l.lat]).addTo(map);
+    markers.set(l.id,m);
+  }
+  shown.forEach(id=>drawn.add(id));
+  labels();
+}
+function labels(){ const z=map.getZoom(); document.querySelectorAll(".pin .lbl").forEach(e=>e.style.display=z>=11.6?"block":"none"); }
+map.on("zoom",labels);
+
+// ---------- list ----------
+function visible(){
+  return LEADS.filter(l=>shown.has(l.id))
+    .filter(l=>!filters.has("leads")||isLead(l))
+    .filter(l=>!filters.has("rating")||(l.rating||0)>=4)
+    .filter(l=>!filters.has("phone")||l.phone_display)
+    .filter(l=>!filters.has("fresh")||l.status==="new")
+    .sort((a,b)=>b.score-a.score);
+}
+function renderList(){
+  const v=visible();
+  $("#list").innerHTML=v.map(l=>{
+    const p=PRES[l.presence], st=STATUS.find(s=>s[0]===l.status);
+    return `<div class="res ${selected===l.id?"sel":""}" data-id="${l.id}">
+      <div class="main">
+        <p class="name">${l.name}</p>
+        <div class="rating">${l.rating??"No rating"} <span class="stars">${stars(l.rating)}</span> (${l.review_count})</div>
+        <div class="line">Plumber · ${l.address}</div>
+        <div class="presence ${p.cls}"><span class="ms">${p.i}</span>${p.t}${l.phone_display?` <span style="color:var(--ink3);font-weight:400">· ${l.phone_display}</span>`:""}</div>
+        <div class="acts">
+          ${l.phone_display?`<button class="act"><span class="ms">call</span>Call</button>`:""}
+          <button class="act"><span class="ms">bookmark_add</span>Save</button>
+          <button class="act"><span class="ms">directions</span>Directions</button>
+        </div>
+      </div>
+      ${l.status!=="new"?`<span class="status-chip st-${l.status}">${st[1]}</span>`:""}
+      <div class="thumb"><span class="ms">${CAT[l.cat].icon}</span>${isLead(l)?`<span class="score">${l.score}</span>`:""}</div>
+    </div>`}).join("");
+  document.querySelectorAll(".res").forEach(r=>{
+    const l=LEADS.find(x=>x.id==r.dataset.id);
+    r.onclick=()=>open(l);
+    r.onmouseenter=()=>pinOf(l.id)?.classList.add("sel");
+    r.onmouseleave=()=>selected!==l.id&&pinOf(l.id)?.classList.remove("sel");
+  });
+  const all=[...shown].map(id=>LEADS.find(l=>l.id===id));
+  $("#s-none").textContent=all.filter(l=>l.presence==="none").length;
+  $("#s-social").textContent=all.filter(l=>l.presence==="social_only").length;
+  $("#s-contacted").textContent=all.filter(l=>l.status!=="new").length;
+  $("#s-all").textContent=all.length;
+}
+function shade(hex){const n=parseInt(hex.slice(1),16);const f=v=>Math.max(0,Math.round(v*.7));return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`}
+
+// ---------- place card ----------
+function open(l){
+  selected=l.id;
+  document.querySelectorAll(".pin.sel").forEach(e=>e.classList.remove("sel"));
+  pinOf(l.id)?.classList.add("sel");
+  map.flyTo({center:[l.lng,l.lat],zoom:Math.max(map.getZoom(),13),duration:600});
+  const p=PRES[l.presence], c=CAT[l.cat];
+  const fb=l.presence==="social_only";
+  $("#card").innerHTML=`
+    <div class="hero" style="background:#eef0f2">
+      <div class="pattern"></div><div class="big"><span class="ms">${c.icon}</span></div>
+      <button class="icon-btn back" id="back"><span class="ms">arrow_back</span></button>
+      <span class="photos"><span class="ms" style="font-size:15px">photo_library</span>Photos with a Serper key</span>
+    </div>
+    <div class="cbody">
+      <div class="ctitle">
+        <h2>${l.name}</h2>
+        <div class="rating">${l.rating??"No rating"} <span class="stars">${stars(l.rating)}</span> (${l.review_count}) · Plumber</div>
+        <div class="presence ${p.cls}" style="margin-top:6px"><span class="ms">${p.i}</span>${p.t}</div>
+      </div>
+      <div class="tabs"><button class="tab on">Overview</button><button class="tab">Pitch</button><button class="tab">Activity</button></div>
+      <div class="circles">
+        <button class="circ primary"><i><span class="ms">call</span></i>Call</button>
+        <button class="circ"><i><span class="ms">bookmark</span></i>Save</button>
+        <button class="circ"><i><span class="ms">directions</span></i>Directions</button>
+        <button class="circ"><i><span class="ms">content_copy</span></i>Copy</button>
+        <button class="circ"><i><span class="ms">map</span></i>Maps</button>
+      </div>
+      <div class="rows">
+        <div class="row"><span class="ms">location_on</span>${l.address}</div>
+        ${l.phone_display?`<div class="row"><span class="ms">call</span>${l.phone_display}</div>`:""}
+        <div class="row"><span class="ms">public</span>${l.website?l.website:"<span style='color:var(--red);font-weight:600'>No website listed</span>"}</div>
+        <div class="row"><span class="ms">sell</span>Plumber</div>
+      </div>
+      ${isLead(l)?`<div class="sec"><h3>Why it's a lead</h3><div class="scorebox">
+        <div class="ring" style="--v:${l.score};--c:var(--ink)"><b>${l.score}</b></div>
+        <ul class="reasons">${l.reasons.slice(0,4).map(r=>`<li><span class="ms">check</span>${r}</li>`).join("")}</ul></div></div>`:""}
+      <div class="sec"><h3>Web presence check</h3><div class="checks">
+        ${chk(!l.website,"Website", l.website?"Found "+l.website:"None on the Maps profile")}
+        ${chk(!fb,"Facebook page", fb?"Only a Facebook page":"Not found")}
+        ${chk(false,"Maps profile","Listed, with "+l.review_count+" reviews")}
+      </div></div>
+      <div class="sec"><h3>Pipeline</h3>
+        <div class="stepper">${STATUS.slice(0,4).map(s=>`<button class="step ${l.status===s[0]?"on":""}" style="${l.status===s[0]?`background:${s[2]}`:""}" data-s="${s[0]}">${s[1]}</button>`).join("")}</div>
+        <div style="margin-top:12px"><textarea placeholder="Add a note"></textarea></div>
+        <div class="follow"><button class="act" style="justify-content:center"><span class="ms">event</span>Follow up in 3 days</button><button class="act" style="justify-content:center"><span class="ms">schedule</span>Pick a date</button></div>
+      </div>
+    </div>`;
+  $("#card").classList.add("open");
+  $("#back").onclick=()=>{$("#card").classList.remove("open");selected=null;document.querySelectorAll(".pin.sel").forEach(e=>e.classList.remove("sel"));renderList()};
+  document.querySelectorAll(".step").forEach(b=>b.onclick=()=>{l.status=b.dataset.s;drawPins();open(l);renderList()});
+}
+function chk(bad,t,s){return `<div class="check"><span class="dot" style="background:${bad?"var(--red-soft)":"var(--green-soft)"}"><span class="ms" style="color:${bad?"var(--red)":"var(--green)"}">${bad?"close":"check"}</span></span><div><b style="font-weight:600">${t}</b><div style="color:var(--ink3);font-size:12.5px">${s}</div></div></div>`}
+
+// ---------- chips ----------
+const chips=[["plumber","Plumbers"],["electrician","Electricians"],["restaurant","Restaurants"],["salon","Hair salons"],["cafe","Cafés"],["auto","Auto repair"],["dentist","Dentists"],["landscaper","Landscapers"],["roofer","Roofers"]];
+$("#chips").innerHTML=chips.map(([k,t],i)=>`<button class="chip ${i==0?"on":""}"><span class="ms" style="color:#5f6368">${CAT[k].icon}</span>${t}</button>`).join("");
+
+// ---------- filters ----------
+document.querySelectorAll(".pill[data-f]").forEach(b=>b.onclick=()=>{const f=b.dataset.f;filters.has(f)?filters.delete(f):filters.add(f);b.classList.toggle("on");renderList()});
+
+// ---------- layers ----------
+$("#ltile").onclick=()=>$("#lmenu").classList.toggle("open");
+document.querySelectorAll(".lopt").forEach(b=>b.onclick=()=>{
+  const l=b.dataset.l;
+  if(l==="heat"){b.classList.toggle("on");toggleHeat(b.classList.contains("on"));return}
+  document.querySelectorAll(".lopt:not([data-l=heat])").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+  const heat=!!map.getLayer("heat");map.setStyle(STYLES[l]);map.once("style.load",()=>heat&&toggleHeat(true));
+});
+function toggleHeat(on){
+  if(!on){map.getLayer("heat")&&map.removeLayer("heat");map.getSource("leads")&&map.removeSource("leads");return}
+  map.addSource("leads",{type:"geojson",data:{type:"FeatureCollection",features:LEADS.filter(isLead).map(l=>({type:"Feature",properties:{w:l.score/100},geometry:{type:"Point",coordinates:[l.lng,l.lat]}}))}});
+  map.addLayer({id:"heat",type:"heatmap",source:"leads",paint:{"heatmap-weight":["get","w"],"heatmap-radius":["interpolate",["linear"],["zoom"],9,28,14,60],"heatmap-opacity":.7,"heatmap-color":["interpolate",["linear"],["heatmap-density"],0,"rgba(0,0,0,0)",.2,"rgba(217,48,37,.15)",.5,"rgba(217,48,37,.35)",.8,"rgba(217,48,37,.55)",1,"rgba(165,14,14,.7)"]}});
+}
+
+// ---------- views ----------
+function setView(v){
+  ["map","pipe","lists"].forEach(x=>$("#v-"+x).classList.toggle("on",x===v));
+  $("#pipeline").classList.toggle("open",v==="pipe");
+  if(v==="pipe") renderPipe();
+}
+$("#v-map").onclick=()=>setView("map");$("#v-pipe").onclick=()=>setView("pipe");$("#v-lists").onclick=()=>setView("map");
+function renderPipe(){
+  $("#cols").innerHTML=STATUS.map(([k,t,c])=>{const items=LEADS.filter(l=>isLead(l)&&l.status===k).sort((a,b)=>b.score-a.score);
+    return `<div class="col"><h4>${t}<small>${items.length}</small></h4>${items.slice(0,9).map((l,i)=>`<div class="kc"><b>${l.name}</b><div class="m">${l.city} · ${l.rating??"–"} ★ (${l.review_count})</div><div class="f"><span><span class="ms">${PRES[l.presence].i}</span>${PRES[l.presence].t}</span><span>${l.score}</span>${k==="contacted"&&i<2?`<span class="due"><span class="ms">event</span>Follow up ${i?"Mon":"today"}</span>`:""}</div></div>`).join("")}</div>`}).join("");
+}
+
+// ---------- collapse ----------
+$("#collapse").onclick=()=>{const c=$("#panel").classList.toggle("closed");$("#collapse .ms").textContent=c?"arrow_right":"arrow_left";$("#chips").classList.toggle("wide",c);$("#layers").classList.toggle("wide",c);map.easeTo({padding:{left:c?0:408},duration:220})};
+
+// ---------- search this area ----------
+let settled=false;
+map.on("moveend",()=>{ if(settled && !selected) $("#area").classList.add("show") });
+$("#area").onclick=()=>$("#area").classList.remove("show");
+
+// ---------- live run: pins drop in as results stream ----------
+map.on("load",()=>{
+  const order=[...LEADS].sort(()=>Math.random()-.5); let i=0;
+  const qs=["plombier Laval","plumber Laval","plombier urgence Longueuil","débouchage de drain Terrebonne","chauffe-eau Brossard","emergency plumber Montreal","plombier Repentigny","water heater installation Pointe-Claire"];
+  const t=setInterval(()=>{
+    if(i>=order.length){clearInterval(t);$("#progress").classList.add("done");settled=true;return}
+    shown.add(order[i].id); i++;
+    const done=Math.round(i/order.length*56);
+    $("#pcount").textContent=`${done} / 56`; $("#pbar").style.width=(i/order.length*100)+"%"; $("#pq").textContent=qs[i%qs.length];
+    drawPins(); renderList();
+  }, location.hash==="#static"?0:110);
+});
+if(location.hash==="#static"){ /* screenshots: no animation */ }
+</script>
+</body>
+</html>

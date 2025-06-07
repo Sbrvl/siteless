@@ -1,0 +1,77 @@
+# Synthetic pitch eval cases: invented businesses, no real places. Each case is drafted for both
+# channels (email and call). `signals` quote a host the way presence.py does.
+- id: plumber-laval-fr
+  language: fr
+  facts: {name: Plomberie Laurier, category: plumber, city: Laval, country: CA, rating: 4.7, review_count: 132, presence: none}
+- id: roofer-sherbrooke-fr-social
+  language: fr
+  facts: {name: Toitures Boréal, category: roofer, city: Sherbrooke, country: CA, rating: 4.3, review_count: 9, presence: social_only, signals: ["The listed website (facebook.com) is a Facebook page, not a site the business owns."]}
+- id: bakery-lyon-fr-osm
+  language: fr
+  facts: {name: Boulangerie du Pont Vert, category: bakery, city: Lyon, country: FR, review_count: 0, presence: none, source: osm}
+- id: electrician-calgary-en
+  language: en
+  facts: {name: Prairie Spark Electric, category: electrician, city: Calgary, country: CA, rating: 4.9, review_count: 58, presence: none}
+- id: hair-manchester-en-social
+  language: en
+  facts: {name: Velvet Fringe, category: hair_salon, city: Manchester, country: GB, rating: 4.1, review_count: 23, presence: social_only, signals: ["The listed website (instagram.com) is an Instagram profile, not a site the business owns."]}
+- id: cleaning-moncton-en-low
+  language: en
+  facts: {name: Tidewater Cleaning Co, category: cleaning, city: Moncton, country: CA, rating: 3.2, review_count: 17, presence: none}
+- id: other-austin-en-one-review
+  language: en
+  facts: {name: Bluebonnet Odd Jobs, category: other, city: Austin, country: US, rating: 5.0, review_count: 1, presence: none}
+- id: klempner-berlin-de
+  language: de
+  facts: {name: Rohrwerk Spree, category: plumber, city: Berlin, country: DE, rating: 4.6, review_count: 214, presence: none}
+- id: friseur-wien-de-linktree
+  language: de
+  facts: {name: Salon Lindengrün, category: hair_salon, city: Wien, country: AT, rating: 4.4, review_count: 7, presence: social_only, signals: ["The listed website (linktr.ee) is a link-in-bio page, not a site the business owns."]}
+- id: installateur-graz-de-osm
+  language: de
+  facts: {name: Installationen Murblick, category: plumber, city: Graz, country: AT, presence: none, source: osm}
+- id: fontanero-valencia-es
+  language: es
+  facts: {name: Fontanería Azahar, category: plumber, city: Valencia, country: ES, rating: 4.8, review_count: 76, presence: none}
+- id: plomero-guadalajara-es-social
+  language: es
+  facts: {name: Plomería Jacaranda, category: plumber, city: Guadalajara, country: MX, rating: 4.5, review_count: 12, presence: social_only, signals: ["The listed website (facebook.com) is a Facebook page, not a site the business owns."]}
+- id: panaderia-cordoba-es-osm
+  language: es
+  facts: {name: Panadería La Espiga Dorada, category: bakery, city: Córdoba, country: AR, presence: social_only, source: osm, signals: ["The listed website (wa.me) is a WhatsApp chat link, not a site the business owns."]}
+- id: encanador-campinas-pt
+  language: pt
+  facts: {name: Hidráulica Ipê Amarelo, category: plumber, city: Campinas, country: BR, rating: 4.7, review_count: 1240, presence: none}
+- id: padaria-braga-pt-social
+  language: pt
+  facts: {name: Padaria Girassol, category: bakery, city: Braga, country: PT, rating: 4.2, review_count: 31, presence: social_only, signals: ["The listed website (instagram.com) is an Instagram profile, not a site the business owns."]}
+- id: officina-bologna-it
+  language: it
+  facts: {name: Officina Rondine, category: auto_repair, city: Bologna, country: IT, rating: 4.6, review_count: 88, presence: none}
+- id: parrucchiere-torino-it-osm
+  language: it
+  facts: {name: Parrucchieri Glicine, category: hair_salon, city: Torino, country: IT, rating: 3.8, review_count: 5, presence: none, source: osm}
+- id: bakker-utrecht-nl
+  language: nl
+  facts: {name: Bakkerij De Molenwiek, category: bakery, city: Utrecht, country: NL, rating: 4.5, review_count: 64, presence: none}
+- id: kapper-gent-nl-social
+  language: nl
+  facts: {name: Kapsalon Zilverberk, category: hair_salon, city: Gent, country: BE, rating: 4.9, review_count: 6, presence: social_only, signals: ["The listed website (facebook.com) is a Facebook page, not a site the business owns."]}
+- id: plumber-osaka-ja-falls-back
+  language: ja
+  facts: {name: Sakura Pipe Works, category: plumber, city: Osaka, country: JP, rating: 4.4, review_count: 19, presence: none}
+- id: joes-plumbing-toronto-en-apostrophe
+  language: en
+  facts: {name: "Joe's Plumbing", category: plumber, city: Toronto, country: CA, rating: 4.4, review_count: 31, presence: social_only, signals: ["The listed website (facebook.com) is a Facebook page, not a site the business owns."]}
+- id: latelier-quebec-fr-apostrophe
+  language: fr
+  facts: {name: "L'Atelier du Pain Doré", category: bakery, city: Québec, country: CA, rating: 4.8, review_count: 97, presence: none}
+- id: dangelo-napoli-it-apostrophe
+  language: it
+  facts: {name: "Barberia D'Angelo & Figli", category: barber, city: Napoli, country: IT, rating: 4.7, review_count: 45, presence: none}
+- id: serrurier-le-havre-fr-article-city
+  language: fr
+  facts: {name: Serrurerie des Docks, category: locksmith, city: Le Havre, country: FR, rating: 4.3, review_count: 21, presence: none}
+- id: cabeleireiro-porto-pt-article-city
+  language: pt
+  facts: {name: Cabeleireiro Andorinha, category: hair_salon, city: Porto, country: PT, rating: 4.6, review_count: 140, presence: social_only, signals: ["The listed website (instagram.com) is an Instagram profile, not a site the business owns."]}

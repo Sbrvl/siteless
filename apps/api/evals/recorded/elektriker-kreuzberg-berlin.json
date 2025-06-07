@@ -1,0 +1,79 @@
+{
+  "draft": {
+    "country": "DE",
+    "niche_en": "electrician",
+    "sub_niches": [
+      {
+        "text": "Elektriker",
+        "language": "de"
+      },
+      {
+        "text": "Elektroinstallateur",
+        "language": "de"
+      },
+      {
+        "text": "Elektroinstallation",
+        "language": "de"
+      },
+      {
+        "text": "Elektriker Notdienst",
+        "language": "de"
+      },
+      {
+        "text": "Elektrikers",
+        "language": "de"
+      },
+      {
+        "text": "Media Markt",
+        "language": "de"
+      },
+      {
+        "text": "E-Check",
+        "language": "de"
+      }
+    ],
+    "cities": [
+      {
+        "name": "Kreuzberg",
+        "region": "Berlin",
+        "lat": 52.4986,
+        "lng": 13.403,
+        "radius_km": 2
+      }
+    ]
+  },
+  "verdict": {
+    "kept": [
+      {
+        "text": "Elektriker",
+        "language": "de"
+      },
+      {
+        "text": "Elektroinstallateur",
+        "language": "de"
+      },
+      {
+        "text": "Elektroinstallation",
+        "language": "de"
+      },
+      {
+        "text": "Elektriker Notdienst",
+        "language": "de"
+      },
+      {
+        "text": "E-Check",
+        "language": "de"
+      }
+    ],
+    "dropped": [
+      {
+        "text": "Elektrikers",
+        "reason": "A form of \"Elektriker\"; returns the same places."
+      },
+      {
+        "text": "Media Markt",
+        "reason": "An electronics store chain, not an electrician."
+      }
+    ]
+  }
+}

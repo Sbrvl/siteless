@@ -8,6 +8,7 @@ from agents.items import TResponseStreamEvent
 from openai.types.responses import ResponseOutputMessage, ResponseOutputText
 from pydantic import BaseModel
 
+from siteless.models import Area
 from siteless.planner import (
     City,
     Dropped,
@@ -321,7 +322,7 @@ async def test_plan_with_model_wraps_malformed_model_output() -> None:
 
 
 async def test_demo_mode_returns_the_recorded_plan_capped() -> None:
-    settings = Settings(serper_api_key=None, llm_api_key=None, run_max_queries=3)
+    settings = Settings(demo_mode=True, run_max_queries=3)
 
     plan = await plan_search("Plumber", "Montréal", settings=settings)
 
@@ -331,7 +332,7 @@ async def test_demo_mode_returns_the_recorded_plan_capped() -> None:
 
 
 async def test_demo_mode_has_a_plan_outside_canada_in_the_local_language() -> None:
-    plan = await plan_search("Klempner", "Berlin", settings=Settings(serper_api_key=None))
+    plan = await plan_search("Klempner", "Berlin", settings=Settings(demo_mode=True))
 
     assert plan.country == "DE"
     assert {t.language for t in plan.sub_niches} == {"de"}
@@ -339,18 +340,16 @@ async def test_demo_mode_has_a_plan_outside_canada_in_the_local_language() -> No
 
 
 async def test_demo_mode_refuses_unknown_niches_with_a_way_out() -> None:
-    with pytest.raises(PlanningError, match="LLM_API_KEY") as error:
-        await plan_search(
-            "astronaut", "Montreal", settings=Settings(serper_api_key=None, llm_api_key=None)
-        )
+    with pytest.raises(PlanningError, match="DEMO_MODE") as error:
+        await plan_search("astronaut", "Montreal", settings=Settings(demo_mode=True))
 
     assert "Klempner in Berlin, landscaper in Quebec City, plumber in Montreal" in str(error.value)
 
 
-async def test_a_serper_key_without_an_llm_key_refuses_instead_of_replaying() -> None:
+async def test_the_model_planner_without_a_key_says_how_to_plan_for_free() -> None:
     settings = Settings(serper_api_key="serper-test-key", llm_api_key=None)
 
-    with pytest.raises(PlanningError, match="set LLM_API_KEY") as error:
+    with pytest.raises(PlanningError, match=r"LLM_API_KEY is not set.*PLANNER=auto") as error:
         await plan_search("plumber", "Montreal", settings=settings)
 
     assert "Demo mode" not in str(error.value)
@@ -441,3 +440,115 @@ def test_plans_stored_without_coordinates_stay_valid() -> None:
 
     assert plan.cities == [City(name="Laval", region="QC")]
     assert plan.cities[0].lat is None
+
+
+KREUZBERG = Area(lat=52.4986, lng=13.403, radius_km=2.0)
+ELEKTRIKER = Term(text="Elektriker", language="de")
+
+
+def area_model(cities: list[City], country: str = "DE") -> ScriptedModel:
+    return ScriptedModel(
+        Draft(country=country, niche_en="electrician", sub_niches=[ELEKTRIKER], cities=cities),
+        Verdict(kept=[ELEKTRIKER], dropped=[]),
+    )
+
+
+async def test_an_area_plan_has_one_city_named_by_the_planner_with_the_given_circle() -> None:
+    named = City(name=" Kreuzberg ", region=" Berlin ", lat=1.0, lng=2.0, radius_km=40)
+    model = area_model([named, City(name="Neukölln", region="Berlin")])
+
+    plan = await plan_with_model("Elektriker", KREUZBERG, model=model, max_queries=150)
+
+    assert plan.area == KREUZBERG
+    assert (plan.region, plan.country) == ("Kreuzberg", "DE")
+    assert plan.cities == [
+        City(name="Kreuzberg", region="Berlin", lat=52.4986, lng=13.403, radius_km=2.0)
+    ]
+    (query,) = plan.queries()
+    assert (query.q, query.city, query.area) == ("Elektriker", "Kreuzberg", KREUZBERG)
+
+
+async def test_the_planner_is_asked_about_the_area_not_a_region() -> None:
+    model = area_model([City(name="Kreuzberg", region="")])
+
+    await plan_with_model("Elektriker", KREUZBERG, model=model, max_queries=150)
+
+    assert model.instructions[0] is not None
+    assert "exactly one city: the area itself" in model.instructions[0]
+
+
+async def test_an_unnamed_area_is_named_by_its_centre() -> None:
+    model = area_model([City(name="  ", region="")])
+
+    plan = await plan_with_model("Elektriker", KREUZBERG, model=model, max_queries=150)
+
+    assert plan.cities[0].name == "Area around 52.499, 13.403"
+
+
+@pytest.mark.parametrize("country", ["", "XX", "Atlantis"])
+async def test_an_area_with_no_country_is_refused_with_a_fix(country: str) -> None:
+    model = area_model([City(name="Open sea", region="")], country=country)
+
+    with pytest.raises(PlanningError, match="move the area over land"):
+        await plan_with_model("Elektriker", KREUZBERG, model=model, max_queries=150)
+
+
+async def test_an_area_plan_is_capped_on_its_terms() -> None:
+    terms = [Term(text=f"Elektriker {i}", language="de") for i in range(5)]
+    model = ScriptedModel(
+        Draft(country="DE", sub_niches=terms, cities=[City(name="Kreuzberg", region="")]),
+        Verdict(kept=terms, dropped=[]),
+    )
+
+    plan = await plan_with_model("Elektriker", KREUZBERG, model=model, max_queries=2)
+
+    assert len(plan.queries()) == 2
+    assert [c.name for c in plan.cities] == ["Kreuzberg"]
+
+
+DEMO = Settings(demo_mode=True)
+
+
+async def test_demo_area_inside_a_recorded_city_searches_that_city() -> None:
+    laval = Area(lat=45.60, lng=-73.71, radius_km=3)
+
+    plan = await plan_search("plumber", laval, settings=DEMO)
+
+    assert [c.name for c in plan.cities] == ["Laval"]
+    assert plan.region == "Laval"
+    assert plan.area is None
+    assert plan.queries()[0].q == "plumber Laval, QC"
+    assert any(d.text == "Montréal" and "outside" in d.reason for d in plan.dropped)
+
+
+async def test_demo_area_covering_several_cities_keeps_all_of_them() -> None:
+    island = Area(lat=45.53, lng=-73.62, radius_km=15)
+
+    plan = await plan_search("plumber", island, settings=DEMO)
+
+    assert {"Montréal", "Laval", "Longueuil"} <= {c.name for c in plan.cities}
+
+
+async def test_demo_area_between_cities_takes_the_nearest() -> None:
+    near_potsdam = Area(lat=52.42, lng=13.10, radius_km=1)
+
+    plan = await plan_search("Klempner", near_potsdam, settings=DEMO)
+
+    assert [c.name for c in plan.cities] == ["Potsdam"]
+
+
+@pytest.mark.parametrize(
+    ("niche", "area"),
+    [
+        ("plumber", Area(lat=35.68, lng=139.76, radius_km=5)),
+        ("astronaut", Area(lat=45.60, lng=-73.71, radius_km=3)),
+        ("plumber", Area(lat=46.10, lng=-73.71, radius_km=3)),
+    ],
+)
+async def test_demo_area_far_from_a_recording_is_refused_with_the_demo_searches(
+    niche: str, area: Area
+) -> None:
+    with pytest.raises(PlanningError, match="Demo mode has no recorded plan") as error:
+        await plan_search(niche, area, settings=DEMO)
+
+    assert "plumber in Montreal" in str(error.value)

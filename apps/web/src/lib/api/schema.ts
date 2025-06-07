@@ -32,7 +32,8 @@ export interface paths {
         put?: never;
         /**
          * Create Plan
-         * @description Plan and price a search. Spends no Serper credits.
+         * @description Plan and price a search of a named region or of an area on the map. Spends no Serper
+         *     credits.
          */
         post: operations["create_plan_plans_post"];
         delete?: never;
@@ -156,7 +157,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Places
+         * @description Places from every run, with each one's score, reasons and presence from the latest run
+         *     that saw it, and counts by presence and status for the same filters without the limit.
+         */
+        get: operations["list_places_places_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -164,7 +170,9 @@ export interface paths {
         head?: never;
         /**
          * Update Places
-         * @description Set the status of many places at once; returns the updated ones, unknown ids ignored.
+         * @description Set the status and/or follow-up of many places at once.
+         *
+         *     Returns the updated places; unknown ids are ignored. Each change is logged as activity.
          */
         patch: operations["update_places_places_patch"];
         trace?: never;
@@ -176,14 +184,42 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Get Place
+         * @description A place with everything known about it and the runs that found it, newest first.
+         */
+        get: operations["get_place_places__place_id__get"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** Update Place */
+        /**
+         * Update Place
+         * @description Change a place's status, note and/or follow-up date; each change is logged as activity.
+         */
         patch: operations["update_place_places__place_id__patch"];
+        trace?: never;
+    };
+    "/places/{place_id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Place Photo
+         * @description The place's photo, fetched by the API and cached 7 days; the browser never contacts the
+         *     image host.
+         */
+        get: operations["get_place_photo_places__place_id__photo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/runs/{run_id}/events": {
@@ -206,19 +242,327 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/places/{place_id}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Place Activity
+         * @description A place's status, note, follow-up, list and call history, newest first.
+         */
+        get: operations["place_activity_places__place_id__activity_get"];
+        put?: never;
+        /**
+         * Log Call
+         * @description Log a call to a place and how it went.
+         */
+        post: operations["log_call_places__place_id__activity_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pipeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pipeline
+         * @description Every status as a column, with its count and first cards; page on with the column route.
+         */
+        get: operations["get_pipeline_pipeline_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pipeline/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Pipeline
+         * @description The board's places (one status, or all) with its filters, or only the selected ones.
+         */
+        get: operations["export_pipeline_pipeline_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pipeline/columns/{status}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pipeline Column
+         * @description More cards of one column, after the next_cursor it returned.
+         */
+        get: operations["get_pipeline_column_pipeline_columns__status__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/follow-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Follow Ups
+         * @description Open places to get back to: due today, overdue, or due within the next seven days.
+         */
+        get: operations["follow_ups_follow_ups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All Lists */
+        get: operations["all_lists_lists_get"];
+        put?: never;
+        /** Create List */
+        post: operations["create_list_lists_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lists/{list_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get List */
+        get: operations["get_list_lists__list_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete List
+         * @description Delete the list; its places stay, and their activity records that they left it.
+         */
+        delete: operations["delete_list_lists__list_id__delete"];
+        options?: never;
+        head?: never;
+        /** Rename List */
+        patch: operations["rename_list_lists__list_id__patch"];
+        trace?: never;
+    };
+    "/lists/{list_id}/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add To List
+         * @description Add places; ids already on the list are left as they are.
+         */
+        post: operations["add_to_list_lists__list_id__places_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lists/{list_id}/places/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove From List
+         * @description Remove places; ids not on the list are ignored.
+         */
+        post: operations["remove_from_list_lists__list_id__places_remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lists/{list_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export List
+         * @description Every place on the list, whatever its presence, in board order.
+         */
+        get: operations["export_list_lists__list_id__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/places/{place_id}/pitch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Pitch
+         * @description The latest pitch drafted for the place on that channel.
+         */
+        get: operations["get_pitch_places__place_id__pitch_get"];
+        put?: never;
+        /**
+         * Draft Pitch
+         * @description Draft an email or call pitch from the place's facts only; it replaces the previous one
+         *     for that channel. Templates by default (free); the LLM when PITCH_DRAFTER allows it.
+         */
+        post: operations["draft_pitch_places__place_id__pitch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** BulkStatusUpdate */
-        BulkStatusUpdate: {
+        /** ActivityPage */
+        ActivityPage: {
+            /**
+             * Items
+             * @description Newest first
+             */
+            items: (components["schemas"]["StatusEntry"] | components["schemas"]["NoteEntry"] | components["schemas"]["FollowUpEntry"] | components["schemas"]["ListEntry"] | components["schemas"]["CallEntry"] | components["schemas"]["PitchEntry"])[];
+            /**
+             * Next Cursor
+             * @description Pass as cursor for the next, older page; null on the last page
+             */
+            next_cursor: number | null;
+        };
+        /**
+         * Area
+         * @description A circle on the map, as "search this area" and a drawn circle send it (decision D22).
+         */
+        Area: {
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+            /**
+             * Radius Km
+             * @description 0.5 to 50 km
+             */
+            radius_km: number;
+        };
+        /** BulkPlaceUpdate */
+        BulkPlaceUpdate: {
             /**
              * Ids
              * @description Place ids, from a lead's id
              */
             ids: number[];
-            status: components["schemas"]["PlaceStatus"];
+            status?: components["schemas"]["PlaceStatus"] | "skipped" | null;
+            /**
+             * Follow Up At
+             * @description Date to get back to the place; null clears it, leaving it out keeps it
+             */
+            follow_up_at?: string | null;
         };
+        /** CallDetail */
+        CallDetail: {
+            outcome: components["schemas"]["CallOutcome"];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** CallEntry */
+        CallEntry: {
+            /** Id */
+            id: number;
+            /** Place Id */
+            place_id: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "call";
+            detail: components["schemas"]["CallDetail"];
+        };
+        /** CallLog */
+        CallLog: {
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "call";
+            outcome: components["schemas"]["CallOutcome"];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /**
+         * CallOutcome
+         * @enum {string}
+         */
+        CallOutcome: "no_answer" | "talked" | "voicemail";
         /** Center */
         Center: {
             /** Lat */
@@ -259,6 +603,14 @@ export interface components {
             credits: number;
             /** Usd */
             usd: number;
+            /**
+             * Source
+             * @default serper
+             * @enum {string}
+             */
+            source: "serper" | "osm";
+            /** Label */
+            readonly label: string;
         };
         /** DemoSearch */
         DemoSearch: {
@@ -274,6 +626,70 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** @enum {string} */
+        Due: "today" | "overdue" | "week";
+        /** FollowUpDetail */
+        FollowUpDetail: {
+            /** Previous */
+            previous: string | null;
+            /**
+             * Follow Up At
+             * @description The new follow-up date; null when cleared
+             */
+            follow_up_at: string | null;
+        };
+        /** FollowUpEntry */
+        FollowUpEntry: {
+            /** Id */
+            id: number;
+            /** Place Id */
+            place_id: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "follow_up";
+            detail: components["schemas"]["FollowUpDetail"];
+        };
+        /** FollowUps */
+        FollowUps: {
+            due: components["schemas"]["Due"];
+            /**
+             * Today
+             * Format: date
+             * @description The caller's date the window was computed from
+             */
+            today: string;
+            /**
+             * Count
+             * @description Follow-ups in the window, even past the limit
+             */
+            count: number;
+            /**
+             * Places
+             * @description Soonest first; won and lost places left out
+             */
+            places: components["schemas"]["PlaceRow"][];
+        };
+        /** GazetteerStatus */
+        GazetteerStatus: {
+            /**
+             * State
+             * @description The free planner's city database: loaded, being downloaded and loaded (`siteless gazetteer load`), or missing
+             * @enum {string}
+             */
+            state: "loaded" | "loading" | "missing";
+            /**
+             * Cities
+             * @description Cities loaded; 0 until it is loaded
+             */
+            cities: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -286,8 +702,21 @@ export interface components {
              * @enum {string}
              */
             mode: "demo" | "live";
+            /**
+             * Planner
+             * @description What plans searches: recorded demo plans, the LLM, or the free planner (GeoNames gazetteer, CC BY 4.0, and the bundled trade dictionary)
+             * @enum {string}
+             */
+            planner: "demo" | "llm" | "deterministic";
+            /**
+             * Place Source
+             * @description Where runs get places: serper (Google Maps, paid) or osm (OpenStreetMap, free)
+             * @enum {string}
+             */
+            place_source: "serper" | "osm";
             /** @description Which keys the server has; never their values */
             keys: components["schemas"]["Keys"];
+            gazetteer: components["schemas"]["GazetteerStatus"];
             limits: components["schemas"]["Limits"];
             /** Version */
             version: string;
@@ -331,6 +760,8 @@ export interface components {
             id: number;
             /** Place Id */
             place_id: string | null;
+            /** Cid */
+            cid?: string | null;
             /** Name */
             name: string;
             /** Address */
@@ -351,6 +782,18 @@ export interface components {
             phone_e164: string | null;
             /** Website */
             website: string | null;
+            /**
+             * Source
+             * @description Where the place was found: serper, or osm when only there
+             * @default serper
+             * @enum {string}
+             */
+            source: "serper" | "osm";
+            /**
+             * Osm Id
+             * @description OpenStreetMap element, e.g. node/123
+             */
+            osm_id?: string | null;
             presence: components["schemas"]["Presence"];
             /** Signals */
             signals: string[];
@@ -364,9 +807,29 @@ export interface components {
             score: number;
             /** Reasons */
             reasons: string[];
+            /** @description Pipeline stage: new, contacted, meeting, won or lost */
             status: components["schemas"]["PlaceStatus"];
             /** Note */
             note: string;
+            /**
+             * Opening Hours
+             * @description Opening hours as Google lists them, day name to text; null if unknown
+             */
+            opening_hours?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Price Level
+             * @description Google's price band, e.g. $$
+             */
+            price_level?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Follow Up At
+             * @description When to get back to this place, if planned
+             */
+            follow_up_at: string | null;
             /**
              * First Seen At
              * Format: date-time
@@ -379,6 +842,21 @@ export interface components {
             last_seen_at: string;
             /** Is New */
             is_new: boolean;
+            /**
+             * Has Photo
+             * @description Whether GET /places/{id}/photo may have an image to serve.
+             */
+            readonly has_photo: boolean;
+            /**
+             * Osm Url
+             * @description The place on openstreetmap.org, for places found there.
+             */
+            readonly osm_url: string | null;
+            /**
+             * Maps Url
+             * @description The place on Google Maps, built from its numeric Google id (cid).
+             */
+            readonly maps_url: string | null;
             /**
              * Phone Display
              * @description The stored E.164 number in international format, for people to read and dial.
@@ -403,12 +881,188 @@ export interface components {
              */
             serper_rps: number;
         };
-        /** PlaceRow */
-        PlaceRow: {
+        /** ListCreate */
+        ListCreate: {
+            /**
+             * Name
+             * @description 1 to 80 characters, unique ignoring case
+             */
+            name: string;
+        };
+        /** ListDetail */
+        ListDetail: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "added" | "removed";
+            /** List Id */
+            list_id: number;
+            /**
+             * List Name
+             * @description The list's name at the time, kept after a rename
+             */
+            list_name: string;
+        };
+        /** ListEntry */
+        ListEntry: {
+            /** Id */
+            id: number;
+            /** Place Id */
+            place_id: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "list";
+            detail: components["schemas"]["ListDetail"];
+        };
+        /** MembershipChange */
+        MembershipChange: {
+            /**
+             * Changed
+             * @description Ids actually added or removed; ids already in (or not in) the list are omitted
+             */
+            changed: number[];
+            list: components["schemas"]["PlaceList"];
+        };
+        /** NoteDetail */
+        NoteDetail: {
+            /**
+             * Note
+             * @description The note as it reads after the change; empty when cleared
+             */
+            note: string;
+        };
+        /** NoteEntry */
+        NoteEntry: {
+            /** Id */
+            id: number;
+            /** Place Id */
+            place_id: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "note";
+            detail: components["schemas"]["NoteDetail"];
+        };
+        /** Pipeline */
+        Pipeline: {
+            /**
+             * Columns
+             * @description One per status, in pipeline order
+             */
+            columns: components["schemas"]["PipelineColumn"][];
+        };
+        /** PipelineColumn */
+        PipelineColumn: {
+            status: components["schemas"]["PlaceStatus"];
+            /**
+             * Count
+             * @description Places in this column that match the filters
+             */
+            count: number;
+            /**
+             * Cards
+             * @description Follow-up date first (soonest), then best score
+             */
+            cards: components["schemas"]["PlaceRow"][];
+            /**
+             * Next Cursor
+             * @description Pass as cursor for this column's next cards
+             */
+            next_cursor: string | null;
+        };
+        /** PitchDetail */
+        PitchDetail: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "email" | "call";
+            /**
+             * Language
+             * @description BCP-47 primary language code the pitch is written in
+             */
+            language: string;
+            /**
+             * Drafter
+             * @enum {string}
+             */
+            drafter: "template" | "llm";
+        };
+        /** PitchEntry */
+        PitchEntry: {
+            /** Id */
+            id: number;
+            /** Place Id */
+            place_id: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "pitch";
+            detail: components["schemas"]["PitchDetail"];
+        };
+        /** PitchRequest */
+        PitchRequest: {
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "email" | "call";
+            /**
+             * Language
+             * @description BCP-47 code; default: the first language of the plan of the latest run that found the place, else en. Unsupported languages get English, with a note.
+             */
+            language?: string | null;
+        };
+        /** PlaceCounts */
+        PlaceCounts: {
+            /**
+             * Total
+             * @description Places matching every filter, bbox included, without limit
+             */
+            total: number;
+            /**
+             * Presence
+             * @description Of those, how many per web presence
+             */
+            presence: {
+                [key: string]: number;
+            };
+            /**
+             * Status
+             * @description Of those, how many per lead status
+             */
+            status: {
+                [key: string]: number;
+            };
+        };
+        /** PlaceDetail */
+        PlaceDetail: {
             /** Id */
             id: number;
             /** Place Id */
             place_id: string | null;
+            /** Cid */
+            cid?: string | null;
             /** Name */
             name: string;
             /** Address */
@@ -429,6 +1083,18 @@ export interface components {
             phone_e164: string | null;
             /** Website */
             website: string | null;
+            /**
+             * Source
+             * @description Where the place was found: serper, or osm when only there
+             * @default serper
+             * @enum {string}
+             */
+            source: "serper" | "osm";
+            /**
+             * Osm Id
+             * @description OpenStreetMap element, e.g. node/123
+             */
+            osm_id?: string | null;
             presence: components["schemas"]["Presence"];
             /** Signals */
             signals: string[];
@@ -442,9 +1108,29 @@ export interface components {
             score: number;
             /** Reasons */
             reasons: string[];
+            /** @description Pipeline stage: new, contacted, meeting, won or lost */
             status: components["schemas"]["PlaceStatus"];
             /** Note */
             note: string;
+            /**
+             * Opening Hours
+             * @description Opening hours as Google lists them, day name to text; null if unknown
+             */
+            opening_hours?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Price Level
+             * @description Google's price band, e.g. $$
+             */
+            price_level?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Follow Up At
+             * @description When to get back to this place, if planned
+             */
+            follow_up_at: string | null;
             /**
              * First Seen At
              * Format: date-time
@@ -456,23 +1142,232 @@ export interface components {
              */
             last_seen_at: string;
             /**
+             * Runs
+             * @description The runs that found the place, newest first
+             */
+            runs: components["schemas"]["PlaceSighting"][];
+            /**
+             * Has Photo
+             * @description Whether GET /places/{id}/photo may have an image to serve.
+             */
+            readonly has_photo: boolean;
+            /**
+             * Osm Url
+             * @description The place on openstreetmap.org, for places found there.
+             */
+            readonly osm_url: string | null;
+            /**
+             * Maps Url
+             * @description The place on Google Maps, built from its numeric Google id (cid).
+             */
+            readonly maps_url: string | null;
+            /**
              * Phone Display
              * @description The stored E.164 number in international format, for people to read and dial.
              */
             readonly phone_display: string | null;
         };
+        /** PlaceList */
+        PlaceList: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Place Count
+             * @description Places on the list
+             */
+            place_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** PlaceRow */
+        PlaceRow: {
+            /** Id */
+            id: number;
+            /** Place Id */
+            place_id: string | null;
+            /** Cid */
+            cid?: string | null;
+            /** Name */
+            name: string;
+            /** Address */
+            address: string;
+            /** City */
+            city: string;
+            /** Region */
+            region: string;
+            /** Country */
+            country: string;
+            /** Lat */
+            lat: number | null;
+            /** Lng */
+            lng: number | null;
+            /** Phone */
+            phone: string | null;
+            /** Phone E164 */
+            phone_e164: string | null;
+            /** Website */
+            website: string | null;
+            /**
+             * Source
+             * @description Where the place was found: serper, or osm when only there
+             * @default serper
+             * @enum {string}
+             */
+            source: "serper" | "osm";
+            /**
+             * Osm Id
+             * @description OpenStreetMap element, e.g. node/123
+             */
+            osm_id?: string | null;
+            presence: components["schemas"]["Presence"];
+            /** Signals */
+            signals: string[];
+            /** Category */
+            category: string;
+            /** Rating */
+            rating: number | null;
+            /** Review Count */
+            review_count: number;
+            /** Score */
+            score: number;
+            /** Reasons */
+            reasons: string[];
+            /** @description Pipeline stage: new, contacted, meeting, won or lost */
+            status: components["schemas"]["PlaceStatus"];
+            /** Note */
+            note: string;
+            /**
+             * Opening Hours
+             * @description Opening hours as Google lists them, day name to text; null if unknown
+             */
+            opening_hours?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Price Level
+             * @description Google's price band, e.g. $$
+             */
+            price_level?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Follow Up At
+             * @description When to get back to this place, if planned
+             */
+            follow_up_at: string | null;
+            /**
+             * First Seen At
+             * Format: date-time
+             */
+            first_seen_at: string;
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /**
+             * Has Photo
+             * @description Whether GET /places/{id}/photo may have an image to serve.
+             */
+            readonly has_photo: boolean;
+            /**
+             * Osm Url
+             * @description The place on openstreetmap.org, for places found there.
+             */
+            readonly osm_url: string | null;
+            /**
+             * Maps Url
+             * @description The place on Google Maps, built from its numeric Google id (cid).
+             */
+            readonly maps_url: string | null;
+            /**
+             * Phone Display
+             * @description The stored E.164 number in international format, for people to read and dial.
+             */
+            readonly phone_display: string | null;
+        };
+        /** PlaceSelection */
+        PlaceSelection: {
+            /**
+             * Ids
+             * @description Place ids, from a lead's id
+             */
+            ids: number[];
+        };
+        /**
+         * PlaceSighting
+         * @description One run that found the place, with the score it gave it.
+         */
+        PlaceSighting: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Niche */
+            niche: string;
+            /** Region */
+            region: string;
+            /** Country */
+            country: string;
+            run_status: components["schemas"]["RunStatus"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Score */
+            score: number;
+            /** Reasons */
+            reasons: string[];
+            /**
+             * Is New
+             * @description Whether this run was the first to find the place
+             */
+            is_new: boolean;
+        };
         /**
          * PlaceStatus
+         * @description Where a place is in the user's pipeline (decision D20).
          * @enum {string}
          */
-        PlaceStatus: "new" | "contacted" | "skipped" | "won";
+        PlaceStatus: "new" | "contacted" | "meeting" | "won" | "lost";
         /** PlaceUpdate */
         PlaceUpdate: {
-            status?: components["schemas"]["PlaceStatus"] | null;
+            status?: components["schemas"]["PlaceStatus"] | "skipped" | null;
             /** Note */
             note?: string | null;
+            /**
+             * Follow Up At
+             * @description Date to get back to the place; null clears it, leaving it out keeps it
+             */
+            follow_up_at?: string | null;
         };
-        /** PlanRequest */
+        /** PlacesPage */
+        PlacesPage: {
+            /** Places */
+            places: components["schemas"]["PlaceRow"][];
+            /**
+             * Next Cursor
+             * @description Pass as `cursor` for the next page; null on the last page
+             */
+            next_cursor: string | null;
+            counts: components["schemas"]["PlaceCounts"];
+        };
+        /**
+         * PlanRequest
+         * @description A niche and exactly one of: a region by name, or an area on the map.
+         */
         PlanRequest: {
             /**
              * Niche
@@ -486,7 +1381,9 @@ export interface components {
              * @example Osaka
              * @example São Paulo, Brazil
              */
-            region: string;
+            region?: string | null;
+            /** @description Or a circle on the map to search around (radius 0.5 to 50 km); the planner names it and finds its country and languages */
+            area?: components["schemas"]["Area"] | null;
         };
         /**
          * Presence
@@ -510,6 +1407,14 @@ export interface components {
              * @default 0
              */
             usd: number;
+            /**
+             * Source
+             * @default serper
+             * @enum {string}
+             */
+            source: "serper" | "osm";
+            /** Label */
+            readonly label: string;
         };
         /** RunOut */
         RunOut: {
@@ -603,6 +1508,78 @@ export interface components {
             dropped: components["schemas"]["Dropped"][];
             /** @description LLM tokens spent planning */
             usage?: components["schemas"]["TokenUsage"];
+            /** @description Set for a plan of an area on the map: its one city is the area, and its queries search around the circle instead of by name */
+            area?: components["schemas"]["Area"] | null;
+        };
+        /** StatusDetail */
+        StatusDetail: {
+            previous: components["schemas"]["PlaceStatus"];
+            status: components["schemas"]["PlaceStatus"];
+        };
+        /** StatusEntry */
+        StatusEntry: {
+            /** Id */
+            id: number;
+            /** Place Id */
+            place_id: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "status";
+            detail: components["schemas"]["StatusDetail"];
+        };
+        /** StoredPitch */
+        StoredPitch: {
+            /**
+             * Subject
+             * @description Email subject line; empty for a call
+             * @default
+             */
+            subject: string;
+            /**
+             * Body
+             * @description The email body, or what to say when the call is answered
+             */
+            body: string;
+            /**
+             * Talking Points
+             * @description For a call: three points to make; empty for an email
+             */
+            talking_points?: string[];
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "email" | "call";
+            /** Language */
+            language: string;
+            /**
+             * Drafter
+             * @description template (free) or llm
+             * @enum {string}
+             */
+            drafter: "template" | "llm";
+            /**
+             * Notes
+             * @description What the user should know, e.g. a language fallback
+             */
+            notes?: string[];
+            /** @description LLM tokens spent */
+            usage?: components["schemas"]["TokenUsage"];
+            /** Place Id */
+            place_id: number;
+            /**
+             * Created At
+             * Format: date-time
+             * @description When this draft was made; a new one replaces it
+             */
+            created_at: string;
         };
         /** StoredPlan */
         StoredPlan: {
@@ -952,6 +1929,52 @@ export interface operations {
             };
         };
     };
+    list_places_places_get: {
+        parameters: {
+            query?: {
+                /** @description Viewport as west,south,east,north in degrees; west > east crosses the antimeridian. Places without coordinates match only when it is left out. */
+                bbox?: string | null;
+                /** @description lead (no website or social only, the default), any, or one label */
+                presence?: "lead" | "any" | "none" | "social_only" | "has_site";
+                /** @description Only places with this status */
+                status?: components["schemas"]["PlaceStatus"] | "skipped" | null;
+                /** @description Only places on this saved list */
+                list_id?: number | null;
+                /** @description Words of the name or address */
+                q?: string | null;
+                /** @description Best first; distance needs near; ties broken by id */
+                sort?: "score" | "rating" | "reviews" | "name" | "distance";
+                /** @description lat,lng to measure distance from, for sort=distance */
+                near?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacesPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     update_places_places_patch: {
         parameters: {
             query?: never;
@@ -961,7 +1984,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["BulkStatusUpdate"];
+                "application/json": components["schemas"]["BulkPlaceUpdate"];
             };
         };
         responses: {
@@ -972,6 +1995,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlaceRow"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_place_places__place_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceDetail"];
                 };
             };
             /** @description Validation Error */
@@ -1020,6 +2074,47 @@ export interface operations {
             };
         };
     };
+    get_place_photo_places__place_id__photo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
+                    "image/png": unknown;
+                    "image/webp": unknown;
+                    "image/gif": unknown;
+                };
+            };
+            /** @description The place has no photo, or it could not be fetched */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     run_events_runs__run_id__events_get: {
         parameters: {
             query?: never;
@@ -1040,6 +2135,550 @@ export interface operations {
                 };
                 content: {
                     "text/event-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    place_activity_places__place_id__activity_get: {
+        parameters: {
+            query?: {
+                /** @description next_cursor of the previous page */
+                cursor?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                place_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    log_call_places__place_id__activity_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CallLog"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatusEntry"] | components["schemas"]["NoteEntry"] | components["schemas"]["FollowUpEntry"] | components["schemas"]["ListEntry"] | components["schemas"]["CallEntry"] | components["schemas"]["PitchEntry"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pipeline_pipeline_get: {
+        parameters: {
+            query?: {
+                /** @description Only this list */
+                list_id?: number | null;
+                /** @description lead (no website or social only, the default), any, or one */
+                presence?: "lead" | "any" | "none" | "social_only" | "has_site";
+                /** @description Words of the name or address */
+                q?: string | null;
+                /** @description Cards per column */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pipeline"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_pipeline_pipeline_export_get: {
+        parameters: {
+            query?: {
+                /** @description Only this list */
+                list_id?: number | null;
+                /** @description lead (no website or social only, the default), any, or one */
+                presence?: "lead" | "any" | "none" | "social_only" | "has_site";
+                /** @description Words of the name or address */
+                q?: string | null;
+                status?: components["schemas"]["PlaceStatus"] | "skipped" | null;
+                format?: "csv" | "json" | "hubspot";
+                /** @description Only these place ids; repeat the parameter or separate with commas */
+                ids?: number[] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pipeline_column_pipeline_columns__status__get: {
+        parameters: {
+            query?: {
+                /** @description Only this list */
+                list_id?: number | null;
+                /** @description lead (no website or social only, the default), any, or one */
+                presence?: "lead" | "any" | "none" | "social_only" | "has_site";
+                /** @description Words of the name or address */
+                q?: string | null;
+                cursor?: string | null;
+                /** @description Cards per column */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                status: components["schemas"]["PlaceStatus"] | "skipped";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PipelineColumn"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    follow_ups_follow_ups_get: {
+        parameters: {
+            query: {
+                due: "today" | "overdue" | "week";
+                /** @description The caller's local date, as YYYY-MM-DD */
+                today: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowUps"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    all_lists_lists_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceList"][];
+                };
+            };
+        };
+    };
+    create_list_lists_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_list_lists__list_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                list_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_list_lists__list_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                list_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rename_list_lists__list_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                list_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_to_list_lists__list_id__places_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                list_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceSelection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembershipChange"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_from_list_lists__list_id__places_remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                list_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlaceSelection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembershipChange"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_list_lists__list_id__export_get: {
+        parameters: {
+            query?: {
+                format?: "csv" | "json" | "hubspot";
+            };
+            header?: never;
+            path: {
+                list_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pitch_places__place_id__pitch_get: {
+        parameters: {
+            query: {
+                channel: "email" | "call";
+            };
+            header?: never;
+            path: {
+                place_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredPitch"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_pitch_places__place_id__pitch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                place_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PitchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredPitch"];
                 };
             };
             /** @description Validation Error */

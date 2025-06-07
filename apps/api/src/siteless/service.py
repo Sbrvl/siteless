@@ -4,11 +4,19 @@ from typing import Any
 from uuid import UUID
 
 from siteless.cost import SERPER_USD_PER_CREDIT, estimate_cost
+from siteless.db import pitches as pitch_store
 from siteless.db import queue
+from siteless.db.pitches import StoredPitch
 from siteless.db.plans import StoredPlan, get_plan, save_plan
 from siteless.db.pool import Conn
 from siteless.db.queue import Run
-from siteless.planner import plan_search
+from siteless.deterministic_planner import DeterministicPlanner, locate_cities
+from siteless.gazetteer.pg import PgGazetteer
+from siteless.models import Presence
+from siteless.pitch.drafting import draft_pitch as write_pitch
+from siteless.pitch.drafting import resolve_language
+from siteless.pitch.facts import Channel
+from siteless.planner import SearchPlan, Where, plan_search
 from siteless.serper import MAPS_CREDITS_PER_REQUEST
 from siteless.settings import Settings
 
@@ -25,13 +33,33 @@ class OverBudgetError(ValueError):
     """The plan's estimate is above the caller's limit or the server's RUN_MAX_USD."""
 
 
-async def make_plan(conn: Conn, settings: Settings, niche: str, region: str) -> StoredPlan:
-    """Plan and price a search, then store it; spends no Serper credits. May raise PlanningError."""
-    plan = await plan_search(niche, region, settings=settings)
+class HasWebsiteError(ValueError):
+    """The place has its own website, so there is nothing to pitch."""
+
+
+async def make_plan(conn: Conn, settings: Settings, niche: str, where: Where) -> StoredPlan:
+    """Plan and price a search of a region or a map area, then store it; spends no Serper
+    credits. May raise PlanningError."""
+    plan = await _plan(conn, settings, niche, where)
     estimate = estimate_cost(
-        plan, credits_per_query=MAPS_CREDITS_PER_REQUEST, usd_per_credit=SERPER_USD_PER_CREDIT
+        plan,
+        credits_per_query=MAPS_CREDITS_PER_REQUEST,
+        usd_per_credit=SERPER_USD_PER_CREDIT,
+        source=settings.active_place_source,
     )
     return await save_plan(conn, plan, estimate)
+
+
+async def _plan(conn: Conn, settings: Settings, niche: str, where: Where) -> SearchPlan:
+    """Demo mode replays, then the configured planner: the model, or the free one (D24)."""
+    if settings.demo_mode:
+        return await plan_search(niche, where, settings=settings)
+    gazetteer = PgGazetteer(conn)
+    if settings.planner_kind == "llm":
+        # OpenStreetMap searches around each city, so a city the model left unplaced is placed.
+        return await locate_cities(await plan_search(niche, where, settings=settings), gazetteer)
+    planner = DeterministicPlanner(gazetteer)
+    return await planner.plan(niche, where, max_queries=settings.run_max_queries)
 
 
 async def start_run(
@@ -46,8 +74,8 @@ async def start_run(
     if max_usd is not None and usd > max_usd:
         msg = f"The plan is estimated at ${usd:.2f}, over your limit of ${max_usd:.2f}"
         raise OverBudgetError(msg)
-    # Demo runs replay fixtures and spend nothing, so the server cap does not apply to them.
-    if not settings.demo_mode and usd > settings.run_max_usd:
+    # Demo and OpenStreetMap runs spend nothing, so the server cap does not apply to them.
+    if settings.paid_search and usd > settings.run_max_usd:
         msg = f"The plan is estimated at ${usd:.2f}, over RUN_MAX_USD=${settings.run_max_usd:.2f}"
         raise OverBudgetError(msg)
     run_id = await queue.enqueue_run(
@@ -88,3 +116,20 @@ async def latest_cost(conn: Conn, run_id: UUID) -> dict[str, Any] | None:
     )
     row = await cursor.fetchone()
     return None if row is None else dict(row[0])
+
+
+async def draft_pitch(
+    conn: Conn, settings: Settings, place_pk: int, channel: Channel, language: str | None = None
+) -> StoredPitch:
+    """Draft a pitch from the place's facts, store it as the channel's latest and log it."""
+    facts = await pitch_store.place_facts(conn, place_pk)
+    if facts is None:
+        msg = f"No place {place_pk}"
+        raise NotFoundError(msg)
+    if facts.presence is Presence.HAS_SITE:
+        msg = f"{facts.name} has its own website; pitches are for places without one"
+        raise HasWebsiteError(msg)
+    written_in, notes = resolve_language(language, facts.plan_language)
+    pitch = await write_pitch(facts, channel, written_in, settings=settings)
+    pitch = pitch.model_copy(update={"notes": [*notes, *pitch.notes]})
+    return await pitch_store.save_pitch(conn, place_pk, pitch)

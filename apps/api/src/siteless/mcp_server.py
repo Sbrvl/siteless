@@ -22,11 +22,17 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 from siteless import service
 from siteless.cost import CostEstimate
 from siteless.db import leads as lead_store
+from siteless.db import lists, pipeline
+from siteless.db.leads import PlaceRow
+from siteless.db.lists import ListName, PlaceList, UnknownPlacesError
 from siteless.db.migrate import apply_migrations
+from siteless.db.pipeline import PipelineFilters
+from siteless.db.places import PresenceFilter
 from siteless.db.pool import Conn, create_pool
 from siteless.db.queue import TERMINAL, Run, RunStatus
 from siteless.exporters import EXPORTS, ExportFormat
-from siteless.models import Presence
+from siteless.models import Language, PlaceStatus, Presence
+from siteless.pitch.facts import Channel
 from siteless.planner import PlanningError
 from siteless.runner import RunCost
 from siteless.settings import Settings
@@ -34,6 +40,7 @@ from siteless.settings import Settings
 type Pool = AsyncConnectionPool[Conn]
 
 TOP_LEADS = 10
+CARDS_PER_COLUMN = 10
 # Bigger exports would flood the model's context; it gets the download link instead.
 EXPORT_INLINE_MAX_CHARS = 50_000
 
@@ -48,7 +55,10 @@ INSTRUCTIONS = f"""\
 siteless finds local businesses with no real website (no site, or only a social page) on \
 Google Maps, and explains each lead. Always call plan_leads first, show the user the plan and \
 its cost estimate, and only call find_leads after they agree to spend it. \
-{POLL_UNTIL_FINISHED} Use export_run for the full list."""
+{POLL_UNTIL_FINISHED} Use export_run for the full list. get_pipeline shows where every \
+place stands (new, contacted, meeting, won, lost); add_to_list saves places to a named list. \
+draft_pitch writes an email or call pitch for a place from its facts only; show it to the user \
+to copy and send themselves (siteless never sends)."""
 
 
 class PlanOut(BaseModel):
@@ -80,6 +90,7 @@ class Progress(BaseModel):
 
 
 class TopLead(BaseModel):
+    id: int = Field(description="The place id, for add_to_list")
     name: str
     presence: Presence
     score: int
@@ -97,6 +108,38 @@ class RunSummary(BaseModel):
     progress: Progress
     cost: RunCost
     top_leads: list[TopLead] = Field(description=f"The {TOP_LEADS} best leads, best first")
+
+
+class Card(BaseModel):
+    id: int = Field(description="The place id, for add_to_list")
+    name: str
+    city: str
+    presence: Presence
+    score: int
+    phone: str | None
+    follow_up_at: str | None = Field(description="YYYY-MM-DD, when one is planned")
+
+
+class Column(BaseModel):
+    status: PlaceStatus
+    count: int
+    cards: list[Card] = Field(
+        description=f"Up to {CARDS_PER_COLUMN}: soonest follow-up first, then best score"
+    )
+
+
+class PipelineOut(BaseModel):
+    list_name: str | None = Field(description="The list the board was filtered to, if any")
+    columns: list[Column]
+
+
+class ListAdded(BaseModel):
+    list_id: int
+    list_name: str
+    created: bool = Field(description="True when no list had this name, so one was made")
+    added: list[int] = Field(description="Place ids added by this call")
+    already_on_list: list[int]
+    place_count: int
 
 
 class ExportOut(BaseModel):
@@ -166,7 +209,7 @@ def _register_tools(server: MCPServer[Pool], settings: Settings) -> None:
         max_usd: Annotated[float, Field(gt=0, allow_inf_nan=False)],
         ctx: Context[Pool, Any],
     ) -> RunStarted:
-        """Start the search for a plan from plan_leads; this spends real search credits.
+        """Start the search for a plan from plan_leads; with Serper this spends real credits.
 
         Only call it after the user has seen the plan_leads estimate and agreed. It refuses when
         the estimate is above max_usd or the server's RUN_MAX_USD. The run happens in the
@@ -225,6 +268,113 @@ def _register_tools(server: MCPServer[Pool], settings: Settings) -> None:
             download_url=f"{base}/runs/{run_id}/export?format={format}" if base else None,
         )
 
+    @server.tool()
+    async def get_pipeline(
+        ctx: Context[Pool, Any],
+        list_name: str | None = None,
+        presence: PresenceFilter = "lead",
+        q: str | None = None,
+    ) -> PipelineOut:
+        """Where the user's places stand: each status with its count and its first places.
+
+        Args:
+            list_name: Only places on this saved list (any case).
+            presence: lead (no website or social only, the default), none, social_only,
+                has_site, or any for every place.
+            q: Only places whose name, city or address contains this text.
+        """
+        async with _pool(ctx).connection() as conn:
+            saved = await _require_list(conn, list_name) if list_name else None
+            filters = PipelineFilters(list_id=saved.id if saved else None, presence=presence, q=q)
+            board = await pipeline.board(conn, filters, limit=CARDS_PER_COLUMN)
+        columns = [
+            Column(status=column.status, count=column.count, cards=list(map(_card, column.cards)))
+            for column in board.columns
+        ]
+        return PipelineOut(list_name=saved.name if saved else None, columns=columns)
+
+    @server.tool()
+    async def add_to_list(
+        list_name: ListName,
+        place_ids: Annotated[list[int], Field(min_length=1, max_length=500)],
+        ctx: Context[Pool, Any],
+    ) -> ListAdded:
+        """Save places to a named list, making the list if no list has that name yet.
+
+        Args:
+            list_name: The list, such as "Laval plumbers to call"; matched ignoring case.
+            place_ids: Place ids from get_run's top_leads or get_pipeline's cards.
+        """
+        async with _pool(ctx).connection() as conn:
+            try:
+                change, created = await lists.add_to_named_list(conn, list_name, place_ids)
+            except (UnknownPlacesError, lists.ListNameTakenError) as exc:
+                raise ToolError(str(exc)) from exc
+        return ListAdded(
+            list_id=change.list.id,
+            list_name=change.list.name,
+            created=created,
+            added=change.changed,
+            already_on_list=sorted(set(place_ids) - set(change.changed)),
+            place_count=change.list.place_count,
+        )
+
+    @server.tool()
+    async def draft_pitch(
+        place_id: int,
+        ctx: Context[Pool, Any],
+        channel: Channel = "email",
+        language: Language | None = None,
+    ) -> PitchOut:
+        """Draft an outreach pitch for a place from the facts siteless holds about it only.
+
+        It replaces the place's previous pitch for that channel and is logged in its activity.
+        siteless never sends it: show it to the user to copy.
+
+        Args:
+            place_id: A place id from get_run's top_leads or get_pipeline's cards.
+            channel: email (subject and body) or call (an opener and three talking points).
+            language: A language code such as fr; by default the language the place was
+                searched in. en, fr, de, es, pt, it and nl are supported; others get English.
+        """
+        async with _pool(ctx).connection() as conn:
+            try:
+                pitch = await service.draft_pitch(conn, settings, place_id, channel, language)
+            except (service.NotFoundError, service.HasWebsiteError) as exc:
+                raise ToolError(str(exc)) from exc
+        return PitchOut.model_validate(pitch.model_dump())
+
+
+class PitchOut(BaseModel):
+    place_id: int
+    channel: Channel
+    language: str
+    subject: str = Field(description="Email subject; empty for a call")
+    body: str = Field(description="The email body, or what to say when the call is answered")
+    talking_points: list[str]
+    drafter: Literal["template", "llm"]
+    notes: list[str]
+
+
+def _card(place: PlaceRow) -> Card:
+    return Card(
+        id=place.id,
+        name=place.name,
+        city=place.city,
+        presence=place.presence,
+        score=place.score,
+        phone=place.phone_e164 or place.phone,
+        follow_up_at=place.follow_up_at and place.follow_up_at.isoformat(),
+    )
+
+
+async def _require_list(conn: Conn, name: str) -> PlaceList:
+    saved = await lists.find_list(conn, name)
+    if saved is None:
+        names = ", ".join(f'"{each.name}"' for each in await lists.all_lists(conn)) or "none yet"
+        raise ToolError(f'No list named "{name}"; the lists are: {names}')
+    return saved
+
 
 def _pool(ctx: Context[Pool, Any]) -> Pool:
     return ctx.request_context.lifespan_context
@@ -251,6 +401,7 @@ async def _summarise(conn: Conn, run_id: UUID) -> RunSummary:
     )
     top = [
         TopLead(
+            id=lead.id,
             name=lead.name,
             presence=lead.presence,
             score=lead.score,

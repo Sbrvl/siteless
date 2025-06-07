@@ -23,7 +23,7 @@ from siteless.db.queue import (
     get_run,
     request_cancel,
 )
-from siteless.models import Presence
+from siteless.models import Area, Presence
 from siteless.planner import City, SearchPlan, Term, recorded_plan
 from siteless.runner import RunDeps, execute_run, serper_client
 from siteless.serper import MemoryCache, SerperClient
@@ -35,6 +35,10 @@ SlowHandler = Callable[[httpx2.Request], Coroutine[None, None, httpx2.Response]]
 MakeDeps = Callable[..., "RunDeps"]
 
 
+def serper_cost(queries: int, credits: int, usd: float, label: str) -> dict[str, object]:
+    return {"queries": queries, "credits": credits, "usd": usd, "source": "serper", "label": label}
+
+
 async def enqueue(conn: Conn, plan: SearchPlan) -> None:
     estimate = estimate_cost(plan, credits_per_query=3, usd_per_credit=SERPER_USD_PER_CREDIT)
     await enqueue_run(
@@ -44,9 +48,9 @@ async def enqueue(conn: Conn, plan: SearchPlan) -> None:
 
 @pytest.fixture
 async def demo_deps(pool: AsyncConnectionPool[Conn], conninfo: str) -> AsyncIterator[RunDeps]:
-    settings = Settings(database_url=conninfo, serper_api_key=None)
+    settings = Settings(database_url=conninfo, demo_mode=True)
     async with serper_client(settings, pool) as serper:
-        yield RunDeps(pool=pool, serper=serper, settings=settings, worker_id="w1", paid=False)
+        yield RunDeps(pool=pool, source=serper, settings=settings, worker_id="w1", paid=False)
 
 
 @pytest.fixture
@@ -58,7 +62,7 @@ async def live_deps(pool: AsyncConnectionPool[Conn], conninfo: str) -> AsyncIter
         http = httpx2.AsyncClient(transport=httpx2.MockTransport(handler))
         clients.append(http)
         serper = SerperClient("key", http=http, rps=1000, cache=cache or MemoryCache())
-        return RunDeps(pool=pool, serper=serper, settings=settings, worker_id="w1")
+        return RunDeps(pool=pool, source=serper, settings=settings, worker_id="w1")
 
     yield make
     for http in clients:
@@ -93,7 +97,13 @@ async def test_demo_run_end_to_end_then_nothing_is_new(conn: Conn, demo_deps: Ru
     run = await get_run(conn, runs[0])
     assert run is not None
     assert run.status is RunStatus.DONE
-    assert run.cost == {"queries": len(plan.queries()), "credits": 0, "usd": 0.0}
+    assert run.cost == {
+        "queries": len(plan.queries()),
+        "credits": 0,
+        "usd": 0.0,
+        "source": "serper",
+        "label": "free",
+    }
     leads = await run_leads(conn, run.id)
     assert leads
     assert all(lead.is_new for lead in leads)
@@ -172,7 +182,13 @@ async def test_run_stops_capped_before_passing_max_usd(conn: Conn, live_deps: Ma
     finished = await get_run(conn, run.id)
     assert finished is not None
     assert finished.status is RunStatus.CAPPED
-    assert finished.cost == {"queries": 1, "credits": 9, "usd": 0.009}
+    assert finished.cost == {
+        "queries": 1,
+        "credits": 9,
+        "usd": 0.009,
+        "source": "serper",
+        "label": "9 credits · $0.01",
+    }
     assert "RUN_MAX_USD" in (finished.error or "")
 
 
@@ -270,7 +286,7 @@ async def test_a_retry_counts_what_the_crashed_attempt_spent(
     run = await claim_next_run(conn, "w1", 60)
     assert run is not None
     crashed = asyncio.create_task(execute_run(run, deps=live_deps(first_attempt, cache)))
-    await _until(lambda: _cost(conn, run.id), {"queries": 1, "credits": 5, "usd": 0.005})
+    await _until(lambda: _cost(conn, run.id), serper_cost(1, 5, 0.005, "5 credits · $0.01"))
     crashed.cancel()
     await expire_lease(conn, run.id)
 
@@ -283,7 +299,7 @@ async def test_a_retry_counts_what_the_crashed_attempt_spent(
     # Laval replays from the cache for free and Montréal pays 5 more: $0.010 in all, so
     # Longueuil would pass RUN_MAX_USD=0.01.
     assert finished.status is RunStatus.CAPPED
-    assert finished.cost == {"queries": 2, "credits": 10, "usd": 0.01}
+    assert finished.cost == serper_cost(2, 10, 0.01, "10 credits · $0.01")
     hang.set()
 
 
@@ -406,3 +422,41 @@ async def expire_lease(conn: Conn, run_id: UUID) -> None:
 async def _runs(conn: Conn) -> list[UUID]:
     cursor = await conn.execute("SELECT id FROM runs ORDER BY created_at, id")
     return [row[0] for row in await cursor.fetchall()]
+
+
+async def test_an_area_run_searches_around_the_circle_and_stores_the_area_name(
+    conn: Conn, live_deps: MakeDeps
+) -> None:
+    sent: list[dict[str, object]] = []
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        sent.append(json.loads(request.content))
+        place = {
+            "title": "Elektro Fiktiv",
+            "address": "1 Fiktivstraße, 10999 Berlin",
+            "placeId": "ChIJsyntheticArea1",
+            "thumbnailUrl": "https://lh3.googleusercontent.com/p/synthetic",
+            "openingHours": {"Monday": "8 AM-6 PM"},
+        }
+        return httpx2.Response(200, json={"places": [place], "credits": 3})
+
+    area = Area(lat=52.4986, lng=13.403, radius_km=2)
+    plan = SearchPlan(
+        niche="Elektriker",
+        region="Kreuzberg",
+        country="DE",
+        sub_niches=[Term(text="Elektriker", language="de")],
+        cities=[City(name="Kreuzberg", region="", lat=area.lat, lng=area.lng, radius_km=2)],
+        dropped=[],
+        area=area,
+    )
+    await enqueue(conn, plan)
+    assert await work_once(live_deps(handle))
+
+    assert sent == [
+        {"q": "Elektriker", "gl": "de", "hl": "en", "page": 1, "ll": "@52.498600,13.403000,14z"}
+    ]
+    (lead,) = await run_leads(conn, (await _runs(conn))[0])
+    assert (lead.city, lead.country) == ("Kreuzberg", "DE")
+    assert lead.opening_hours == {"Monday": "8 AM-6 PM"}
+    assert lead.has_photo

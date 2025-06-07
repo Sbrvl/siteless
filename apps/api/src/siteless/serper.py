@@ -5,12 +5,12 @@ import math
 import random
 import time
 from collections.abc import Awaitable, Callable
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 import httpx2
-from pydantic import BaseModel, ConfigDict
 
-from siteless.models import Place, SearchQuery
+from siteless.models import Area, Place, SearchQuery
+from siteless.sources import PlaceSearch, SourceError, SourceRejectedError, SourceResult
 
 MAPS_URL = "https://google.serper.dev/maps"
 # Sources disagree (1 vs 3); 3 per page per https://apiserpent.com/blog/serper-pricing-credits-explained.
@@ -22,17 +22,25 @@ RETRY_AFTER_MAX_SECONDS = 30.0
 # Interface language of every request (decision D17): Google then labels place categories in
 # English whatever the country, so one keyword table classifies them. The term keeps its language.
 RESULT_LANGUAGE = "en"
+# Area searches (decision D22): Web Mercator metres per pixel at zoom 0 on the equator, and the
+# half-width in pixels the area's radius should span. Zoom = round(log2(M * cos(lat) * 256 / r)),
+# the zoom at which the radius covers half of a 512 px map. A 0.5 km radius gives at most 16z;
+# very wide areas near the poles are kept at a zoom maps still render.
+METRES_PER_PIXEL_AT_ZOOM_0 = 156543.03392
+RADIUS_PIXELS = 256
+MIN_ZOOM = 3
+MAX_DESCRIPTION_CHARS = 1000
 
 Clock = Callable[[], float]
 Sleep = Callable[[float], Awaitable[None]]
 RawPlace = dict[str, Any]
 
 
-class SerperError(Exception):
+class SerperError(SourceError):
     """A Serper call failed in a way the caller should report, not retry."""
 
 
-class SerperAuthError(SerperError):
+class SerperAuthError(SerperError, SourceRejectedError):
     """Serper rejected the key: every further call would fail the same way."""
 
 
@@ -58,15 +66,7 @@ class MemoryCache:
 Fetched = tuple[list[RawPlace], tuple[Place, ...], int, bool]
 
 
-class SerperResult(BaseModel):
-    model_config = ConfigDict(frozen=True)
-
-    places: tuple[Place, ...]
-    credits: int
-    cached: bool
-
-
-class _RateLimiter:
+class RateLimiter:
     """Token bucket with a burst of one: requests leave at most `rps` per second."""
 
     def __init__(self, rps: float, clock: Clock, sleep: Sleep) -> None:
@@ -86,9 +86,18 @@ class _RateLimiter:
 
 
 def cache_key(query: SearchQuery) -> str:
-    """One entry per distinct request: country, interface language, page and query text."""
+    """One entry per distinct request: country, interface language, page, position and text."""
     country = query.country.lower()
-    return f"maps:{country}:{RESULT_LANGUAGE}:{query.page}:{query.q.strip().lower()}"
+    position = f"{map_position(query.area)}:" if query.area else ""
+    return f"maps:{country}:{RESULT_LANGUAGE}:{query.page}:{position}{query.q.strip().lower()}"
+
+
+def map_position(area: Area) -> str:
+    """Serper's `ll` for a circle: its centre, at the zoom where the radius spans half the map."""
+    scale = METRES_PER_PIXEL_AT_ZOOM_0 * math.cos(math.radians(area.lat)) * RADIUS_PIXELS
+    zoom = round(math.log2(max(scale, 1.0) / (area.radius_km * 1000)))
+    zoom = max(zoom, MIN_ZOOM)
+    return f"@{area.lat:.6f},{area.lng:.6f},{zoom}z"
 
 
 def _float(value: Any) -> float | None:
@@ -109,6 +118,36 @@ def _count(value: Any) -> int:
 def _text(value: Any) -> str | None:
     text = str(value).strip() if value is not None else ""
     return text or None
+
+
+def _web_url(value: Any) -> str | None:
+    """An absolute http(s) URL, the only kind a page may load as an image."""
+    url = _text(value)
+    return url if url is not None and url.startswith(("https://", "http://")) else None
+
+
+def _opening_hours(value: Any) -> dict[str, str] | None:
+    """Day name to hours text; days with no readable text are left out."""
+    if not isinstance(value, dict):
+        return None
+    hours = {
+        str(day).strip(): text.strip()
+        for day, text in value.items()
+        if str(day).strip() and isinstance(text, str) and text.strip()
+    }
+    return hours or None
+
+
+def _price_level(value: Any) -> str | None:
+    # Google shows a band of currency signs; a bare count of them is read the same way.
+    if isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= 4:
+        return "$" * value
+    return _text(value) if isinstance(value, str) else None
+
+
+def _description(value: Any) -> str | None:
+    text = _text(value) if isinstance(value, str) else None
+    return text[:MAX_DESCRIPTION_CHARS].rstrip() if text else None
 
 
 def _types(raw: RawPlace) -> tuple[str, ...]:
@@ -137,6 +176,10 @@ def parse_place(raw: RawPlace, query: SearchQuery) -> Place | None:
         types=_types(raw),
         rating=_float(raw.get("rating")),
         review_count=_count(raw.get("ratingCount")),
+        thumbnail_url=_web_url(raw.get("thumbnailUrl")),
+        opening_hours=_opening_hours(raw.get("openingHours")),
+        price_level=_price_level(raw.get("priceLevel")),
+        description=_description(raw.get("description")),
         source_query=query,
     )
 
@@ -184,6 +227,10 @@ class _RetryableError(Exception):
 
 
 class SerperClient:
+    """A place source (see sources.py) over Google Maps listings."""
+
+    name: Literal["serper"] = "serper"
+
     def __init__(
         self,
         api_key: str,
@@ -198,11 +245,15 @@ class SerperClient:
         self._http = http
         self._cache = cache
         self._sleep = sleep
-        self._limiter = _RateLimiter(rps, clock, sleep)
+        self._limiter = RateLimiter(rps, clock, sleep)
         self._in_flight: dict[str, asyncio.Future[Fetched]] = {}
         self.credits_used = 0
 
-    async def search_maps(self, query: SearchQuery) -> SerperResult:
+    async def search(self, search: PlaceSearch) -> SourceResult:
+        """Search the query text by name (decision D17); the circle and category are not used."""
+        return await self.search_maps(search.query)
+
+    async def search_maps(self, query: SearchQuery) -> SourceResult:
         """Search once per cache key: concurrent identical queries share one paid request."""
         key = cache_key(query)
         shared = self._in_flight.get(key)
@@ -211,9 +262,9 @@ class SerperClient:
             self._in_flight[key] = task
             task.add_done_callback(lambda _: self._in_flight.pop(key, None))
             _, places, credits, cached = await asyncio.shield(task)
-            return SerperResult(places=places, credits=credits, cached=cached)
+            return SourceResult(places=places, credits=credits, cached=cached)
         raw_places, _, _, _ = await asyncio.shield(shared)
-        return SerperResult(places=_parse_places(raw_places, query), credits=0, cached=True)
+        return SourceResult(places=_parse_places(raw_places, query), credits=0, cached=True)
 
     async def _lookup(self, key: str, query: SearchQuery) -> Fetched:
         cached = await self._cache.get(key)
@@ -241,12 +292,14 @@ class SerperClient:
 
     async def _post(self, query: SearchQuery) -> dict[str, Any]:
         await self._limiter.wait()
-        payload = {
+        payload: dict[str, str | int] = {
             "q": query.q,
             "gl": query.country.lower(),
             "hl": RESULT_LANGUAGE,
             "page": query.page,
         }
+        if query.area is not None:
+            payload["ll"] = map_position(query.area)
         try:
             response = await self._http.post(
                 MAPS_URL, json=payload, headers={"X-API-KEY": self._api_key}

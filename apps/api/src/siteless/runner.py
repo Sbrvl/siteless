@@ -9,10 +9,10 @@ from typing import Any
 import httpx2
 import structlog
 from psycopg_pool import AsyncConnectionPool
-from pydantic import BaseModel
+from pydantic import BaseModel, computed_field
 
 from siteless.categories import normalise_category
-from siteless.cost import SERPER_USD_PER_CREDIT, CostEstimate
+from siteless.cost import SERPER_USD_PER_CREDIT, CostEstimate, cost_label
 from siteless.db import queue
 from siteless.db.cache import PostgresCache
 from siteless.db.pool import Conn
@@ -20,16 +20,18 @@ from siteless.db.queue import Run, RunStatus
 from siteless.db.repo import upsert_leads
 from siteless.enrich import enrich
 from siteless.fixtures import replay_transport
-from siteless.models import SearchQuery
+from siteless.models import SourceName
+from siteless.osm import HTTP_TIMEOUT_SECONDS, USER_AGENT, OverpassSource
 from siteless.planner import SearchPlan
-from siteless.serper import (
-    MAPS_CREDITS_PER_REQUEST,
-    MemoryCache,
-    SerperAuthError,
-    SerperClient,
-    SerperError,
-)
+from siteless.serper import MAPS_CREDITS_PER_REQUEST, MemoryCache, SerperClient
 from siteless.settings import Settings
+from siteless.sources import (
+    PlaceSearch,
+    PlaceSource,
+    SourceError,
+    SourceRejectedError,
+    place_searches,
+)
 
 SERPER_FIXTURES_DIR = Path(__file__).resolve().parents[2] / "fixtures" / "serper"
 LEASE_SECONDS = 60.0
@@ -45,16 +47,22 @@ class RunCost(BaseModel):
     queries: int = 0
     credits: int = 0
     usd: float = 0.0
+    source: SourceName = "serper"
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def label(self) -> str:
+        return cost_label(self.source, self.credits, self.usd)
 
 
 @dataclass(frozen=True, kw_only=True)
 class RunDeps:
     pool: AsyncConnectionPool[Conn]
-    serper: SerperClient
+    source: PlaceSource
     settings: Settings
     worker_id: str
     lease_seconds: float = LEASE_SECONDS
-    # False in demo mode: replayed fixtures cost nothing.
+    # False in demo mode and for OpenStreetMap: neither costs anything.
     paid: bool = True
 
 
@@ -78,18 +86,34 @@ async def serper_client(
         yield SerperClient(key, http=http, rps=settings.serper_rps, cache=PostgresCache(pool))
 
 
+@asynccontextmanager
+async def place_source(
+    settings: Settings, pool: AsyncConnectionPool[Conn]
+) -> AsyncIterator[PlaceSource]:
+    """The one place a run's source is chosen: OpenStreetMap, or Serper (live or demo)."""
+    if settings.demo_mode or settings.active_place_source == "serper":
+        async with serper_client(settings, pool) as serper:
+            yield serper
+        return
+    headers = {"User-Agent": USER_AGENT}
+    async with httpx2.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS, headers=headers) as http:
+        urls = [str(url) for url in settings.overpass_url]
+        yield OverpassSource(urls, http=http, cache=PostgresCache(pool))
+
+
 async def execute_run(run: Run, *, deps: RunDeps) -> None:
     """Run to a terminal status, unless another worker takes it over (then leave it alone)."""
     bound = log.bind(run_id=str(run.id), worker_id=deps.worker_id)
     # A retried run carries on from what earlier attempts spent, now replayed from the cache.
     cost = RunCost.model_validate(run.cost or {})
+    cost.source = deps.source.name
     failures: list[str] = []
     try:
         status, error = await _search_plan(run, deps, cost, failures)
     except LeaseLostError:
         bound.warning("run.lease_lost")
         return
-    except SerperAuthError as exc:
+    except SourceRejectedError as exc:
         status, error = RunStatus.FAILED, str(exc)
     except Exception as exc:  # noqa: BLE001 - any crash must end the run as failed, not stuck
         bound.exception("run.crashed")
@@ -104,34 +128,34 @@ async def execute_run(run: Run, *, deps: RunDeps) -> None:
 
 async def _search_plan(run: Run, deps: RunDeps, cost: RunCost, failures: list[str]) -> Outcome:
     plan = SearchPlan.model_validate(run.plan)
-    queries = plan.queries()
-    refusal = _cap_refusal(queries, CostEstimate.model_validate(run.estimate), deps)
+    # The English niche matches Google's English labels (D17); a plan without one uses the niche.
+    niche_category = normalise_category([plan.niche_en, run.niche])
+    searches = place_searches(plan, niche_category)
+    refusal = _cap_refusal(len(searches), CostEstimate.model_validate(run.estimate), deps)
     if refusal is not None:
         return RunStatus.CAPPED, refusal
     async with deps.pool.connection() as conn:
         if not await queue.set_status(conn, run.id, deps.worker_id, RunStatus.SEARCHING):
             raise LeaseLostError
-    await _event(run, deps, "status", {"status": RunStatus.SEARCHING, "queries": len(queries)})
-    # The English niche matches Google's English labels (D17); a plan without one uses the niche.
-    niche_category = normalise_category([plan.niche_en, run.niche])
-    for index, query in enumerate(queries):
+    await _event(run, deps, "status", {"status": RunStatus.SEARCHING, "queries": len(searches)})
+    for index, search in enumerate(searches):
         stop = await _checkpoint(run, deps, cost)
         if stop is not None:
             return stop
-        error = await _search_query(run, deps, cost, query, niche_category=niche_category)
+        error = await _search_query(run, deps, cost, search)
         if error is not None:
             failures.append(error)
         await _event(run, deps, "cost", {**cost.model_dump(), "done": index + 1})
-    if queries and len(failures) == len(queries):
+    if searches and len(failures) == len(searches):
         return RunStatus.FAILED, f"Every query failed; the last one with: {failures[-1]}"
     return RunStatus.DONE, None
 
 
-def _cap_refusal(queries: list[SearchQuery], estimate: CostEstimate, deps: RunDeps) -> str | None:
+def _cap_refusal(query_count: int, estimate: CostEstimate, deps: RunDeps) -> str | None:
     settings = deps.settings
-    if len(queries) > settings.run_max_queries:
+    if query_count > settings.run_max_queries:
         return (
-            f"The plan has {len(queries)} queries, over RUN_MAX_QUERIES={settings.run_max_queries}"
+            f"The plan has {query_count} queries, over RUN_MAX_QUERIES={settings.run_max_queries}"
         )
     if deps.paid and estimate.usd > settings.run_max_usd:
         return (
@@ -160,29 +184,29 @@ async def _checkpoint(
     return None
 
 
-async def _search_query(
-    run: Run, deps: RunDeps, cost: RunCost, query: SearchQuery, *, niche_category: str
-) -> str | None:
+async def _search_query(run: Run, deps: RunDeps, cost: RunCost, search: PlaceSearch) -> str | None:
     """Search one query and store its leads; returns the error message when it failed."""
+    query = search.query
     try:
-        result = await deps.serper.search_maps(query)
-    except SerperAuthError:
+        result = await deps.source.search(search)
+    except SourceRejectedError:
         raise
-    except SerperError as exc:
+    except SourceError as exc:
         await _event(run, deps, "error", {"query": query.q, "message": str(exc)})
         return str(exc)
     if not result.cached:
         cost.queries += 1
         cost.credits += result.credits if deps.paid else 0
         cost.usd = round(cost.credits * SERPER_USD_PER_CREDIT, 6)
-    leads = [enrich(place, niche_category=niche_category) for place in result.places]
+    leads = [enrich(place, niche_category=search.niche_category) for place in result.places]
     async with deps.pool.connection() as conn, conn.transaction():
         # Raising rolls the leads back: a worker that lost the run must not write to it.
         if not await queue.save_cost(conn, run.id, deps.worker_id, cost.model_dump()):
             raise LeaseLostError
-        stored = await upsert_leads(conn, run.id, leads)
+        stored = await upsert_leads(conn, run.id, leads, niche_category=search.niche_category)
     done = {"query": query.q, "language": query.language, "places": len(leads)}
-    await _event(run, deps, "query_done", {**done, "cached": result.cached})
+    capped = {"cached": result.cached, "truncated": result.truncated}
+    await _event(run, deps, "query_done", {**done, **capped})
     await _event(run, deps, "leads", stored.model_dump())
     return None
 

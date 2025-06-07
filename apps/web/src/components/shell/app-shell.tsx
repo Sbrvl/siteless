@@ -1,64 +1,55 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { isPlainKey, isTextEntry } from "@/lib/keyboard";
+import { usePrefs } from "@/lib/prefs";
 import { runToastAction } from "@/lib/toast";
+import { appKey } from "./app-keys";
 import { CommandPalette } from "./command-palette";
+import { PageFrame } from "./page-frame";
 import { ShortcutSheet } from "./shortcut-sheet";
 import { Toaster } from "./toaster";
-import { TopBar } from "./top-bar";
 
 function focusSearch(push: (href: string) => void) {
-  // The home page keeps a second search box for mobile; focus the one on screen.
-  const input = [...document.querySelectorAll<HTMLInputElement>("[data-search-input]")].find(
-    (element) => element.offsetParent !== null,
-  );
-  if (input) input.focus();
-  else push("/#search");
+  const input = document.querySelector<HTMLInputElement>("[data-search-input]");
+  if (input) input.select();
+  else push("/");
 }
 
 const oppositeTheme = () => (document.documentElement.classList.contains("dark") ? "light" : "dark");
 
-/** The 44 px bar over a full-height main, plus the global keys: ⌘K, /, ?, ⌘Z and ⌘⇧L. */
+/** The global keys (⌘K, /, ?, ⌘Z and ⌘⇧L), the toasts, the palette and the shortcut sheet. */
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const framed = pathname.startsWith("/pipeline") || pathname.startsWith("/lists");
   const { setTheme } = useTheme();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const { singleKeys } = usePrefs();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const mod = event.metaKey || event.ctrlKey;
-      const key = event.key.toLowerCase();
-      if (mod && key === "k") {
-        event.preventDefault();
-        setPaletteOpen((open) => !open);
-      } else if (mod && event.shiftKey && key === "l") {
-        event.preventDefault();
-        setTheme(oppositeTheme());
-      } else if (mod && key === "z" && !event.shiftKey && !isTextEntry(event.target)) {
+      const action = appKey(event, singleKeys);
+      if (action === "undo") {
         // Outside text fields, ⌘Z undoes the last status change while its toast is up.
         if (runToastAction()) event.preventDefault();
-      } else if (isPlainKey(event) && event.key === "/") {
-        event.preventDefault();
-        focusSearch(router.push);
-      } else if (isPlainKey(event) && event.key === "?") {
-        event.preventDefault();
-        setSheetOpen(true);
+        return;
       }
+      if (action) event.preventDefault();
+      if (action === "palette") setPaletteOpen((open) => !open);
+      else if (action === "theme") setTheme(oppositeTheme());
+      else if (action === "search") focusSearch(router.push);
+      else if (action === "shortcuts") setSheetOpen(true);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [router, setTheme]);
+  }, [router, setTheme, singleKeys]);
 
   return (
-    <div className="app">
-      <TopBar onOpenPalette={() => setPaletteOpen(true)} onShowShortcuts={() => setSheetOpen(true)} />
-      <main id="main" tabIndex={-1} className="main outline-none">
-        {children}
-      </main>
+    <>
+      {framed ? <PageFrame>{children}</PageFrame> : children}
       <Toaster />
       <CommandPalette
         open={paletteOpen}
@@ -68,6 +59,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         onToggleTheme={() => setTheme(oppositeTheme())}
       />
       <ShortcutSheet open={sheetOpen} onOpenChange={setSheetOpen} />
-    </div>
+    </>
   );
 }

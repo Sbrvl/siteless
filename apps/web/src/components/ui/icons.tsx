@@ -49,6 +49,13 @@ export const GlobeIcon = icon(
 );
 export const NewIcon = icon("NewIcon", <circle cx="8" cy="8" r="4.5" />);
 export const ContactedIcon = icon("ContactedIcon", <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />);
+export const MeetingIcon = icon(
+  "MeetingIcon",
+  <>
+    <rect x="3" y="4" width="10" height="9" rx="1" />
+    <path d="M3 7h10M6 2.5V5M10 2.5V5" />
+  </>,
+);
 export const SkippedIcon = icon("SkippedIcon", <path d="M4.5 8h7" />);
 export const CheckIcon = icon("CheckIcon", <path d="m3.5 8.5 3 3 6-7" />);
 export const CloseIcon = icon("CloseIcon", <path d="m4.5 4.5 7 7M11.5 4.5l-7 7" />);

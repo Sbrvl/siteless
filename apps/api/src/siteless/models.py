@@ -9,10 +9,20 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 Country = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")]
 # BCP-47 primary language subtag, lower case, e.g. en, fr, pt, ja.
 Language = Annotated[str, StringConstraints(pattern=r"^[a-z]{2,3}$")]
+# Where a place was found: Google Maps through Serper, or OpenStreetMap (decision D24).
+SourceName = Literal["serper", "osm"]
 
 
 class Frozen(BaseModel):
     model_config = ConfigDict(frozen=True)
+
+
+class Area(Frozen):
+    """A circle on the map, as "search this area" and a drawn circle send it (decision D22)."""
+
+    lat: float = Field(ge=-90, le=90)
+    lng: float = Field(ge=-180, le=180)
+    radius_km: float = Field(ge=0.5, le=50, description="0.5 to 50 km")
 
 
 class SearchQuery(Frozen):
@@ -26,9 +36,16 @@ class SearchQuery(Frozen):
     country: Country
     language: Language = Field(default="en", description="Language the term is written in")
     page: int = Field(default=1, ge=1)
+    area: Area | None = Field(
+        default=None,
+        description="Searched around this circle instead of by city name (decision D22); "
+        "`city` then only names the area",
+    )
 
     @property
     def q(self) -> str:
+        if self.area is not None:
+            return self.term
         # A city-state ("Berlin, Berlin") or a region-less city reads better without the repeat.
         if not self.region or self.region.casefold() == self.city.casefold():
             return f"{self.term} {self.city}"
@@ -40,6 +57,10 @@ class Place(Frozen):
 
     place_id: str | None
     cid: str | None = None
+    osm_id: str | None = Field(
+        default=None,
+        description="OpenStreetMap element, e.g. node/123; Google ids stay in place_id",
+    )
     name: str
     address: str
     latitude: float | None = None
@@ -49,6 +70,13 @@ class Place(Frozen):
     types: tuple[str, ...] = ()
     rating: float | None = None
     review_count: int = 0
+    thumbnail_url: str | None = None
+    opening_hours: dict[str, str] | None = Field(
+        default=None, description="Opening hours as Google lists them: day name to text"
+    )
+    price_level: str | None = Field(default=None, description="Google's price band, e.g. $$")
+    description: str | None = None
+    source: SourceName = "serper"
     source_query: SearchQuery
 
 
@@ -56,6 +84,16 @@ class Presence(StrEnum):
     NONE = "none"
     SOCIAL_ONLY = "social_only"
     HAS_SITE = "has_site"
+
+
+class PlaceStatus(StrEnum):
+    """Where a place is in the user's pipeline (decision D20)."""
+
+    NEW = "new"
+    CONTACTED = "contacted"
+    MEETING = "meeting"
+    WON = "won"
+    LOST = "lost"
 
 
 class PresenceVerdict(Frozen):

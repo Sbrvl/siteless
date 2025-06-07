@@ -1,15 +1,14 @@
-import type { Metadata } from "next";
-import { PlanPreview } from "@/components/plan/plan-preview";
-import { parseFilters } from "@/lib/search";
-
-export const metadata: Metadata = { title: "Plan" };
+import { redirect } from "next/navigation";
+import { parseSearch } from "@/lib/parse-search";
+import { planHref } from "@/lib/shell-url";
 
 const first = (value: string | string[] | undefined) =>
   (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
 
+/** Old plan links open the plan on the map. */
 export default async function PlanPage({ searchParams }: PageProps<"/plan">) {
   const params = await searchParams;
-  return (
-    <PlanPreview niche={first(params.niche)} where={first(params.where)} filters={parseFilters(params)} />
-  );
+  const where = first(params.where);
+  const parsed = where ? { niche: first(params.niche), where } : parseSearch(first(params.niche));
+  redirect(parsed.niche && parsed.where ? planHref(parsed.niche, parsed.where) : "/");
 }

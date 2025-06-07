@@ -17,7 +17,9 @@ from run_evals import (
     recall,
 )
 
-from siteless import planner
+from siteless import deterministic_planner, planner
+from siteless.gazetteer import resolve
+from siteless.models import Area
 from siteless.planner import (
     City,
     CriticVerdict,
@@ -26,6 +28,7 @@ from siteless.planner import (
     PlanningError,
     Term,
     TokenUsage,
+    Where,
 )
 
 
@@ -131,9 +134,9 @@ def test_dataset_spans_continents_countries_and_languages() -> None:
     everything = load_cases()
     cases = [c for c in everything if not c.refuses]
 
-    assert len(everything) == 23
+    assert len(everything) == 30
     assert len({c.id for c in everything}) == len(everything)
-    assert [c.region for c in everything if c.refuses] == ["Springfield"]
+    assert [c.id for c in everything if c.refuses] == ["plumber-springfield", "plumber-open-sea"]
     assert all(c.must_include and c.must_exclude and c.cities and c.languages for c in cases)
     assert {c.province for c in cases if c.country == "CA"} >= {"QC", "ON", "AB", "BC", "MB", "NB"}
     assert {c.country for c in cases} >= {"CA", "FR", "GB", "MX", "JP", "NG", "BR", "DE", "AU"}
@@ -143,6 +146,26 @@ def test_dataset_spans_continents_countries_and_languages() -> None:
 
 def test_recorded_plans_pass_the_thresholds() -> None:
     assert main([]) == 0
+
+
+def test_the_deterministic_planner_passes_its_thresholds() -> None:
+    assert main(["--planner", "deterministic"]) == 0
+
+
+def test_the_deterministic_gate_fails_when_languages_are_wrong(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(deterministic_planner, "plan_languages", lambda country, admin1: ["en"])
+
+    assert main(["--planner", "deterministic"]) == 1
+
+
+def test_the_deterministic_gate_fails_when_neighbours_cross_into_another_province(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(resolve, "CITY_STATE_SHARE", 0.0)
+
+    assert main(["--planner", "deterministic"]) == 1
 
 
 def test_the_gate_runs_the_planner_and_fails_when_the_critic_is_ignored(
@@ -214,21 +237,21 @@ def test_the_gate_fails_plans_without_an_english_niche(
 
 def live_agents(fail_on: str | None) -> object:
     """A stand-in live model that answers with the committed recordings, or fails on one niche."""
-    recordings = {(case.niche, case.region): load_recording(case) for case in load_cases()}
+    recordings = {(case.niche, case.where): load_recording(case) for case in load_cases()}
 
     async def run_agents(
-        niche: str, region: str, *, model: object
+        niche: str, where: Where, *, model: object
     ) -> tuple[PlannerDraft, CriticVerdict, TokenUsage]:
         if niche == fail_on:
             msg = "The planning model failed"
             raise PlanningError(msg)
-        recording = recordings[niche, region]
+        recording = recordings[niche, where]
         return recording.draft, recording.verdict, TokenUsage()
 
     return run_agents
 
 
-@pytest.mark.parametrize(("fail_on", "written", "exit_code"), [("roofer", 0, 1), (None, 23, 0)])
+@pytest.mark.parametrize(("fail_on", "written", "exit_code"), [("roofer", 0, 1), (None, 30, 0)])
 def test_live_replaces_the_recordings_only_when_every_case_succeeds(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
@@ -242,3 +265,34 @@ def test_live_replaces_the_recordings_only_when_every_case_succeeds(
 
     assert main(["--live"]) == exit_code
     assert len(list(tmp_path.glob("*.json"))) == written
+
+
+def test_area_cases_cover_districts_wards_suburbs_and_towns_worldwide() -> None:
+    areas = [c for c in load_cases() if c.area is not None and not c.refuses]
+
+    assert len(areas) >= 6
+    assert {c.country for c in areas} >= {"PT", "JP", "DE", "CA", "US", "AU"}
+    assert all(len(c.cities) == 1 and c.languages and c.must_include for c in areas)
+
+
+def test_a_case_needs_exactly_one_place() -> None:
+    with pytest.raises(ValueError, match="exactly one of region and area"):
+        Case(id="x", niche="plumber")
+    with pytest.raises(ValueError, match="exactly one of region and area"):
+        Case(id="x", niche="plumber", region="Laval", area=Area(lat=45.6, lng=-73.7, radius_km=3))
+
+
+def test_the_gate_fails_area_plans_that_misname_the_area(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def misnamed(case: Case) -> Recording:
+        recording = load_recording(case)
+        if case.area is None:
+            return recording
+        draft = recording.draft.model_copy(update={"cities": [City(name="Somewhere", region="")]})
+        return recording.model_copy(update={"draft": draft})
+
+    monkeypatch.setattr(run_evals, "load_recording", misnamed)
+
+    assert main([]) == 1
+    assert "city recall" in capsys.readouterr().err
