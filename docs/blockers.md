@@ -16,12 +16,3 @@ no secret in any commit. The local `.env` was never committed.
    unreferenced old commits reachable by their SHA for a while. They contain no secrets, only the
    old author email. To purge them anyway, ask GitHub Support to run garbage collection on the
    repository.
-3. **Private vulnerability reporting.** SECURITY.md and the issue template link to it. Turn it on
-   under Settings → Code security → Private vulnerability reporting, or with
-   `gh api -X PUT repos/Sbrvl/siteless/private-vulnerability-reporting`.
-4. **Demo video.** GitHub plays a video inline only when it is uploaded through the web editor.
-   Edit README.md on github.com, drag `docs/screenshots/demo.mp4` under the GIF, and commit.
-5. **Live evals (optional).** Add an `LLM_API_KEY` repository secret and run the `evals` workflow
-   with "live" to regenerate the recorded planner outputs with a real model.
-6. **Go public.** Settings → General → Danger Zone → Change visibility → Public, or
-   `gh repo edit Sbrvl/siteless --visibility public --accept-visibility-change-consequences`.
