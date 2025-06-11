@@ -72,6 +72,7 @@ services:
         API_URL: http://api:8000
     # Only the token: the web server never needs the Serper or LLM keys.
     environment:
+      API_URL: http://api:8000
       API_TOKEN: ${API_TOKEN:-}
     ports: ["127.0.0.1:3000:3000"]
     depends_on:

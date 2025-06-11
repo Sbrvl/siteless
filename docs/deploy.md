@@ -1,12 +1,13 @@
 # Deploying siteless
 
 siteless is designed to run on your own machine or a small server you control. It has no user
-accounts, so anyone who can reach the web app can use it and spend your credits.
+accounts, so anyone who can reach the web app can use it, and spend your credits if you added
+paid keys.
 
 ## On your machine
 
 ```bash
-cp .env.example .env    # add SERPER_API_KEY and LLM_API_KEY for live searches
+cp .env.example .env    # optional: every key is optional, the defaults search for free
 docker compose up -d --build
 ```
 
@@ -16,7 +17,7 @@ published on `127.0.0.1` only, so nothing is reachable from your network.
 ## On a server
 
 1. Provision a small VM (1 vCPU and 1 GB of memory is enough) with Docker.
-2. Clone the repository and create `.env` with your keys and a token:
+2. Clone the repository and create `.env` with a token (and any optional keys):
    `API_TOKEN=$(openssl rand -hex 32)`.
 3. Run `docker compose up -d --build`. The ports stay on the server's loopback address.
 4. Put a reverse proxy with authentication in front of port 3000, for example Caddy with
