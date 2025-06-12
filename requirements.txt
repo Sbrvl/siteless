@@ -1,5 +1,0 @@
-openai-agents>=0.0.19
-requests
-python-dotenv
-streamlit
-pandas

@@ -35,3 +35,7 @@ node_modules/
 .idea/
 .vscode/
 .claude/settings.local.json
+
+# Test coverage output
+.coverage
+coverage.json
