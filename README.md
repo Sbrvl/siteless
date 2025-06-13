@@ -74,6 +74,7 @@ on `127.0.0.1` only.
 
 To try it offline on recorded sample data instead, copy [`.env.example`](.env.example) to `.env`,
 set `DEMO_MODE=true`, and start it again.
+Running it on a server: [docs/deploy.md](docs/deploy.md).
 
 ### From source
 
