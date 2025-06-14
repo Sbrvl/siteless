@@ -35,7 +35,8 @@ configuration at startup:
 | Place source | OpenStreetMap (Overpass) | Serper Maps | `PLACE_SOURCE`, `SERPER_API_KEY` |
 | Pitch drafter | Templates | LLM drafter and checker | `PITCH_DRAFTER`, `LLM_API_KEY` |
 
-`DEMO_MODE=true` replaces all three with recorded, synthetic data and spends nothing.
+`DEMO_MODE=true` replays recorded, synthetic plans and places and always drafts pitches from the
+templates, so it spends nothing.
 
 ## Data model
 
