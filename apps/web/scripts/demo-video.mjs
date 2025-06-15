@@ -3,7 +3,7 @@
 // Usage: node scripts/demo-video.mjs <out-dir> ; BASE_URL defaults to http://localhost:3000.
 // Playwright writes a .webm into <out-dir>; ffmpeg turns it into the README's files:
 //   ffmpeg -i <webm> -c:v libx264 -pix_fmt yuv420p -crf 26 -preset slow -movflags +faststart -an docs/demo.mp4
-//   ffmpeg -i <webm> -vf "fps=8,scale=880:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" docs/demo.gif
+//   ffmpeg -i <webm> -vf "fps=6,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" docs/demo.gif
 import { mkdir } from "node:fs/promises";
 import { chromium } from "@playwright/test";
 
@@ -90,7 +90,8 @@ await pause(page, 1200);
 await page.mouse.move(200, 520, { steps: 10 });
 await page.mouse.wheel(0, 260);
 await pause(page, 2200);
-const name = (await page.getByRole("heading", { level: 2 }).first().textContent())?.trim() ?? "";
+const name = (await page.getByRole("heading", { level: 2 }).first().textContent())?.trim();
+if (!name) throw new Error("The place card has no name heading to find the lead on the board by");
 
 // 6. The pipeline: drag the lead from New to Contacted.
 await glideClick(page, page.getByRole("radio", { name: "Pipeline" }));
