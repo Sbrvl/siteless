@@ -14,7 +14,10 @@ const PRESENCE: Record<Presence, { text: string; icon: LucideIcon; tone: string 
 export function PresenceLabel({ presence, className }: { presence: Presence; className?: string }) {
   const { text, icon: Icon, tone } = PRESENCE[presence];
   return (
-    <span data-presence={presence} className={cx("inline-flex items-center gap-1 text-sm", tone, className)}>
+    <span
+      data-presence={presence}
+      className={cx("inline-flex shrink-0 items-center gap-1 text-sm whitespace-nowrap", tone, className)}
+    >
       <Icon aria-hidden="true" className="size-4 shrink-0" />
       {text}
     </span>

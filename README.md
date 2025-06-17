@@ -1,22 +1,62 @@
-# siteless
+<h1 align="center">siteless</h1>
 
-Find local businesses with no real website, anywhere in the world, with the reason for every lead.
+<p align="center">
+  <strong>Find local businesses with no website, anywhere in the world, with the reason for every lead.</strong>
+</p>
 
-You type a trade and a place ("plumbers in Lisbon"). siteless plans the searches a local would
-make, finds the businesses, keeps the ones with no website (or only a social page), scores each
-with plain-language reasons, and streams them onto a map and a list. You triage them in a small
-CRM, draft pitches, and export CSV. Any MCP client (Claude, Cursor) can drive it too.
+<p align="center">
+  <a href="https://github.com/Sbrvl/siteless/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Sbrvl/siteless/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/Sbrvl/siteless/actions/workflows/evals.yml"><img alt="Evals" src="https://github.com/Sbrvl/siteless/actions/workflows/evals.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-informational"></a>
+  <img alt="Python 3.13+" src="https://img.shields.io/badge/python-3.13%2B-informational">
+  <img alt="TypeScript strict" src="https://img.shields.io/badge/TypeScript-strict-informational">
+</p>
+
+<p align="center">
+  <img src="docs/demo.gif" alt="A search for plumbers in Montreal: the plan is drawn on the map, leads stream in, a lead's card opens, a pitch is drafted, and the lead is dragged to Contacted on the pipeline board" width="720">
+  <br><em>Demo mode, synthetic sample data. <a href="docs/demo.mp4">Watch it as a video</a>.</em>
+</p>
+
+siteless is a self-hosted lead finder for web designers and small agencies. Type a trade and a
+place ("plumbers in Lisbon"), or draw an area on the map. siteless plans the searches a local
+would make, in the languages people there search in, across the towns that cover the area. It
+then finds the businesses, keeps the ones with no website or only a social page, scores each one
+with plain-language reasons, and puts them on a map. From there you open a lead, draft a pitch
+from its facts, and track it on a pipeline board.
+
+It needs no paid service: places come from OpenStreetMap, plans from a bundled gazetteer and
+trade dictionary, pitches from templates. Google Maps listings (through Serper) and an LLM are
+optional upgrades.
+
+## Screens
+
+The map is the product: one calm map with panels over it, and two colours with one meaning each,
+red for a lead and blue for what you can click ([design system](docs/design.md)). Every screen
+has a dark theme and a phone layout, and works from the keyboard (`?` lists the shortcuts).
+
+| | |
+| --- | --- |
+| <img src="docs/screenshots/run.png" alt="A finished run: leads ranked by score in the panel, red pins on the map of Laval" width="430"><br>**A run:** leads ranked by score, on the map | <img src="docs/screenshots/plan-dark.png" alt="The plan for plumbers in Montreal in dark mode: search terms in English and French, and the towns drawn as circles" width="430"><br>**The plan:** terms and towns, priced before anything runs |
+| <img src="docs/screenshots/place-card-pitch.png" alt="A place card on its Pitch tab with a drafted email" width="430"><br>**A lead and its pitch:** drafted only from the place's facts | <img src="docs/screenshots/pipeline-dark.png" alt="The pipeline board in dark mode with New, Contacted, Meeting, Won and Lost columns" width="430"><br>**The pipeline:** drag a card, or press 1 to 5 |
+| <img src="docs/screenshots/area-shape-dark.png" alt="A shape drawn over Laval in dark mode, with the plan for that area in the panel" width="430"><br>**An area:** draw a shape, or search the visible map | <img src="docs/screenshots/run-phone.png" alt="The same run on a phone: the map on top, the results in a bottom sheet" width="200"> <img src="docs/screenshots/place-card-phone-dark.png" alt="A place card on a phone in dark mode" width="200"><br>**On a phone** |
+
+Each screenshot exists in light and dark in [docs/screenshots](docs/screenshots), taken from the
+app in demo mode on a fresh database.
 
 ## Free by default
 
-siteless runs without paying anyone. With no keys at all, a fresh install plans with the bundled
-GeoNames gazetteer and a built-in dictionary of 92 trades in 16 languages, and finds places on
-OpenStreetMap through the Overpass API: real leads, nothing paid. A Serper key (Google Maps
-listings) and an LLM key (more tailored plans and pitches) are optional upgrades.
+| Step | Free, built in | Optional upgrade |
+| --- | --- | --- |
+| Where to search | [GeoNames](https://www.geonames.org/) gazetteer: 34,000 cities, loaded once into Postgres | An LLM, which also reads postal codes and addresses |
+| What to search for | [`trades.yaml`](apps/api/src/siteless/trades.yaml): 92 trades in 16 languages | An LLM, which writes more tailored terms |
+| Finding places | OpenStreetMap through the [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) | [Serper](https://serper.dev) Google Maps listings, with ratings and reviews |
+| Pitches | Templates in English, French, German, Spanish, Portuguese, Italian and Dutch | An LLM drafter, held to the same facts by a checker |
 
-The trade-off: OpenStreetMap lists fewer businesses than Google, has no reviews, and its "no
-website" means **no website tagged**, weaker evidence than a Google profile without one. Every
-lead shows its source. See [docs/place-sources.md](docs/place-sources.md).
+With no keys, a fresh install plans with the gazetteer and searches OpenStreetMap: real leads,
+nothing paid. The trade-off is coverage. OpenStreetMap lists fewer small businesses than Google
+and has no reviews, and its "no website" means no website is tagged, which is weaker evidence
+than a Google profile without one. Every lead shows its source, and its reasons say which it is.
+Details: [docs/planning.md](docs/planning.md) and [docs/place-sources.md](docs/place-sources.md).
 
 ## Quickstart
 
@@ -28,50 +68,103 @@ cd siteless
 docker compose up --build
 ```
 
-Open <http://localhost:3000> and search. The first start downloads the gazetteer (about 3 MB).
-To try it on recorded sample data instead of the live network, set `DEMO_MODE=true` in `.env`.
+Open <http://localhost:3000>. The first start downloads the GeoNames gazetteer (about 3 MB) in
+the background; until it is loaded, plans answer that it is not ready yet. Ports are published
+on `127.0.0.1` only.
+
+To try it offline on recorded sample data instead, copy [`.env.example`](.env.example) to `.env`,
+set `DEMO_MODE=true`, and start it again.
 Running it on a server: [docs/deploy.md](docs/deploy.md).
+
+### From source
+
+Requires Python 3.13 with [uv](https://docs.astral.sh/uv/), Node 22 with pnpm, and Docker for
+Postgres.
+
+```bash
+make setup                                                   # Python dependencies and git hooks
+make db                                                      # Postgres 18 on 127.0.0.1:5432
+(cd apps/web && pnpm install)
+(cd apps/api && uv run siteless migrate && uv run siteless gazetteer load)
+make dev                                                     # the API, the worker and the web app
+```
 
 ## Configuration
 
-Every variable is in [`.env.example`](.env.example) with a comment. The main ones:
+Every variable is optional and documented in [`.env.example`](.env.example). The API reads them
+once at startup and refuses to start on a contradictory setting, with a message that says what
+to change ([`settings.py`](apps/api/src/siteless/settings.py)).
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `DEMO_MODE` | `false` | `true` replays recorded sample plans and listings instead of searching |
-| `PLACE_SOURCE` | `auto` | `auto` (Serper with a key, else OpenStreetMap), `osm` or `serper` |
-| `OVERPASS_URL` | two public instances that allow any project | Overpass endpoints, comma-separated, tried in order; self-host for heavy use |
-| `SERPER_API_KEY` | empty | Optional. Google Maps listings through [Serper](https://serper.dev) |
-| `PLANNER` | `auto` | `auto` plans with the LLM when `LLM_API_KEY` is set, otherwise for free; `llm` always uses the LLM (and needs the key); `deterministic` always plans for free |
-| `LLM_API_KEY` | empty | Optional. Any OpenAI-compatible provider; reads postal codes and writes more tailored terms |
-| `LLM_BASE_URL`, `LLM_MODEL` | OpenAI, `gpt-5-mini` | The LLM's endpoint and model |
-| `RUN_MAX_QUERIES`, `RUN_MAX_USD` | `150`, `1.00` | Caps per run; paid searches stop before exceeding them |
-| `API_TOKEN` | empty | Bearer token for the API; the web app adds it server-side |
+| `DEMO_MODE` | `false` | `true` replays recorded, synthetic plans and listings: no network, nothing spent |
+| `PLACE_SOURCE` | `auto` | `auto` (Serper when `SERPER_API_KEY` is set, else OpenStreetMap), `osm` or `serper` |
+| `OVERPASS_URL` | two public instances | Overpass endpoints, comma-separated, tried in order; self-host for heavy use |
+| `PLANNER` | `auto` | `auto` (the LLM when `LLM_API_KEY` is set, else free), `llm` or `deterministic` |
+| `PITCH_DRAFTER` | `auto` | `auto` (the LLM when `LLM_API_KEY` is set, else templates), `llm` or `template` |
+| `SERPER_API_KEY` | empty | Optional. Google Maps listings through [Serper](https://serper.dev), 3 credits a query |
+| `LLM_API_KEY` | empty | Optional. Key for any OpenAI-compatible API, used by the planner and the pitch drafter |
+| `LLM_BASE_URL`, `LLM_MODEL` | `https://api.openai.com/v1`, `gpt-5-mini` | The LLM's endpoint and model |
+| `RUN_MAX_QUERIES` | `150` | Most searches one run may make |
+| `RUN_MAX_USD`, `SERPER_RPS` | `1.00`, `5` | Serper spend cap per run, enforced by the worker, and requests per second |
+| `API_TOKEN` | empty | Bearer token for the API and the HTTP MCP server, at least 32 characters; required when `API_HOST` is not local |
+| `API_HOST`, `API_PORT` | `127.0.0.1`, `8000` | Where the API listens |
+| `DATABASE_URL` | local Postgres | Postgres connection string |
+| `WEB_ORIGIN`, `API_PUBLIC_URL`, `API_PRIVATE_NETWORK`, `LOG_JSON` | see `.env.example` | CORS origin, base URL for export links, Docker's private network, JSON logs |
 
-## Documentation
+The web app reads `API_URL` (where to reach the API, at build time) and `API_TOKEN`, which it
+adds to API calls on the server, so the token never reaches the browser.
 
-- [docs/planning.md](docs/planning.md): how the free and LLM planners work
-- [docs/place-sources.md](docs/place-sources.md): OpenStreetMap and Serper, usage policies, self-hosting Overpass
-- [docs/deploy.md](docs/deploy.md): running on a server
-- [docs/mcp.md](docs/mcp.md): using siteless from Claude or Cursor
-- [docs/evals.md](docs/evals.md), [docs/decisions.md](docs/decisions.md), [docs/research.md](docs/research.md)
+## How it works
+
+1. **Plan.** `POST /plans` resolves the place to a country, its languages and the towns that
+   cover it, and crosses them with the trade's local terms. The plan is capped at
+   `RUN_MAX_QUERIES`, priced, stored and drawn on the map before anything runs.
+2. **Run.** `POST /runs` queues it. A worker claims it from Postgres with `FOR UPDATE SKIP LOCKED`
+   under a renewable lease, so a crashed worker's run is picked up by another.
+3. **Judge.** Each place's links are labelled no website, social page only, or has a site, with
+   the evidence; phones are validated, categories normalised, and leads scored 0 to 100 with one
+   reason per factor.
+4. **Store and stream.** Places are deduplicated across queries and runs, and progress streams
+   to the browser over SSE, resumable after a reconnect.
+5. **Use.** Open a lead, draft a pitch, move it through New, Contacted, Meeting, Won and Lost,
+   set a follow-up, save it to a list, and export CSV, HubSpot CSV or JSON. Or drive it from
+   Claude, Cursor or any MCP client ([docs/mcp.md](docs/mcp.md)).
+
+More in [docs/architecture.md](docs/architecture.md). Every design decision and its trade-off
+is in [docs/decisions.md](docs/decisions.md).
 
 ## Development
 
 ```bash
-make setup   # Python dependencies and git hooks
-make db      # a local Postgres 18 in Docker
-make dev     # migrations, then the API, the worker and the web app
-make check   # ruff, ruff format, mypy --strict
-make test    # pytest
+make check                                  # ruff, ruff format, mypy --strict
+make test                                   # pytest (needs Postgres, see CONTRIBUTING.md)
+cd apps/web && pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm test:e2e                               # Playwright; E2E_STACK=1 adds the full-stack specs
 ```
 
-Web checks run from `apps/web`: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`. See
-[CONTRIBUTING.md](CONTRIBUTING.md).
+The planner and pitch evals are described in [docs/evals.md](docs/evals.md). Read
+[CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and
+[SECURITY.md](SECURITY.md) to report a vulnerability.
 
-Place data from [GeoNames](https://www.geonames.org/) (CC BY 4.0) and
-[OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL).
+## Use it responsibly
 
-## Licence
+siteless is a research tool. It never sends messages and never collects personal email
+addresses. Anti-spam and privacy rules differ by country (CASL in Canada, CAN-SPAM in the US,
+the GDPR and PECR in Europe); check the ones where you and your leads are before any cold
+outreach.
 
-[MIT](LICENSE). Security reports: see [SECURITY.md](SECURITY.md).
+## Data and attribution
+
+- Place data for the free planner: [GeoNames](https://www.geonames.org/), licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Places in free mode: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors,
+  available under the [ODbL](https://opendatacommons.org/licenses/odbl/).
+- Map tiles: [OpenFreeMap](https://openfreemap.org/), with [OpenMapTiles](https://openmaptiles.org/)
+  data from OpenStreetMap.
+- Google Maps listings, when enabled, come through [Serper](https://serper.dev), a third-party
+  API not affiliated with Google.
+
+## License
+
+[MIT](LICENSE).
