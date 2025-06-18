@@ -120,6 +120,15 @@ async def record(conn: Conn, entries: Sequence[tuple[int, Detail]]) -> None:
             "INSERT INTO activity (place_id, kind, detail) VALUES (%s, %s, %s)",
             [(place_id, KINDS[type(detail)], _json(detail)) for place_id, detail in entries],
         )
+    await add_to_crm(conn, [place_id for place_id, _ in entries])
+
+
+async def add_to_crm(conn: Conn, place_ids: Sequence[int]) -> None:
+    """Working a place (a list, a call, a pitch) adds it to the CRM if it was not in it (D26)."""
+    await conn.execute(
+        "UPDATE places SET crm_added_at = now() WHERE id = ANY(%s) AND crm_added_at IS NULL",
+        (list(place_ids),),
+    )
 
 
 async def log_call(conn: Conn, place_id: int, call: CallDetail) -> Activity | None:
@@ -132,6 +141,7 @@ async def log_call(conn: Conn, place_id: int, call: CallDetail) -> Activity | No
     async with conn.cursor(row_factory=dict_row) as cursor:
         await cursor.execute(query, (_json(call), place_id))
         row = await cursor.fetchone()
+    await add_to_crm(conn, [place_id])
     return None if row is None else _ACTIVITY.validate_python(row)
 
 

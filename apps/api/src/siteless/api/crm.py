@@ -15,6 +15,7 @@ from siteless.db.activity import Activity, ActivityPage, CallDetail
 from siteless.db.leads import PlaceRow
 from siteless.db.lists import ListNameTakenError, MembershipChange, PlaceList, UnknownPlacesError
 from siteless.db.pipeline import (
+    CrmLead,
     Due,
     FollowUps,
     InvalidCursorError,
@@ -98,6 +99,12 @@ async def get_pipeline_column(
         return await pipeline.column(conn, status, filters, cursor=cursor, limit=limit)
     except InvalidCursorError as exc:
         raise HTTPException(http.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+
+
+@router.get("/crm/leads", tags=["pipeline"])
+async def get_crm_leads(conn: ConnDep) -> list[CrmLead]:
+    """Every place in the CRM (added, or worked), newest first, with its lists and last activity."""
+    return await pipeline.crm_leads(conn)
 
 
 @router.get("/follow-ups", tags=["pipeline"])

@@ -213,7 +213,10 @@ async def test_http_mode_rejects_a_missing_or_wrong_token() -> None:
 async def test_get_pipeline_counts_each_status_and_shows_cards(
     server: MCPServer[Pool], conn: Conn
 ) -> None:
-    first, second = await seed(conn, make_lead("Plomberie Une"), make_lead("Plomberie Deux"))
+    first, second, _ = await seed(
+        conn, make_lead("Plomberie Une"), make_lead("Plomberie Deux"), make_lead("Pas Ajoutee")
+    )
+    await update_places(conn, [first], PlaceChanges(in_crm=True))
     await update_places(
         conn, [second], PlaceChanges(status=PlaceStatus.MEETING, follow_up_at=date(2026, 12, 21))
     )

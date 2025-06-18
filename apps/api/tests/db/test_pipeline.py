@@ -12,7 +12,7 @@ from siteless.db.pool import Conn
 from siteless.models import PlaceStatus, Presence
 
 TODAY = date(2026, 12, 21)
-EVERYTHING = PipelineFilters()
+EVERYTHING = PipelineFilters(crm=False)
 
 
 def names(places: list[PlaceRow]) -> list[str]:
@@ -85,8 +85,12 @@ async def test_leads_by_default_any_presence_on_request(conn: Conn) -> None:
         return sorted(names((await pipeline.board(conn, filters)).columns[0].cards))
 
     assert await new_cards(EVERYTHING) == ["No Site", "Social"]
-    assert await new_cards(PipelineFilters(presence="any")) == ["Has Site", "No Site", "Social"]
-    assert await new_cards(PipelineFilters(presence=Presence.SOCIAL_ONLY)) == ["Social"]
+    assert await new_cards(PipelineFilters(crm=False, presence="any")) == [
+        "Has Site",
+        "No Site",
+        "Social",
+    ]
+    assert await new_cards(PipelineFilters(crm=False, presence=Presence.SOCIAL_ONLY)) == ["Social"]
 
 
 async def test_filters_by_list_and_by_text(conn: Conn) -> None:
@@ -95,13 +99,13 @@ async def test_filters_by_list_and_by_text(conn: Conn) -> None:
     )
     to_call = await lists.create_list(conn, "To call")
     await lists.add_places(conn, to_call.id, [montreal])
-    on_list = await pipeline.board(conn, PipelineFilters(list_id=to_call.id))
+    on_list = await pipeline.board(conn, PipelineFilters(crm=False, list_id=to_call.id))
     assert names(on_list.columns[0].cards) == ["Toiture Lune"]
-    by_city = await pipeline.board(conn, PipelineFilters(q="  MONTRÉAL "))
+    by_city = await pipeline.board(conn, PipelineFilters(crm=False, q="  MONTRÉAL "))
     assert names(by_city.columns[0].cards) == ["Toiture Lune"]
-    by_name = await pipeline.board(conn, PipelineFilters(q="roy"))
+    by_name = await pipeline.board(conn, PipelineFilters(crm=False, q="roy"))
     assert [c.id for c in by_name.columns[0].cards] == [laval]
-    assert (await pipeline.board(conn, PipelineFilters(q="100%_"))).columns[0].count == 0
+    assert (await pipeline.board(conn, PipelineFilters(crm=False, q="100%_"))).columns[0].count == 0
 
 
 async def test_matching_places_export_every_status_in_board_order(conn: Conn) -> None:

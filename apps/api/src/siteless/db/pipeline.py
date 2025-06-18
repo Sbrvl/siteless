@@ -6,7 +6,7 @@ These read places across every run, so score and reasons are the latest sighting
 import base64
 import binascii
 import json
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any, Literal
 
 from psycopg import sql
@@ -38,9 +38,16 @@ class PipelineFilters(BaseModel):
         default="lead", description="lead (no website or social only, the default), any, or one"
     )
     q: str | None = Field(default=None, max_length=100, description="Words of the name or address")
+    crm: bool = Field(default=True, description="Only places in the CRM (the default); false: all")
 
     def for_status(self, status: PlaceStatus | None) -> PlaceFilters:
-        return PlaceFilters(presence=self.presence, q=self.q, list_id=self.list_id, status=status)
+        return PlaceFilters(
+            presence=self.presence,
+            q=self.q,
+            list_id=self.list_id,
+            status=status,
+            in_crm=True if self.crm else None,
+        )
 
 
 class PipelineColumn(BaseModel):
@@ -59,6 +66,16 @@ class FollowUps(BaseModel):
     today: date = Field(description="The caller's date the window was computed from")
     count: int = Field(description="Follow-ups in the window, even past the limit")
     places: list[PlaceRow] = Field(description="Soonest first; won and lost places left out")
+
+
+class CrmLead(PlaceRow):
+    last_activity_at: datetime | None = Field(description="The newest activity; null for none")
+    list_ids: list[int] = Field(description="The lists the place is on")
+
+
+# shortcut: the leads table loads every CRM place in one response and sorts and filters it in the
+# browser; page it with a keyset cursor like the board once a CRM passes a few thousand places.
+MAX_CRM_LEADS = 5000
 
 
 class InvalidCursorError(ValueError):
@@ -148,6 +165,7 @@ async def follow_ups(conn: Conn, due: Due, today: date, *, limit: int = 200) -> 
     first, last = _window(due, today)
     where = """
         FROM places WHERE follow_up_at IS NOT NULL AND status <> ALL(%(closed)s)
+          AND crm_added_at IS NOT NULL
           AND (%(first)s::date IS NULL OR follow_up_at >= %(first)s) AND follow_up_at <= %(last)s
     """
     params = {"closed": [str(s) for s in CLOSED], "first": first, "last": last, "limit": limit}
@@ -160,6 +178,21 @@ async def follow_ups(conn: Conn, due: Due, today: date, *, limit: int = 200) -> 
         await reader.execute(query.format(columns=PLACE_COLUMNS), params)
         places = await reader.fetchall()
     return FollowUps(due=due, today=today, count=row[0], places=places)
+
+
+async def crm_leads(conn: Conn, *, limit: int = MAX_CRM_LEADS) -> list[CrmLead]:
+    """Every place in the CRM, newest added first, with its lists and latest activity."""
+    query = sql.SQL("""
+        SELECT {columns},
+            (SELECT max(a.created_at) FROM activity a WHERE a.place_id = p.id) AS last_activity_at,
+            array(SELECT lp.list_id FROM list_places lp WHERE lp.place_id = p.id ORDER BY 1)
+                AS list_ids
+        FROM places p WHERE p.crm_added_at IS NOT NULL
+        ORDER BY p.crm_added_at DESC, p.id DESC LIMIT %(limit)s
+    """).format(columns=QUALIFIED_COLUMNS)
+    async with conn.cursor(row_factory=class_row(CrmLead)) as reader:
+        await reader.execute(query, {"limit": limit})
+        return await reader.fetchall()
 
 
 def _window(due: Due, today: date) -> tuple[date | None, date]:

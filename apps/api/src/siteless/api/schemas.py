@@ -122,21 +122,37 @@ PlaceIds = Annotated[
 FOLLOW_UP = "Date to get back to the place; null clears it, leaving it out keeps it"
 
 
+IN_CRM = "true adds the place to the CRM, false takes it out (on its own); any change adds it"
+
+
+def _removal_alone(fields: set[str], in_crm: bool | None) -> None:
+    if in_crm is False and fields - {"in_crm", "ids"}:
+        raise ValueError("Take places out of the CRM on its own, without other changes")
+
+
 class PlaceUpdate(BaseModel):
     status: StatusInput | None = None
     note: str | None = Field(default=None, max_length=2000)
     follow_up_at: date | None = Field(default=None, description=FOLLOW_UP)
+    in_crm: bool | None = Field(default=None, description=IN_CRM)
+
+    @model_validator(mode="after")
+    def _removes_alone(self) -> Self:
+        _removal_alone(self.model_fields_set, self.in_crm)
+        return self
 
 
 class BulkPlaceUpdate(BaseModel):
     ids: PlaceIds
     status: StatusInput | None = None
     follow_up_at: date | None = Field(default=None, description=FOLLOW_UP)
+    in_crm: bool | None = Field(default=None, description=IN_CRM)
 
     @model_validator(mode="after")
     def _changes_something(self) -> Self:
-        if not {"status", "follow_up_at"} & self.model_fields_set:
-            raise ValueError("Send a status, a follow_up_at, or both")
+        if not {"status", "follow_up_at", "in_crm"} & self.model_fields_set:
+            raise ValueError("Send a status, a follow_up_at or in_crm")
+        _removal_alone(self.model_fields_set, self.in_crm)
         return self
 
 

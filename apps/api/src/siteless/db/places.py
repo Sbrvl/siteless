@@ -67,6 +67,7 @@ class PlaceFilters:
     status: PlaceStatus | None = None
     q: str | None = None
     list_id: int | None = None
+    in_crm: bool | None = None
 
 
 class PlaceCounts(BaseModel):
@@ -176,6 +177,10 @@ def filter_conditions(filters: PlaceFilters) -> tuple[list[sql.Composable], dict
             )
         )
         params["list_id"] = filters.list_id
+    if filters.in_crm is not None:
+        conditions.append(
+            sql.SQL("p.crm_added_at IS NOT NULL" if filters.in_crm else "p.crm_added_at IS NULL")
+        )
     text = (filters.q or "").strip().lower()
     if text:
         # A substring of the name or address, or a close spelling of a word in the name.
