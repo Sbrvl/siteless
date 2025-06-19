@@ -6,7 +6,7 @@ type PlacesPage = components["schemas"]["PlacesPage"];
 type PlaceDetail = components["schemas"]["PlaceDetail"];
 
 /** The fields a user changes on a place; everything else comes from the server. */
-export type PlaceChange = Partial<Pick<Place, "status" | "note" | "follow_up_at">>;
+export type PlaceChange = Partial<Pick<Place, "status" | "note" | "follow_up_at" | "crm_added_at">>;
 export type PlaceChanges = Map<number, PlaceChange>;
 
 /** Every cache that holds places: a run's leads, explorer pages, and single places. */

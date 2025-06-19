@@ -90,6 +90,7 @@ export function usePipeline(filters: BoardFilters) {
 export function markPlacesStale(client: QueryClient) {
   void client.invalidateQueries({ queryKey: ["follow-ups"] });
   void client.invalidateQueries({ queryKey: ["list-places"] });
+  void client.invalidateQueries({ queryKey: ["crm-leads"] });
   for (const key of [["places"], ["place"], ["leads"]])
     void client.invalidateQueries({ queryKey: key, refetchType: "none" });
 }
