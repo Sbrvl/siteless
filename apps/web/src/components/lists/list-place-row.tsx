@@ -9,6 +9,7 @@ import { PresenceLabel } from "@/components/ui/presence-label";
 import { StatusTag } from "@/components/ui/status-tag";
 import type { Card } from "@/lib/api/board";
 import { isPlainKey } from "@/lib/keyboard";
+import { leadHref } from "@/lib/routes";
 
 /** The desktop grid shared by the header and every row; on a phone each row is a card. */
 export const ROW_GRID =
@@ -53,7 +54,7 @@ export function ListPlaceRow({
     >
       <div className="min-w-0 pr-10 md:pr-0">
         <Link
-          href={`/?place=${place.id}`}
+          href={leadHref(place.id)}
           className="block truncate text-base font-semibold text-fg no-underline outline-none after:absolute after:inset-0"
         >
           {place.name}

@@ -3,14 +3,12 @@
 import { Map as MapIcon, SearchX } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect } from "react";
-import { DueStrip, useDueNow } from "@/components/followups/due-strip";
-import { FollowUpsList } from "@/components/followups/follow-ups-list";
+import { DueStrip } from "@/components/followups/due-strip";
 import { useToday } from "@/components/followups/use-today";
 import { Button } from "@/components/ui/button";
 import { cx, focusRing } from "@/components/ui/class-names";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
-import { TabPanel, Tabs } from "@/components/ui/tabs";
 import type { Card, Stage } from "@/lib/api/board";
 import { useMoveCards, usePipeline } from "@/lib/api/pipeline";
 import { Board } from "./board";
@@ -18,7 +16,7 @@ import { refocusCard } from "./board-keys";
 import { CardSkeletons } from "./board-column";
 import { BulkBar } from "./bulk-bar";
 import { PipelineHeader } from "./pipeline-header";
-import { useBoardParams, type BoardView } from "./use-board-params";
+import { DEFAULT_FILTERS, useBoardParams } from "./use-board-params";
 import { useSelection } from "./use-selection";
 
 function BoardSkeleton() {
@@ -41,13 +39,12 @@ function BoardSkeleton() {
   );
 }
 
-/** The pipeline: every place you are working, by stage, plus the follow-ups due. */
+/** The pipeline: every place in the CRM, by stage, with a line for the follow-ups due. */
 export function PipelineView() {
-  const { filters, view, update } = useBoardParams();
+  const { filters, update } = useBoardParams();
   const today = useToday();
   const board = usePipeline(filters);
   const move = useMoveCards(filters);
-  const due = useDueNow();
   const { selected, toggle, clear } = useSelection(filters);
   const onMove = useCallback((card: Card, stage: Stage) => void move([card], stage), [move]);
   const moveSelected = (stage: Stage) => {
@@ -68,7 +65,7 @@ export function PipelineView() {
   }, [selected.size, clear]);
 
   const total = board.data?.columns.reduce((sum, column) => sum + column.count, 0);
-  const filtered = filters.q.trim() !== "" || filters.presence !== "lead" || filters.listId !== null;
+  const filtered = filters.q.trim() !== "" || filters.presence !== "any" || filters.listId !== null;
   const content = () => {
     if (board.isPending || !today) return <BoardSkeleton />;
     if (board.isError)
@@ -89,15 +86,15 @@ export function PipelineView() {
           title="Nothing on the board matches"
           description="Try other words, or show every place."
         >
-          <Button size="sm" onClick={() => update({ filters: { q: "", presence: "lead", listId: null } })}>
+          <Button size="sm" onClick={() => update(DEFAULT_FILTERS)}>
             Clear the filters
           </Button>
         </EmptyState>
       ) : (
         <EmptyState
           icon={MapIcon}
-          title="No leads yet"
-          description="Search an area on the map; the places without a website land here as New."
+          title="Nothing in the CRM yet"
+          description="Find places on the map and add them to the CRM; they start here as New."
         >
           <Link
             href="/"
@@ -106,13 +103,13 @@ export function PipelineView() {
               focusRing,
             )}
           >
-            Search the map
+            Find leads
           </Link>
         </EmptyState>
       );
     return (
       <>
-        <DueStrip onReview={() => update({ view: "follow-ups" })} />
+        <DueStrip />
         <Board
           board={board.data}
           today={today}
@@ -127,29 +124,10 @@ export function PipelineView() {
   };
 
   return (
-    <Tabs
-      value={view}
-      onValueChange={(value) => update({ view: value as BoardView })}
-      className="flex h-full flex-col bg-surface-2"
-    >
-      <PipelineHeader
-        filters={filters}
-        view={view}
-        total={total}
-        dueCount={due.count}
-        onFilters={(change) => update({ filters: change })}
-      />
-      <TabPanel value="board" className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
-        {content()}
-      </TabPanel>
-      <TabPanel value="follow-ups" className="min-h-0 flex-1 overflow-y-auto data-[state=inactive]:hidden">
-        <div className="mx-auto w-full max-w-4xl px-4 py-5 md:px-5">
-          <FollowUpsList />
-        </div>
-      </TabPanel>
-      {selected.size > 0 && view === "board" && (
-        <BulkBar ids={[...selected]} onMove={moveSelected} onClear={clear} />
-      )}
-    </Tabs>
+    <div className="flex h-full flex-col bg-surface-2">
+      <PipelineHeader filters={filters} total={total} onFilters={update} />
+      <div className="flex min-h-0 flex-1 flex-col">{content()}</div>
+      {selected.size > 0 && <BulkBar ids={[...selected]} onMove={moveSelected} onClear={clear} />}
+    </div>
   );
 }

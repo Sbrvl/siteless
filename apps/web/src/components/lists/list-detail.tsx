@@ -11,6 +11,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { listExportHref, useList, useListMembership, useListPlaces, type PlaceList } from "@/lib/api/lists";
+import { CRM } from "@/lib/routes";
 import { ListActionsMenu } from "./list-actions-menu";
 import { ListPlaceRow, ROW_GRID } from "./list-place-row";
 
@@ -44,7 +45,7 @@ function Places({ list }: { list: PlaceList }) {
         title="Nothing on this list yet"
         description="Select cards on the board, or open a place, and add them to this list."
       >
-        <Link href="/pipeline" className={linkButton}>
+        <Link href={CRM.pipeline} className={linkButton}>
           Open the pipeline
         </Link>
       </EmptyState>
@@ -103,7 +104,7 @@ export function ListDetail({ id }: { id: number }) {
       </span>
       <div className="ml-auto flex items-center gap-1">
         <ExportMenu href={(format) => listExportHref(id, format)} disabled={list.data.place_count === 0} />
-        <ListActionsMenu list={list.data} afterDelete="/lists" withExport={false} />
+        <ListActionsMenu list={list.data} afterDelete={CRM.lists} withExport={false} />
       </div>
     </div>
   );
@@ -117,7 +118,7 @@ export function ListDetail({ id }: { id: number }) {
           title="This list is gone"
           description="It was deleted, or the link is wrong. Its places are still on the board."
         >
-          <Link href="/lists" className={linkButton}>
+          <Link href={CRM.lists} className={linkButton}>
             All lists
           </Link>
         </EmptyState>
@@ -138,7 +139,7 @@ export function ListDetail({ id }: { id: number }) {
     <div className="h-full overflow-y-auto bg-surface-2">
       <div className="mx-auto w-full max-w-5xl md:px-5 md:py-6">
         <Link
-          href="/lists"
+          href={CRM.lists}
           className={cx(
             "mx-4 mt-3 mb-1 inline-flex items-center gap-1 rounded-sm text-sm text-action no-underline md:mx-0 md:mt-0 md:mb-3",
             focusRing,

@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { useListActions, useLists, type PlaceList } from "@/lib/api/lists";
+import { listHref } from "@/lib/routes";
 import { ListActionsMenu } from "./list-actions-menu";
 import { ListNameDialog } from "./list-dialogs";
 
@@ -26,7 +27,7 @@ function ListRow({ list }: { list: PlaceList }) {
       </span>
       <div className="min-w-0 flex-1">
         <Link
-          href={`/lists/${list.id}`}
+          href={listHref(list.id)}
           className="block truncate text-base font-semibold text-fg no-underline outline-none after:absolute after:inset-0"
         >
           {list.name}
@@ -67,7 +68,7 @@ export function ListsView() {
         <EmptyState
           icon={Bookmark}
           title="No lists yet"
-          description="Group the places you want to work together, like “Laval plumbers to call”. Add places from the board or a place card."
+          description="Group the places you want to work together, like “Laval plumbers to call”. Add places from the leads table or a lead’s page."
         >
           <Button size="sm" icon={Plus} onClick={() => setCreating(true)}>
             New list
@@ -110,7 +111,7 @@ export function ListsView() {
         submitLabel="Create list"
         onSubmit={async (name) => {
           const list = await create(name);
-          router.push(`/lists/${list.id}`);
+          router.push(listHref(list.id));
         }}
       />
     </div>

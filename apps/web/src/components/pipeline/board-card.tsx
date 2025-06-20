@@ -12,6 +12,7 @@ import { PresenceLabel } from "@/components/ui/presence-label";
 import { STAGES } from "@/components/ui/status-tag";
 import type { Card, Stage } from "@/lib/api/board";
 import { isPlainKey } from "@/lib/keyboard";
+import { leadHref } from "@/lib/routes";
 import { focusCard, stageForKey } from "./board-keys";
 
 export type CardActions = {
@@ -21,7 +22,7 @@ export type CardActions = {
 
 type BoardCardProps = CardActions & { card: Card; today: string; selected: boolean; selecting: boolean };
 
-const placeHref = (id: number) => `/?place=${id}`;
+const placeHref = leadHref;
 
 function Rating({ card }: { card: Card }) {
   if (card.rating === null) return null;
