@@ -357,7 +357,7 @@
     color: var(--lead);
     font-weight: 600;
   }
-  /* Below the top chrome (chips and view switch; on a phone the search card and its row). */
+  /* Below the top chrome (chips and workspace switch; on a phone the search card and its row). */
   .map-hint {
     position: absolute;
     top: 72px;
@@ -422,7 +422,7 @@
   .map-hover {
     display: none;
   }
-  /* Under the search card and the view switch row. */
+  /* Under the search card and the workspace switch row. */
   .map-corner {
     top: 128px;
     bottom: auto;

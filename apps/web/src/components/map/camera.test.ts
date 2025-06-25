@@ -32,7 +32,7 @@ describe("paddingFor", () => {
       left: 456,
       bottom: 72,
     }));
-  it("keeps pins below the phone's search card, view switch and Layers row, and above the sheet", () =>
+  it("keeps pins below the phone's search card, workspace switch and Layers row, and above the sheet", () =>
     expect(paddingFor({ top: 180, left: 0, bottom: 400 }, 390)).toEqual({
       top: 220,
       right: 64,

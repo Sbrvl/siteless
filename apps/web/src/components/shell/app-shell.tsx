@@ -1,13 +1,12 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { usePrefs } from "@/lib/prefs";
 import { runToastAction } from "@/lib/toast";
 import { appKey } from "./app-keys";
 import { CommandPalette } from "./command-palette";
-import { PageFrame } from "./page-frame";
 import { ShortcutSheet } from "./shortcut-sheet";
 import { Toaster } from "./toaster";
 
@@ -22,8 +21,6 @@ const oppositeTheme = () => (document.documentElement.classList.contains("dark")
 /** The global keys (⌘K, /, ?, ⌘Z and ⌘⇧L), the toasts, the palette and the shortcut sheet. */
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
-  const framed = pathname.startsWith("/pipeline") || pathname.startsWith("/lists");
   const { setTheme } = useTheme();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -49,7 +46,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <>
-      {framed ? <PageFrame>{children}</PageFrame> : children}
+      {children}
       <Toaster />
       <CommandPalette
         open={paletteOpen}

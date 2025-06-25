@@ -14,7 +14,7 @@ type SegmentedProps<T extends string> = {
   onValueChange: (value: T) => void;
 };
 
-/** The floating view switch (Map · Pipeline · Lists): a radio group, arrows move and select. */
+/** A segmented switch, such as the pitch channel: a radio group, arrows move and select. */
 export function Segmented<T extends string>({ label, options, value, onValueChange }: SegmentedProps<T>) {
   const values = options.map((option) => option.value);
   return (

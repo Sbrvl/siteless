@@ -11,10 +11,12 @@ describe("keyAction", () => {
     expect(keyAction("q", false).action).toBeNull();
   });
 
-  it("reads g then m, p or l as a go-to", () => {
+  it("reads g then m, c, p, l or f as a go-to", () => {
     expect(keyAction("g", false)).toEqual({ action: null, afterG: true });
-    expect(keyAction("p", true)).toEqual({ action: { type: "go", to: "/pipeline" }, afterG: false });
-    expect(keyAction("l", true).action).toEqual({ type: "go", to: "/lists" });
+    expect(keyAction("p", true)).toEqual({ action: { type: "go", to: "/crm/pipeline" }, afterG: false });
+    expect(keyAction("l", true).action).toEqual({ type: "go", to: "/crm/lists" });
+    expect(keyAction("c", true).action).toEqual({ type: "go", to: "/crm/leads" });
+    expect(keyAction("f", true).action).toEqual({ type: "go", to: "/crm/follow-ups" });
     expect(keyAction("m", true).action).toEqual({ type: "go", to: "/" });
   });
 

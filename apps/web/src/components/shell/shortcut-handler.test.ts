@@ -4,7 +4,6 @@ import { shortcutHandler } from "./shortcut-handler";
 function setup(target: number | null, pickedIds: number[] = []) {
   const targets = {
     target,
-    cardOpen: false,
     pickedIds,
     step: vi.fn(),
     open: vi.fn(() => true),
@@ -31,10 +30,6 @@ describe("shortcutHandler", () => {
     const none = setup(null);
     expect(none.act({ type: "status", status: "won" })).toBe(false);
     expect(none.targets.mark).not.toHaveBeenCalled();
-  });
-
-  it("does not take f without an open card", () => {
-    expect(setup(4).act({ type: "followUp" })).toBe(false);
   });
 
   it("exports the selection only, and does nothing with nothing selected", () => {

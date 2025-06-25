@@ -1,14 +1,17 @@
 import type { PlaceStatus } from "@/lib/api/client";
+import { CRM } from "@/lib/routes";
+
+/** Where `g` and a letter go: Find, or a page of the CRM. */
+export type GoTarget = "/" | (typeof CRM)[keyof typeof CRM];
 
 export type ShortcutAction =
   | { type: "step"; by: 1 | -1 }
   | { type: "open" }
   | { type: "status"; status: PlaceStatus }
   | { type: "save" }
-  | { type: "followUp" }
   | { type: "select" }
   | { type: "export" }
-  | { type: "go"; to: "/" | "/pipeline" | "/lists" };
+  | { type: "go"; to: GoTarget };
 
 const STATUS_KEYS: Record<string, PlaceStatus> = {
   "1": "new",
@@ -23,7 +26,6 @@ const SINGLE: Record<string, ShortcutAction> = {
   k: { type: "step", by: -1 },
   Enter: { type: "open" },
   s: { type: "save" },
-  f: { type: "followUp" },
   x: { type: "select" },
   e: { type: "export" },
   ...Object.fromEntries(
@@ -33,12 +35,14 @@ const SINGLE: Record<string, ShortcutAction> = {
 
 const GO: Record<string, ShortcutAction> = {
   m: { type: "go", to: "/" },
-  p: { type: "go", to: "/pipeline" },
-  l: { type: "go", to: "/lists" },
+  c: { type: "go", to: CRM.leads },
+  p: { type: "go", to: CRM.pipeline },
+  l: { type: "go", to: CRM.lists },
+  f: { type: "go", to: CRM.followUps },
 };
 
 /**
- * What a plain key press does on the map screen. `g` waits for the next key (`g m`, `g p`, `g l`);
+ * What a plain key press does on the map screen. `g` waits for the next key (`g m`, `g c`, `g p`, `g l`, `g f`);
  * any other key after it cancels the sequence and does nothing.
  */
 export function keyAction(key: string, afterG: boolean): { action: ShortcutAction | null; afterG: boolean } {

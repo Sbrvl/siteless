@@ -17,7 +17,7 @@ type TopChromeProps = {
 };
 
 /**
- * What floats over the map's top edge: the search card, and the trade chips and view switch beside it
+ * What floats over the map's top edge: the search card, and the trade chips and workspace switch beside it
  * on a desktop, or the switch under it on a phone. Never remounted, so typing survives any screen change.
  */
 export function TopChrome({ mobile, text, niche, search, onDraw, onRuns }: TopChromeProps) {
