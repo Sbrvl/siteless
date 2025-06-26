@@ -9,6 +9,7 @@ describe("PlaceOverview", () => {
   it("offers a call, says there is no website in red, and explains the lead", () => {
     renderInApp(
       <PlaceOverview
+        save={null}
         place={makeLead({ reasons: ["No real website, the strongest sign the business needs one."] })}
       />,
     );
@@ -26,6 +27,7 @@ describe("PlaceOverview", () => {
   it("names a social page and disables Call without a phone", () => {
     renderInApp(
       <PlaceOverview
+        save={null}
         place={makeLead({
           presence: "social_only",
           website: "https://www.instagram.com/plomberie.test",

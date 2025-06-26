@@ -1,7 +1,6 @@
 "use client";
 
-import { ListPicker } from "@/components/lists/list-picker";
-import { Bookmark, ChevronDown, Download, ListChecks, X } from "lucide-react";
+import { ChevronDown, Download, ListChecks, UserPlus, X } from "lucide-react";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { STAGES } from "@/components/ui/status-tag";
 import type { PlaceStatus } from "@/lib/api/client";
@@ -13,14 +12,15 @@ const ON_INK =
 type BulkBarProps = {
   ids: number[];
   onStatus: (status: PlaceStatus) => void;
+  onAddToCrm: () => void;
   exportHref: (format: ExportFormat) => string;
   onClear: () => void;
 };
 
 const LAW = "Check the anti-spam law where your leads are before any cold outreach.";
 
-/** What to do with the selected places: set a stage, save them to a list, export them. */
-export function BulkBar({ ids, onStatus, exportHref, onClear }: BulkBarProps) {
+/** What to do with the selected places: add them to the CRM, set a stage, export them. */
+export function BulkBar({ ids, onStatus, onAddToCrm, exportHref, onClear }: BulkBarProps) {
   const count = ids.length;
   if (count === 0) return null;
   return (
@@ -50,12 +50,10 @@ export function BulkBar({ ids, onStatus, exportHref, onClear }: BulkBarProps) {
           ))}
         </MenuContent>
       </Menu>
-      <ListPicker placeIds={ids} side="top" align="end">
-        <button type="button" data-save className={ON_INK} aria-keyshortcuts="s">
-          <Bookmark aria-hidden="true" />
-          <span className="max-[420px]:sr-only">Save</span>
-        </button>
-      </ListPicker>
+      <button type="button" data-save className={ON_INK} aria-keyshortcuts="s" onClick={onAddToCrm}>
+        <UserPlus aria-hidden="true" />
+        <span className="max-[420px]:sr-only">Add to CRM</span>
+      </button>
       <Menu>
         <MenuTrigger className={ON_INK} aria-keyshortcuts="e">
           <Download aria-hidden="true" />

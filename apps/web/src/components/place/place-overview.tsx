@@ -1,8 +1,6 @@
 "use client";
 
-import { ListPicker } from "@/components/lists/list-picker";
 import {
-  Bookmark,
   Check,
   Clock,
   Copy,
@@ -76,8 +74,11 @@ function PresenceCheck({ ok, title, detail }: { ok: boolean; title: string; deta
   );
 }
 
-/** The card's first tab: actions, the facts, why it is a lead, and what the web check found. */
-export function PlaceOverview({ place }: { place: Place }) {
+/**
+ * Actions, the facts, why it is a lead, and what the web check found. `save` is the second action:
+ * Add to CRM on Find, Lists on the lead's page.
+ */
+export function PlaceOverview({ place, save }: { place: Place; save: ReactNode }) {
   const phone = place.phone_display ?? place.phone;
   const site = place.website;
   const social = place.presence === "social_only" && site;
@@ -91,9 +92,7 @@ export function PlaceOverview({ place }: { place: Place }) {
           href={place.phone_e164 ? `tel:${place.phone_e164}` : undefined}
           disabled={!place.phone_e164}
         />
-        <ListPicker placeIds={[place.id]} align="center">
-          <CircleAction label="Save" icon={Bookmark} data-save aria-keyshortcuts="s" />
-        </ListPicker>
+        {save}
         <CircleAction label="Directions" icon={Navigation} href={directionsUrl(place)} external />
         <CircleAction
           label="Copy"
