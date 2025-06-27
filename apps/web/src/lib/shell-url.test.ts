@@ -22,7 +22,6 @@ describe("readShell", () => {
       area: null,
       shape: null,
       place: null,
-      status: null,
       pills: { leads: true, rated: false, phone: false, fresh: false },
       sort: "best",
       bbox: null,
@@ -50,7 +49,6 @@ describe("readShell", () => {
   it.each([
     ["place=-3", "place", null],
     ["place=abc", "place", null],
-    ["status=skipped", "status", null],
     ["sort=random", "sort", "best"],
     ["bbox=1,2,3", "bbox", null],
     ["bbox=0,50,10,40", "bbox", null],

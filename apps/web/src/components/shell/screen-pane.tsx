@@ -78,8 +78,6 @@ export function ScreenPane({
       query={data.explorer}
       counts={data.explorerCounts}
       inView={state.bbox !== null}
-      status={state.status}
-      onStatus={(status) => navigate({ status }, "replace")}
       demoSearches={demo ? (health?.demo_searches ?? []) : []}
     />
   );

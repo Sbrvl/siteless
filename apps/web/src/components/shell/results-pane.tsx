@@ -11,9 +11,8 @@ import { Button, buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { SkeletonList } from "@/components/ui/skeleton";
-import { ApiError, type Place, type PlaceStatus } from "@/lib/api/client";
+import { ApiError, type Place } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
-import { STATUS_WORDS } from "@/lib/api/status";
 import { isTerminal, runLabel } from "@/lib/format";
 import { runCounts } from "@/lib/results";
 import { runNumbers } from "@/lib/run-numbers";
@@ -35,22 +34,11 @@ type ExplorePaneProps = {
   /** Every stage's count in view, whichever stage the list shows. */
   counts: components["schemas"]["PlaceCounts"] | undefined;
   inView: boolean;
-  status: PlaceStatus | null;
-  onStatus: (status: PlaceStatus | null) => void;
   demoSearches: { niche: string; region: string }[];
 };
 
 /** "Your places": every place found so far, in the part of the map on screen. */
-export function ExplorePane({
-  list,
-  rows,
-  query,
-  counts,
-  inView,
-  status,
-  onStatus,
-  demoSearches,
-}: ExplorePaneProps) {
+export function ExplorePane({ list, rows, query, counts, inView, demoSearches }: ExplorePaneProps) {
   let empty;
   if (counts && counts.total === 0 && !inView) {
     empty = (
@@ -70,17 +58,6 @@ export function ExplorePane({
         ))}
       </EmptyState>
     );
-  } else if (status && counts && counts.total > 0) {
-    empty = (
-      <EmptyState
-        title={`No ${STATUS_WORDS[status].toLowerCase()} places here`}
-        description="Pick another stage, or move the map."
-      >
-        <Button size="sm" onClick={() => onStatus(null)}>
-          Show every stage
-        </Button>
-      </EmptyState>
-    );
   } else {
     empty = (
       <EmptyState
@@ -92,13 +69,7 @@ export function ExplorePane({
   }
   return (
     <>
-      <ExplorerHeader
-        counts={counts}
-        failed={Boolean(query.error)}
-        inView={inView}
-        status={status}
-        onStatus={onStatus}
-      />
+      <ExplorerHeader counts={counts} failed={Boolean(query.error)} inView={inView} />
       <SetupNote />
       <ResultList
         {...list}

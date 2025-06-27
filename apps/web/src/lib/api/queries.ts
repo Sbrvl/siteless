@@ -11,7 +11,7 @@ import { useCallback } from "react";
 import { isTerminal } from "@/lib/format";
 import { insideShape } from "@/lib/results";
 import type { Bbox, Shape } from "@/lib/shell-url";
-import { api, unwrap, type Lead, type PlaceStatus } from "./client";
+import { api, unwrap, type Lead } from "./client";
 import type { components } from "./schema";
 
 export type CallOutcome = components["schemas"]["CallOutcome"];
@@ -22,7 +22,7 @@ export const keys = {
   runs: ["runs"] as const,
   run: (id: string) => ["run", id] as const,
   leads: (id: string) => ["leads", id] as const,
-  places: (bbox: string | null, status: string | null) => ["places", bbox, status] as const,
+  places: (bbox: string | null) => ["places", bbox] as const,
   place: (id: number) => ["place", id] as const,
   activity: (id: number) => ["activity", id] as const,
 };
@@ -73,19 +73,19 @@ export function useLeads(id: string | null, shape: Shape | null = null) {
 
 /**
  * The best 500 leads from every run in the viewport (everywhere before the user has moved the map),
- * of one stage when a stage is picked, with counts by presence and stage for the same filters. The
+ * with counts by presence for the same viewport. The
  * previous page stays on screen while the next one loads; a superseded request is cancelled.
  */
 export const PLACES_LIMIT = 500;
 
-export function usePlaces(bbox: Bbox | null, status: PlaceStatus | null, enabled = true) {
+export function usePlaces(bbox: Bbox | null, enabled = true) {
   const box = bbox ? bbox.join(",") : null;
   return useQuery({
-    queryKey: keys.places(box, status),
+    queryKey: keys.places(box),
     queryFn: async ({ signal }) =>
       unwrap(
         await api.GET("/places", {
-          params: { query: { bbox: box, status, limit: PLACES_LIMIT } },
+          params: { query: { bbox: box, limit: PLACES_LIMIT } },
           signal,
         }),
       ),

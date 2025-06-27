@@ -19,12 +19,8 @@ const NO_PLACES: Place[] = [];
 export function useScreenData(state: ShellState) {
   const mode = shellMode(state);
   const prefs = usePrefs();
-  // The stage pills count every stage in view, so the counts come from the unfiltered page (cached
-  // from before a stage was picked) while the list asks the API for the stage's best 500.
-  const everyStage = usePlaces(state.bbox, null, mode === "explore");
-  const oneStage = usePlaces(state.bbox, state.status, mode === "explore" && state.status !== null);
-  const explorer = state.status ? oneStage : everyStage;
-  const explorerCounts = everyStage.data?.counts;
+  const explorer = usePlaces(state.bbox, mode === "explore");
+  const explorerCounts = explorer.data?.counts;
   const results = useRunResults(mode === "run" ? state.run : null, state.shape);
   const planning = usePlan(state, mode === "plan");
 

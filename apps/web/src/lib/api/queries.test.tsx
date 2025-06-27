@@ -13,14 +13,14 @@ const page = { places: [], next_cursor: null, counts: { total: 0, presence: {}, 
 afterEach(() => vi.restoreAllMocks());
 
 describe("usePlaces", () => {
-  it("asks the API for the stage, so the 500 best are of that stage", async () => {
+  it("asks the API for the best places in view", async () => {
     const get = vi
       .spyOn(api, "GET")
       .mockResolvedValue({ data: page, response: new Response(null, { status: 200 }) } as never);
-    renderHook(() => usePlaces([1, 2, 3, 4], "won"), { wrapper });
+    renderHook(() => usePlaces([1, 2, 3, 4]), { wrapper });
     await waitFor(() => expect(get).toHaveBeenCalled());
     expect(get.mock.calls[0][1]).toMatchObject({
-      params: { query: { bbox: "1,2,3,4", status: "won", limit: PLACES_LIMIT } },
+      params: { query: { bbox: "1,2,3,4", limit: PLACES_LIMIT } },
     });
     // A superseded viewport is cancelled on the API too.
     expect(get.mock.calls[0][1]).toHaveProperty("signal");
