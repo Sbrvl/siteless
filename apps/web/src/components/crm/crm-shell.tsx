@@ -37,7 +37,7 @@ function useGoKeys() {
 
 type NavItem = { href: string; label: string; icon: LucideIcon; keys: string; count?: number; due?: boolean };
 
-function NavLink({ item, current, compact }: { item: NavItem; current: boolean; compact?: boolean }) {
+function NavLink({ item, current }: { item: NavItem; current: boolean }) {
   const { href, label, icon: Icon, keys, count, due } = item;
   return (
     <Link
@@ -45,8 +45,8 @@ function NavLink({ item, current, compact }: { item: NavItem; current: boolean; 
       aria-current={current ? "page" : undefined}
       aria-keyshortcuts={keys}
       className={cx(
-        "flex shrink-0 items-center gap-2.5 rounded-md text-sm font-medium no-underline [&_svg]:size-4",
-        compact ? "h-9 px-3" : "h-8 px-2.5",
+        "flex shrink-0 items-center gap-2.5 rounded-md text-sm font-medium whitespace-nowrap no-underline [&_svg]:size-4",
+        "h-8 px-2.5",
         current ? "bg-surface-3 text-fg" : "text-fg-2 hover:bg-surface-2 hover:text-fg",
         focusRing,
         "focus-visible:-outline-offset-2",
@@ -59,7 +59,6 @@ function NavLink({ item, current, compact }: { item: NavItem; current: boolean; 
           className={cx(
             "ml-auto min-w-5 rounded-full px-1.5 text-center text-xs font-semibold tabular-nums",
             due ? "bg-action-soft text-action-strong" : "text-fg-3",
-            compact && "ml-0",
           )}
         >
           {count}
@@ -113,7 +112,7 @@ export function CrmShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="grid h-dvh grid-rows-[auto_minmax(0,1fr)] bg-bg md:grid-cols-[224px_minmax(0,1fr)] md:grid-rows-1">
+    <div className="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] bg-bg md:grid-cols-[224px_minmax(0,1fr)] md:grid-rows-1">
       <header className="flex flex-col border-b border-border bg-surface md:border-r md:border-b-0">
         <div className="flex items-center gap-3 px-3 pt-3 pb-2 md:flex-col md:items-start md:px-4 md:pt-4 md:pb-3">
           {logo}

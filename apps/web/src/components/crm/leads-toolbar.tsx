@@ -80,7 +80,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (q: string) =
     return () => clearTimeout(timer);
   }, [text, value, onChange]);
   return (
-    <label className="relative flex min-w-0 flex-1 items-center sm:w-64 sm:flex-none">
+    <label className="relative flex min-w-0 basis-full items-center sm:w-64 sm:basis-auto">
       <Search aria-hidden="true" className="pointer-events-none absolute left-3 size-4 text-fg-3" />
       <span className="sr-only">Search the leads</span>
       <input
