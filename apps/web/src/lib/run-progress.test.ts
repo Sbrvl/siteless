@@ -37,9 +37,12 @@ describe("foundLine", () => {
 
 describe("slowNote", () => {
   it("explains a slow first OpenStreetMap search", () =>
-    expect(slowNote(started("osm", 1_000), 12_000)).toMatch(/Free OpenStreetMap searches can take up to a minute/));
+    expect(slowNote(started("osm", 1_000), 12_000)).toMatch(
+      /Free OpenStreetMap searches can take up to a minute/,
+    ));
 
-  it("stays quiet while the search is quick", () => expect(slowNote(started("osm", 1_000), 5_000)).toBeNull());
+  it("stays quiet while the search is quick", () =>
+    expect(slowNote(started("osm", 1_000), 5_000)).toBeNull());
 
   it("stays quiet after the first search and for paid searches", () => {
     expect(slowNote(started("osm", 1_000, 1), 60_000)).toBeNull();

@@ -1,26 +1,39 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import type { RunProgress } from "@/lib/api/run-events";
 import { isTerminal } from "@/lib/format";
 import { connectionNotice, runNumbers } from "@/lib/run-numbers";
+import { formatElapsed, foundLine, searchLine, slowNote } from "@/lib/run-progress";
 import type { useRunResults } from "./use-run-results";
+
+/** Screen readers hear the progress at most this often, so a fast run does not talk over itself. */
+const ANNOUNCE_MS = 10_000;
 
 type ProgressCardProps = {
   where: string;
   done: number;
   total: number;
+  /** Places stored so far; they appear on the map and in the list as each search lands. */
+  found: number;
+  /** When the worker started the run (ms), for the elapsed timer. */
+  startedAt: number;
   progress: RunProgress;
   cancelling: boolean;
   onCancel: () => void;
 };
 
-/** The running search, bottom centre over the map: searches done of all, the last one, and Cancel. */
-export function ProgressCard({ where, done, total, progress, cancelling, onCancel }: ProgressCardProps) {
+/**
+ * The running search, bottom centre over the map: searches done of all, the one in flight, time
+ * elapsed, places found so far, and Cancel. A moving segment on the bar shows a search is in flight.
+ */
+export function ProgressCard(props: ProgressCardProps) {
+  const { where, done, total, found, startedAt, progress, cancelling, onCancel } = props;
+  const now = useNow();
   const percent = total ? Math.round((done / total) * 100) : 0;
-  const line =
-    connectionNotice("searching", progress.connection) ??
-    progress.lastQuery?.query ??
-    "Starting the first search…";
+  const line = connectionNotice("searching", progress.connection) ?? searchLine(progress);
+  const note = slowNote(progress, now);
+  const announced = useThrottled(`Searching ${line}. ${foundLine(found)}.${note ? ` ${note}` : ""}`);
   return (
     <section
       aria-label="Search in progress"
@@ -38,17 +51,24 @@ export function ProgressCard({ where, done, total, progress, cancelling, onCance
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="mt-2 h-1 overflow-hidden rounded-full bg-white/20"
+        className="relative mt-2 h-1 overflow-hidden rounded-full bg-white/20"
       >
         <i
-          className="block h-full bg-action-on-ink transition-[width] duration-(--duration-slow) ease-out"
+          className="absolute inset-y-0 left-0 block bg-action-on-ink transition-[width] duration-(--duration-slow) ease-out"
           style={{ width: `${percent}%` }}
         />
+        {/* Reduced motion: a still, lighter track in place of the moving segment. */}
+        <i
+          data-testid="in-flight"
+          className="absolute inset-y-0 left-0 block w-1/3 animate-indeterminate bg-action-on-ink/60 motion-reduce:w-full motion-reduce:animate-none motion-reduce:bg-white/25"
+        />
       </div>
-      <div className="mt-2 flex items-center justify-between gap-3">
-        <p className="min-w-0 truncate text-xs opacity-75" aria-live="polite">
-          {line}
-        </p>
+      <div className="mt-2 flex items-center justify-between gap-3 text-xs">
+        <p className="min-w-0 truncate opacity-75">{line}</p>
+        <span className="shrink-0 tabular-nums opacity-75">{formatElapsed(now - startedAt)}</span>
+      </div>
+      <div className="mt-1 flex items-center justify-between gap-3">
+        <p className="min-w-0 truncate text-xs opacity-75">{foundLine(found)}</p>
         <button
           type="button"
           onClick={onCancel}
@@ -58,8 +78,38 @@ export function ProgressCard({ where, done, total, progress, cancelling, onCance
           {cancelling ? "Cancelling…" : "Cancel"}
         </button>
       </div>
+      {note && <p className="mt-1 text-xs opacity-75">{note}</p>}
+      <p role="status" aria-live="polite" className="sr-only">
+        {announced}
+      </p>
     </section>
   );
+}
+
+/** The time now, refreshed every second while mounted. */
+function useNow() {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return now;
+}
+
+/** `text`, updated at most every ANNOUNCE_MS; the latest change always lands in the end. */
+function useThrottled(text: string) {
+  const [shown, setShown] = useState(text);
+  const last = useRef(0);
+  useEffect(() => {
+    if (text === shown) return;
+    const wait = Math.max(0, last.current + ANNOUNCE_MS - Date.now());
+    const timer = setTimeout(() => {
+      last.current = Date.now();
+      setShown(text);
+    }, wait);
+    return () => clearTimeout(timer);
+  }, [text, shown]);
+  return shown;
 }
 
 /** The card while the open run is going: bottom centre on a desktop, under the search on a phone. */
@@ -73,6 +123,8 @@ export function RunningSearch({ results }: { results: ReturnType<typeof useRunRe
         where={run.region}
         done={numbers.done}
         total={numbers.total}
+        found={results.leads.data?.length ?? 0}
+        startedAt={Date.parse(run.started_at ?? run.created_at)}
         progress={results.progress}
         cancelling={results.cancel.isPending || run.cancel_requested}
         onCancel={() => results.cancel.mutate()}

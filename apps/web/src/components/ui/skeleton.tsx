@@ -7,10 +7,18 @@ export function Skeleton({ className }: { className?: string }) {
 
 const WIDTHS = ["w-3/5", "w-1/2", "w-2/3", "w-[45%]", "w-[55%]"];
 
+type SkeletonListProps = {
+  count?: number;
+  label?: string;
+  /** A visible line above the rows, for a wait long enough to need words. */
+  caption?: string;
+};
+
 /** Placeholder result rows at the real row's shape (text lines and the 84 px tile), so nothing jumps. */
-export function SkeletonList({ count = 4, label = "Loading places" }: { count?: number; label?: string }) {
+export function SkeletonList({ count = 4, label = "Loading places", caption }: SkeletonListProps) {
   return (
     <div role="status" aria-label={label}>
+      {caption && <p className="border-b border-border px-5 py-3 text-sm text-fg-2">{caption}</p>}
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="flex gap-3 border-b border-border px-5 py-3.5">
           <div className="grid flex-1 content-start gap-2 pt-1">

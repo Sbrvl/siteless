@@ -289,11 +289,21 @@
   --animate-shimmer: ds-shimmer 1.6s ease-in-out infinite;
   --animate-enter: ds-enter var(--duration-base) var(--ease-standard);
   --animate-rise: ds-rise var(--duration-slow) var(--ease-standard);
+  --animate-indeterminate: ds-indeterminate 1.4s ease-in-out infinite;
 }
 
 @keyframes ds-shimmer {
   50% {
     opacity: 0.5;
+  }
+}
+
+@keyframes ds-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
   }
 }
 
