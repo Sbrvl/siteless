@@ -5,7 +5,7 @@ from collections.abc import AsyncIterable
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 
 from siteless.api.deps import PoolDep
@@ -15,8 +15,11 @@ POLL_SECONDS = 0.5
 router = APIRouter(tags=["runs"])
 
 
-async def _existing_run(run_id: UUID, pool: PoolDep) -> UUID:
+async def _existing_run(run_id: UUID, pool: PoolDep, response: Response) -> UUID:
     # Checked in a dependency: once the stream has started, a 404 can no longer be sent.
+    # Headers too: the web server gzips what it proxies, holding every event until the run ends;
+    # no-transform opts the stream out (FastAPI's own no-cache stays, the two fields combine).
+    response.headers["Cache-Control"] = "no-transform"
     async with pool.connection() as conn:
         if await get_run(conn, run_id) is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, f"No run {run_id}")

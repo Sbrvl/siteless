@@ -99,6 +99,15 @@ async def test_sse_replays_after_last_event_id(client: httpx2.AsyncClient, worke
     assert resumed == every[5:]
 
 
+async def test_sse_forbids_proxies_from_compressing_the_stream(
+    client: httpx2.AsyncClient, worker: RunDeps
+) -> None:
+    """The web server's gzip held every event until the run ended (Next honours no-transform)."""
+    run = await finished_run(client, worker)
+    response = await client.get(f"/runs/{run['id']}/events")
+    assert "no-transform" in response.headers["cache-control"]
+
+
 async def test_cancel_a_queued_run_then_conflict(client: httpx2.AsyncClient) -> None:
     plan = (await client.post("/plans", json={"niche": "plumber", "region": "Montreal"})).json()
     run = (await client.post("/runs", json={"plan_id": plan["id"]})).json()
