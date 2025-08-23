@@ -51,15 +51,18 @@ describe("ProgressCard", () => {
     expect(screen.queryByText(/can take up to a minute/)).not.toBeInTheDocument();
   });
 
-  it("announces politely, at most every few seconds", () => {
+  it("announces politely, at most every ten seconds", () => {
     const { rerender } = render(card(searching(START)));
     const live = screen.getByRole("status");
     expect(live).toHaveAttribute("aria-live", "polite");
     expect(live).toHaveTextContent("Searching plombier · Paris. No places found yet");
     rerender(card({ ...searching(START), done: 1 }, 4));
+    act(() => vi.advanceTimersByTime(0));
+    expect(live).toHaveTextContent("4 places found so far");
     rerender(card({ ...searching(START), done: 2 }, 9));
-    expect(live).toHaveTextContent("No places found yet");
-    act(() => vi.advanceTimersByTime(10_000));
+    act(() => vi.advanceTimersByTime(9_000));
+    expect(live).toHaveTextContent("4 places found so far");
+    act(() => vi.advanceTimersByTime(1_000));
     expect(live).toHaveTextContent("9 places found so far");
   });
 });
