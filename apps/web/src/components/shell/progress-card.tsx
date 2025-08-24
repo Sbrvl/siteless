@@ -31,7 +31,8 @@ export function ProgressCard(props: ProgressCardProps) {
   const { where, done, total, found, startedAt, progress, cancelling, onCancel } = props;
   const now = useNow();
   const percent = total ? Math.round((done / total) * 100) : 0;
-  const line = connectionNotice("searching", progress.connection) ?? searchLine(progress);
+  const notice = connectionNotice("searching", progress.connection);
+  const line = notice ?? searchLine(progress);
   const note = slowNote(progress, now);
   const announced = useThrottled(`Searching ${line}. ${foundLine(found)}.${note ? ` ${note}` : ""}`);
   return (
@@ -57,11 +58,13 @@ export function ProgressCard(props: ProgressCardProps) {
           className="absolute inset-y-0 left-0 block bg-action-on-ink transition-[width] duration-(--duration-slow) ease-out"
           style={{ width: `${percent}%` }}
         />
-        {/* Reduced motion: a still, lighter track in place of the moving segment. */}
-        <i
-          data-testid="in-flight"
-          className="absolute inset-y-0 left-0 block w-1/3 animate-indeterminate bg-action-on-ink/60 motion-reduce:w-full motion-reduce:animate-none motion-reduce:bg-white/25"
-        />
+        {/* No motion while live updates are lost; reduced motion gets a still, lighter track. */}
+        {!notice && (
+          <i
+            data-testid="in-flight"
+            className="absolute inset-y-0 left-0 block w-1/3 animate-indeterminate bg-action-on-ink/60 motion-reduce:w-full motion-reduce:animate-none motion-reduce:bg-white/25"
+          />
+        )}
       </div>
       <div className="mt-2 flex items-center justify-between gap-3 text-xs">
         <p className="min-w-0 truncate opacity-75">{line}</p>

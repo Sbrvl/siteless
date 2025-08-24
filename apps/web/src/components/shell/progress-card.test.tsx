@@ -41,6 +41,14 @@ describe("ProgressCard", () => {
     expect(screen.getByTestId("in-flight")).toBeInTheDocument();
   });
 
+  it("stops the moving bar while live updates are lost", () => {
+    const { rerender } = render(card({ ...searching(START), connection: "reconnecting" }));
+    expect(screen.getByText(/Connection lost/)).toBeInTheDocument();
+    expect(screen.queryByTestId("in-flight")).not.toBeInTheDocument();
+    rerender(card({ ...searching(START), connection: "offline" }));
+    expect(screen.queryByTestId("in-flight")).not.toBeInTheDocument();
+  });
+
   it("explains a slow first free search, then counts places as they land", () => {
     const { rerender } = render(card(searching(START)));
     expect(screen.queryByText(/can take up to a minute/)).not.toBeInTheDocument();
