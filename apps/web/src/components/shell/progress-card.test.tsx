@@ -43,7 +43,7 @@ describe("ProgressCard", () => {
 
   it("stops the moving bar while live updates are lost", () => {
     const { rerender } = render(card({ ...searching(START), connection: "reconnecting" }));
-    expect(screen.getByText(/Connection lost/)).toBeInTheDocument();
+    expect(screen.getByText(/^Connection lost/, { selector: "p:not([role])" })).toBeInTheDocument();
     expect(screen.queryByTestId("in-flight")).not.toBeInTheDocument();
     rerender(card({ ...searching(START), connection: "offline" }));
     expect(screen.queryByTestId("in-flight")).not.toBeInTheDocument();
