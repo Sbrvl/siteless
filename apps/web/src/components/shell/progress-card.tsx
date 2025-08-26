@@ -16,8 +16,8 @@ type ProgressCardProps = {
   total: number;
   /** Places stored so far; they appear on the map and in the list as each search lands. */
   found: number;
-  /** When the worker started the run (ms), for the elapsed timer. */
-  startedAt: number;
+  /** When the search was queued (ms), for the elapsed timer: the one start every fetch of the run knows. */
+  queuedAt: number;
   progress: RunProgress;
   cancelling: boolean;
   onCancel: () => void;
@@ -28,7 +28,7 @@ type ProgressCardProps = {
  * elapsed, places found so far, and Cancel. A moving segment on the bar shows a search is in flight.
  */
 export function ProgressCard(props: ProgressCardProps) {
-  const { where, done, total, found, startedAt, progress, cancelling, onCancel } = props;
+  const { where, done, total, found, queuedAt, progress, cancelling, onCancel } = props;
   const now = useNow();
   const percent = total ? Math.round((done / total) * 100) : 0;
   const notice = connectionNotice("searching", progress.connection);
@@ -68,7 +68,7 @@ export function ProgressCard(props: ProgressCardProps) {
       </div>
       <div className="mt-2 flex items-center justify-between gap-3 text-xs">
         <p className="min-w-0 truncate opacity-75">{line}</p>
-        <span className="shrink-0 tabular-nums opacity-75">{formatElapsed(now - startedAt)}</span>
+        <span className="shrink-0 tabular-nums opacity-75">{formatElapsed(now - queuedAt)}</span>
       </div>
       <div className="mt-1 flex items-center justify-between gap-3">
         <p className="min-w-0 truncate text-xs opacity-75">{foundLine(found)}</p>
@@ -127,7 +127,7 @@ export function RunningSearch({ results }: { results: ReturnType<typeof useRunRe
         done={numbers.done}
         total={numbers.total}
         found={results.leads.data?.length ?? 0}
-        startedAt={Date.parse(run.started_at ?? run.created_at)}
+        queuedAt={Date.parse(run.created_at)}
         progress={results.progress}
         cancelling={results.cancel.isPending || run.cancel_requested}
         onCancel={() => results.cancel.mutate()}

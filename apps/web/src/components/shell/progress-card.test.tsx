@@ -1,7 +1,9 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Run } from "@/lib/api/client";
 import { INITIAL_PROGRESS, type RunProgress } from "@/lib/api/run-events";
-import { ProgressCard } from "./progress-card";
+import { ProgressCard, RunningSearch } from "./progress-card";
+import type { useRunResults } from "./use-run-results";
 
 const START = Date.parse("2026-12-19T20:49:18Z");
 const searching = (at: number): RunProgress => ({
@@ -17,7 +19,7 @@ function card(progress: RunProgress, found = 0) {
       done={progress.done}
       total={18}
       found={found}
-      startedAt={START}
+      queuedAt={START}
       progress={progress}
       cancelling={false}
       onCancel={() => {}}
@@ -72,5 +74,31 @@ describe("ProgressCard", () => {
     expect(live).toHaveTextContent("4 places found so far");
     act(() => vi.advanceTimersByTime(1_000));
     expect(live).toHaveTextContent("9 places found so far");
+  });
+});
+
+describe("RunningSearch", () => {
+  it("counts from when the search was queued, so a later fetch with started_at does not jump the timer", () => {
+    const queued = new Date(START - 5_000).toISOString();
+    const results = (run: Partial<Run>) =>
+      ({
+        run: {
+          data: {
+            region: "Paris",
+            status: "running",
+            estimate: { queries: 18 },
+            cancel_requested: false,
+            created_at: queued,
+            ...run,
+          },
+        },
+        leads: { data: [] },
+        progress: searching(START),
+        cancel: { isPending: false, mutate: () => {} },
+      }) as unknown as ReturnType<typeof useRunResults>;
+    const { rerender } = render(<RunningSearch results={results({ started_at: null })} />);
+    expect(screen.getByText("0:05")).toBeInTheDocument();
+    rerender(<RunningSearch results={results({ started_at: new Date(START).toISOString() })} />);
+    expect(screen.getByText("0:05")).toBeInTheDocument();
   });
 });
