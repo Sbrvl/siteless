@@ -105,7 +105,8 @@ async def test_sse_forbids_proxies_from_compressing_the_stream(
     """The web server's gzip held every event until the run ended (Next honours no-transform)."""
     run = await finished_run(client, worker)
     response = await client.get(f"/runs/{run['id']}/events")
-    assert "no-transform" in response.headers["cache-control"]
+    directives = {d.strip() for d in response.headers["cache-control"].split(",")}
+    assert {"no-cache", "no-transform"} <= directives
 
 
 async def test_cancel_a_queued_run_then_conflict(client: httpx2.AsyncClient) -> None:
