@@ -9,10 +9,16 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const [out = "screens", only = ""] = process.argv.slice(2);
 const SIZES = { 1440: { width: 1440, height: 900 }, 390: { width: 390, height: 844 } };
 
+/** The CRM page of the lead worked last, the first row of the leads table. */
+async function leadPage(page) {
+  const [lead] = await (await page.request.get(`${BASE}/api/crm/leads`)).json();
+  await page.goto(`/crm/leads/${lead.id}`);
+  await page.getByRole("heading", { level: 2, name: "Pitch" }).waitFor();
+}
+
 async function openPitch(page) {
-  await runPage(page);
-  await firstRow(page).getByRole("heading").getByRole("button").click();
-  await page.getByRole("tab", { name: "Pitch" }).click();
+  await leadPage(page);
+  await page.getByRole("heading", { level: 2, name: "Pitch" }).scrollIntoViewIfNeeded();
 }
 
 /** The pitch tab with a draft on the channel: drafts one through the real API when none exists yet. */
@@ -208,17 +214,13 @@ const SHOTS = [
     async (page) => {
       await runPage(page);
       await firstRow(page).getByRole("heading").getByRole("button").click();
-      await page.getByRole("tab", { name: "Overview" }).waitFor();
+      await page
+        .locator("[data-card]")
+        .getByText(/^(Add to CRM|In CRM)$/)
+        .waitFor();
     },
   ],
-  [
-    "place-card-activity",
-    async (page) => {
-      await runPage(page);
-      await firstRow(page).getByRole("heading").getByRole("button").click();
-      await page.getByRole("tab", { name: "Activity" }).click();
-    },
-  ],
+  ["lead", async (page) => leadPage(page)],
   [
     "place-card-pitch-empty",
     async (page) => {
@@ -247,8 +249,16 @@ const SHOTS = [
     },
   ],
   ["settings", async (page) => page.goto("/settings")],
-  ["pipeline", async (page) => page.goto("/pipeline")],
-  ["lists", async (page) => page.goto("/lists")],
+  [
+    "crm-leads",
+    async (page) => {
+      await page.goto("/crm/leads");
+      await page.getByRole("table").waitFor();
+    },
+  ],
+  ["pipeline", async (page) => page.goto("/crm/pipeline")],
+  ["lists", async (page) => page.goto("/crm/lists")],
+  ["follow-ups", async (page) => page.goto("/crm/follow-ups")],
   [
     "palette",
     async (page) => {
