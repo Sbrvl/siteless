@@ -142,6 +142,9 @@ async def _search_plan(run: Run, deps: RunDeps, cost: RunCost, failures: list[st
         stop = await _checkpoint(run, deps, cost)
         if stop is not None:
             return stop
+        # Sent before the search: a busy free instance can take a minute to answer one.
+        started = {"term": search.query.term, "city": search.query.city, "index": index + 1}
+        await _event(run, deps, "query_started", {**started, "source": deps.source.name})
         error = await _search_query(run, deps, cost, search)
         if error is not None:
             failures.append(error)

@@ -122,7 +122,11 @@ export function RunPane({ list, drawn, rows, results, demo, pills, onPills, sort
   const empty =
     all.length === 0 ? (
       running ? (
-        <SkeletonList count={4} label="Searching: places appear here as they are found" />
+        <SkeletonList
+          count={4}
+          label="Searching"
+          caption="Searching… places appear here as each search finishes."
+        />
       ) : (
         <EmptyState
           icon={SearchX}

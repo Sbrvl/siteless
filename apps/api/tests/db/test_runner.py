@@ -5,6 +5,7 @@ import json
 from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine
 from dataclasses import replace
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 import httpx2
@@ -28,6 +29,7 @@ from siteless.planner import City, SearchPlan, Term, recorded_plan
 from siteless.runner import RunDeps, execute_run, serper_client
 from siteless.serper import MemoryCache, SerperClient
 from siteless.settings import Settings
+from siteless.sources import PlaceSearch, SourceResult
 from siteless.worker import work_once, work_until
 
 Handler = Callable[[httpx2.Request], httpx2.Response]
@@ -460,3 +462,33 @@ async def test_an_area_run_searches_around_the_circle_and_stores_the_area_name(
     assert (lead.city, lead.country) == ("Kreuzberg", "DE")
     assert lead.opening_hours == {"Monday": "8 AM-6 PM"}
     assert lead.has_photo
+
+
+async def test_each_search_is_announced_before_it_answers(
+    conn: Conn, pool: AsyncConnectionPool[Conn], conninfo: str
+) -> None:
+    """A slow first search (a minute on a busy free instance) must not leave the run silent."""
+    seen: list[list[str]] = []
+
+    class WatchedSource:
+        name: Literal["osm"] = "osm"
+
+        async def search(self, search: PlaceSearch) -> SourceResult:
+            async with pool.connection() as watcher:
+                run_id = (await _runs(watcher))[0]
+                seen.append([event.kind for event in await events_since(watcher, run_id, 0)])
+            return SourceResult(places=(), credits=0, cached=False)
+
+    settings = Settings(database_url=conninfo, place_source="osm")
+    deps = RunDeps(pool=pool, source=WatchedSource(), settings=settings, worker_id="w1", paid=False)
+    await enqueue(conn, laval_plan("Laval", "Terrebonne"))
+
+    assert await work_once(deps)
+
+    assert [kinds[-1] for kinds in seen] == ["query_started", "query_started"]
+    events = await events_since(conn, (await _runs(conn))[0], 0)
+    started = [event.payload for event in events if event.kind == "query_started"]
+    assert started == [
+        {"term": "plumber", "city": "Laval", "index": 1, "source": "osm"},
+        {"term": "plumber", "city": "Terrebonne", "index": 2, "source": "osm"},
+    ]
