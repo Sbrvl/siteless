@@ -46,4 +46,13 @@ describe("SkeletonList", () => {
     const status = screen.getByRole("status", { name: "Loading places" });
     expect(status.querySelectorAll('[aria-hidden="true"]').length).toBe(15);
   });
+
+  it("can say in words what it is waiting for", () => {
+    render(
+      <SkeletonList count={1} label="Searching" caption="Searching… places appear here as they are found." />,
+    );
+    expect(screen.getByRole("status", { name: "Searching" })).toHaveTextContent(
+      "Searching… places appear here as they are found.",
+    );
+  });
 });

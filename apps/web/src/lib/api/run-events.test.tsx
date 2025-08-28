@@ -182,6 +182,15 @@ describe("useRunEvents", () => {
 });
 
 describe("applyRunEvent", () => {
+  it("keeps the search in flight, its source and when it started", () => {
+    const next = applyRunEvent(INITIAL_PROGRESS, {
+      kind: "query_started",
+      payload: { term: "plombier", city: "Nanterre", index: 2, source: "osm" },
+      at: 5000,
+    });
+    expect(next.current).toEqual({ term: "plombier", city: "Nanterre", source: "osm", at: 5000 });
+  });
+
   it("keeps the last finished query, its place count and when it arrived", () => {
     const next = applyRunEvent(INITIAL_PROGRESS, {
       kind: "query_done",

@@ -17,6 +17,8 @@ export type RunProgress = {
   failedQueries: number;
   /** The last search the worker finished, from `query_done`, and when it arrived (ms). */
   lastQuery: { query: string; places: number; at: number } | null;
+  /** The search in flight, from `query_started`, and when it started (ms). */
+  current: { term: string; city: string; source: string; at: number } | null;
   connection: Connection;
 };
 
@@ -29,6 +31,7 @@ export const INITIAL_PROGRESS: RunProgress = {
   error: null,
   failedQueries: 0,
   lastQuery: null,
+  current: null,
   connection: "connecting",
 };
 
@@ -65,6 +68,16 @@ export function applyRunEvent(progress: RunProgress, event: RunEvent): RunProgre
         ...progress,
         lastQuery: { query: String(payload.query ?? ""), places: num(payload.places, 0), at },
       };
+    case "query_started":
+      return {
+        ...progress,
+        current: {
+          term: String(payload.term ?? ""),
+          city: String(payload.city ?? ""),
+          source: String(payload.source ?? ""),
+          at,
+        },
+      };
     case "error":
       return { ...progress, failedQueries: progress.failedQueries + 1 };
     default:
@@ -72,7 +85,7 @@ export function applyRunEvent(progress: RunProgress, event: RunEvent): RunProgre
   }
 }
 
-const KINDS = ["status", "cost", "query_done", "leads", "error"] as const;
+const KINDS = ["status", "cost", "query_started", "query_done", "leads", "error"] as const;
 const MAX_RETRY_MS = 30_000;
 
 type Handlers = {
