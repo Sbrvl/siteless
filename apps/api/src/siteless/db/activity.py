@@ -120,7 +120,13 @@ async def record(conn: Conn, entries: Sequence[tuple[int, Detail]]) -> None:
             "INSERT INTO activity (place_id, kind, detail) VALUES (%s, %s, %s)",
             [(place_id, KINDS[type(detail)], _json(detail)) for place_id, detail in entries],
         )
-    await add_to_crm(conn, [place_id for place_id, _ in entries])
+    worked = [place_id for place_id, detail in entries if not _left_a_list(detail)]
+    await add_to_crm(conn, worked)
+
+
+def _left_a_list(detail: Detail) -> bool:
+    """Taking a place off a list is not working it, so it does not add the place to the CRM."""
+    return isinstance(detail, ListDetail) and detail.action == "removed"
 
 
 async def add_to_crm(conn: Conn, place_ids: Sequence[int]) -> None:

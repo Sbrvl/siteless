@@ -142,3 +142,16 @@ async def test_places_worked_before_the_crm_existed_are_in_it(conninfo: str) -> 
             "SELECT id FROM places WHERE crm_added_at IS NOT NULL ORDER BY id"
         )
         assert [row[0] for row in await cursor.fetchall()] == sorted([worked, listed])
+
+
+async def test_leaving_a_list_does_not_put_a_removed_place_back(
+    client: httpx2.AsyncClient, places: list[int]
+) -> None:
+    first, second, _ = places
+    made = (await client.post("/lists", json={"name": "Laval"})).json()
+    await client.post(f"/lists/{made['id']}/places", json={"ids": [first, second]})
+    await client.patch("/places", json={"ids": [first, second], "in_crm": False})
+    taken_off = await client.post(f"/lists/{made['id']}/places/remove", json={"ids": [first]})
+    assert taken_off.status_code == 200, taken_off.text
+    assert (await client.delete(f"/lists/{made['id']}")).status_code == 204
+    assert await leads(client) == []
