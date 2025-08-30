@@ -178,9 +178,11 @@ async def remove_from_list(
     "/lists/{list_id}/export", tags=["lists"], response_class=Response, responses=EXPORT_RESPONSES
 )
 async def export_list(list_id: ListId, conn: ConnDep, format: ExportFormat = "csv") -> Response:
-    """Every place on the list, whatever its presence, in board order."""
+    """Every place on the list, whatever its presence or CRM membership, in board order."""
     await _require_list(conn, list_id)
-    places = await pipeline.matching_places(conn, PipelineFilters(list_id=list_id, presence="any"))
+    places = await pipeline.matching_places(
+        conn, PipelineFilters(list_id=list_id, presence="any", crm=False)
+    )
     return _download(places, format, f"siteless-list-{list_id}")
 
 

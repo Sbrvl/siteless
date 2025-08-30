@@ -273,3 +273,13 @@ async def test_follow_ups_need_today_as_a_real_yyyy_mm_dd_date(
 ) -> None:
     response = await client.get("/follow-ups", params={"due": "today", "today": today})
     assert response.status_code == 422, response.text
+
+
+async def test_list_export_keeps_members_taken_out_of_the_crm(
+    client: httpx2.AsyncClient, places: list[int]
+) -> None:
+    list_id = (await client.post("/lists", json={"name": "Laval"})).json()["id"]
+    await client.post(f"/lists/{list_id}/places", json={"ids": places[:2]})
+    await patch(client, places[0], in_crm=False)
+    export = await client.get(f"/lists/{list_id}/export", params={"format": "json"})
+    assert {place["name"] for place in export.json()} == {"Plomberie Une", "Plomberie Deux"}

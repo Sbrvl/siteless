@@ -64,6 +64,7 @@ async def test_lists_the_tools_and_plan_first_guidance(server: MCPServer[Pool]) 
         }
         assert "plan_leads" in (tools["find_leads"].description or "")
         assert "estimate" in (tools["plan_leads"].description or "")
+        assert "Only places added to the CRM" in (tools["get_pipeline"].description or "")
         find_args = tools["find_leads"].input_schema
         assert set(find_args["properties"]) == set(find_args["required"]) == {"plan_id", "max_usd"}
 
