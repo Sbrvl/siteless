@@ -4,6 +4,7 @@ import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from "@
 import { useCallback } from "react";
 import { showToast } from "@/lib/toast";
 import { api, ApiError, apiErrorMessage, chunksOf, unwrap } from "./client";
+import { refreshWorkedPlaces } from "./pipeline";
 import type { components } from "./schema";
 
 type Schemas = components["schemas"];
@@ -111,8 +112,9 @@ export function useListMembership() {
           );
         }
       } finally {
+        // A list add puts places in the CRM and changes their lists, so the leads and the board go stale too.
         void client.invalidateQueries({ queryKey: listKeys.all });
-        void client.invalidateQueries({ queryKey: listKeys.places(list.id) });
+        refreshWorkedPlaces(client);
       }
       return { changed };
     },

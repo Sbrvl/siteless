@@ -4,8 +4,8 @@ import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-quer
 import { useCallback } from "react";
 import { showToast } from "@/lib/toast";
 import { api, chunksOf, unwrap } from "./client";
-import { boardKeys, markPlacesStale } from "./pipeline";
-import { cachedPlace, patchPlaceCaches, refreshPlaces } from "./place-cache";
+import { refreshWorkedPlaces } from "./pipeline";
+import { cachedPlace, patchPlaceCaches } from "./place-cache";
 
 export const crmKeys = { leads: ["crm-leads"] as const };
 
@@ -36,9 +36,7 @@ async function setMembership(client: QueryClient, ids: number[], inCrm: boolean)
   } catch (error) {
     return message(error);
   } finally {
-    void refreshPlaces(client);
-    void client.invalidateQueries({ queryKey: boardKeys.all });
-    markPlacesStale(client);
+    refreshWorkedPlaces(client);
   }
 }
 

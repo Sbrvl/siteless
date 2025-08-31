@@ -4,13 +4,12 @@ import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { showToast } from "@/lib/toast";
 import { api, chunksOf, unwrap, type PlaceStatus } from "./client";
-import { boardKeys, markPlacesStale, queueOf } from "./pipeline";
+import { queueOf, refreshWorkedPlaces } from "./pipeline";
 import {
   cachedPlace,
   cancelPlaceQueries,
   patchPlaceCaches,
   previousValues,
-  refreshPlaces,
   type PlaceChange,
   type PlaceChanges,
 } from "./place-cache";
@@ -67,9 +66,7 @@ export async function savePlaces(client: QueryClient, changes: PlaceChanges) {
     return { before, error: message(error) };
   } finally {
     queue.writes -= 1;
-    void refreshPlaces(client);
-    void client.invalidateQueries({ queryKey: boardKeys.all });
-    markPlacesStale(client);
+    refreshWorkedPlaces(client);
   }
 }
 

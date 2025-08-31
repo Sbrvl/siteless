@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError, unwrap } from "./client";
-import { keys } from "./queries";
+import { refreshWorkedPlaces } from "./pipeline";
 import type { components } from "./schema";
 
 export type Pitch = components["schemas"]["StoredPitch"];
@@ -41,7 +41,8 @@ export function useDraftPitch(placeId: number) {
       ),
     onSuccess: (pitch) => {
       client.setQueryData(pitchKey(placeId, pitch.channel), pitch);
-      void client.invalidateQueries({ queryKey: keys.activity(placeId) });
+      // Drafting a pitch adds the place to the CRM (D26).
+      refreshWorkedPlaces(client);
     },
   });
 }

@@ -12,6 +12,7 @@ import { isTerminal } from "@/lib/format";
 import { insideShape } from "@/lib/results";
 import type { Bbox, Shape } from "@/lib/shell-url";
 import { api, unwrap, type Lead } from "./client";
+import { refreshWorkedPlaces } from "./pipeline";
 import type { components } from "./schema";
 
 export type CallOutcome = components["schemas"]["CallOutcome"];
@@ -129,6 +130,7 @@ export function useLogCall(id: number) {
           body: { kind: "call", ...call },
         }),
       ),
-    onSuccess: () => client.invalidateQueries({ queryKey: keys.activity(id) }),
+    // A logged call adds the place to the CRM (D26).
+    onSuccess: () => refreshWorkedPlaces(client),
   });
 }

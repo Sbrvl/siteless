@@ -29,7 +29,7 @@ describe("useListActions.remove", () => {
 });
 
 describe("useListMembership.add", () => {
-  it("sends a large selection in requests of 500", async () => {
+  it("sends a large selection in requests of 500 and refreshes the CRM's leads", async () => {
     const client = new QueryClient();
     client.setQueryData(["crm-leads"], []);
     const list = { id: 4, name: "Laval" } as PlaceList;
@@ -50,5 +50,6 @@ describe("useListMembership.add", () => {
     const calls = post.mock.calls as unknown as [string, { body: { ids: number[] } }][];
     const sizes = calls.map(([, init]) => init.body.ids.length);
     expect(sizes).toEqual([500, 500, 1]);
+    expect(client.getQueryState(["crm-leads"])?.isInvalidated).toBe(true);
   });
 });
