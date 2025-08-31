@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makePlace } from "@/test/place";
 import {
+  exportScope,
   leadsSearch,
   readLeadsQuery,
   tradesOf,
@@ -77,5 +78,14 @@ describe("the leads query", () => {
 
   it("lists each trade once", () => {
     expect(tradesOf(LEADS)).toEqual(["plumber", "roofer"]);
+  });
+});
+
+describe("exportScope", () => {
+  it("exports the selection, else the filtered rows, else every place", () => {
+    const shown = LEADS.slice(0, 1);
+    expect(exportScope(LEADS, shown, new Set([2]))).toEqual({ ids: [2], label: "Export 1" });
+    expect(exportScope(LEADS, shown, new Set())).toEqual({ ids: [1], label: "Export 1 shown" });
+    expect(exportScope(LEADS, LEADS, new Set())).toEqual({ ids: null, label: "Export all" });
   });
 });

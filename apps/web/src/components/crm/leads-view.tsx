@@ -19,6 +19,7 @@ import { usePrefs } from "@/lib/prefs";
 import { LeadsTable } from "./leads-table";
 import { LeadsToolbar } from "./leads-toolbar";
 import {
+  exportScope,
   leadsSearch,
   readLeadsQuery,
   tradesOf,
@@ -90,9 +91,12 @@ export function LeadsView() {
     return () => window.removeEventListener("keydown", onKey);
   }, [picked.size]);
 
+  const scope = exportScope(all, rows, selected);
+  // shortcut: the ids ride in the URL, which a few thousand filtered rows could outgrow; move the
+  // export to a POST with the ids in the body if that happens.
   const exportHref = (format: string) => {
     const href = boardExportHref(EVERY_PLACE, format);
-    return selected.size ? `${href}&ids=${[...selected].join(",")}` : href;
+    return scope.ids ? `${href}&ids=${scope.ids.join(",")}` : href;
   };
 
   const body = () => {
@@ -152,11 +156,7 @@ export function LeadsView() {
   return (
     <div className="flex h-full flex-col bg-surface">
       <PageHeader title="Leads" count={count}>
-        <ExportMenu
-          href={exportHref}
-          label={selected.size ? `Export ${selected.size}` : "Export"}
-          disabled={all.length === 0}
-        />
+        <ExportMenu href={exportHref} label={scope.label} disabled={rows.length === 0} />
       </PageHeader>
       <LeadsToolbar query={query} lists={lists} trades={tradesOf(all)} onChange={update} />
       <div className="min-h-0 flex-1 overflow-auto pb-24">{body()}</div>

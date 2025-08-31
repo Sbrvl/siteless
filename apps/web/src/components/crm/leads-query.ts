@@ -117,3 +117,17 @@ export function visibleLeads(leads: readonly CrmLead[], query: LeadsQuery): CrmL
 /** The trades among the leads, for the trade filter. */
 export const tradesOf = (leads: readonly CrmLead[]) =>
   [...new Set(leads.map((lead) => lead.category))].sort();
+
+/**
+ * What Export sends: the selection when there is one, else the rows the table shows; null ids
+ * means every place in the CRM, when no filter or search hides any.
+ */
+export function exportScope(
+  all: readonly CrmLead[],
+  rows: readonly CrmLead[],
+  selected: ReadonlySet<number>,
+): { ids: number[] | null; label: string } {
+  if (selected.size) return { ids: [...selected], label: `Export ${selected.size}` };
+  if (rows.length === all.length) return { ids: null, label: "Export all" };
+  return { ids: rows.map((row) => row.id), label: `Export ${rows.length} shown` };
+}
