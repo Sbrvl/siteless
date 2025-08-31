@@ -6,9 +6,11 @@ import { usePathname } from "next/navigation";
 import { cx, focusRing } from "@/components/ui/class-names";
 import { CRM } from "@/lib/routes";
 
+// The g m and g c sequences are listed in the palette and the shortcut sheet: aria-keyshortcuts
+// has no syntax for a sequence, only for keys pressed together.
 const WORKSPACES = [
-  { href: "/", label: "Find", icon: MapIcon, keys: "g m" },
-  { href: CRM.leads, label: "CRM", icon: Users, keys: "g c" },
+  { href: "/", label: "Find", icon: MapIcon },
+  { href: CRM.leads, label: "CRM", icon: Users },
 ] as const;
 
 export const inCrm = (pathname: string) => pathname.startsWith("/crm");
@@ -24,14 +26,13 @@ export function WorkspaceSwitch({ floating = false }: { floating?: boolean }) {
         floating ? "bg-surface shadow-2" : "bg-surface-3",
       )}
     >
-      {WORKSPACES.map(({ href, label, icon: Icon, keys }) => {
+      {WORKSPACES.map(({ href, label, icon: Icon }) => {
         const current = (href === "/") !== crm;
         return (
           <Link
             key={href}
             href={href}
             aria-current={current ? "page" : undefined}
-            aria-keyshortcuts={keys.replace(" ", "+")}
             className={cx(
               "inline-flex h-[30px] items-center gap-1.5 rounded-full px-3 text-sm font-semibold no-underline",
               "transition-colors duration-(--duration-fast) ease-out [&_svg]:size-4",

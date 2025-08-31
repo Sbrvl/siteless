@@ -35,15 +35,15 @@ function useGoKeys() {
   }, [router, singleKeys]);
 }
 
-type NavItem = { href: string; label: string; icon: LucideIcon; keys: string; count?: number; due?: boolean };
+// No aria-keyshortcuts: the g then c, p, l, f sequences have no ARIA syntax; the shortcut sheet lists them.
+type NavItem = { href: string; label: string; icon: LucideIcon; count?: number; due?: boolean };
 
 function NavLink({ item, current }: { item: NavItem; current: boolean }) {
-  const { href, label, icon: Icon, keys, count, due } = item;
+  const { href, label, icon: Icon, count, due } = item;
   return (
     <Link
       href={href}
       aria-current={current ? "page" : undefined}
-      aria-keyshortcuts={keys}
       className={cx(
         "flex shrink-0 items-center gap-2.5 rounded-md text-sm font-medium whitespace-nowrap no-underline [&_svg]:size-4",
         "h-8 px-2.5",
@@ -79,10 +79,10 @@ export function CrmShell({ children }: { children: ReactNode }) {
   const leads = useCrmLeads().data?.length;
   const due = useDueNow().count;
   const items: NavItem[] = [
-    { href: CRM.leads, label: "Leads", icon: Table2, keys: "g+c", count: leads },
-    { href: CRM.pipeline, label: "Pipeline", icon: KanbanSquare, keys: "g+p" },
-    { href: CRM.lists, label: "Lists", icon: Bookmark, keys: "g+l" },
-    { href: CRM.followUps, label: "Follow-ups", icon: CalendarClock, keys: "g+f", count: due, due: true },
+    { href: CRM.leads, label: "Leads", icon: Table2, count: leads },
+    { href: CRM.pipeline, label: "Pipeline", icon: KanbanSquare },
+    { href: CRM.lists, label: "Lists", icon: Bookmark },
+    { href: CRM.followUps, label: "Follow-ups", icon: CalendarClock, count: due, due: true },
   ];
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const logo = (
