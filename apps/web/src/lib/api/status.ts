@@ -3,7 +3,7 @@
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { showToast } from "@/lib/toast";
-import { api, unwrap, type PlaceStatus } from "./client";
+import { api, chunksOf, unwrap, type PlaceStatus } from "./client";
 import { boardKeys, markPlacesStale, queueOf } from "./pipeline";
 import {
   cachedPlace,
@@ -25,14 +25,16 @@ export const STATUS_WORDS: Record<PlaceStatus, string> = {
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-/** Groups the changes so places sharing one change go in one bulk request. */
+/** Groups the changes so places sharing one change go in one bulk request, of at most 500 ids. */
 export function bulkRequests(changes: PlaceChanges) {
   const groups = new Map<string, { change: PlaceChange; ids: number[] }>();
   for (const [id, change] of changes) {
     const key = JSON.stringify(change);
     groups.set(key, { change, ids: [...(groups.get(key)?.ids ?? []), id] });
   }
-  return [...groups.values()];
+  return [...groups.values()].flatMap(({ change, ids }) =>
+    chunksOf(ids).map((chunk) => ({ change, ids: chunk })),
+  );
 }
 
 async function send({ change, ids }: { change: PlaceChange; ids: number[] }) {

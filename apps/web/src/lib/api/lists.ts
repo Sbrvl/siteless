@@ -3,7 +3,7 @@
 import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { showToast } from "@/lib/toast";
-import { api, ApiError, apiErrorMessage, unwrap } from "./client";
+import { api, ApiError, apiErrorMessage, chunksOf, unwrap } from "./client";
 import type { components } from "./schema";
 
 type Schemas = components["schemas"];
@@ -102,10 +102,19 @@ export function useListMembership() {
   const call = useCallback(
     async (list: PlaceList, ids: number[], action: "add" | "remove") => {
       const path = action === "add" ? "/lists/{list_id}/places" : "/lists/{list_id}/places/remove";
-      const change = unwrap(await api.POST(path, { params: { path: { list_id: list.id } }, body: { ids } }));
-      void client.invalidateQueries({ queryKey: listKeys.all });
-      void client.invalidateQueries({ queryKey: listKeys.places(list.id) });
-      return change;
+      const changed: number[] = [];
+      try {
+        for (const chunk of chunksOf(ids)) {
+          const body = { ids: chunk };
+          changed.push(
+            ...unwrap(await api.POST(path, { params: { path: { list_id: list.id } }, body })).changed,
+          );
+        }
+      } finally {
+        void client.invalidateQueries({ queryKey: listKeys.all });
+        void client.invalidateQueries({ queryKey: listKeys.places(list.id) });
+      }
+      return { changed };
     },
     [client],
   );

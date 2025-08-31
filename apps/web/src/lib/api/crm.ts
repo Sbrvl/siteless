@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { showToast } from "@/lib/toast";
-import { api, unwrap } from "./client";
+import { api, chunksOf, unwrap } from "./client";
 import { boardKeys, markPlacesStale } from "./pipeline";
 import { cachedPlace, patchPlaceCaches, refreshPlaces } from "./place-cache";
 
@@ -22,7 +22,7 @@ async function send(ids: number[], in_crm: boolean) {
     return unwrap(
       await api.PATCH("/places/{place_id}", { params: { path: { place_id: ids[0] } }, body: { in_crm } }),
     );
-  return unwrap(await api.PATCH("/places", { body: { ids, in_crm } }));
+  for (const chunk of chunksOf(ids)) unwrap(await api.PATCH("/places", { body: { ids: chunk, in_crm } }));
 }
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));

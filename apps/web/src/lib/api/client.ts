@@ -35,6 +35,14 @@ export class ApiError extends Error {
   }
 }
 
+/** The most place ids the API takes in one request (PlaceIds, max_length=500 in schemas.py). */
+export const MAX_IDS = 500;
+
+/** The ids in slices the API accepts, so a selection of any size goes in several requests. */
+export function chunksOf(ids: readonly number[], size = MAX_IDS): number[][] {
+  return Array.from({ length: Math.ceil(ids.length / size) }, (_, i) => ids.slice(i * size, (i + 1) * size));
+}
+
 /** Unwrap an openapi-fetch result, turning an error body into a thrown ApiError with the API's message. */
 export function unwrap<T>({ data, error, response }: { data?: T; error?: unknown; response: Response }): T {
   if (error !== undefined || data === undefined)
