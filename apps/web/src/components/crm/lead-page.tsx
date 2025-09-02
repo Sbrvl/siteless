@@ -42,6 +42,24 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** Rating, trade and city; each dot stays with the item before it, so a wrap never starts a line with one. */
+export function PlaceFacts({ place }: { place: Place }) {
+  const words = [categoryLabel(place.category), place.city].filter(Boolean);
+  return (
+    <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-fg-3">
+      <span className="inline-flex items-center gap-1.5">
+        <Stars rating={place.rating} reviews={place.review_count} /> ·
+      </span>
+      {words.map((word, index) => (
+        <span key={word} className="whitespace-nowrap">
+          {word}
+          {index < words.length - 1 && " ·"}
+        </span>
+      ))}
+    </p>
+  );
+}
+
 function Header({ place }: { place: Place }) {
   const { add, remove } = useCrmMembership();
   const router = useRouter();
@@ -53,10 +71,7 @@ function Header({ place }: { place: Place }) {
           <h1 className="text-2xl font-semibold tracking-tight text-fg">{place.name}</h1>
           {inCrm && <StatusTag stage={place.status} />}
         </div>
-        <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-fg-3">
-          <Stars rating={place.rating} reviews={place.review_count} /> · {categoryLabel(place.category)}
-          {place.city && ` · ${place.city}`}
-        </p>
+        <PlaceFacts place={place} />
         <PresenceLabel presence={place.presence} className="mt-1" />
       </div>
       <div className="flex items-center gap-2">
