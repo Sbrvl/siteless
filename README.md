@@ -45,7 +45,7 @@ works from the keyboard (`?` lists the shortcuts).
 | <img src="docs/screenshots/area-shape-dark.png" alt="A shape drawn over Laval in dark mode, with the plan for that area in the panel" width="430"><br>**An area:** draw a shape, or search the visible map | <img src="docs/screenshots/run-phone.png" alt="The same run on a phone: the map on top, the results in a bottom sheet" width="200"> <img src="docs/screenshots/crm-leads-phone-dark.png" alt="The CRM's leads on a phone in dark mode" width="200"><br>**On a phone** |
 
 Each screenshot exists in light and dark in [docs/screenshots](docs/screenshots), taken from the
-app in demo mode on a fresh database.
+app in demo mode on a fresh database seeded by `apps/web/scripts/seed-demo.mjs`.
 
 ## Free by default
 
