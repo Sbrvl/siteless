@@ -118,6 +118,8 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
+          # The API and worker still run under uv when the job ends, so pruning would wait on their cache lock.
+          prune-cache: false
       - name: Migrate, then start the API and the worker in demo mode (DEMO_MODE=true, no keys)
         working-directory: apps/api
         run: |
