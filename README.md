@@ -17,7 +17,7 @@
   <br><em>Demo mode, synthetic sample data. <a href="docs/demo.mp4">Watch it as a video</a>.</em>
 </p>
 
-siteless is a self-hosted lead finder for web designers and small agencies. Type a trade and a
+siteless is a self-hosted lead finder for digital agencies, web designers and freelancers. Type a trade and a
 place ("plumbers in Lisbon"), or draw an area on the map. siteless plans the searches a local
 would make, in the languages people there search in, across the towns that cover the area. It
 then finds the businesses, keeps the ones with no website or only a social page, scores each one
@@ -27,6 +27,15 @@ from its facts, and track it in a small CRM: a leads table, a pipeline board, li
 It needs no paid service: places come from OpenStreetMap, plans from a bundled gazetteer and
 trade dictionary, pitches from templates. Google Maps listings (through Serper) and an LLM are
 optional upgrades.
+
+## Who it's for
+
+Digitalization agencies, web studios and freelance developers who sell websites, booking
+systems, online ordering and other software to local firms that are behind on tech. The
+businesses that most need that work are the ones hardest to find with a web search, because
+they have no website to find. siteless finds them from where they do show up, the map, and
+tells you why each one is worth a call: no site at all or only a social page, real reviews, a
+reachable phone number.
 
 ## Screens
 
