@@ -455,7 +455,7 @@ export interface paths {
         };
         /**
          * Export List
-         * @description Every place on the list, whatever its presence, in board order.
+         * @description Every place on the list, whatever its presence or CRM membership, in board order.
          */
         get: operations["export_list_lists__list_id__export_get"];
         put?: never;
