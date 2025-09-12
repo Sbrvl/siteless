@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 import { showToast } from "@/lib/toast";
 import { appendPage, moveCards, stagesOf, type Board, type Card, type Stage } from "./board";
 import { api, unwrap } from "./client";
+import { refreshPlaces } from "./place-cache";
 
 export type BoardPresence = "lead" | "none" | "social_only" | "any";
 export type BoardFilters = { presence: BoardPresence; listId: number | null; q: string };
@@ -90,8 +91,19 @@ export function usePipeline(filters: BoardFilters) {
 export function markPlacesStale(client: QueryClient) {
   void client.invalidateQueries({ queryKey: ["follow-ups"] });
   void client.invalidateQueries({ queryKey: ["list-places"] });
+  void client.invalidateQueries({ queryKey: ["crm-leads"] });
   for (const key of [["places"], ["place"], ["leads"]])
     void client.invalidateQueries({ queryKey: key, refetchType: "none" });
+}
+
+/**
+ * After a write that changes a place, its lists or its CRM membership (a list add, a call or a pitch
+ * adds a place to the CRM): every place view, the board, the leads and the follow-ups refetch.
+ */
+export function refreshWorkedPlaces(client: QueryClient) {
+  void refreshPlaces(client);
+  void client.invalidateQueries({ queryKey: boardKeys.all });
+  markPlacesStale(client);
 }
 
 /**

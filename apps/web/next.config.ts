@@ -14,6 +14,19 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Pipeline and Lists were views of the map screen; they live in the CRM now (D26).
+  async redirects() {
+    const view = (value: string) => [{ type: "query" as const, key: "view", value }];
+    return [
+      { source: "/pipeline", has: view("follow-ups"), destination: "/crm/follow-ups", permanent: true },
+      { source: "/pipeline", destination: "/crm/pipeline", permanent: true },
+      { source: "/lists/:path*", destination: "/crm/lists/:path*", permanent: true },
+      { source: "/", has: view("pipeline"), destination: "/crm/pipeline", permanent: true },
+      { source: "/", has: view("lists"), destination: "/crm/lists", permanent: true },
+      { source: "/", has: view("follow-ups"), destination: "/crm/follow-ups", permanent: true },
+      { source: "/", has: view("crm"), destination: "/crm/leads", permanent: true },
+    ];
+  },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${apiUrl}/:path*` }];
   },

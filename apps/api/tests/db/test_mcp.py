@@ -64,6 +64,7 @@ async def test_lists_the_tools_and_plan_first_guidance(server: MCPServer[Pool]) 
         }
         assert "plan_leads" in (tools["find_leads"].description or "")
         assert "estimate" in (tools["plan_leads"].description or "")
+        assert "Only places added to the CRM" in (tools["get_pipeline"].description or "")
         find_args = tools["find_leads"].input_schema
         assert set(find_args["properties"]) == set(find_args["required"]) == {"plan_id", "max_usd"}
 
@@ -213,7 +214,10 @@ async def test_http_mode_rejects_a_missing_or_wrong_token() -> None:
 async def test_get_pipeline_counts_each_status_and_shows_cards(
     server: MCPServer[Pool], conn: Conn
 ) -> None:
-    first, second = await seed(conn, make_lead("Plomberie Une"), make_lead("Plomberie Deux"))
+    first, second, _ = await seed(
+        conn, make_lead("Plomberie Une"), make_lead("Plomberie Deux"), make_lead("Pas Ajoutee")
+    )
+    await update_places(conn, [first], PlaceChanges(in_crm=True))
     await update_places(
         conn, [second], PlaceChanges(status=PlaceStatus.MEETING, follow_up_at=date(2026, 12, 21))
     )

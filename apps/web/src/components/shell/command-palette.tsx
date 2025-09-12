@@ -8,6 +8,7 @@ import { Modal } from "@/components/ui/modal";
 import { useRuns } from "@/lib/api/queries";
 import { runLabel } from "@/lib/format";
 import { parseSearch } from "@/lib/parse-search";
+import { CRM } from "@/lib/routes";
 import { shapeOf } from "@/lib/run-shapes";
 import { planHref, runHref } from "@/lib/shell-url";
 
@@ -18,6 +19,15 @@ type CommandPaletteProps = {
   onShowShortcuts: () => void;
   onToggleTheme: () => void;
 };
+
+const GO_TO = [
+  { label: "Find: the map", href: "/", keys: ["g", "m"] },
+  { label: "CRM: leads", href: CRM.leads, keys: ["g", "c"] },
+  { label: "CRM: pipeline", href: CRM.pipeline, keys: ["g", "p"] },
+  { label: "CRM: lists", href: CRM.lists, keys: ["g", "l"] },
+  { label: "CRM: follow-ups", href: CRM.followUps, keys: ["g", "f"] },
+  { label: "Settings", href: "/settings", keys: undefined },
+];
 
 const ITEM =
   "flex h-8 cursor-pointer items-center justify-between gap-3 rounded-2 px-2 data-[selected=true]:bg-hover";
@@ -111,10 +121,11 @@ export function CommandPalette({
             </PaletteItem>
           </Command.Group>
           <Command.Group heading="Go to" className={GROUP}>
-            <PaletteItem onSelect={() => run(() => router.push("/"))}>Map</PaletteItem>
-            <PaletteItem onSelect={() => run(() => router.push("/pipeline"))}>Pipeline</PaletteItem>
-            <PaletteItem onSelect={() => run(() => router.push("/lists"))}>Lists</PaletteItem>
-            <PaletteItem onSelect={() => run(() => router.push("/settings"))}>Settings</PaletteItem>
+            {GO_TO.map(({ label, href, keys }) => (
+              <PaletteItem key={href} onSelect={() => run(() => router.push(href))} keys={keys}>
+                {label}
+              </PaletteItem>
+            ))}
           </Command.Group>
           {runs.length > 0 && (
             <Command.Group heading="Recent runs" className={GROUP}>

@@ -11,6 +11,7 @@ import { SkeletonList } from "@/components/ui/skeleton";
 import { StatusTag } from "@/components/ui/status-tag";
 import type { Card } from "@/lib/api/board";
 import { useFollowUps, useSetFollowUp } from "@/lib/api/follow-ups";
+import { leadHref } from "@/lib/routes";
 import { useToday } from "./use-today";
 
 /**
@@ -39,7 +40,7 @@ function FollowUpRow({ place, today }: { place: Card; today: string }) {
     >
       <div className="min-w-0 flex-1 basis-56">
         <Link
-          href={`/?place=${place.id}`}
+          href={leadHref(place.id)}
           className="block truncate rounded-sm text-base font-semibold text-fg no-underline hover:underline"
         >
           {place.name}
@@ -67,7 +68,7 @@ function FollowUpRow({ place, today }: { place: Card; today: string }) {
   );
 }
 
-const TITLES = { overdue: "Overdue", today: "Today", week: "Later this week" } as const;
+const TITLES = { overdue: "Overdue", today: "Due today", week: "Upcoming, next 7 days" } as const;
 
 function Section({ due, places, today }: { due: keyof typeof TITLES; places: Card[]; today: string }) {
   if (places.length === 0) return null;

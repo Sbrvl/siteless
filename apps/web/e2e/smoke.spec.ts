@@ -66,6 +66,19 @@ test("settings turn single-key shortcuts off, and the choice survives a reload",
   await expect(page.getByRole("dialog")).toBeVisible();
 });
 
+test("old pipeline and list links open in the CRM", async ({ page }) => {
+  await page.goto("/pipeline?view=follow-ups");
+  await expect(page).toHaveURL(/\/crm\/follow-ups/);
+  await page.goto("/pipeline?q=dubois");
+  await expect(page).toHaveURL(/\/crm\/pipeline\?q=dubois$/);
+  await page.goto("/lists");
+  await expect(page).toHaveURL(/\/crm\/lists$/);
+  await page.goto("/?view=pipeline");
+  await expect(page).toHaveURL(/\/crm\/pipeline/);
+  await page.goto("/crm");
+  await expect(page).toHaveURL(/\/crm\/leads$/);
+});
+
 test("old plan and run links open on the map", async ({ page }) => {
   await page.goto("/plan?niche=plumbers&where=Laval");
   await expect(page).toHaveURL(/\/\?niche=plumbers&where=Laval$/);

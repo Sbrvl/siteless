@@ -7,6 +7,7 @@ import { PlaceCard } from "@/components/place/place-card";
 import { BulkBar } from "@/components/results/bulk-bar";
 import { exportHref } from "@/components/results/export";
 import { snapHeights, type Snap } from "@/components/ui/sheet-snap";
+import { useCrmMembership } from "@/lib/api/crm";
 import { useHealth } from "@/lib/api/queries";
 import { useStatusChange } from "@/lib/api/status";
 import { searchKey } from "@/lib/shell-url";
@@ -30,12 +31,12 @@ import { useViewportUrl } from "./use-viewport-url";
 const LeadMap = dynamic(() => import("@/components/map/lead-map"), { ssr: false });
 
 const PANEL_WIDTH = 408;
-// The floating chrome over the map's top edge: on a desktop the chips and view switch (12 + 44 px plus a
-// margin); on a phone the search card, the view switch and the Layers and compass row below them.
+// The floating chrome over the map's top edge: on a desktop the chips and workspace switch (12 + 44 px plus a
+// margin); on a phone the search card, the workspace switch and the Layers and compass row below them.
 const TOP_CHROME = { desktop: 72, phone: 180 };
 
 /**
- * The map screen: a full-bleed map, the floating search card, trade chips and view switch, and the
+ * The map screen: a full-bleed map, the floating search card, trade chips and workspace switch, and the
  * panel (a bottom sheet on phones) with the explorer, a plan, a run's results or a place card. All of
  * it reads the URL, so reload, back and forward restore what was on screen.
  */
@@ -48,6 +49,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
   const health = useHealth().data;
   const mobile = useIsMobile();
   const mark = useStatusChange();
+  const crm = useCrmMembership();
   const selection = useMapSelection(state, rows, navigate);
   const { cursor, picked, pickedIds, selecting, closeCard, step, clearSelection } = selection;
   const viewport = useViewportUrl(state.bbox, navigate);
@@ -70,7 +72,6 @@ export function MapScreen({ children }: { children?: ReactNode }) {
     enabled: data.singleKeys,
     onAction: shortcutHandler({
       target: state.place ?? cursor,
-      cardOpen: state.place !== null,
       pickedIds,
       step,
       open: () => cursor !== null && state.place === null && (openPlace(cursor), true),
@@ -106,6 +107,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
     <BulkBar
       ids={pickedIds}
       onStatus={(status) => void mark(pickedIds, status)}
+      onAddToCrm={() => void crm.add(pickedIds)}
       exportHref={(format) => exportLink(format, pickedIds)}
       onClear={clearSelection}
     />

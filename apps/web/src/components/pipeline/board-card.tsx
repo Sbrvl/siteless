@@ -12,6 +12,8 @@ import { PresenceLabel } from "@/components/ui/presence-label";
 import { STAGES } from "@/components/ui/status-tag";
 import type { Card, Stage } from "@/lib/api/board";
 import { isPlainKey } from "@/lib/keyboard";
+import { categoryLabel } from "@/components/results/category";
+import { leadHref } from "@/lib/routes";
 import { focusCard, stageForKey } from "./board-keys";
 
 export type CardActions = {
@@ -20,8 +22,6 @@ export type CardActions = {
 };
 
 type BoardCardProps = CardActions & { card: Card; today: string; selected: boolean; selecting: boolean };
-
-const placeHref = (id: number) => `/?place=${id}`;
 
 function Rating({ card }: { card: Card }) {
   if (card.rating === null) return null;
@@ -43,8 +43,8 @@ export function CardFace({ card, today }: { card: Card; today: string }) {
   return (
     <>
       <div className="flex items-baseline gap-2">
-        <p className="min-w-0 flex-1 truncate text-sm text-fg-3 first-letter:uppercase">
-          {card.category}
+        <p className="min-w-0 flex-1 truncate text-sm text-fg-3">
+          {categoryLabel(card.category)}
           {card.city && ` · ${card.city}`}
         </p>
         <span className="text-xs font-medium text-fg-3 tabular-nums" title="Lead score">
@@ -165,7 +165,7 @@ export function BoardCard({ card, today, selected, selecting, onMove, onToggleSe
           )}
         />
         <Link
-          href={placeHref(card.id)}
+          href={leadHref(card.id)}
           draggable={false}
           aria-describedby={attributes["aria-describedby"]}
           className="min-w-0 flex-1 truncate text-base font-semibold text-fg no-underline outline-none after:absolute after:inset-0"

@@ -1,9 +1,9 @@
 "use client";
 
-import { ListPicker } from "@/components/lists/list-picker";
-import { Bookmark, Navigation, Phone } from "lucide-react";
+import { Navigation, Phone } from "lucide-react";
 import type { CSSProperties, Ref } from "react";
 import { directionsUrl, shortAddress } from "@/components/place/place-links";
+import { CrmButton } from "@/components/place/crm-action";
 import { PlacePhoto } from "@/components/place/place-photo";
 import { buttonClasses } from "@/components/ui/button";
 import { cx, focusRing } from "@/components/ui/class-names";
@@ -73,7 +73,7 @@ export function ResultRow({
           >
             {place.name}
           </button>
-          {place.status !== "new" && <StatusTag stage={place.status} className="relative shrink-0" />}
+          {place.crm_added_at && <StatusTag stage={place.status} className="relative shrink-0" />}
         </h3>
         <Stars rating={place.rating} reviews={place.review_count} />
         <p className="truncate text-sm text-fg-3">
@@ -90,12 +90,7 @@ export function ResultRow({
               Call
             </a>
           )}
-          <ListPicker placeIds={[place.id]}>
-            <button type="button" data-save className={buttonClasses("secondary", "sm")}>
-              <Bookmark aria-hidden="true" />
-              Save
-            </button>
-          </ListPicker>
+          <CrmButton place={place} />
           <a
             href={directionsUrl(place)}
             target="_blank"

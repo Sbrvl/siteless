@@ -66,6 +66,9 @@ class PlaceRow(BaseModel):
     price_level: str | None = Field(default=None, description="Google's price band, e.g. $$")
     description: str | None = None
     follow_up_at: date | None = Field(description="When to get back to this place, if planned")
+    crm_added_at: datetime | None = Field(
+        default=None, description="When the place joined the CRM; null when it is not in it"
+    )
     first_seen_at: datetime
     last_seen_at: datetime
 
@@ -167,6 +170,7 @@ class PlaceChanges(BaseModel):
     status: PlaceStatus | None = None
     note: str | None = Field(default=None, max_length=2000)
     follow_up_at: date | None = None
+    in_crm: bool | None = None
 
     @property
     def sets_follow_up(self) -> bool:
@@ -177,7 +181,9 @@ PLACE_COLUMNS = sql.SQL(", ").join(map(sql.Identifier, PlaceRow.model_fields))
 
 UPDATE_PLACES = sql.SQL("""
 UPDATE places SET status = coalesce(%(status)s, status), note = coalesce(%(note)s, note),
-    follow_up_at = CASE WHEN %(sets_follow_up)s THEN %(follow_up_at)s::date ELSE follow_up_at END
+    follow_up_at = CASE WHEN %(sets_follow_up)s THEN %(follow_up_at)s::date ELSE follow_up_at END,
+    -- Any change is working the place, so it joins the CRM; only in_crm = false takes it out.
+    crm_added_at = CASE WHEN %(in_crm)s IS FALSE THEN NULL ELSE coalesce(crm_added_at, now()) END
 WHERE id = ANY(%(ids)s) RETURNING {columns}
 """).format(columns=PLACE_COLUMNS)
 

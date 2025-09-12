@@ -275,7 +275,10 @@ def _register_tools(server: MCPServer[Pool], settings: Settings) -> None:
         presence: PresenceFilter = "lead",
         q: str | None = None,
     ) -> PipelineOut:
-        """Where the user's places stand: each status with its count and its first places.
+        """Where the places in the user's CRM stand: each status with its count and first places.
+
+        Only places added to the CRM (explicitly, or by a list, call or pitch) are counted;
+        places a search found but nobody added are left out.
 
         Args:
             list_name: Only places on this saved list (any case).

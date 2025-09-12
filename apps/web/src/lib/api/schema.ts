@@ -326,6 +326,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/crm/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Crm Leads
+         * @description Every place in the CRM (added, or worked), newest first, with its lists and last activity.
+         */
+        get: operations["get_crm_leads_crm_leads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/follow-ups": {
         parameters: {
             query?: never;
@@ -435,7 +455,7 @@ export interface paths {
         };
         /**
          * Export List
-         * @description Every place on the list, whatever its presence, in board order.
+         * @description Every place on the list, whatever its presence or CRM membership, in board order.
          */
         get: operations["export_list_lists__list_id__export_get"];
         put?: never;
@@ -516,6 +536,11 @@ export interface components {
              * @description Date to get back to the place; null clears it, leaving it out keeps it
              */
             follow_up_at?: string | null;
+            /**
+             * In Crm
+             * @description true adds the place to the CRM, false takes it out (on its own); any change adds it
+             */
+            in_crm?: boolean | null;
         };
         /** CallDetail */
         CallDetail: {
@@ -611,6 +636,128 @@ export interface components {
             source: "serper" | "osm";
             /** Label */
             readonly label: string;
+        };
+        /** CrmLead */
+        CrmLead: {
+            /** Id */
+            id: number;
+            /** Place Id */
+            place_id: string | null;
+            /** Cid */
+            cid?: string | null;
+            /** Name */
+            name: string;
+            /** Address */
+            address: string;
+            /** City */
+            city: string;
+            /** Region */
+            region: string;
+            /** Country */
+            country: string;
+            /** Lat */
+            lat: number | null;
+            /** Lng */
+            lng: number | null;
+            /** Phone */
+            phone: string | null;
+            /** Phone E164 */
+            phone_e164: string | null;
+            /** Website */
+            website: string | null;
+            /**
+             * Source
+             * @description Where the place was found: serper, or osm when only there
+             * @default serper
+             * @enum {string}
+             */
+            source: "serper" | "osm";
+            /**
+             * Osm Id
+             * @description OpenStreetMap element, e.g. node/123
+             */
+            osm_id?: string | null;
+            presence: components["schemas"]["Presence"];
+            /** Signals */
+            signals: string[];
+            /** Category */
+            category: string;
+            /** Rating */
+            rating: number | null;
+            /** Review Count */
+            review_count: number;
+            /** Score */
+            score: number;
+            /** Reasons */
+            reasons: string[];
+            /** @description Pipeline stage: new, contacted, meeting, won or lost */
+            status: components["schemas"]["PlaceStatus"];
+            /** Note */
+            note: string;
+            /**
+             * Opening Hours
+             * @description Opening hours as Google lists them, day name to text; null if unknown
+             */
+            opening_hours?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Price Level
+             * @description Google's price band, e.g. $$
+             */
+            price_level?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Follow Up At
+             * @description When to get back to this place, if planned
+             */
+            follow_up_at: string | null;
+            /**
+             * Crm Added At
+             * @description When the place joined the CRM; null when it is not in it
+             */
+            crm_added_at?: string | null;
+            /**
+             * First Seen At
+             * Format: date-time
+             */
+            first_seen_at: string;
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /**
+             * Last Activity At
+             * @description The newest activity; null for none
+             */
+            last_activity_at: string | null;
+            /**
+             * List Ids
+             * @description The lists the place is on
+             */
+            list_ids: number[];
+            /**
+             * Has Photo
+             * @description Whether GET /places/{id}/photo may have an image to serve.
+             */
+            readonly has_photo: boolean;
+            /**
+             * Osm Url
+             * @description The place on openstreetmap.org, for places found there.
+             */
+            readonly osm_url: string | null;
+            /**
+             * Maps Url
+             * @description The place on Google Maps, built from its numeric Google id (cid).
+             */
+            readonly maps_url: string | null;
+            /**
+             * Phone Display
+             * @description The stored E.164 number in international format, for people to read and dial.
+             */
+            readonly phone_display: string | null;
         };
         /** DemoSearch */
         DemoSearch: {
@@ -830,6 +977,11 @@ export interface components {
              * @description When to get back to this place, if planned
              */
             follow_up_at: string | null;
+            /**
+             * Crm Added At
+             * @description When the place joined the CRM; null when it is not in it
+             */
+            crm_added_at?: string | null;
             /**
              * First Seen At
              * Format: date-time
@@ -1132,6 +1284,11 @@ export interface components {
              */
             follow_up_at: string | null;
             /**
+             * Crm Added At
+             * @description When the place joined the CRM; null when it is not in it
+             */
+            crm_added_at?: string | null;
+            /**
              * First Seen At
              * Format: date-time
              */
@@ -1266,6 +1423,11 @@ export interface components {
              */
             follow_up_at: string | null;
             /**
+             * Crm Added At
+             * @description When the place joined the CRM; null when it is not in it
+             */
+            crm_added_at?: string | null;
+            /**
              * First Seen At
              * Format: date-time
              */
@@ -1352,6 +1514,11 @@ export interface components {
              * @description Date to get back to the place; null clears it, leaving it out keeps it
              */
             follow_up_at?: string | null;
+            /**
+             * In Crm
+             * @description true adds the place to the CRM, false takes it out (on its own); any change adds it
+             */
+            in_crm?: boolean | null;
         };
         /** PlacesPage */
         PlacesPage: {
@@ -2227,6 +2394,8 @@ export interface operations {
                 presence?: "lead" | "any" | "none" | "social_only" | "has_site";
                 /** @description Words of the name or address */
                 q?: string | null;
+                /** @description Only places in the CRM (the default); false: all */
+                crm?: boolean;
                 /** @description Cards per column */
                 limit?: number;
             };
@@ -2265,6 +2434,8 @@ export interface operations {
                 presence?: "lead" | "any" | "none" | "social_only" | "has_site";
                 /** @description Words of the name or address */
                 q?: string | null;
+                /** @description Only places in the CRM (the default); false: all */
+                crm?: boolean;
                 status?: components["schemas"]["PlaceStatus"] | "skipped" | null;
                 format?: "csv" | "json" | "hubspot";
                 /** @description Only these place ids; repeat the parameter or separate with commas */
@@ -2306,6 +2477,8 @@ export interface operations {
                 presence?: "lead" | "any" | "none" | "social_only" | "has_site";
                 /** @description Words of the name or address */
                 q?: string | null;
+                /** @description Only places in the CRM (the default); false: all */
+                crm?: boolean;
                 cursor?: string | null;
                 /** @description Cards per column */
                 limit?: number;
@@ -2334,6 +2507,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_crm_leads_crm_leads_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmLead"][];
                 };
             };
         };

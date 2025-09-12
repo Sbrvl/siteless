@@ -25,6 +25,13 @@ describe("bulkRequests", () => {
   });
 });
 
+describe("bulkRequests in chunks", () => {
+  it("splits a change over more than 500 places into requests the API accepts", () => {
+    const changes = new Map(Array.from({ length: 1201 }, (_, i) => [i + 1, { status: "won" as const }]));
+    expect(bulkRequests(changes).map(({ ids }) => ids.length)).toEqual([500, 500, 201]);
+  });
+});
+
 describe("savePlaces", () => {
   it("shows the change, and puts the old value back when the API refuses it", async () => {
     const client = new QueryClient();

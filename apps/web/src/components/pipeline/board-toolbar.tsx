@@ -17,10 +17,10 @@ import type { BoardFilters, BoardPresence } from "@/lib/api/pipeline";
 import { useLists } from "@/lib/api/lists";
 
 export const PRESENCE_WORDS: Record<BoardPresence, string> = {
-  lead: "Leads",
+  lead: "No real website",
   none: "No website",
   social_only: "Social page only",
-  any: "All places",
+  any: "Any website",
 };
 
 type BoardToolbarProps = { filters: BoardFilters; onChange: (change: Partial<BoardFilters>) => void };
@@ -71,7 +71,7 @@ export function BoardToolbar({ filters, onChange }: BoardToolbarProps) {
             menu
             icon={SlidersHorizontal}
             className={cx(
-              filters.presence !== "lead" && "border-transparent bg-action-soft text-action-strong",
+              filters.presence !== "any" && "border-transparent bg-action-soft text-action-strong",
             )}
           >
             {PRESENCE_WORDS[filters.presence]}

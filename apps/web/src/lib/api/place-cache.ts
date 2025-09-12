@@ -4,15 +4,16 @@ import type { Lead, Place } from "./client";
 
 type PlacesPage = components["schemas"]["PlacesPage"];
 type PlaceDetail = components["schemas"]["PlaceDetail"];
+type CrmLead = components["schemas"]["CrmLead"];
 
 /** The fields a user changes on a place; everything else comes from the server. */
-export type PlaceChange = Partial<Pick<Place, "status" | "note" | "follow_up_at">>;
+export type PlaceChange = Partial<Pick<Place, "status" | "note" | "follow_up_at" | "crm_added_at">>;
 export type PlaceChanges = Map<number, PlaceChange>;
 
-/** Every cache that holds places: a run's leads, explorer pages, and single places. */
-export const PLACE_ROOTS = [["leads"], ["places"], ["place"]] as const;
+/** Every cache that holds places: a run's leads, explorer pages, single places and the CRM's leads. */
+export const PLACE_ROOTS = [["leads"], ["places"], ["place"], ["crm-leads"]] as const;
 
-const patchRow = <T extends Place | PlaceDetail>(row: T, changes: PlaceChanges): T => {
+const patchRow = <T extends Place | PlaceDetail | CrmLead>(row: T, changes: PlaceChanges): T => {
   const change = changes.get(row.id);
   return change ? { ...row, ...change } : row;
 };
@@ -27,6 +28,7 @@ export function patchPlaceCaches(client: QueryClient, changes: PlaceChanges) {
   );
   for (const id of changes.keys())
     client.setQueryData<PlaceDetail>(["place", id], (place) => place && patchRow(place, changes));
+  client.setQueryData<CrmLead[]>(["crm-leads"], (rows) => rows?.map((row) => patchRow(row, changes)));
 }
 
 /** A cached copy of the place, wherever it is, for its name and its values before a change. */
@@ -41,7 +43,7 @@ export function cachedPlace(client: QueryClient, id: number): Place | undefined 
     const found = page?.places.find((row) => row.id === id);
     if (found) return found;
   }
-  return undefined;
+  return client.getQueryData<CrmLead[]>(["crm-leads"])?.find((row) => row.id === id);
 }
 
 /** What each place had before a change, for the same fields: the rollback and the Undo. */

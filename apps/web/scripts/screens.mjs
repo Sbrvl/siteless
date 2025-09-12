@@ -1,5 +1,7 @@
 // Screenshots of every screen at 1440 and 390 wide, light and dark, against a running stack.
 // Usage: node scripts/screens.mjs <out-dir> [name-filter] ; BASE_URL defaults to http://localhost:3000.
+// Run it on a fresh demo stack (DEMO_MODE=true, empty database) seeded with scripts/seed-demo.mjs,
+// never on one the e2e suite or a person has used: the CRM shots show exactly the seeded leads.
 // Shots show the stack as it is: against a demo stack they carry the Sample data tag, so the README
 // never passes recorded data off as a live run.
 import { mkdir } from "node:fs/promises";
@@ -9,21 +11,27 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const [out = "screens", only = ""] = process.argv.slice(2);
 const SIZES = { 1440: { width: 1440, height: 900 }, 390: { width: 390, height: 844 } };
 
-async function openPitch(page) {
-  await runPage(page);
-  await firstRow(page).getByRole("heading").getByRole("button").click();
-  await page.getByRole("tab", { name: "Pitch" }).click();
+/** The seeded lead the CRM shots show: contacted, called, pitched, a follow-up in two days. */
+const LEAD = "Plomberie Dubois";
+
+async function leadPage(page) {
+  const leads = await (await page.request.get(`${BASE}/api/crm/leads`)).json();
+  const lead = leads.find((entry) => entry.name === LEAD);
+  if (!lead) throw new Error(`${LEAD} is not in the CRM; run scripts/seed-demo.mjs on a fresh demo stack`);
+  await page.goto(`/crm/leads/${lead.id}`);
+  await page.getByRole("heading", { level: 2, name: "Pitch" }).waitFor();
 }
 
-/** The pitch tab with a draft on the channel: drafts one through the real API when none exists yet. */
+async function openPitch(page) {
+  await leadPage(page);
+  await page.getByRole("heading", { level: 2, name: "Pitch" }).scrollIntoViewIfNeeded();
+}
+
+/** The lead's pitch with the draft the seed made on the channel. */
 async function drafted(page, channel) {
   await openPitch(page);
   await page.getByRole("radio", { name: channel }).click();
-  const draft = page.getByRole("button", { name: "Draft pitch" });
-  const card = page.getByRole("article", { name: channel === "Email" ? "Email" : "Call script" });
-  await draft.or(card).waitFor();
-  if (await draft.isVisible()) await draft.click();
-  await card.waitFor();
+  await page.getByRole("article", { name: channel === "Email" ? "Email" : "Call script" }).waitFor();
   // Show the end of the draft: its source note and the Copy, mail and Redraft actions.
   await page.getByRole("button", { name: "Redraft" }).scrollIntoViewIfNeeded();
 }
@@ -123,19 +131,6 @@ const AREA_SHOTS = [
   ],
   ["area-shape-plan", async (page) => mapReady(page, shapePlan)],
   ["area-circle-plan", async (page) => mapReady(page, "/?niche=plumber&area=45.55,-73.62,12")],
-  [
-    "area-runs-drawer",
-    async (page) => {
-      await mapReady(page, shapePlan);
-      await page.getByRole("button", { name: /^Start run/ }).click();
-      await page.waitForURL(/run=.*shape=/);
-      await page
-        .getByRole("progressbar", { name: "Search progress" })
-        .waitFor({ state: "hidden", timeout: 60_000 });
-      await page.getByRole("button", { name: "Runs" }).click();
-      await page.locator("[data-area-outline]").first().waitFor();
-    },
-  ],
 ];
 
 /** name, then a function that takes the page to the state to capture. */
@@ -208,19 +203,15 @@ const SHOTS = [
     async (page) => {
       await runPage(page);
       await firstRow(page).getByRole("heading").getByRole("button").click();
-      await page.getByRole("tab", { name: "Overview" }).waitFor();
+      await page
+        .locator("[data-card]")
+        .getByText(/^(Add to CRM|In CRM)$/)
+        .waitFor();
     },
   ],
+  ["lead", async (page) => leadPage(page)],
   [
-    "place-card-activity",
-    async (page) => {
-      await runPage(page);
-      await firstRow(page).getByRole("heading").getByRole("button").click();
-      await page.getByRole("tab", { name: "Activity" }).click();
-    },
-  ],
-  [
-    "place-card-pitch-empty",
+    "lead-pitch-empty",
     async (page) => {
       await page.route("**/api/places/*/pitch?**", (route) =>
         route.fulfill({ status: 404, contentType: "application/json", body: '{"detail":"No pitch yet"}' }),
@@ -229,8 +220,8 @@ const SHOTS = [
       await page.getByRole("button", { name: "Draft pitch" }).waitFor();
     },
   ],
-  ["place-card-pitch", async (page) => drafted(page, "Email")],
-  ["place-card-pitch-call", async (page) => drafted(page, "Call")],
+  ["lead-pitch", async (page) => drafted(page, "Email")],
+  ["lead-pitch-call", async (page) => drafted(page, "Call")],
   [
     "run-empty",
     async (page) => {
@@ -247,8 +238,16 @@ const SHOTS = [
     },
   ],
   ["settings", async (page) => page.goto("/settings")],
-  ["pipeline", async (page) => page.goto("/pipeline")],
-  ["lists", async (page) => page.goto("/lists")],
+  [
+    "crm-leads",
+    async (page) => {
+      await page.goto("/crm/leads");
+      await page.getByRole("table").waitFor();
+    },
+  ],
+  ["pipeline", async (page) => page.goto("/crm/pipeline")],
+  ["lists", async (page) => page.goto("/crm/lists")],
+  ["follow-ups", async (page) => page.goto("/crm/follow-ups")],
   [
     "palette",
     async (page) => {
@@ -256,6 +255,20 @@ const SHOTS = [
       await page.waitForLoadState("networkidle");
       await page.keyboard.press("ControlOrMeta+k");
       await page.getByRole("dialog", { name: "Command palette" }).waitFor();
+    },
+  ],
+  // Last: it starts a run, which every later shot of Find and the palette would show.
+  [
+    "area-runs-drawer",
+    async (page) => {
+      await mapReady(page, shapePlan);
+      await page.getByRole("button", { name: /^Start run/ }).click();
+      await page.waitForURL(/run=.*shape=/);
+      await page
+        .getByRole("progressbar", { name: "Search progress" })
+        .waitFor({ state: "hidden", timeout: 60_000 });
+      await page.getByRole("button", { name: "Runs" }).click();
+      await page.locator("[data-area-outline]").first().waitFor();
     },
   ],
 ];

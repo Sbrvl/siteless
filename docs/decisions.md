@@ -410,3 +410,21 @@ Google and OpenStreetMap still match. cities15000 lists alternate names without 
 so a city is written in Japanese or Arabic only when the name's form shows the language (東京都,
 القاهرة) and otherwise keeps its GeoNames name (Tripoli). Scores are in [evals.md](evals.md).
 
+
+## D26. Find and the CRM are two workspaces; the CRM holds only places the user added
+
+**Decision:** the app has two workspaces with their own layouts: Find (`/`, the full-screen map
+for prospecting) and the CRM (`/crm/...`: leads table, pipeline board, lists, follow-ups and a
+page per lead, with no full-screen map). A place is in the CRM when `places.crm_added_at` is set.
+"Add to CRM" sets it, and so does working the place: any stage, note or follow-up change, a
+list, a logged call or a drafted pitch. `PATCH /places` with `in_crm: false` takes it out. The
+board, its exports and the follow-ups show CRM places only (`crm=false` on `/pipeline` shows
+every place); `GET /crm/leads` returns them all with their lists and latest activity. Places
+worked before this change were added by the migration.
+
+**Why:** every place a run found used to sit on the board as New, so the board mixed thousands
+of scraped places with the few being worked, and the map, board and lists shared one screen.
+Prospecting and following up are different jobs; each gets its own screen.
+
+**Trade-off:** the stage still defaults to new on every place, so "in the CRM" is a separate
+flag rather than a stage. The leads table loads every CRM place at once (up to 5,000).

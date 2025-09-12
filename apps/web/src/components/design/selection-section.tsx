@@ -108,7 +108,7 @@ export function SelectionSection() {
         ))}
       </Specimen>
       <div className="grid gap-6 md:grid-cols-2">
-        <Specimen label="Segmented" note="the view switch" className="bg-surface-3">
+        <Specimen label="Segmented" note="a segmented switch" className="bg-surface-3">
           <Segmented label="View" options={VIEWS} value={view} onValueChange={setView} />
         </Specimen>
         <Specimen label="Stepper" note="pipeline stage, keys 1–5" stack>

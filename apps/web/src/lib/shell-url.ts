@@ -1,5 +1,3 @@
-import type { PlaceStatus } from "@/lib/api/client";
-
 export type Bbox = [west: number, south: number, east: number, north: number];
 export type Area = { lat: number; lng: number; radius_km: number };
 /** A drawn shape's corners; its plan searches the circle around it and keeps the places inside. */
@@ -21,8 +19,6 @@ export type ShellState = {
   shape: Shape | null;
   /** The open place card. */
   place: number | null;
-  /** The stage filter of "Your places". */
-  status: PlaceStatus | null;
   pills: Pills;
   sort: Sort;
   /** The viewport the user chose, rounded; null until they move the map. */
@@ -31,7 +27,6 @@ export type ShellState = {
 
 export type ShellMode = "explore" | "plan" | "run";
 
-const STATUSES: readonly string[] = ["new", "contacted", "meeting", "won", "lost"];
 const SORTS: readonly string[] = ["best", "rating", "reviews", "distance"];
 
 const numbers = (text: string | null, count: number) => {
@@ -77,7 +72,6 @@ function parseShape(text: string | null): Shape | null {
 export function readShell(params: URLSearchParams): ShellState {
   const flags = new Set((params.get("f") ?? "").split(","));
   const place = Number(params.get("place"));
-  const status = params.get("status") ?? "";
   const sort = params.get("sort") ?? "";
   return {
     run: params.get("run") || null,
@@ -86,7 +80,6 @@ export function readShell(params: URLSearchParams): ShellState {
     area: parseArea(params.get("area")),
     shape: parseShape(params.get("shape")),
     place: Number.isSafeInteger(place) && place > 0 ? place : null,
-    status: STATUSES.includes(status) ? (status as PlaceStatus) : null,
     pills: {
       leads: !flags.has("all"),
       rated: flags.has("rated"),

@@ -8,14 +8,11 @@ import { IconButton } from "@/components/ui/icon-button";
 import { PresenceLabel } from "@/components/ui/presence-label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Stars } from "@/components/ui/stars";
-import { Tab, TabList, TabPanel, Tabs } from "@/components/ui/tabs";
 import type { Place } from "@/lib/api/client";
 import { usePlace } from "@/lib/api/queries";
 import { categoryLabel } from "@/components/results/category";
-import { ActivityTab } from "./activity-tab";
-import { PipelineSection } from "./pipeline-section";
+import { CrmCircle } from "./crm-action";
 import { PlaceOverview } from "./place-overview";
-import { PitchTab } from "./pitch-tab";
 import { PlacePhoto } from "./place-photo";
 
 const DOTS = "radial-gradient(var(--border-control) 1.2px, transparent 1.3px) 0 0 / 18px 18px";
@@ -39,7 +36,7 @@ function CardSkeleton() {
   );
 }
 
-/** The place card: hero, name, rating and presence, then Overview · Pitch · Activity. */
+/** The place card on Find: hero, name, rating and presence, the facts, and Add to CRM. Working the lead is in the CRM. */
 export function PlaceCard({ id, row, position, onBack, onStep }: PlaceCardProps) {
   const detail = usePlace(id);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -142,24 +139,7 @@ export function PlaceCard({ id, row, position, onBack, onStep }: PlaceCardProps)
               </p>
               <PresenceLabel presence={place.presence} className="mt-1.5" />
             </div>
-            <Tabs defaultValue="overview">
-              {/* The tabs stay reachable under the compact bar however far the tab is scrolled. */}
-              <TabList aria-label="Place details" className="sticky top-14 z-10 bg-surface">
-                <Tab value="overview">Overview</Tab>
-                <Tab value="pitch">Pitch</Tab>
-                <Tab value="activity">Activity</Tab>
-              </TabList>
-              <TabPanel value="overview">
-                <PlaceOverview place={place} />
-                <PipelineSection key={place.id} place={place} />
-              </TabPanel>
-              <TabPanel value="pitch">
-                <PitchTab place={place} />
-              </TabPanel>
-              <TabPanel value="activity">
-                <ActivityTab placeId={place.id} />
-              </TabPanel>
-            </Tabs>
+            <PlaceOverview place={place} save={<CrmCircle place={place} />} />
           </>
         )}
       </div>

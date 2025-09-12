@@ -1,7 +1,9 @@
 "use client";
 
 import { Clock } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { buttonClasses } from "@/components/ui/button";
+import { CRM } from "@/lib/routes";
 import { useFollowUps } from "@/lib/api/follow-ups";
 import { useToday } from "./use-today";
 
@@ -14,8 +16,8 @@ export function useDueNow() {
   return { count: (overdue.data?.count ?? 0) + (due.data?.count ?? 0), places };
 }
 
-/** A slim line over the board when calls are due today or overdue; it opens the follow-ups. */
-export function DueStrip({ onReview }: { onReview: () => void }) {
+/** A slim line over the board when calls are due today or overdue; it links to the follow-ups. */
+export function DueStrip() {
   const { count, places } = useDueNow();
   if (count === 0) return null;
   const names = places.slice(0, 2).map((place) => place.name);
@@ -33,9 +35,9 @@ export function DueStrip({ onReview }: { onReview: () => void }) {
           {rest > 0 && ` and ${rest} more`}
         </span>
       </p>
-      <Button size="sm" variant="quiet" onClick={onReview}>
+      <Link href={CRM.followUps} className={buttonClasses("quiet", "sm")}>
         Review
-      </Button>
+      </Link>
     </div>
   );
 }

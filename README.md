@@ -22,7 +22,7 @@ place ("plumbers in Lisbon"), or draw an area on the map. siteless plans the sea
 would make, in the languages people there search in, across the towns that cover the area. It
 then finds the businesses, keeps the ones with no website or only a social page, scores each one
 with plain-language reasons, and puts them on a map. From there you open a lead, draft a pitch
-from its facts, and track it on a pipeline board.
+from its facts, and track it in a small CRM: a leads table, a pipeline board, lists and follow-ups.
 
 It needs no paid service: places come from OpenStreetMap, plans from a bundled gazetteer and
 trade dictionary, pitches from templates. Google Maps listings (through Serper) and an LLM are
@@ -39,18 +39,22 @@ reachable phone number.
 
 ## Screens
 
-The map is the product: one calm map with panels over it, and two colours with one meaning each,
-red for a lead and blue for what you can click ([design system](docs/design.md)). Every screen
-has a dark theme and a phone layout, and works from the keyboard (`?` lists the shortcuts).
+siteless has two workspaces, switched at the top of every screen (`g m` and `g c` from the
+keyboard). **Find** is the map: plan a search, run it, and add the places worth calling to the
+CRM. **The CRM** has no map: a table of your leads, the pipeline board, lists and follow-ups, and a
+page for each lead. Two colours keep one meaning each, red for a lead and blue for what you can
+click ([design system](docs/design.md)). Every screen has a dark theme and a phone layout, and
+works from the keyboard (`?` lists the shortcuts).
 
 | | |
 | --- | --- |
-| <img src="docs/screenshots/run.png" alt="A finished run: leads ranked by score in the panel, red pins on the map of Laval" width="430"><br>**A run:** leads ranked by score, on the map | <img src="docs/screenshots/plan-dark.png" alt="The plan for plumbers in Montreal in dark mode: search terms in English and French, and the towns drawn as circles" width="430"><br>**The plan:** terms and towns, priced before anything runs |
-| <img src="docs/screenshots/place-card-pitch.png" alt="A place card on its Pitch tab with a drafted email" width="430"><br>**A lead and its pitch:** drafted only from the place's facts | <img src="docs/screenshots/pipeline-dark.png" alt="The pipeline board in dark mode with New, Contacted, Meeting, Won and Lost columns" width="430"><br>**The pipeline:** drag a card, or press 1 to 5 |
-| <img src="docs/screenshots/area-shape-dark.png" alt="A shape drawn over Laval in dark mode, with the plan for that area in the panel" width="430"><br>**An area:** draw a shape, or search the visible map | <img src="docs/screenshots/run-phone.png" alt="The same run on a phone: the map on top, the results in a bottom sheet" width="200"> <img src="docs/screenshots/place-card-phone-dark.png" alt="A place card on a phone in dark mode" width="200"><br>**On a phone** |
+| <img src="docs/screenshots/run.png" alt="Find: a finished run, leads ranked by score in the panel, red pins on the map of Laval, each with Add to CRM or In CRM" width="430"><br>**Find:** a run's leads on the map, one click to the CRM | <img src="docs/screenshots/plan-dark.png" alt="The plan for plumbers in Montreal in dark mode: search terms in English and French, and the towns drawn as circles" width="430"><br>**The plan:** terms and towns, priced before anything runs |
+| <img src="docs/screenshots/crm-leads.png" alt="The CRM's leads table: name, trade, city, status, rating, phone, last activity and next follow-up, with filters for status, list and trade" width="430"><br>**CRM leads:** sort, filter, select, move in bulk | <img src="docs/screenshots/lead-dark.png" alt="A lead's page in dark mode: contact details, why it's a lead, the stage, the follow-up, the pitch, a small map and the activity" width="430"><br>**A lead:** stage, notes, follow-up, pitch and history on one page |
+| <img src="docs/screenshots/pipeline-dark.png" alt="The pipeline board in dark mode with New, Contacted, Meeting, Won and Lost columns" width="430"><br>**The pipeline:** drag a card, or press 1 to 5 | <img src="docs/screenshots/follow-ups.png" alt="Follow-ups: overdue, due today and upcoming, each with Done" width="430"><br>**Follow-ups:** overdue, today, the next seven days |
+| <img src="docs/screenshots/area-shape-dark.png" alt="A shape drawn over Laval in dark mode, with the plan for that area in the panel" width="430"><br>**An area:** draw a shape, or search the visible map | <img src="docs/screenshots/run-phone.png" alt="The same run on a phone: the map on top, the results in a bottom sheet" width="200"> <img src="docs/screenshots/crm-leads-phone-dark.png" alt="The CRM's leads on a phone in dark mode" width="200"><br>**On a phone** |
 
 Each screenshot exists in light and dark in [docs/screenshots](docs/screenshots), taken from the
-app in demo mode on a fresh database.
+app in demo mode on a fresh database seeded by `apps/web/scripts/seed-demo.mjs`.
 
 ## Free by default
 

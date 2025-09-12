@@ -18,13 +18,16 @@ TODAY = "2026-12-21"
 
 @pytest.fixture
 async def places(conn: Conn) -> list[int]:
-    return await seed(
+    ids = await seed(
         conn,
         make_lead("Plomberie Une", score=90, phone="+14505550101"),
         make_lead("Plomberie Deux", score=60),
         make_lead("=Toiture Trois", score=30, presence=Presence.SOCIAL_ONLY),
         make_lead("Site Complet", presence=Presence.HAS_SITE),
     )
+    # The user added them all; the board and its exports show only places in the CRM (D26).
+    await conn.execute("UPDATE places SET crm_added_at = now()")
+    return ids
 
 
 async def patch(client: httpx2.AsyncClient, place: int, **body: Any) -> dict[str, Any]:
@@ -77,7 +80,7 @@ async def test_bulk_patch_sets_a_follow_up_and_needs_a_change(
     assert {place["status"] for place in response.json()} == {"new"}
     nothing = await client.patch("/places", json={"ids": places[:2]})
     assert nothing.status_code == 422
-    assert "Send a status, a follow_up_at, or both" in nothing.text
+    assert "Send a status, a follow_up_at or in_crm" in nothing.text
 
 
 async def test_activity_lists_changes_and_logged_calls_newest_first(
@@ -270,3 +273,13 @@ async def test_follow_ups_need_today_as_a_real_yyyy_mm_dd_date(
 ) -> None:
     response = await client.get("/follow-ups", params={"due": "today", "today": today})
     assert response.status_code == 422, response.text
+
+
+async def test_list_export_keeps_members_taken_out_of_the_crm(
+    client: httpx2.AsyncClient, places: list[int]
+) -> None:
+    list_id = (await client.post("/lists", json={"name": "Laval"})).json()["id"]
+    await client.post(f"/lists/{list_id}/places", json={"ids": places[:2]})
+    await patch(client, places[0], in_crm=False)
+    export = await client.get(f"/lists/{list_id}/export", params={"format": "json"})
+    assert {place["name"] for place in export.json()} == {"Plomberie Une", "Plomberie Deux"}

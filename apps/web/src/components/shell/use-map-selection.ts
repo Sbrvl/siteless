@@ -79,7 +79,7 @@ export function useMapSelection(state: ShellState, rows: readonly Place[], navig
   const pick = (id: number, on: boolean) =>
     setPicked((current) => new Set(on ? [...current, id] : [...current].filter((each) => each !== id)));
 
-  // `s` opens the list picker the user would click: the bulk bar's, the card's or the row's.
+  // `s` clicks the Add to CRM the user would click: the bulk bar's, the card's or the row's.
   const save = (ids: number[]) => {
     const scope = pickedIds.length
       ? "[data-bulk]"

@@ -50,9 +50,7 @@ async function openFirst(page: Page) {
   return { name, card };
 }
 
-test("search, plan, run, open a place, change its stage, undo, note, save to a list and export", async ({
-  page,
-}) => {
+test("search, plan, run, add a place to the CRM, work it on its lead page, and export", async ({ page }) => {
   await page.goto("/");
   await searchBox(page).fill("plumber in Montreal");
   await searchBox(page).press("Enter");
@@ -78,22 +76,33 @@ test("search, plan, run, open a place, change its stage, undo, note, save to a l
   await expect(card.getByRole("heading", { name: "Why it's a lead" })).toBeVisible();
   await expect(card.getByRole("link", { name: "Call" })).toHaveAttribute("href", /^tel:\+/);
 
-  // Places are shared across runs, so an earlier test may have moved this one already.
-  const stage = card.getByRole("radiogroup", { name: "Stage" });
+  // Places are shared across runs, so an earlier test may have added this one already.
+  const id = Number(new URL(page.url()).searchParams.get("place"));
+  expect((await page.request.patch(`/api/places/${id}`, { data: { in_crm: false } })).ok()).toBeTruthy();
+  await page.reload();
+  // Found by its role on the page: a reload can bring the place's newer name than the run's row had.
+  const opened = page.locator("[data-card]");
+  await opened.getByRole("button", { name: "Add to CRM" }).click();
+  await expect(page.getByText(/added to the CRM$/)).toBeVisible();
+  await opened.getByRole("link", { name: "In CRM" }).click();
+  await expect(page).toHaveURL(new RegExp(`/crm/leads/${id}$`));
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+  const stage = page.getByRole("radiogroup", { name: "Stage" });
   await stage.getByRole("radio", { name: "Lost" }).click();
   await expect(stage.getByRole("radio", { name: "Lost" })).toHaveAttribute("aria-checked", "true");
   await stage.getByRole("radio", { name: "Contacted" }).click();
-  await expect(page.getByText(`${name} marked Contacted`)).toBeVisible();
+  await expect(page.getByText(/marked Contacted$/)).toBeVisible();
   await expect(stage.getByRole("radio", { name: "Contacted" })).toHaveAttribute("aria-checked", "true");
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(stage.getByRole("radio", { name: "Lost" })).toHaveAttribute("aria-checked", "true");
   await stage.getByRole("radio", { name: "Contacted" }).click();
 
   const note = `Called the owner, wants a quote ${Date.now()}`;
-  await card.getByRole("textbox", { name: "Note" }).fill(note);
-  await expect(card.getByText("Saved", { exact: true })).toBeVisible();
+  await page.getByRole("textbox", { name: "Note", exact: true }).fill(note);
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
 
-  await card.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Lists" }).click();
   const picker = page.getByRole("dialog", { name: "Add to a list" });
   const list = `Montreal calls ${Date.now()}`;
   await picker.getByRole("textbox", { name: "New list" }).fill(list);
@@ -101,16 +110,20 @@ test("search, plan, run, open a place, change its stage, undo, note, save to a l
   await expect(page.getByText(`Added 1 place to ${list}`)).toBeVisible();
   await expect(picker).toBeHidden();
 
-  // The note, stage and activity survive a reload of the card's URL.
+  // The note, stage and activity survive a reload of the lead's page.
   await page.reload();
-  const reloaded = page.getByRole("region", { name });
-  await expect(reloaded.getByRole("textbox", { name: "Note" })).toHaveValue(note);
-  await expect(reloaded.getByRole("radio", { name: "Contacted" })).toHaveAttribute("aria-checked", "true");
-  await reloaded.getByRole("tab", { name: "Activity" }).click();
-  await expect(reloaded.getByRole("list", { name: "Activity" })).toContainText(list);
+  await expect(page.getByRole("textbox", { name: "Note", exact: true })).toHaveValue(note);
+  await expect(page.getByRole("radio", { name: "Contacted" })).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("list", { name: "Activity" })).toContainText(list);
+  await expect(page.getByRole("link", { name: "Open on map" }).first()).toHaveAttribute(
+    "href",
+    `/?place=${id}`,
+  );
 
-  await reloaded.getByRole("button", { name: "Back to the list" }).click();
-  await expect(reloaded).toBeHidden();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/\?run=[0-9a-f-]{36}&place=\d+$/);
+  await page.getByRole("button", { name: "Back to the list" }).click();
+  await expect(opened).toBeHidden();
   await results(page).first().getByRole("checkbox").check();
   await results(page).nth(1).getByRole("checkbox").check();
   const bulk = page.getByRole("toolbar", { name: "Selected places" });
@@ -126,17 +139,14 @@ test("search, plan, run, open a place, change its stage, undo, note, save to a l
   expect(csv.trim().split("\n")).toHaveLength(3);
 });
 
-test("the explorer lists every place found so far, by stage", async ({ page }) => {
+test("the explorer lists every place found so far, without the CRM's stages", async ({ page }) => {
   await finishedRun(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Your places" })).toBeVisible();
   await expect(page.getByText(/\d+ without a website/)).toBeVisible();
   const places = page.getByRole("list", { name: "Your places" }).getByRole("listitem");
   await expect(places.first()).toBeVisible();
-  const stages = page.getByRole("group", { name: "Stage" });
-  await stages.getByRole("button", { name: /^Won/ }).click();
-  await expect(page).toHaveURL(/status=won/);
-  await expect(page.getByText(/No won places here|Won/).first()).toBeVisible();
+  await expect(page.getByRole("group", { name: "Stage" })).toBeHidden();
 });
 
 test("keyboard only: step, open, set a stage, undo, close and select", async ({ page }) => {
@@ -225,13 +235,23 @@ test("a run that does not exist explains itself", async ({ page }) => {
   await expect(alert.getByRole("link", { name: "Back to your places" })).toHaveAttribute("href", "/");
 });
 
-test("Pipeline and Lists keep the view switch, and g m goes back to the map", async ({ page }) => {
+test("Find and the CRM are two workspaces: the switch, the CRM's pages and g m back", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("radiogroup", { name: "View" }).getByRole("radio", { name: "Pipeline" }).click();
-  await expect(page).toHaveURL(/\/pipeline$/);
+  const workspace = page.getByRole("navigation", { name: "Workspace" });
+  await expect(workspace.getByRole("link", { name: "Find" })).toHaveAttribute("aria-current", "page");
+  await workspace.getByRole("link", { name: "CRM" }).click();
+  await expect(page).toHaveURL(/\/crm\/leads$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Leads" })).toBeVisible();
+  // The CRM has no map.
+  await expect(page.locator(".maplibregl-map")).toHaveCount(0);
+  const crm = page.getByRole("navigation", { name: "CRM" });
+  await crm.getByRole("link", { name: "Pipeline" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Pipeline" })).toBeVisible();
-  await page.getByRole("radiogroup", { name: "View" }).getByRole("radio", { name: "Lists" }).click();
-  await expect(page).toHaveURL(/\/lists$/);
+  await crm.getByRole("link", { name: "Lists" }).click();
+  await expect(page).toHaveURL(/\/crm\/lists$/);
+  await page.keyboard.press("g");
+  await page.keyboard.press("f");
+  await expect(page.getByRole("heading", { level: 1, name: "Follow-ups" })).toBeVisible();
   await page.keyboard.press("g");
   await page.keyboard.press("m");
   await expect(page).toHaveURL(/\/$/);

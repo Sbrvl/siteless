@@ -7,8 +7,8 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 type Place = { id: number; name: string; status: string; follow_up_at: string | null };
 
 async function ensurePlaces(request: APIRequestContext) {
-  const board = await (await request.get("/api/pipeline?presence=any&limit=1")).json();
-  if (board.columns.some((column: { count: number }) => column.count > 0)) return;
+  const places = await (await request.get("/api/places?presence=any&limit=1")).json();
+  if (places.counts.total > 0) return;
   const plan = await (
     await request.post("/api/plans", { data: { niche: "plumber", region: "Montreal" } })
   ).json();
@@ -18,7 +18,7 @@ async function ensurePlaces(request: APIRequestContext) {
     .toBe("done");
 }
 
-/** The demo place with this name, reset to New with no follow-up. */
+/** The demo place with this name, reset to New with no follow-up; any change puts it in the CRM. */
 async function freshPlace(request: APIRequestContext, name: string, change: object = {}): Promise<Place> {
   const found = await (await request.get(`/api/places?presence=any&q=${encodeURIComponent(name)}`)).json();
   const place = found.places.find((entry: Place) => entry.name === name);
@@ -48,7 +48,7 @@ test.beforeAll(async ({ request }) => ensurePlaces(request));
 
 test("move a card with the keyboard, undo it, then use the Move to menu", async ({ page, request }) => {
   const place = await freshPlace(request, "Plomberie Dubois");
-  await page.goto(`/pipeline?q=${encodeURIComponent(place.name)}`);
+  await page.goto(`/crm/pipeline?q=${encodeURIComponent(place.name)}`);
   const link = column(page, "New").getByRole("link", { name: place.name });
   await expect(link).toBeVisible();
 
@@ -72,7 +72,7 @@ test("move a card with the keyboard, undo it, then use the Move to menu", async 
 
 test("drag a card to another column", async ({ page, request }) => {
   const place = await freshPlace(request, "Les Tuyaux Gagnon");
-  await page.goto(`/pipeline?q=${encodeURIComponent(place.name)}`);
+  await page.goto(`/crm/pipeline?q=${encodeURIComponent(place.name)}`);
   const card = page.getByRole("article", { name: place.name });
   await expect(card).toBeVisible();
   const from = await card.boundingBox();
@@ -90,7 +90,7 @@ test("drag a card to another column", async ({ page, request }) => {
 });
 
 test("an overdue follow-up shows as due, and Done clears it", async ({ page, request }) => {
-  await page.goto("/pipeline");
+  await page.goto("/crm/pipeline");
   const yesterday = await localDate(page, -1);
   const place = await freshPlace(request, "Laval Drain Pros", {
     status: "contacted",
@@ -99,8 +99,8 @@ test("an overdue follow-up shows as due, and Done clears it", async ({ page, req
   await page.reload();
 
   await expect(page.getByText(/follow-ups? due/)).toBeVisible();
-  await page.getByRole("button", { name: "Review" }).click();
-  await expect(page).toHaveURL(/view=follow-ups/);
+  await page.getByRole("link", { name: "Review" }).click();
+  await expect(page).toHaveURL(/\/crm\/follow-ups$/);
   const overdue = page.getByRole("region", { name: /^Overdue/ });
   await expect(overdue.getByRole("link", { name: place.name })).toBeVisible();
 
@@ -121,7 +121,7 @@ test("create a list, add a place from the board, remove it with undo, export, de
   const place = await freshPlace(request, "Drain Vert Laval");
   const name = `Stack test ${Date.now()}`;
 
-  await page.goto("/lists");
+  await page.goto("/crm/lists");
   await page.getByRole("button", { name: "New list" }).first().click();
   await page.getByRole("textbox", { name: "Name" }).fill(name);
   await page.getByRole("button", { name: "Create list" }).click();
@@ -129,7 +129,7 @@ test("create a list, add a place from the board, remove it with undo, export, de
   await expect(page.getByText("Nothing on this list yet")).toBeVisible();
   const listUrl = page.url();
 
-  await page.goto(`/pipeline?q=${encodeURIComponent(place.name)}`);
+  await page.goto(`/crm/pipeline?q=${encodeURIComponent(place.name)}`);
   await page.getByRole("link", { name: place.name }).focus();
   await page.keyboard.press("x");
   const bar = page.getByRole("region", { name: "Selected places" });
@@ -160,6 +160,6 @@ test("create a list, add a place from the board, remove it with undo, export, de
     .getByRole("dialog", { name: `Delete ${name}?` })
     .getByRole("button", { name: "Delete list" })
     .click();
-  await expect(page).toHaveURL(/\/lists$/);
+  await expect(page).toHaveURL(/\/crm\/lists$/);
   await expect(page.getByRole("link", { name })).toBeHidden();
 });
