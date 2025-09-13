@@ -8,7 +8,14 @@ from fastapi import status as http
 
 from siteless.api.deps import ConnDep
 from siteless.api.routes import PlaceId, SelectedIds
-from siteless.api.schemas import CallLog, IsoDate, ListCreate, PlaceSelection, StatusInput
+from siteless.api.schemas import (
+    CallLog,
+    ExportSelection,
+    IsoDate,
+    ListCreate,
+    PlaceSelection,
+    StatusInput,
+)
 from siteless.db import activity, lists, pipeline
 from siteless.db import leads as lead_store
 from siteless.db.activity import Activity, ActivityPage, CallDetail
@@ -84,6 +91,19 @@ async def export_pipeline(
         picked = set(ids)
         places = [place for place in places if place.id in picked]
     return _download(places, format, f"siteless-pipeline-{status or 'all'}")
+
+
+@router.post(
+    "/pipeline/export", tags=["pipeline"], response_class=Response, responses=EXPORT_RESPONSES
+)
+async def export_selection(
+    selection: ExportSelection, conn: ConnDep, format: ExportFormat = "csv"
+) -> Response:
+    """The selected CRM places, in board order; the ids ride in the body, so any number fits."""
+    picked = set(selection.ids)
+    places = await pipeline.matching_places(conn, PipelineFilters(presence="any"))
+    selected = [place for place in places if place.id in picked]
+    return _download(selected, format, "siteless-pipeline-selection")
 
 
 @router.get("/pipeline/columns/{status}", tags=["pipeline"])

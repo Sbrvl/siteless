@@ -170,6 +170,14 @@ class PlaceSelection(BaseModel):
     ids: PlaceIds
 
 
+class ExportSelection(BaseModel):
+    """Ids in a body, so a large selection fits: a URL tops out at roughly 8 to 16 KB."""
+
+    ids: list[Annotated[int, Field(ge=1, le=2**63 - 1)]] = Field(
+        min_length=1, max_length=100_000, description="Place ids to export, from a lead's id"
+    )
+
+
 class Keys(BaseModel):
     serper: bool
     llm: bool
