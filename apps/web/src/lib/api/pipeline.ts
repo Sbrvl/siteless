@@ -40,6 +40,24 @@ export function boardExportHref(filters: BoardFilters, format: string): string {
 }
 
 /**
+ * The chosen places as a file. The ids ride in a POST body: a URL holds only a few hundred of them,
+ * and the body has no 500-id cap.
+ */
+export async function exportSelection(
+  ids: readonly number[],
+  format: "csv" | "json" | "hubspot",
+): Promise<{ file: Blob; name: string }> {
+  const result = await api.POST("/pipeline/export", {
+    params: { query: { format } },
+    body: { ids: [...ids] },
+    parseAs: "blob",
+  });
+  const file = unwrap(result);
+  const name = /filename="([^"]+)"/.exec(result.response.headers.get("content-disposition") ?? "")?.[1];
+  return { file, name: name ?? `siteless-pipeline-selection.${format === "json" ? "json" : "csv"}` };
+}
+
+/**
  * The board: five columns with counts and first cards. `loadMore(stage)` fetches that column's next
  * page after its cursor and appends it to the cached board, so moves and paging share one source.
  */

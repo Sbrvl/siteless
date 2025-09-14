@@ -11,17 +11,17 @@ export const EXPORT_FORMATS: Record<Format, string> = { csv: "CSV", hubspot: "Hu
 const LAW = "Check the anti-spam law where your leads are before any cold outreach.";
 
 /** Starts a download the API answers with Content-Disposition: attachment, so the page stays. */
-export function download(href: string) {
+export function download(href: string, name = "") {
   const link = document.createElement("a");
   link.href = href;
-  link.download = "";
+  link.download = name;
   link.click();
 }
 
-type ExportMenuProps = { href: (format: Format) => string; label?: string; disabled?: boolean };
+type ExportMenuProps = { onExport: (format: Format) => void; label?: string; disabled?: boolean };
 
-/** "Export" with the saved default format first; the file comes straight from the API. */
-export function ExportMenu({ href, label = "Export", disabled }: ExportMenuProps) {
+/** "Export" with the saved default format first; `onExport` fetches the file in that format. */
+export function ExportMenu({ onExport, label = "Export", disabled }: ExportMenuProps) {
   const { exportFormat } = usePrefs();
   const formats = [
     exportFormat,
@@ -37,7 +37,7 @@ export function ExportMenu({ href, label = "Export", disabled }: ExportMenuProps
       <MenuContent align="end" className="max-w-72">
         <MenuLabel>Download as</MenuLabel>
         {formats.map((format) => (
-          <MenuItem key={format} onSelect={() => download(href(format))}>
+          <MenuItem key={format} onSelect={() => onExport(format)}>
             {EXPORT_FORMATS[format]}
           </MenuItem>
         ))}

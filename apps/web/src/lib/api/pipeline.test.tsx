@@ -6,7 +6,14 @@ import { dismissToast, runToastAction, useToast } from "@/lib/toast";
 import { makeBoard, makePlace } from "@/test/place";
 import type { Board } from "./board";
 import { api } from "./client";
-import { boardExportHref, boardKeys, useMoveCards, usePipeline, type BoardFilters } from "./pipeline";
+import {
+  boardExportHref,
+  boardKeys,
+  exportSelection,
+  useMoveCards,
+  usePipeline,
+  type BoardFilters,
+} from "./pipeline";
 
 const filters: BoardFilters = { presence: "lead", listId: null, q: "" };
 const ok = <T,>(data: T) => ({ data, error: undefined, response: new Response() });
@@ -228,5 +235,31 @@ describe("boardExportHref", () => {
       "/api/pipeline/export?format=hubspot&presence=any&list_id=4&q=dubois",
     );
     expect(boardExportHref(filters, "csv")).toBe("/api/pipeline/export?format=csv&presence=lead");
+  });
+});
+
+describe("exportSelection", () => {
+  it("posts every selected id in the body, past the 500-id cap and a URL's length", async () => {
+    const ids = Array.from({ length: 1200 }, (_, i) => i + 1);
+    const file = new Blob(["name\n"]);
+    const response = new Response(null, {
+      headers: { "content-disposition": 'attachment; filename="siteless-pipeline-selection.csv"' },
+    });
+    const post = vi.spyOn(api, "POST").mockResolvedValue({ data: file, error: undefined, response } as never);
+    await expect(exportSelection(ids, "hubspot")).resolves.toEqual({
+      file,
+      name: "siteless-pipeline-selection.csv",
+    });
+    expect(post).toHaveBeenCalledOnce();
+    expect(post).toHaveBeenCalledWith("/pipeline/export", {
+      params: { query: { format: "hubspot" } },
+      body: { ids },
+      parseAs: "blob",
+    });
+  });
+
+  it("throws the API's message when the export fails", async () => {
+    vi.spyOn(api, "POST").mockResolvedValue(fail("ids is too long", 422) as never);
+    await expect(exportSelection([1], "csv")).rejects.toThrow("ids is too long");
   });
 });

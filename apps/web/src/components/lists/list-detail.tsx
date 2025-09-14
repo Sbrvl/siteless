@@ -3,7 +3,7 @@
 import { ArrowLeft, BookmarkX, KanbanSquare } from "lucide-react";
 import Link from "next/link";
 import { useToday } from "@/components/followups/use-today";
-import { ExportMenu } from "@/components/pipeline/export-menu";
+import { download, ExportMenu } from "@/components/pipeline/export-menu";
 import { Button } from "@/components/ui/button";
 import { cx, focusRing } from "@/components/ui/class-names";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -103,7 +103,10 @@ export function ListDetail({ id }: { id: number }) {
         {list.data.place_count} {list.data.place_count === 1 ? "place" : "places"}
       </span>
       <div className="ml-auto flex items-center gap-1">
-        <ExportMenu href={(format) => listExportHref(id, format)} disabled={list.data.place_count === 0} />
+        <ExportMenu
+          onExport={(format) => download(listExportHref(id, format))}
+          disabled={list.data.place_count === 0}
+        />
         <ListActionsMenu list={list.data} afterDelete={CRM.lists} withExport={false} />
       </div>
     </div>

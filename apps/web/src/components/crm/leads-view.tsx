@@ -6,16 +6,17 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useToday } from "@/components/followups/use-today";
 import { BulkBar } from "@/components/pipeline/bulk-bar";
-import { ExportMenu } from "@/components/pipeline/export-menu";
+import { download, ExportMenu } from "@/components/pipeline/export-menu";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { useCrmLeads } from "@/lib/api/crm";
 import { useLists } from "@/lib/api/lists";
-import { boardExportHref } from "@/lib/api/pipeline";
+import { boardExportHref, exportSelection } from "@/lib/api/pipeline";
 import { useStatusChange } from "@/lib/api/status";
-import { usePrefs } from "@/lib/prefs";
+import { usePrefs, type Prefs } from "@/lib/prefs";
+import { showToast } from "@/lib/toast";
 import { LeadsTable } from "./leads-table";
 import { LeadsToolbar } from "./leads-toolbar";
 import {
@@ -92,11 +93,17 @@ export function LeadsView() {
   }, [picked.size]);
 
   const scope = exportScope(all, rows, selected);
-  // shortcut: the ids ride in the URL, which a few thousand filtered rows could outgrow; move the
-  // export to a POST with the ids in the body if that happens.
-  const exportHref = (format: string) => {
-    const href = boardExportHref(EVERY_PLACE, format);
-    return scope.ids ? `${href}&ids=${scope.ids.join(",")}` : href;
+  const onExport = (format: Prefs["exportFormat"]) => {
+    if (!scope.ids) return download(boardExportHref(EVERY_PLACE, format));
+    exportSelection(scope.ids, format).then(
+      ({ file, name }) => {
+        const url = URL.createObjectURL(file);
+        download(url, name);
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      },
+      (error: unknown) =>
+        showToast({ message: `Could not export: ${error instanceof Error ? error.message : String(error)}` }),
+    );
   };
 
   const body = () => {
@@ -156,7 +163,7 @@ export function LeadsView() {
   return (
     <div className="flex h-full flex-col bg-surface">
       <PageHeader title="Leads" count={count}>
-        <ExportMenu href={exportHref} label={scope.label} disabled={rows.length === 0} />
+        <ExportMenu onExport={onExport} label={scope.label} disabled={rows.length === 0} />
       </PageHeader>
       <LeadsToolbar query={query} lists={lists} trades={tradesOf(all)} onChange={update} />
       <div className="min-h-0 flex-1 overflow-auto pb-24">{body()}</div>
