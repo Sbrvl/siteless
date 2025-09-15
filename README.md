@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/demo.gif" alt="A search for plumbers in Montreal: the plan is drawn on the map, leads stream in, a lead's card opens, a pitch is drafted, and the lead is dragged to Contacted on the pipeline board" width="720">
+  <img src="docs/demo.gif" alt="In Find, a search for plumbers in Montreal: the plan is drawn on the map, a progress card runs, the leads land on the list and the map, and a place is added to the CRM. In the CRM, the leads table, the lead's page with a drafted email pitch, and the lead dragged to Contacted on the pipeline" width="720">
   <br><em>Demo mode, synthetic sample data. <a href="docs/demo.mp4">Watch it as a video</a>.</em>
 </p>
 
