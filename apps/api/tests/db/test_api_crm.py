@@ -264,6 +264,19 @@ async def test_pipeline_export_posts_a_selection_past_the_url_and_id_caps(
     assert empty.status_code == 422
 
 
+async def test_posted_selection_keeps_to_the_crm_in_board_order(
+    client: httpx2.AsyncClient, places: list[int], conn: Conn
+) -> None:
+    await patch(client, places[1], status="meeting")
+    await conn.execute("UPDATE places SET crm_added_at = NULL WHERE id = %s", (places[0],))
+    picked = [places[1], places[0], places[2]]
+    exported = await client.post(
+        "/pipeline/export", params={"format": "json"}, json={"ids": picked}
+    )
+    # places[0] is not in the CRM; New comes before Meeting on the board.
+    assert [place["id"] for place in exported.json()] == [places[2], places[1]]
+
+
 async def test_run_exports_carry_follow_up_at(client: httpx2.AsyncClient, worker: RunDeps) -> None:
     plan = (await client.post("/plans", json={"niche": "plumber", "region": "Montreal"})).json()
     run = (await client.post("/runs", json={"plan_id": plan["id"]})).json()
