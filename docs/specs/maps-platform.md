@@ -1,7 +1,8 @@
 # siteless on the map: specification
 
 Status: accepted. Supersedes the run-page layout of [design.md](../design.md) where they differ.
-Decisions referenced here (D19–D23) are in [decisions.md](../decisions.md).
+Decisions referenced here (D19–D23, D26) are in [decisions.md](../decisions.md). D26 split the
+app into two workspaces, Find (the map) and the CRM; the Screens section below describes that split.
 
 ## Why
 
@@ -81,11 +82,11 @@ low opacity, POI icons hidden. Dark mode uses the same transform over the dark s
 
 ## Screens
 
-### Map (home, `/`)
+### Find: the map (home, `/`)
 
 - Full-bleed map. Floating search card top-left (logo, input, search, draw-area button).
 - Trade chips to the right of the search card start a search for that trade in the visible area.
-- Top-right: view switch **Map · Pipeline · Lists**, runs history button, settings button.
+- Top-right: workspace switch **Find · CRM** (D26), runs history button, settings button.
 - Left panel 408 px (collapsible to a tab; on phones a bottom sheet with three snap points):
   - with no search: "Your places" for the viewport, with the stage filter and counts;
   - after a search: the run header (trade, area, country, mode tag, progress while running,
@@ -94,7 +95,7 @@ low opacity, POI icons hidden. Dark mode uses the same transform over the dark s
     from centre), a virtualised result list. Each row: name, rating and count, category and short
     address, presence line, phone, stage tag when not New, a photo or neutral glyph tile with the
     score, and Call / Save / Directions.
-  - checkboxes appear on row hover or with `x`; a bulk bar sets stage, adds to a list or exports.
+  - checkboxes appear on row hover or with `x`; a bulk bar sets stage, adds to the CRM or exports.
 - Pins: one GL source with clustering. No-website = filled red pin, social-only = white pin with
   red outline, has-site = small grey dot (hidden below zoom 13 unless "Show all places" is on).
   Glyph by category. Stage badge (contacted / meeting / won) as a small neutral dot. Names as
@@ -116,18 +117,24 @@ reasons; "Web presence check" (website, social page, maps profile); "Pipeline" s
 note, follow-up (in 3 days, next week, pick a date). Previous / next in the current list with
 `k` / `j`.
 
-### Pipeline (`/pipeline`)
+### CRM (`/crm/...`, D26)
 
-A board over the map (the map stays visible and filters with it): columns New, Contacted,
-Meeting, Won, Lost with counts. Cards: name, city, rating, presence, score, follow-up chip (bold with a clock
-icon when due today or overdue, neutral otherwise; red stays reserved for leads). Drag between columns; keyboard: focus a card and press `1`–`5`, or use its "Move to" menu.
-A "Due" strip on top lists follow-ups due today or overdue. Filters: list, presence, search text.
-Export the visible cards.
+A plain page with a sidebar, no full-screen map. It holds only the places the user added
+(`crm_added_at`): "Add to CRM", or working a place (stage, note, follow-up, list, call, pitch).
+The old `/pipeline` and `/lists` addresses redirect here.
 
-### Lists (`/lists`, `/lists/<id>`)
-
-Named lists of places ("Laval plumbers to call", "Won 2026"). A list opens as the map filtered to
-it plus its panel. Create, rename, delete, add from the card, the bulk bar, or the board.
+- **Leads** (`/crm/leads`): a table of every CRM place, with search, filters, sort, a selection
+  and export (all, the rows shown, or the selected ones).
+- **Lead page** (`/crm/leads/<id>`): the place card's content on a page, with a small static
+  map preview.
+- **Pipeline** (`/crm/pipeline`): columns New, Contacted, Meeting, Won, Lost with counts. Cards:
+  name, city, rating, presence, score, follow-up chip (bold with a clock icon when due today or
+  overdue, neutral otherwise; red stays reserved for leads). Drag between columns; keyboard:
+  focus a card and press `1`–`5`, or use its "Move to" menu. Filters: list, presence, search
+  text. Export the board.
+- **Lists** (`/crm/lists`, `/crm/lists/<id>`): named lists of places ("Laval plumbers to call",
+  "Won 2026"). Create, rename, delete, add from the card, the leads table or the board.
+- **Follow-ups** (`/crm/follow-ups`): places due today, overdue, or due in the next seven days.
 
 ### Runs, Settings
 
@@ -137,8 +144,9 @@ and run again. Settings keeps keys status and limits, and adds the default map s
 ## Keyboard
 
 `/` search · `⌘K` commands · `j` / `k` next / previous place · `Enter` open · `Esc` close ·
-`1`–`5` set the status of the open or focused place (also on a focused board card) · `s` save to
-list · `f` follow-up · `x` select · `e` export · `g m` map · `g p` pipeline · `g l` lists ·
+`1`–`5` set the status of the open or focused place (also on a focused board card) · `s` add to
+the CRM · `x` select · `e` export · `g m` Find · `g c` CRM leads · `g p` pipeline · `g l` lists ·
+`g f` follow-ups ·
 `?` (or the help button) shortcuts help. Shortcuts never fire while typing or inside a menu or
 dialog, and Settings has a switch that turns off single-key shortcuts (WCAG 2.1.4); `⌘K` and
 `Esc` stay on. Every shortcut has a visible control too, so none is the only way to do something.
