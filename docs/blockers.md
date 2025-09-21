@@ -22,8 +22,6 @@ Nothing here blocks the build. Each item says the exact action needed.
       16 languages) and the pitch templates in `apps/api/src/siteless/pitch/` (7 languages) were
       written without native speakers. Ask one per language to check the search terms people
       really type and the tone of the pitches.
-- [ ] **Social preview image.** Settings → General → Social preview → Edit → Upload an image,
-      and pick [`docs/social-preview.png`](social-preview.png) (1280×640). GitHub has no API for it.
 - [ ] **Inline demo video (optional).** The README shows `docs/demo.gif` and links
       `docs/demo.mp4`. GitHub plays a video inline only when it is uploaded through the web
       editor: edit README.md on github.com, drag `docs/demo.mp4` under the GIF, and commit. Skip
