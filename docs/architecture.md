@@ -108,7 +108,7 @@ sequenceDiagram
   `src/proxy.ts` adds the token on the server. SSE works without CORS and the token never reaches
   the browser.
 - **Two workspaces over one table.** Find is the map, with panels over it, for searching and
-  judging places; the CRM has no map and holds only the places the user added (`crm_added_at`),
+  judging places; the CRM has no full map (a lead page shows a small static one) and holds only the places the user added (`crm_added_at`),
   in a leads table, lead pages, the pipeline, lists and follow-ups. Both read the same `places`
   rows (D26). Pins are MapLibre GL layers, not DOM markers (D19, D21).
 
