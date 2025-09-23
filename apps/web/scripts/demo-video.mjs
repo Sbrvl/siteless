@@ -66,7 +66,7 @@ await start.waitFor();
 await page.locator(".maplibregl-map:not([aria-busy])").waitFor();
 await pause(page, 2600);
 // A demo run replays in about a second; holding the page's reads of the run for a few seconds keeps
-// the progress card on screen the way a live search shows it.
+// the progress card on screen in its first state, before it jumps to done.
 const held = [];
 let open = false;
 await page.route(/\/api\/runs\/[0-9a-f-]{36}(\/events)?(\?.*)?$/, (route) =>
