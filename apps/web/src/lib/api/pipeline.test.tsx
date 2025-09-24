@@ -258,6 +258,13 @@ describe("exportSelection", () => {
     });
   });
 
+  it("names a HubSpot file as the API does when the header has no file name", async () => {
+    vi.spyOn(api, "POST").mockResolvedValue(ok(new Blob([])) as never);
+    await expect(exportSelection([1], "hubspot")).resolves.toMatchObject({
+      name: "siteless-pipeline-selection.hubspot.csv",
+    });
+  });
+
   it("throws the API's message when the export fails", async () => {
     vi.spyOn(api, "POST").mockResolvedValue(fail("ids is too long", 422) as never);
     await expect(exportSelection([1], "csv")).rejects.toThrow("ids is too long");
