@@ -86,10 +86,7 @@ async def export_pipeline(
     ids: SelectedIds = None,
 ) -> Response:
     """The board's places (one status, or all) with its filters, or only the selected ones."""
-    places = await pipeline.matching_places(conn, filters, status)
-    if ids is not None:
-        picked = set(ids)
-        places = [place for place in places if place.id in picked]
+    places = await pipeline.matching_places(conn, filters, status, ids=ids)
     return _download(places, format, f"siteless-pipeline-{status or 'all'}")
 
 
@@ -99,11 +96,10 @@ async def export_pipeline(
 async def export_selection(
     selection: ExportSelection, conn: ConnDep, format: ExportFormat = "csv"
 ) -> Response:
-    """The selected CRM places, in board order; the ids ride in the body, so any number fits."""
-    picked = set(selection.ids)
-    places = await pipeline.matching_places(conn, PipelineFilters(presence="any"))
-    selected = [place for place in places if place.id in picked]
-    return _download(selected, format, "siteless-pipeline-selection")
+    """The selected places, in board order; the ids ride in the body, so any number fits."""
+    filters = PipelineFilters(presence="any", crm=selection.crm)
+    places = await pipeline.matching_places(conn, filters, ids=selection.ids)
+    return _download(places, format, "siteless-pipeline-selection")
 
 
 @router.get("/pipeline/columns/{status}", tags=["pipeline"])

@@ -301,7 +301,7 @@ export interface paths {
         put?: never;
         /**
          * Export Selection
-         * @description The selected CRM places, in board order; the ids ride in the body, so any number fits.
+         * @description The selected places, in board order; the ids ride in the body, so any number fits.
          */
         post: operations["export_selection_pipeline_export_post"];
         delete?: never;
@@ -789,6 +789,12 @@ export interface components {
              * @description Place ids to export, from a lead's id
              */
             ids: number[];
+            /**
+             * Crm
+             * @description Only places in the CRM (the default); false: any place, as in Find
+             * @default true
+             */
+            crm: boolean;
         };
         /** FollowUpDetail */
         FollowUpDetail: {

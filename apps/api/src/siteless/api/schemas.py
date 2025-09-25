@@ -176,6 +176,10 @@ class ExportSelection(BaseModel):
     ids: list[Annotated[int, Field(ge=1, le=2**63 - 1)]] = Field(
         min_length=1, max_length=100_000, description="Place ids to export, from a lead's id"
     )
+    crm: bool = Field(
+        default=True,
+        description="Only places in the CRM (the default); false: any place, as in Find",
+    )
 
 
 class Keys(BaseModel):

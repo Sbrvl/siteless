@@ -277,6 +277,19 @@ async def test_posted_selection_keeps_to_the_crm_in_board_order(
     assert [place["id"] for place in exported.json()] == [places[2], places[1]]
 
 
+async def test_posted_selection_with_crm_false_exports_places_outside_the_crm(
+    client: httpx2.AsyncClient, places: list[int], conn: Conn
+) -> None:
+    # Find's bulk bar exports "Your places" the user picked, in the CRM or not (D26).
+    await conn.execute("UPDATE places SET crm_added_at = NULL WHERE id = %s", (places[0],))
+    exported = await client.post(
+        "/pipeline/export",
+        params={"format": "json"},
+        json={"ids": [places[0], places[3]], "crm": False},
+    )
+    assert [place["id"] for place in exported.json()] == [places[0], places[3]]
+
+
 async def test_run_exports_carry_follow_up_at(client: httpx2.AsyncClient, worker: RunDeps) -> None:
     plan = (await client.post("/plans", json={"niche": "plumber", "region": "Montreal"})).json()
     run = (await client.post("/runs", json={"plan_id": plan["id"]})).json()
