@@ -253,7 +253,7 @@ describe("exportSelection", () => {
     expect(post).toHaveBeenCalledOnce();
     expect(post).toHaveBeenCalledWith("/pipeline/export", {
       params: { query: { format: "hubspot" } },
-      body: { ids },
+      body: { ids, crm: true },
       parseAs: "blob",
     });
   });

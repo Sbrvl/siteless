@@ -45,15 +45,16 @@ const EXTENSIONS: Record<Prefs["exportFormat"], string> = { csv: "csv", json: "j
 
 /**
  * The chosen places as a file. The ids ride in a POST body: a URL holds only a few hundred of them,
- * and the body has no 500-id cap.
+ * and the body has no 500-id cap. `crm: false` takes places outside the CRM too, as picked in Find.
  */
 export async function exportSelection(
   ids: readonly number[],
   format: Prefs["exportFormat"],
+  { crm = true }: { crm?: boolean } = {},
 ): Promise<{ file: Blob; name: string }> {
   const result = await api.POST("/pipeline/export", {
     params: { query: { format } },
-    body: { ids: [...ids] },
+    body: { ids: [...ids], crm },
     parseAs: "blob",
   });
   const file = unwrap(result);
