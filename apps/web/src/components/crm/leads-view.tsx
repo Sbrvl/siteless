@@ -6,17 +6,16 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useToday } from "@/components/followups/use-today";
 import { BulkBar } from "@/components/pipeline/bulk-bar";
-import { download, ExportMenu } from "@/components/pipeline/export-menu";
+import { download, ExportMenu, useSelectionExport } from "@/components/pipeline/export-menu";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { SkeletonList } from "@/components/ui/skeleton";
 import { useCrmLeads } from "@/lib/api/crm";
 import { useLists } from "@/lib/api/lists";
-import { boardExportHref, exportSelection } from "@/lib/api/pipeline";
+import { boardExportHref } from "@/lib/api/pipeline";
 import { useStatusChange } from "@/lib/api/status";
 import { usePrefs, type Prefs } from "@/lib/prefs";
-import { showToast } from "@/lib/toast";
 import { LeadsTable } from "./leads-table";
 import { LeadsToolbar } from "./leads-toolbar";
 import {
@@ -93,18 +92,9 @@ export function LeadsView() {
   }, [picked.size]);
 
   const scope = exportScope(all, rows, selected);
-  const onExport = (format: Prefs["exportFormat"]) => {
-    if (!scope.ids) return download(boardExportHref(EVERY_PLACE, format));
-    exportSelection(scope.ids, format).then(
-      ({ file, name }) => {
-        const url = URL.createObjectURL(file);
-        download(url, name);
-        setTimeout(() => URL.revokeObjectURL(url), 60_000);
-      },
-      (error: unknown) =>
-        showToast({ message: `Could not export: ${error instanceof Error ? error.message : String(error)}` }),
-    );
-  };
+  const selectionExport = useSelectionExport();
+  const onExport = (format: Prefs["exportFormat"]) =>
+    scope.ids ? void selectionExport.run(scope.ids, format) : download(boardExportHref(EVERY_PLACE, format));
 
   const body = () => {
     if (leads.isPending || !today) return <SkeletonList count={8} label="Loading the leads" />;
@@ -163,7 +153,12 @@ export function LeadsView() {
   return (
     <div className="flex h-full flex-col bg-surface">
       <PageHeader title="Leads" count={count}>
-        <ExportMenu onExport={onExport} label={scope.label} disabled={rows.length === 0} />
+        <ExportMenu
+          onExport={onExport}
+          label={scope.label}
+          disabled={rows.length === 0}
+          loading={selectionExport.exporting}
+        />
       </PageHeader>
       <LeadsToolbar query={query} lists={lists} trades={tradesOf(all)} onChange={update} />
       <div className="min-h-0 flex-1 overflow-auto pb-24">{body()}</div>
