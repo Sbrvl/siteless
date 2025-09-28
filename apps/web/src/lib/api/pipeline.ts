@@ -41,7 +41,11 @@ export function boardExportHref(filters: BoardFilters, format: string): string {
 }
 
 /** The API's file extension per format, for when its header carries no file name. */
-const EXTENSIONS: Record<Prefs["exportFormat"], string> = { csv: "csv", json: "json", hubspot: "hubspot.csv" };
+const EXTENSIONS: Record<Prefs["exportFormat"], string> = {
+  csv: "csv",
+  json: "json",
+  hubspot: "hubspot.csv",
+};
 
 /**
  * The chosen places as a file. The ids ride in a POST body: a URL holds only a few hundred of them,
