@@ -28,12 +28,12 @@ export function download(href: string, name = "") {
 export function useSelectionExport() {
   const running = useRef(false);
   const [exporting, setExporting] = useState(false);
-  const run = useCallback(async (ids: readonly number[], format: Format) => {
+  const run = useCallback(async (ids: readonly number[], format: Format, options?: { crm?: boolean }) => {
     if (running.current) return;
     running.current = true;
     setExporting(true);
     try {
-      const { file, name } = await exportSelection(ids, format);
+      const { file, name } = await exportSelection(ids, format, options);
       const url = URL.createObjectURL(file);
       download(url, name);
       setTimeout(() => URL.revokeObjectURL(url), 60_000);

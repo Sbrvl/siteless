@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { api } from "@/lib/api/client";
 import * as pipeline from "@/lib/api/pipeline";
 import { useSelectionExport } from "./export-menu";
 
@@ -28,5 +29,20 @@ describe("useSelectionExport", () => {
       await first;
     });
     expect(result.current.exporting).toBe(false);
+  });
+
+  it("exports places picked in Find outside the CRM when asked, with crm false in the body", async () => {
+    const post = vi
+      .spyOn(api, "POST")
+      .mockResolvedValue({ data: new Blob([]), error: undefined, response: new Response() } as never);
+    URL.createObjectURL = vi.fn(() => "blob:file");
+    URL.revokeObjectURL = vi.fn();
+    const { result } = renderHook(() => useSelectionExport());
+    await act(() => result.current.run([5], "json", { crm: false }));
+    expect(post).toHaveBeenCalledWith("/pipeline/export", {
+      params: { query: { format: "json" } },
+      body: { ids: [5], crm: false },
+      parseAs: "blob",
+    });
   });
 });

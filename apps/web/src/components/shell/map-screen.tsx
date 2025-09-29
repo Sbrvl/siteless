@@ -3,9 +3,10 @@
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useState, type CSSProperties, type ReactNode } from "react";
+import { download, useSelectionExport } from "@/components/pipeline/export-menu";
 import { PlaceCard } from "@/components/place/place-card";
 import { BulkBar } from "@/components/results/bulk-bar";
-import { exportHref } from "@/components/results/export";
+import { runExportHref } from "@/components/results/export";
 import { snapHeights, type Snap } from "@/components/ui/sheet-snap";
 import { useCrmMembership } from "@/lib/api/crm";
 import { useHealth } from "@/lib/api/queries";
@@ -65,8 +66,12 @@ export function MapScreen({ children }: { children?: ReactNode }) {
     if (mobile && snap === "peek") setSnap("half");
     selection.openPlace(id);
   };
-  const exportLink = (format: typeof data.exportFormat, ids: number[]) =>
-    exportHref(format, ids, mode === "run" ? state.run : null);
+  const selectionExport = useSelectionExport();
+  // A run's export carries the run's scores; otherwise the picked places export whether in the CRM or not.
+  const exportPlaces = (format: typeof data.exportFormat, ids: number[]) =>
+    mode === "run" && state.run
+      ? download(runExportHref(format, ids, state.run))
+      : void selectionExport.run(ids, format, { crm: false });
 
   useMapKeys({
     enabled: data.singleKeys,
@@ -78,7 +83,7 @@ export function MapScreen({ children }: { children?: ReactNode }) {
       mark,
       save: selection.save,
       select: selection.select,
-      exportNow: (ids) => window.location.assign(exportLink(data.exportFormat, ids)),
+      exportNow: (ids) => exportPlaces(data.exportFormat, ids),
       go: (to) => router.push(to),
     }),
     onEscape: () => {
@@ -108,7 +113,8 @@ export function MapScreen({ children }: { children?: ReactNode }) {
       ids={pickedIds}
       onStatus={(status) => void mark(pickedIds, status)}
       onAddToCrm={() => void crm.add(pickedIds)}
-      exportHref={(format) => exportLink(format, pickedIds)}
+      onExport={(format) => exportPlaces(format, pickedIds)}
+      exporting={selectionExport.exporting}
       onClear={clearSelection}
     />
   );

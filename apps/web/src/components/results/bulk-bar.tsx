@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Download, ListChecks, UserPlus, X } from "lucide-react";
+import { ChevronDown, Download, ListChecks, LoaderCircle, UserPlus, X } from "lucide-react";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { STAGES } from "@/components/ui/status-tag";
 import type { PlaceStatus } from "@/lib/api/client";
@@ -13,14 +13,16 @@ type BulkBarProps = {
   ids: number[];
   onStatus: (status: PlaceStatus) => void;
   onAddToCrm: () => void;
-  exportHref: (format: ExportFormat) => string;
+  onExport: (format: ExportFormat) => void;
+  /** An export is being prepared: the Export menu is busy and takes no second click. */
+  exporting?: boolean;
   onClear: () => void;
 };
 
 const LAW = "Check the anti-spam law where your leads are before any cold outreach.";
 
 /** What to do with the selected places: add them to the CRM, set a stage, export them. */
-export function BulkBar({ ids, onStatus, onAddToCrm, exportHref, onClear }: BulkBarProps) {
+export function BulkBar({ ids, onStatus, onAddToCrm, onExport, exporting = false, onClear }: BulkBarProps) {
   const count = ids.length;
   if (count === 0) return null;
   return (
@@ -55,14 +57,22 @@ export function BulkBar({ ids, onStatus, onAddToCrm, exportHref, onClear }: Bulk
         <span className="max-[420px]:sr-only">Add to CRM</span>
       </button>
       <Menu>
-        <MenuTrigger className={ON_INK} aria-keyshortcuts="e">
-          <Download aria-hidden="true" />
-          <span className="max-[420px]:sr-only">Export</span>
+        <MenuTrigger
+          className={`${ON_INK} disabled:opacity-60 aria-busy:cursor-wait`}
+          aria-keyshortcuts="e"
+          disabled={exporting}
+          aria-busy={exporting || undefined}
+        >
+          {exporting ? (
+            <LoaderCircle aria-hidden="true" className="animate-spin" />
+          ) : (
+            <Download aria-hidden="true" />
+          )}
+          <span className="max-[420px]:sr-only">{exporting ? "Exporting…" : "Export"}</span>
         </MenuTrigger>
         <MenuContent align="end" side="top" className="max-w-64">
           {(Object.keys(EXPORT_LABELS) as ExportFormat[]).map((format) => (
-            // The API answers with an attachment, so the page stays where it is.
-            <MenuItem key={format} onSelect={() => window.location.assign(exportHref(format))}>
+            <MenuItem key={format} onSelect={() => onExport(format)}>
               {EXPORT_LABELS[format]}
             </MenuItem>
           ))}
