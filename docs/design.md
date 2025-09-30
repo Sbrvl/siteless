@@ -1,8 +1,9 @@
 # Design system
 
-siteless is a maps product for finding leads: a full-bleed calm map, a floating search, a
-results panel on the left and a place card worth acting on. This page is the system those
-screens are built from. The screens themselves are specified in
+siteless is a maps product for finding leads, in two workspaces (D26). Find is a full-bleed calm
+map, a floating search, a results panel on the left and a place card worth acting on; the CRM is
+a plain page with a sidebar, the leads table, lead pages, the pipeline, lists and follow-ups. This
+page is the system those screens are built from. The screens themselves are specified in
 [specs/maps-platform.md](specs/maps-platform.md); the decisions behind the look are D19 (two
 colours) and D21 (pins as GL layers) in [decisions.md](decisions.md).
 
@@ -25,7 +26,7 @@ Colour has two jobs and only two.
 | Role | Light | Dark | Used for |
 | --- | --- | --- | --- |
 | **Lead** `--lead` | `#cf3b32` | `#ee8b84` | No-website pins (filled), social-only pins (outlined), the words "No website" and "No website listed", the no-website count, the lead-density layer |
-| **Action** `--action` | `#2a63d4` | `#93b4f5` | Buttons, links, the active filter pill and trade chip, the selected view and tab, the focus ring, the place card's row icons |
+| **Action** `--action` | `#2a63d4` | `#93b4f5` | Buttons, links, the active filter pill and trade chip, the current workspace and segment, the focus ring, the place card's row icons |
 
 Everything else is a neutral grey on white (or on `#202124` in dark). Stars (`#e8a317`) are the
 single exception, because a grey star does not read as a rating.
@@ -113,8 +114,8 @@ and code use the system monospace stack.
 - **Radius**: 8 px (`rounded-md`) on inputs, the stepper and menu items; 12 px (`rounded-lg`) on
   cards, menus and popovers; full on buttons, pills, chips and the search card, as in a maps app.
 - **Elevation**: the soft two-layer maps shadow at three heights. `shadow-1` for tooltips and
-  hover cards; `shadow-2` for anything floating on the map (search, chips, view switch, map
-  controls); `shadow-3` for menus, popovers, the sheet and dialogs; `shadow-panel` for the left
+  hover cards; `shadow-2` for anything floating on the map (search, chips, workspace switch,
+  map controls); `shadow-3` for menus, popovers, the sheet and dialogs; `shadow-panel` for the left
   panel's edge. Inside a panel, separation is a hairline, never a shadow.
 - **Stacking** (`--z-*`): map chrome 10, panel 20, sheet 30, overlay 40, modal 50, popover 60,
   toast 70, tooltip 80.
@@ -143,11 +144,11 @@ here.
 | --- | --- | --- |
 | `Button` | `primary` (filled blue, one per view), `secondary` (hairline, blue text), `quiet` (grey text); `sm` 32 px, `md` 36 px; optional icon; `loading` | Native button, `type="button"` by default; `loading` disables it and sets `aria-busy` while keeping its colours |
 | `IconButton` | Round icon-only button: `quiet`, `floating` (white map control), `action` | `label` is required: it is the accessible name and the tooltip; an optional `shortcut` shows in the tooltip; `aria-pressed` for toggles |
-| `CircleAction` | The place card's labelled circles: Call (filled), Save, Directions, Copy, Maps | A link when given `href` (`external` opens a new tab with `noopener`), a button otherwise; the visible label is the name |
+| `CircleAction` | The labelled circles on the place card (Call filled, Add to CRM or In CRM, Directions, Copy, Maps) and the lead page (Call, Lists, Directions, Copy, Maps) | A link when given `href` (`external` opens a new tab with `noopener`), a button otherwise; the visible label is the name |
 | `Pill` | Filter pill: pressed turns soft blue and its icon becomes a check; `menu` adds a chevron | `aria-pressed` when it is a toggle, a plain button when it opens a menu |
 | `Chip` | Trade chip floating on the map | Toggle button with `aria-pressed` |
-| `Segmented` | The view switch, Map · Pipeline · Lists | `radiogroup` with one tab stop; arrows move and select; Home and End |
-| `Tabs` | Overview · Pitch · Activity, underlined in blue | Radix tabs: arrows, panels named by their tab |
+| `Segmented` | A pick of a few: the pitch's Email · Call, the board's stage on a phone, the theme and export format in Settings | `radiogroup` with one tab stop; arrows move and select; Home and End |
+| `Tabs` | Underlined in blue; on `/design` only, no screen uses it now | Radix tabs: arrows, panels named by their tab |
 | `Stepper` | Pipeline stage, the current one in ink | `radiogroup` like `Segmented`; the app adds keys 1–5 |
 | `Card`, `Panel`, `PanelSection` | 12 px surfaces; the 408 px left panel; a titled band over a hairline | `Panel` is a named `aside` landmark; sections have `h3` headings |
 | `Sheet` | Phone bottom sheet with peek, half and full snaps | A named region. Drag the handle (a fling moves one step), tap it to cycle, or focus it and press ↑ / ↓; the handle's name says the current height |
@@ -186,29 +187,43 @@ a phone, compass, locate and layers move to the top right and zoom is a pinch. T
 read CSS variables, so `components/map/palette.ts` repeats the lead and action values; change both
 together.
 
-## The shell (`components/shell`, D19, D20)
+## The shell (`components/shell`, `components/crm`, D19, D20, D26)
 
-One screen, `/`, over a full-bleed map. Top left floats the search card (logo pin, one input, blue
-search button); it never unmounts, so typing survives every change below it, and before hydration
-it is a plain GET form that the server splits into trade and place. Under it sits the 408 px
-panel, collapsible to a tab; on a phone (below 760 px) the panel is a three-height bottom sheet and
-the view switch moves under the search card. Top right: trade chips (desktop only), the
-Map · Pipeline · Lists switch, the runs drawer and settings.
+Two workspaces, switched by the Find · CRM links at the top of every screen (`g m`, `g c`).
+
+**Find** is one screen, `/`, over a full-bleed map. Top left floats the search card (logo pin, one
+input, blue search button); it never unmounts, so typing survives every change below it, and
+before hydration it is a plain GET form that the server splits into trade and place. Under it
+sits the 408 px panel, collapsible to a tab; on a phone (below 760 px) the panel is a
+three-height bottom sheet and the workspace switch moves under the search card. Top right: trade
+chips (desktop only), the workspace switch, the runs drawer and settings.
 
 The panel shows one of four things, all read from the URL so reload, back and forward restore it:
 
 | URL | Panel |
 | --- | --- |
-| `/` | Your places: every place found so far in the viewport (`bbox` once the user moves the map), stage pills with counts (`status`) |
+| `/` | Your places: every place found so far in the viewport (`bbox` once the user moves the map) |
 | `/?niche=&where=` or `&area=lat,lng,km` | the plan, its areas on the map, and Start run |
 | `/?run=` | the run: header with four numbers (no website first, in red), filter pills (`f`), sort, the list |
 | `&place=` | the place card over the list, which keeps its scroll; `j`/`k` step through the list |
 
 A trade chip, or a trade typed with no place, plans the visible area as a circle when the view is
 50 km or less across; wider, it asks to zoom in. A running search shows a dark progress card bottom
-centre (top on a phone) with Cancel. Rows select with a hover checkbox or `x`; the selection gets a
-dark bulk bar at the panel's foot: stage, save to a list, export. Old `/plan` and `/runs/{id}` links
-redirect into the shell.
+centre (top on a phone) with Cancel. A place card's Add to CRM puts the place in the CRM; once
+there it reads In CRM and links to the lead's page. Rows select with a hover checkbox or `x`; the
+selection gets a dark bulk bar at the panel's foot: add to the CRM, stage, export. Old `/plan` and
+`/runs/{id}` links redirect into Find.
+
+**The CRM** lives under `/crm` and has no map: a sidebar (Leads, Pipeline, Lists, Follow-ups,
+Settings) beside the page. It holds only the places the user added.
+
+| URL | Page |
+| --- | --- |
+| `/crm/leads` | the leads table: search, filters for status, list and trade (all in the URL), sort, select, bulk stage, export |
+| `/crm/leads/{id}` | a lead's page: contact, why it's a lead, the stage stepper, note, follow-up, pitch, a small map, lists and activity |
+| `/crm/pipeline` | the board, five stage columns; drag a card or press 1–5 |
+| `/crm/lists`, `/crm/lists/{id}` | saved lists and their places, with export |
+| `/crm/follow-ups` | overdue, today and the next seven days, each with Done |
 
 ## Keyboard
 
@@ -222,12 +237,12 @@ shortcut also has a visible control.
 | `⌘K` | command palette |
 | `j` / `k` | next / previous place (the map follows) |
 | `Enter` / `Esc` | open / close the place card |
-| `1`–`5` | set the stage of the open or focused place: New, Contacted, Meeting, Won, Lost |
-| `s` | save to a list |
-| `f` | set a follow-up |
+| `1`–`5` | set the stage of the open or focused place, or the selection: New, Contacted, Meeting, Won, Lost |
+| `s` | add the place to the CRM |
 | `x` | select the place |
-| `e` | export |
-| `g m` / `g p` / `g l` | go to Map / Pipeline / Lists |
+| `e` | export the selected places |
+| `g m` / `g c` | go to Find / the CRM's leads |
+| `g p` / `g l` / `g f` | go to the pipeline / lists / follow-ups |
 | `?` | shortcuts help |
 | `⌘Z` | undo the last change while its toast is up |
 

@@ -2,7 +2,7 @@
 
 import { boardExportHref, type BoardFilters } from "@/lib/api/pipeline";
 import { BoardToolbar } from "./board-toolbar";
-import { ExportMenu } from "./export-menu";
+import { download, ExportMenu } from "./export-menu";
 
 type PipelineHeaderProps = {
   filters: BoardFilters;
@@ -25,7 +25,7 @@ export function PipelineHeader({ filters, total, onFilters }: PipelineHeaderProp
           <div className="hidden md:block">
             <BoardToolbar filters={filters} onChange={onFilters} />
           </div>
-          <ExportMenu href={(format) => boardExportHref(filters, format)} disabled={!total} />
+          <ExportMenu onExport={(format) => download(boardExportHref(filters, format))} disabled={!total} />
         </div>
       </div>
       <div className="md:hidden">

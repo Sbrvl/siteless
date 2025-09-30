@@ -6,6 +6,8 @@ These read places across every run, so score and reasons are the latest sighting
 import base64
 import binascii
 import json
+from collections.abc import Collection
+from dataclasses import replace
 from datetime import date, datetime, timedelta
 from typing import Any, Literal
 
@@ -151,10 +153,14 @@ async def column(
 
 
 async def matching_places(
-    conn: Conn, filters: PipelineFilters, status: PlaceStatus | None = None
+    conn: Conn,
+    filters: PipelineFilters,
+    status: PlaceStatus | None = None,
+    *,
+    ids: Collection[int] | None = None,
 ) -> list[PlaceRow]:
-    """Every place matching the filters, in board order, for exports."""
-    conditions, params = filter_conditions(filters.for_status(status))
+    """Every place matching the filters, and among `ids` when given, in board order (exports)."""
+    conditions, params = filter_conditions(replace(filters.for_status(status), ids=ids))
     params["order"] = [str(each) for each in PlaceStatus]
     order = sql.SQL("array_position(%(order)s::text[], p.status), ") + CARD_KEY
     return await _select(conn, conditions, params, order)

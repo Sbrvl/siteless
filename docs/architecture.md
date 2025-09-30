@@ -20,7 +20,7 @@ fit.
 | Pitches | `pitch/` | in the API | Free: templates in 7 languages. Optional: LLM drafter behind a fact checker (D23) |
 | Light CRM | `api/crm.py`, `db/pipeline.py`, `db/lists.py`, `db/activity.py` | in the API | Stages, follow-ups, saved lists, activity log, exports (D20) |
 | Storage | `db/` | Postgres | Runs, events, plans, places, CRM, pitches, gazetteer, Serper cache |
-| Web | `apps/web` | Next.js server | Map, search, plan preview, live run, place card, pipeline board, lists |
+| Web | `apps/web` | Next.js server | Find: map, search, plan preview, live run, place card. CRM: leads table, lead pages, pipeline board, lists, follow-ups (D26) |
 
 The API, worker and MCP server are one Python package with three entry points over one service
 layer, and they ship as one image. A run started from Claude appears live in the web app because
@@ -53,7 +53,7 @@ erDiagram
     plans { uuid id  text niche  text region  jsonb plan  jsonb estimate }
     runs { uuid id  text status  text worker_id  timestamptz lease_until  int attempts  bool cancel_requested  jsonb cost }
     run_events { bigint id  text kind  jsonb payload }
-    places { bigint id  text place_id  text source  text name  text presence  int score  text status  date follow_up_at }
+    places { bigint id  text place_id  text source  text name  text presence  int score  text status  date follow_up_at  timestamptz crm_added_at }
     run_places { bool is_new }
     serper_cache { text key  jsonb body  timestamptz created_at }
 ```
@@ -107,9 +107,10 @@ sequenceDiagram
 - **Same-origin API.** The browser calls `/api` on the web origin and Next.js rewrites to the API;
   `src/proxy.ts` adds the token on the server. SSE works without CORS and the token never reaches
   the browser.
-- **The map is the product.** The web app is one map screen with panels over it; runs, the
-  pipeline and lists are views of the same places. Pins are MapLibre GL layers, not DOM markers
-  (D19, D21).
+- **Two workspaces over one table.** Find is the map, with panels over it, for searching and
+  judging places; the CRM has no full map (a lead page shows a small static one) and holds only the places the user added (`crm_added_at`),
+  in a leads table, lead pages, the pipeline, lists and follow-ups. Both read the same `places`
+  rows (D26). Pins are MapLibre GL layers, not DOM markers (D19, D21).
 
 ## Quality gates
 

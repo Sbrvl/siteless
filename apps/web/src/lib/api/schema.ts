@@ -299,7 +299,11 @@ export interface paths {
          */
         get: operations["export_pipeline_pipeline_export_get"];
         put?: never;
-        post?: never;
+        /**
+         * Export Selection
+         * @description The selected places, in board order; the ids ride in the body, so any number fits.
+         */
+        post: operations["export_selection_pipeline_export_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -775,6 +779,23 @@ export interface components {
         };
         /** @enum {string} */
         Due: "today" | "overdue" | "week";
+        /**
+         * ExportSelection
+         * @description Ids in a body, so a large selection fits: a URL tops out at roughly 8 to 16 KB.
+         */
+        ExportSelection: {
+            /**
+             * Ids
+             * @description Place ids to export, from a lead's id
+             */
+            ids: number[];
+            /**
+             * Crm
+             * @description Only places in the CRM (the default); false: any place, as in Find
+             * @default true
+             */
+            crm: boolean;
+        };
         /** FollowUpDetail */
         FollowUpDetail: {
             /** Previous */
@@ -2446,6 +2467,42 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_selection_pipeline_export_post: {
+        parameters: {
+            query?: {
+                format?: "csv" | "json" | "hubspot";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportSelection"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

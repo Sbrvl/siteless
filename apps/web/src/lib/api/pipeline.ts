@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useCallback, useState } from "react";
+import type { Prefs } from "@/lib/prefs";
 import { showToast } from "@/lib/toast";
 import { appendPage, moveCards, stagesOf, type Board, type Card, type Stage } from "./board";
 import { api, unwrap } from "./client";
@@ -37,6 +38,32 @@ export function boardExportHref(filters: BoardFilters, format: string): string {
   for (const [key, value] of Object.entries(boardQuery(filters)))
     if (value !== undefined) params.set(key, String(value));
   return `/api/pipeline/export?${params}`;
+}
+
+/** The API's file extension per format, for when its header carries no file name. */
+const EXTENSIONS: Record<Prefs["exportFormat"], string> = {
+  csv: "csv",
+  json: "json",
+  hubspot: "hubspot.csv",
+};
+
+/**
+ * The chosen places as a file. The ids ride in a POST body: a URL holds only a few hundred of them,
+ * and the body has no 500-id cap. `crm: false` takes places outside the CRM too, as picked in Find.
+ */
+export async function exportSelection(
+  ids: readonly number[],
+  format: Prefs["exportFormat"],
+  { crm = true }: { crm?: boolean } = {},
+): Promise<{ file: Blob; name: string }> {
+  const result = await api.POST("/pipeline/export", {
+    params: { query: { format } },
+    body: { ids: [...ids], crm },
+    parseAs: "blob",
+  });
+  const file = unwrap(result);
+  const name = /filename="([^"]+)"/.exec(result.response.headers.get("content-disposition") ?? "")?.[1];
+  return { file, name: name ?? `siteless-pipeline-selection.${EXTENSIONS[format]}` };
 }
 
 /**

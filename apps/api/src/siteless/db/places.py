@@ -10,6 +10,7 @@ import base64
 import binascii
 import json
 import math
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Literal, get_args
@@ -68,6 +69,7 @@ class PlaceFilters:
     q: str | None = None
     list_id: int | None = None
     in_crm: bool | None = None
+    ids: Collection[int] | None = None
 
 
 class PlaceCounts(BaseModel):
@@ -181,6 +183,9 @@ def filter_conditions(filters: PlaceFilters) -> tuple[list[sql.Composable], dict
         conditions.append(
             sql.SQL("p.crm_added_at IS NOT NULL" if filters.in_crm else "p.crm_added_at IS NULL")
         )
+    if filters.ids is not None:
+        conditions.append(sql.SQL("p.id = ANY(%(ids)s)"))
+        params["ids"] = list(filters.ids)
     text = (filters.q or "").strip().lower()
     if text:
         # A substring of the name or address, or a close spelling of a word in the name.
